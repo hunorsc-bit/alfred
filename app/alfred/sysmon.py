@@ -67,7 +67,8 @@ class SysMon:
         return best
 
     def mem(self):
-        if os.name == "nt" or not os.path.exists(os.path.join(self.root, "proc/meminfo")):
+        # win-2.02: ha megadott (teszt-)gyökérben van meminfo, azt használja Windowson is
+        if not os.path.exists(os.path.join(self.root, "proc/meminfo")) or (os.name == "nt" and self.root in ("/", "\\")):
             try:
                 from . import winport
                 return winport.get_port().memory()

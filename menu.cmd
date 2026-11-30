@@ -5,7 +5,7 @@ cd /d "%~dp0"
 :menu
 cls
 echo ==============================================
-echo   Alfred - Windows-elozetes win-2.01
+echo   Alfred - Windows-elozetes win-2.02
 echo ==============================================
 echo   1  Tailscale telepitese + bejelentkezes (egyszer)
 echo   2  Tesztek futtatasa (Python + mag)

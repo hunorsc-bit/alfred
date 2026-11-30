@@ -242,7 +242,7 @@ class ChronosMcpTests(unittest.TestCase):
     def _cfg(self, mode=0o600, risk_add="external"):
         d = tempfile.mkdtemp()
         p = os.path.join(d, "mcp.toml")
-        with open(p, "w") as fh:
+        with open(p, "w", encoding="utf-8") as fh:          # win-2.02: a TOML UTF-8; Windowson az alapkódolás cp1250 lenne
             fh.write(f'''
 [servers.google]
 command = [{json.dumps(sys.executable)}, {json.dumps(os.path.join(HERE, "fake_mcp_server.py"))}]

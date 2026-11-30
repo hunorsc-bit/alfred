@@ -49,6 +49,8 @@ class Health(unittest.TestCase):
         a, *_ = make(["ok"])
         a.home = tempfile.mkdtemp()
         self.assertEqual(lv(health.run_checks(a, optional=False), "Jóváhagyási"), "fail")
+        if os.name == "nt":
+            return                      # win-2.02: a „túl nyitott mód" Windowson nem értelmezhető (plat.POSIX_PERMS)
         p = os.path.join(a.home, "secret.key")
         open(p, "wb").close()
         os.chmod(p, 0o644)

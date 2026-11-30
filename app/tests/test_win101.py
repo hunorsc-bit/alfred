@@ -14,6 +14,8 @@ class PlatTests(unittest.TestCase):
         open(p, "w").write("x")
         with mock.patch.object(plat, "POSIX_PERMS", False):
             self.assertFalse(plat.too_open(p, 0o077))
+        if os.name == "nt":
+            return                      # win-2.02: Windowson a chmod nem állít POSIX-módot, a POSIX-ág nem ellenőrizhető
         with mock.patch.object(plat, "POSIX_PERMS", True):
             os.chmod(p, 0o644)
             self.assertTrue(plat.too_open(p, 0o077))
