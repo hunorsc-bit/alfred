@@ -16,6 +16,14 @@ from . import __version__
 from . import health
 from .dateparse import parse, human
 from .llm import LLMError, EmergencyStop
+
+
+class ApprovalNeeded(Exception):
+    """W1.11: egy felhasználói szabály miatt jóváhagyás kell; a handle() a jóváhagyás-kérést adja vissza."""
+
+    def __init__(self, reply):
+        super().__init__("jóváhagyás kell")
+        self.reply = reply
 from .registry import AgentSpec, Registry, validate_spec, NAME_RE
 from .router import Router, Route, clean_title, duration_seconds
 from .store import Store
@@ -95,6 +103,8 @@ class Alfred:
         self._lvl = "ok"
         self._online = None
         toolbox.emergency = self.emergency_stop
+        from .permissions import Permissions
+        self.perms = Permissions(store, toolbox, clock)      # W1.11 (A40): kockázati szintek + felhasználói szabályok
         self._hulk_tools()
         if self.bus:
             self.bus.subscribe(self._news_event, "news.")
@@ -192,6 +202,9 @@ class Alfred:
             self.store.audit("route", {"kind": route.kind, "name": route.name,
                                        "tier": route.tier, "conf": route.confidence}, "router")
             return self._dispatch(route, text, on_token)
+        except ApprovalNeeded as e:
+            tr["approval"] = tr.get("approval") or "requested"
+            return e.reply
         except EmergencyStop as e:
             tr.update(ok=False, err="vészleállítás: " + str(e.reason)[:80])
             self.store.audit("emergency_handled", {"reason": e.reason}, "core")
@@ -241,12 +254,30 @@ class Alfred:
 
     # ================================================================ kapu + eszközhívás
     def _gate(self, tool, origin: str) -> str:
-        """allow | approve"""
+        """allow | notify | approve | deny  (W1.11, A40: 1 önálló / 2 értesít / 3 jóváhagyás / tiltva)"""
+        perms = getattr(self, "perms", None)
+        if perms is not None:
+            return perms.decide(tool, origin, self.tainted)
         if tool.risk in ("destructive", "external"):
             return "approve"
         if tool.risk == "write" and (origin != "user") and self.tainted:
             return "approve"
         return "allow"
+
+    def _notify_done(self, name: str, args: dict, origin: str):
+        """2. szint (értesít): ha nem a felhasználó közvetlen kérése volt (ügynök, ütemező), a Postaládába jelez.
+        A felhasználó saját chat-kérésére a válasz maga az értesítés, ezért ott nincs külön bejegyzés."""
+        nt = getattr(self, "notifier", None)
+        if origin == "user" or nt is None:
+            return
+        try:
+            what = self._describe(name, args)
+        except Exception:
+            what = name
+        try:
+            nt.notify("info", "jogosultság", f"Alfréd végrehajtotta: {name}", what[:300], channels=())
+        except Exception:
+            pass
 
     def _w1_command(self, text: str):
         """W1: csak olvasás mód és postaláda – szabály alapon, modell nélkül. Nem érinti a jóváhagyási kaput:
@@ -283,6 +314,10 @@ class Alfred:
     def _call(self, name: str, args: dict, actor: str = "user"):
         tool = self.toolbox.get(name)
         a = tool.validate(args)
+        perms = getattr(self, "perms", None)
+        if perms is not None and perms.rule(name) and perms.rule(name)["action"] == "deny":      # W1.11: tiltott eszköz soha
+            self.store.audit("perm_denied", {"tool": name}, actor)
+            raise ToolError(f"a(z) {name} eszközt a jogosultsági szabályod tiltja (Gépház → Jogosultságok)")
         if tool.risk != "read" and self.read_only():      # W1.10 (A19): csak olvasás mód – a próbafuttatás leírja, mit tenne
             self.store.audit("readonly_blocked", {"tool": name}, actor)
             try:
@@ -320,9 +355,24 @@ class Alfred:
                             "külső AI-nak nem küldhető")
         if tool.prepare:
             args = tool.prepare(args)       # pl. titokszűrés, offline-ellenőrzés
-        if self._gate(tool, origin) == "approve":
+        g = self._gate(tool, origin)
+        if g == "deny":
+            self.store.audit("perm_denied", {"tool": name}, "gate")
+            raise ToolError(f"a(z) {name} eszközt a jogosultsági szabályod tiltja (Gépház → Jogosultságok)")
+        if g == "approve":
             return "approval", self._request_approval(name, args, summary or self._describe(name, args))
-        return "ok", self._call(name, args, origin)
+        res = self._call(name, args, origin)
+        if g == "notify":
+            self._notify_done(name, args, origin)
+        return "ok", res
+
+    def _gated(self, name: str, args: dict, origin: str = "user", summary: str = None):
+        """Mint a _run_gated, de jóváhagyás esetén ApprovalNeeded kivételt dob (a handle() kezeli). Azokon a helyeken,
+        ahol eddig csak „ok” jöhetett vissza (olvasás/írás), egy felhasználói „jóváhagy” szabály is helyesen működik."""
+        st, r = self._run_gated(name, args, origin, summary)
+        if st == "approval":
+            raise ApprovalNeeded(r)
+        return r
 
     def _describe(self, name: str, args: dict) -> str:
         i = args.get("id")
@@ -472,24 +522,24 @@ class Alfred:
             q = (a.get("query") or "").strip()
             if not q:
                 return self._list("note.list", {})
-            _, r = self._run_gated("note.search", {"query": q})
+            r = self._gated("note.search", {"query": q})
             return Reply(f"Jegyzetek – „{q}”:\n{r['text']}")
         if name == "note.add":
             if not a.get("text"):
                 self.slot = {"intent": name, "args": a, "missing": "text"}
                 return Reply("Mit jegyezzek fel?", "question")
-            _, r = self._run_gated("note.add", {"text": a["text"]})
+            r = self._gated("note.add", {"text": a["text"]})
             return Reply(f"Jegyzet mentve (#{r['id']}).")
         if name == "task.add":
             if not a.get("title"):
                 self.slot = {"intent": name, "args": a, "missing": "title"}
                 return Reply("Mi legyen a feladat?", "question")
-            _, r = self._run_gated("task.add", {"title": a["title"]})
+            r = self._gated("task.add", {"title": a["title"]})
             return Reply("Rendben. " + r["text"])
         if name in ("calendar.delete", "reminder.delete", "note.delete", "task.done"):
             return self._by_id(name, a)
         if name == "oracle.status":
-            _, r = self._run_gated("oracle.status", {})
+            r = self._gated("oracle.status", {})
             return Reply(r["text"])
         if name == "oracle.ask":
             if not a.get("prompt"):
@@ -505,35 +555,35 @@ class Alfred:
         if name == "timer.set":
             return self._timer(a)
         if name in ("brief.today", "brief.week", "brief.morning", "brief.evening", "digest.status"):
-            _, r = self._run_gated(name, {})
+            r = self._gated(name, {})
             return Reply(r["text"])
         if name == "digest.set":
             args = {k: v for k, v in a.items() if k in ("enabled", "at") and v not in ("", None)}
             try:
-                _, r = self._run_gated("digest.set", args)
+                r = self._gated("digest.set", args)
             except ToolError as e:
                 return Reply(f"Nem állítottam át: {e}")
             return Reply(r["text"])
         if name == "trace.list":
-            _, r = self._run_gated("trace.list", {"n": int(a["n"])} if a.get("n") else {})
+            r = self._gated("trace.list", {"n": int(a["n"])} if a.get("n") else {})
             return Reply(r["text"])
         if name == "metrics.show":
-            _, r = self._run_gated("metrics.show", {"days": int(a["days"])} if a.get("days") else {})
+            r = self._gated("metrics.show", {"days": int(a["days"])} if a.get("days") else {})
             return Reply(r["text"])
         if name == "backup.now":
             return Reply(self._backup_now())
         if name in ("backup.list", "doctor.run"):
-            _, r = self._run_gated(name, {})
+            r = self._gated(name, {})
             return Reply(r["text"])
         if name in ("banner.status", "banner.stop", "banner.unload"):
-            _, r = self._run_gated(name, {})
+            r = self._gated(name, {})
             return Reply(r["text"])
         if name == "oracle.delegate":
             return self._delegate(a)
         if name in ("rose.research", "rose.research_online", "rose.trend", "rose.deep"):
             return self._rose(name, a)
         if name == "mode.set":
-            _, r = self._run_gated("mode.set", {"mode": a["mode"]})
+            r = self._gated("mode.set", {"mode": a["mode"]})
             return Reply(r["text"])
         if name in ("dev.add", "dev.list", "dev.done"):
             return self._dev(name, a)
@@ -606,7 +656,7 @@ class Alfred:
         if sec > 24 * 3600:
             return Reply("Az időzítő legfeljebb 24 óra lehet. Hosszabb időre emlékeztetőt kérj.")
         when = self.clock() + timedelta(seconds=sec)
-        _, r = self._run_gated("reminder.add", {"title": f"Lejárt az időzítő ({self._fmt_dur(sec)})",
+        r = self._gated("reminder.add", {"title": f"Lejárt az időzítő ({self._fmt_dur(sec)})",
                                                 "when": when.isoformat()})
         return Reply(f"Időzítő: {self._fmt_dur(sec)}, {when:%H:%M:%S}-kor szólok. (#{r['id']})")
 
@@ -653,7 +703,7 @@ class Alfred:
         if not (a.get("text") or "").strip():
             self.slot = {"intent": "text.humanize", "args": a, "missing": "text"}
             return Reply("Melyik szöveget írjam át? Másold be ide.", "question")
-        _, r = self._run_gated("text.humanize", {"text": a["text"]})
+        r = self._gated("text.humanize", {"text": a["text"]})
         return Reply(r["text"])
 
     # ---- PEPPER: dokumentumok
@@ -719,7 +769,7 @@ class Alfred:
 
     def _mail_call(self, tool: str, args: dict) -> Reply:
         try:
-            _, r = self._run_gated(tool, args)
+            r = self._gated(tool, args)
         except ToolError as e:
             return Reply(f"Nem sikerült: {e}")
         return Reply(r["text"])
@@ -787,7 +837,7 @@ class Alfred:
     def _mail_reply(self, a: dict) -> Reply:
         ref = str(a.get("ref", ""))
         try:
-            _, r = self._run_gated("mail.read", {"ref": ref})
+            r = self._gated("mail.read", {"ref": ref})
         except ToolError as e:
             return Reply(f"Nem sikerült: {e}")
         txt = r["text"]
@@ -859,15 +909,15 @@ class Alfred:
             try:
                 st, r = self._run_gated(name, {"query": q})
             except ToolOffline:
-                _, r = self._run_gated("rose.research", {"query": q})
+                r = self._gated("rose.research", {"query": q})
                 return Reply("📴 Nincs internet (offline mód) – kutatás a helyi tudásbázisban:\n" + r["text"])
             except ToolError as e:
                 return Reply(f"Nem küldhetem ki: {e}")
             return r if st == "approval" else Reply(r["text"])
         if name == "rose.deep":
-            _, r = self._run_gated("rose.deep", {"query": q})
+            r = self._gated("rose.deep", {"query": q})
             return Reply(r["text"])
-        _, r = self._run_gated("rose.research", {"query": q})
+        r = self._gated("rose.research", {"query": q})
         return Reply(r["text"])
 
     # ---- CHRONOS: Google (MCP) – csak ha az mcp.toml beállítja
@@ -908,7 +958,7 @@ class Alfred:
         if a.get("has_time") is False:
             when = datetime.combine(when.date(), time(9, 0))
             note = " (időpontot nem mondtál, 9:00-ra tettem)"
-        _, r = self._run_gated(name, {"title": a["title"], "when": when.isoformat()})
+        r = self._gated(name, {"title": a["title"], "when": when.isoformat()})
         lead = "Emlékeztetlek: " if name == "reminder.add" else "Felvettem a naptárba: "
         return Reply(lead + r["text"] + note)
 
@@ -916,7 +966,7 @@ class Alfred:
         args = {}
         if a.get("date") and name in ("calendar.list", "reminder.list"):
             args["date"] = a["date"]
-        _, r = self._run_gated(name, args)
+        r = self._gated(name, args)
         head = {"calendar.list": "Naptár", "reminder.list": "Emlékeztetők",
                 "note.list": "Jegyzetek", "task.list": "Aktív feladatok"}[name]
         if a.get("date"):
@@ -929,7 +979,7 @@ class Alfred:
         if i is None:
             listing = {"calendar": "calendar.list", "reminder": "reminder.list",
                        "note": "note.list", "task": "task.list"}[kind]
-            _, r = self._run_gated(listing, {})
+            r = self._gated(listing, {})
             return Reply(f"Melyik azonosítóra gondolsz?\n{r['text']}", "question")
         try:
             st, r = self._run_gated(name, {"id": i})
@@ -1029,12 +1079,12 @@ class Alfred:
             if name == "feladat" and fs in ("kesz", "megse"):
                 try:
                     tool = "task.done" if fs == "kesz" else "task.cancel"
-                    _, r = self._run_gated(tool, {"id": int(rest)})
+                    r = self._gated(tool, {"id": int(rest)})
                     return Reply(r["text"])
                 except (ValueError, ToolError) as e:
                     return Reply(f"Nem sikerült: {e}")
             if arg.strip() == "mind" or fs == "mind":
-                _, r = self._run_gated("task.list", {"status": "done"})
+                r = self._gated("task.list", {"status": "done"})
                 return Reply("Kész feladatok:\n" + r["text"])
             return self._list("task.list", {})
         if name in ("fejlesztes", "fejlesztesek", "igenyek"):
@@ -1046,16 +1096,16 @@ class Alfred:
         if name == "emlekeztetok":
             return self._list("reminder.list", {})
         if name == "ido":
-            _, r = self._run_gated("time.now", {})
+            r = self._gated("time.now", {})
             return Reply(r["text"])
         if name == "banner":
-            _, r = self._run_gated("banner.status", {})
+            r = self._gated("banner.status", {})
             return Reply(r["text"])
         if name in ("vesz", "veszleallitas", "stop"):
-            _, r = self._run_gated("banner.stop", {})
+            r = self._gated("banner.stop", {})
             return Reply(r["text"])
         if name in ("napi", "brief"):
-            _, r = self._run_gated("brief.today", {})
+            r = self._gated("brief.today", {})
             return Reply(r["text"])
         if name in ("esti", "zaras"):
             return self._intent(Route("intent", "brief.evening", {}, 1, 1.0), "")
@@ -1068,7 +1118,7 @@ class Alfred:
             m = re.search(r"\d+", arg or "")
             return self._intent(Route("intent", "metrics.show", {"days": int(m.group())} if m else {}, 1, 1.0), "")
         if name in ("het", "heti"):
-            _, r = self._run_gated("brief.week", {})
+            r = self._gated("brief.week", {})
             return Reply(r["text"])
         if name in ("mentes", "backup"):
             return Reply(self._backup_now())
@@ -1094,9 +1144,9 @@ class Alfred:
             if name == "dev.list":
                 args = devreq.parse_list_args(a.get("raw", ""), self.toolbox.known_agents())
                 args = {k: v for k, v in {**args, **{k: a[k] for k in ("agent", "status") if k in a}}.items() if v}
-                _, r = self._run_gated("dev.list", args)
+                r = self._gated("dev.list", args)
             else:
-                _, r = self._run_gated(name, a)
+                r = self._gated(name, a)
         except ToolError as e:
             return Reply(f"Nem sikerült: {e}")
         return Reply(r["text"])

@@ -202,7 +202,7 @@ class Flow(unittest.TestCase):
         a.tainted = True      # külső tartalom már bekerült a munkamenetbe
         tool = a.toolbox.get("note.add")
         self.assertEqual(a._gate(tool, "agent"), "approve")
-        self.assertEqual(a._gate(tool, "user"), "allow")
+        self.assertIn(a._gate(tool, "user"), ("allow", "notify"))      # W1.11: írás = 2. szint (értesít), a felhasználónak azonnal fut
 
     def test_wizard_mind_excludes_external(self):
         a, *_ = make()

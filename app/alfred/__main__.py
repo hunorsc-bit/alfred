@@ -22,6 +22,8 @@ def main(argv=None) -> int:
     ap.add_argument("--serve", action="store_true",
                     help="a --telefon módban loopbackon hallgat, a Tailscale Serve (HTTPS) továbbít")
     ap.add_argument("--winport-teszt", action="store_true", help="a platform-réteg (DPAPI, energia, memória) önellenőrzése és kilépés")
+    ap.add_argument("--jogosultsagok", nargs="?", const="-", metavar="FÁJL",
+                    help="a jogosultság-mátrix (PERMISSIONS.md) kiírása; FÁJL megadásával fájlba (W1.11)")
     ap.add_argument("--version", action="version", version=f"Alfréd {__version__} ({__build__})")
     args = ap.parse_args(argv)
     if args.winport_teszt:
@@ -37,6 +39,16 @@ def main(argv=None) -> int:
     except Exception as e:
         print(f"✗ Az indítás nem sikerült: {e}")
         return 2
+    if args.jogosultsagok is not None:
+        md = alfred.perms.markdown()
+        if args.jogosultsagok == "-":
+            print(md)
+        else:
+            with open(args.jogosultsagok, "w", encoding="utf-8") as f:
+                f.write(md)
+            print(f"✓ Jogosultság-mátrix mentve: {args.jogosultsagok}")
+        alfred.shutdown()
+        return 0
     if args.igenyek is not None:
         print(alfred.handle(("/fejlesztes " + args.igenyek).strip()).text)
         alfred.shutdown()

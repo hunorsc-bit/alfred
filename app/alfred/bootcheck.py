@@ -13,7 +13,7 @@ from datetime import datetime
 
 from . import winport
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 
 class MigrationError(Exception):
@@ -86,7 +86,13 @@ def _m2(db):
     db.executescript(PB)
 
 
-MIGRATIONS = {2: ("postaláda és kimenő sor táblái", _m2)}
+def _m3(db):
+    from .permissions import SCHEMA as PR
+    db.executescript(PR)
+
+
+MIGRATIONS = {2: ("postaláda és kimenő sor táblái", _m2),
+              3: ("jogosultsági szabályok (W1.11, A40)", _m3)}
 
 
 def migrate(store, backup_dir=None) -> list:

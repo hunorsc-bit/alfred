@@ -314,6 +314,13 @@ def make_handler(app: WebApp):
                     return self._send(404, {"error": "nincs postaláda"})
                 return self._send(200, {"unread": nt.unread_count(),
                                         "items": nt.inbox(unread_only=(q.get("unread") or ["0"])[0] == "1")})
+            if u.path == "/api/permissions":                  # W1.11 (A40): jogosultság-mátrix
+                pm = getattr(app.alfred, "perms", None)
+                if not pm:
+                    return self._send(404, {"error": "nincs jogosultság-modul"})
+                if (q.get("format") or [""])[0] == "md":
+                    return self._send(200, pm.markdown(), "text/markdown; charset=utf-8")
+                return self._send(200, {"tools": pm.matrix(), "history": pm.history(30)})
             if u.path == "/api/settings":
                 st = getattr(app.alfred, "settings", None)
                 sc = getattr(app.alfred, "secrets", None)
@@ -408,8 +415,22 @@ def make_handler(app: WebApp):
                 return self._say(str(body.get("text", "")))
             if u.path == "/api/world/refresh":                  # a felhasználó kifejezett kérése (nyilvános, kulcs nélküli források)
                 return self._send(200, app.world().refresh())
-            if u.path.startswith(("/api/memory/", "/api/brief/", "/api/telegram/")) and app.alfred.read_only():
+            if u.path.startswith(("/api/memory/", "/api/brief/", "/api/telegram/", "/api/permissions/")) and app.alfred.read_only():
                 return self._send(409, {"error": "csak olvasás mód van bekapcsolva – a módosítás tiltott"})
+            if u.path in ("/api/permissions/set", "/api/permissions/revoke"):     # W1.11: csak a helyi felületről, naplózva
+                from .permissions import PermissionError_
+                pm = getattr(app.alfred, "perms", None)
+                if not pm:
+                    return self._send(404, {"error": "nincs jogosultság-modul"})
+                try:
+                    tool = str(body.get("tool", ""))
+                    if u.path.endswith("/revoke"):
+                        return self._send(200, {"revoked": pm.revoke(tool, "felület"), "tool": pm.describe(tool)})
+                    return self._send(200, {"tool": pm.set_rule(tool, str(body.get("action", "")), "felület")})
+                except PermissionError_ as e:
+                    return self._send(400, {"error": str(e)})
+                except Exception:
+                    return self._send(400, {"error": "nincs ilyen eszköz"})
             if u.path == "/api/telegram/pair":
                 tg = app.telegram()
                 if not tg:
