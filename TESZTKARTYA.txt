@@ -1,0 +1,36 @@
+TESZTKARTYA win-2.00 - mindegyik pont: MUKODIK / HIBAS / NEM PROBALTAM + megjegyzes
+
+A. Tesztek (menu 2) - 5 perc
+   [ ] ~666 teszt, 0 hiba. "Platform-reteg onteszt: rendben"?
+
+B. Telefon (menu 5 vagy 6) - eleres
+   [ ] iPhone: megnyilik a link, belep. Alul 5 ful latszik, a "..." megnyit egy lapot a tobbi nezettel.
+   [ ] A sotet/vilagos tema, a nezetek gordulnek, a gombok konnyen eltalalhatok (nem kicsik)?
+
+C. Postalada es Brief - 5 perc
+   [ ] Brief -> Reggeli: latszik a mai lista. "Esti zaras" ful: latszik a "Holnap" es (ha van lejart teendo) vallalas-javaslat.
+   [ ] Vallalas-javaslat "Jovahagyom" -> a teendo hataridoje tenyleg atkerul holnapra (Fooldal/Teendok). "Elvetem" -> eltunik.
+   [ ] Chat: "jegyezd fel: proba" -> Postalada: nincs hiba. Emlekezteto kerese ("emlekeztess 2 perc mulva: teszt") -> 2 perc mulva
+       megjelenik a Postaladaban (fontos).
+   [ ] Mondat: "esti zaras" a chatben -> szoveges esti zaras.
+
+D. Sasfeszek / Univerzum - 3 perc
+   [ ] 23 csempe, az aktivak kozul Stark/Zeus/Athena/Gecko "KORLATOZVA - meg nincs bekotve" (ez a helyes).
+   [ ] Csempere koppintas -> reszletek. Univerzum ful: abra, csomopontra koppintas -> reszletek.
+   [ ] Koordinator: "toroljuk az 5. esemenyt" -> Chronos, "jovahagyast kerne".
+
+E. Vilag - 3 perc (internet kell)
+   [ ] Frissites gomb -> foldrengesek/esemenyek a terkepen es listan; Forrasok blokk: 3 forras, melyik OK.
+   [ ] Repulogep-/offline mod (Gephaz -> Vilag: offline) -> Frissites: "Offline mod", a gyorsitotar latszik.
+
+F. Telegram - 10 perc (opcionalis, kell hozza egy bot: Telegram -> @BotFather -> /newbot)
+   [ ] Gephaz -> Telegram: a tokent irasd be (Mentes). Mod: "Csak ertesites". "Parositas inditasa" -> 6 jegyu kod.
+   [ ] A botnak ird: /start <kod> -> a gepen/telefonon megjelenik a "Jovahagyom" kartya -> jovahagyod.
+   [ ] "Teszt-ertesites" -> megerkezik Telegramra. Mod "Parancs-mod": /ma /teendok /uj tej /nemit mukodik; "torold az 5. esemenyt" -> NEM csinalja.
+   [ ] Egy masik Telegram-fiokbol irva a botnak: SEMMI valasz (ez a helyes).
+
+G. Gephaz / titkok - 2 perc
+   [ ] Beallitas valtoztatasa (pl. csendes orak) -> "Mentve". "Csak olvasas mod" be -> a Memoria hozzaadas hibat ad (ez a helyes). Kapcsold vissza.
+
+H. Adatbazis-vedelem (menu 4/5 utan, Ctrl+C)
+   [ ] %LOCALAPPDATA%\Alfred\data\backup\ alatt van alfred-....db

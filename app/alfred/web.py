@@ -1,0 +1,641 @@
+"""Böngészős felület (PWA): chat, jóváhagyó gombok, HUD-események, állapotsor, vészleállító.
+
+Csak standard könyvtár. Alapból csak a gépről (127.0.0.1) érhető el; telefonról a Tailscale-en át
+(`tailscale serve`, vagy --host <tailscale-ip>). Védelem: titkos token (süti), Host-fejléc ellenőrzés
+(DNS-rebinding ellen), Origin-ellenőrzés a POST-oknál. A jóváhagyás itt is csak felhasználói bemenet.
+"""
+
+import hmac
+import http.server
+import json
+import os
+import queue
+import secrets
+import threading
+import time
+import urllib.parse
+
+from . import __version__
+from .dashboard import Dashboard
+from .webui import INDEX_HTML, MANIFEST, SERVICE_WORKER, ICON_SVG
+
+COOKIE = "alfred_t"
+MAX_BODY = 20_000
+
+
+def load_token(directory: str) -> str:
+    os.makedirs(directory, exist_ok=True)
+    path = os.path.join(directory, "web.token")
+    if not os.path.exists(path):
+        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(fd, "w") as f:
+            f.write(secrets.token_urlsafe(24))
+    with open(path) as f:
+        return f.read().strip()
+
+
+class WebApp:
+    """Az Alfred köré épített, szálbiztos kiszolgáló-állapot."""
+
+    def __init__(self, alfred, token: str, allowed_hosts=()):
+        self.alfred, self.token = alfred, token
+        self.pin_lock = threading.Lock()
+        self.pin, self.pin_fails = None, 0      # rövid belépő PIN (csak --telefon módban); 5 hiba után zárol
+        self.allowed_hosts = {"127.0.0.1", "localhost", "[::1]"} | set(allowed_hosts)
+        self.lock = threading.RLock()          # az Alfred hívásai egyszerre csak egy szálról
+        self.clients = []                      # SSE-kliensek sorai
+        self.clients_lock = threading.Lock()
+        self.stop = threading.Event()
+        self.on_exit = None
+        self.dash = Dashboard(alfred)
+        from .telemetry import Telemetry
+        self.tele = Telemetry(getattr(alfred, "sysmon", None), disk_path=getattr(alfred, "data", None) or os.path.expanduser("~"))
+        if alfred.bus:
+            alfred.bus.subscribe(self._on_event)
+
+    # ---- események a böngésző felé
+    def _on_event(self, ev: dict):
+        self.push(ev)
+
+    def push(self, ev: dict):
+        with self.clients_lock:
+            for q in list(self.clients):
+                try:
+                    q.put_nowait(ev)
+                except queue.Full:
+                    pass
+
+    def add_client(self):
+        q = queue.Queue(maxsize=200)
+        with self.clients_lock:
+            self.clients.append(q)
+        return q
+
+    def remove_client(self, q):
+        with self.clients_lock:
+            if q in self.clients:
+                self.clients.remove(q)
+
+    def tick(self, banner: bool):
+        """Banner (30 mp-enként, zár nélkül – generálás közben is tudjon leállítani) + emlékeztetők."""
+        if banner:
+            self.alfred.banner_tick()
+        if self.lock.acquire(blocking=False):          # foglalt Alfrédnél a következő körben jön
+            try:
+                msgs = self.alfred.poll_reminders()
+            finally:
+                self.lock.release()
+            for m in msgs:
+                self.push({"topic": "reminder.fired", "ts": "", "data": {"text": m}})
+                nt = getattr(self.alfred, "notifier", None)
+                if nt:
+                    try:
+                        nt.notify("important", "chronos", m[:200], dedupe_key="rem:" + m[:60], ttl_min=720)
+                    except Exception:
+                        pass
+        st = getattr(self.alfred, "settings", None)
+        if st and getattr(self.alfred, "world", None) is not None:
+            try:
+                if st.flag("world.auto") and time.time() - getattr(self, "world_last", 0) > 1800:
+                    pm = getattr(self.alfred, "power", None)
+                    if not pm or pm.policy()["background_ok"]:        # játék/alacsony akku alatt nincs háttér-lekérdezés
+                        self.world_last = time.time()
+                        threading.Thread(target=self.alfred.world.refresh, daemon=True).start()
+            except Exception:
+                pass
+        nt = getattr(self.alfred, "notifier", None)
+        if nt:
+            try:
+                nt.flush()
+            except Exception:
+                pass
+        pm = getattr(self.alfred, "power", None)
+        if pm:
+            try:
+                pm.apply()
+            except Exception:
+                pass
+
+    def watcher(self):
+        n = 0
+        while not self.stop.wait(5):
+            if self.alfred.closed:
+                return
+            n += 5
+            try:
+                self.tick(n % 30 == 0)
+            except Exception:
+                pass
+
+    # ---- W2: csapat, közös memória, brief (lusta létrehozás: a tesztek és a régi indítás is működik)
+    def team(self):
+        a = self.alfred
+        if getattr(a, "team", None) is None:
+            from .roster import Team
+            a.team = Team(a)
+        return a.team
+
+    def memory(self):
+        a = self.alfred
+        if getattr(a, "sharedmem", None) is None:
+            from .sharedmem import SharedMemory
+            a.sharedmem = SharedMemory(a.store, a.clock)
+        return a.sharedmem
+
+    def world(self):
+        a = self.alfred
+        if getattr(a, "world", None) is None:
+            from .world import World
+            st = getattr(a, "settings", None)
+            a.world = World(None, a.clock, allowed=(lambda: not st.flag("world.offline")) if st else None)
+        return a.world
+
+    def telegram(self):
+        return getattr(self.alfred, "telegram", None)
+
+    def brief(self):
+        return getattr(self.alfred.toolbox, "brief", None)
+
+    def team_info(self) -> dict:
+        t = self.team()
+        mr = getattr(self.alfred, "modelroute", None)
+        return {"tiles": t.tiles(), "summary": t.summary(), "handoffs": t.handoffs(12),
+                "memory": self.memory().counts(), "models": mr.table() if mr else []}
+
+    def boot_info(self) -> dict:
+        a = self.alfred
+        ev = list(getattr(a, "boot", []) or [])
+        worst = "fail" if any(e["level"] == "fail" for e in ev) else ("warn" if any(e["level"] == "warn" for e in ev) else "ok")
+        return {"ready": not a.closed and worst != "fail", "level": worst, "events": ev, "version": __version__}
+
+    def state(self) -> dict:
+        a = self.alfred
+        st = {"version": __version__, "busy": a.busy, "pending": bool(a.pending), "closed": a.closed,
+              "short": bool(getattr(a.toolbox, "style", {}).get("short"))}
+        sm = a.sysmon
+        if sm:
+            snap = sm.snapshot()
+            lvl, why = sm.level(snap)
+            ms = snap["models"]
+            st["banner"] = {"level": lvl, "why": why, "temp": snap["temp"],
+                            "ram_free_gb": round(snap["mem"]["available"] / 1024 ** 3, 1) if snap["mem"] else None,
+                            "ram_total_gb": round(snap["mem"]["total"] / 1024 ** 3, 1) if snap["mem"] else None,
+                            "model": (ms[0].get("name") if ms else None) if ms is not None else "?"}
+        o = getattr(a.toolbox, "oracle", None)
+        if o:
+            st["online"] = a._online if a._online is not None else o.status()["online"]
+        return st
+
+
+def make_handler(app: WebApp):
+    class H(http.server.BaseHTTPRequestHandler):
+        server_version = "Alfred"
+        protocol_version = "HTTP/1.1"
+
+        def log_message(self, *a):
+            pass
+
+        # ---- segédek
+        def _send(self, code, body=b"", ctype="application/json; charset=utf-8", headers=None):
+            if isinstance(body, (dict, list)):
+                body = json.dumps(body, ensure_ascii=False).encode()
+            elif isinstance(body, str):
+                body = body.encode()
+            self.send_response(code)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Referrer-Policy", "same-origin")      # win-1.00: az iOS Safari így nem küld Origin: null-t a saját oldalról
+            for k, v in (headers or {}).items():
+                self.send_header(k, v)
+            self.end_headers()
+            self.wfile.write(body)
+
+        def _host_ok(self) -> bool:
+            h = self.headers.get("Host") or ""
+            host = h[:h.index("]") + 1] if h.startswith("[") else h.rsplit(":", 1)[0]
+            return host in app.allowed_hosts
+
+        def _authed(self) -> bool:
+            cookie = self.headers.get("Cookie") or ""
+            for part in cookie.split(";"):
+                k, _, v = part.strip().partition("=")
+                if k == COOKIE and hmac.compare_digest(v, app.token):
+                    return True
+            auth = self.headers.get("Authorization") or ""
+            return auth.startswith("Bearer ") and hmac.compare_digest(auth[7:], app.token)
+
+        def _origin_ok(self) -> bool:
+            origin = self.headers.get("Origin")
+            if not origin:
+                return True              # nem böngészős kliens (a token így is kell)
+            if origin == "null":
+                return True              # win-1.00: iOS Safari; a SameSite=Strict süti, a token/PIN és a Host-ellenőrzés marad
+            return urllib.parse.urlparse(origin).hostname in {h.strip("[]") for h in app.allowed_hosts}
+
+        def _json_body(self):
+            n = int(self.headers.get("Content-Length") or 0)
+            if n > MAX_BODY:
+                raise ValueError("túl nagy kérés")
+            return json.loads(self.rfile.read(n) or b"{}")
+
+        # ---- GET
+        def do_GET(self):
+            if not self._host_ok():
+                return self._send(421, {"error": "ismeretlen Host"})
+            u = urllib.parse.urlparse(self.path)
+            q = urllib.parse.parse_qs(u.query)
+            if u.path == "/" and "t" in q:                   # belépés tokennel -> süti, majd átirányítás
+                if hmac.compare_digest(q["t"][0], app.token):
+                    return self._send(302, b"", headers={
+                        "Location": "/", "Set-Cookie": f"{COOKIE}={app.token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=31536000"})
+                return self._send(403, {"error": "rossz token"})
+            if u.path in ("/manifest.webmanifest", "/sw.js", "/icon.svg"):
+                body, ctype = {"/manifest.webmanifest": (MANIFEST, "application/manifest+json"),
+                               "/sw.js": (SERVICE_WORKER, "text/javascript"),
+                               "/icon.svg": (ICON_SVG, "image/svg+xml")}[u.path]
+                return self._send(200, body, ctype)
+            if not self._authed():
+                if u.path == "/" and app.pin:
+                    from .phone import login_page
+                    return self._send(401, login_page(), "text/html; charset=utf-8")
+                if u.path == "/":
+                    return self._send(401, "<meta charset=utf-8><body style='font-family:sans-serif;background:#111;color:#eee;padding:2em'>"
+                                           "<h3>Alfréd</h3><p>Nyisd meg a terminálban kiírt linket (…/?t=…), "
+                                           "vagy futtasd: <code>ebredj --web</code></p>", "text/html; charset=utf-8")
+                return self._send(401, {"error": "nincs belépve"})
+            if u.path == "/":
+                return self._send(200, INDEX_HTML, "text/html; charset=utf-8")
+            if u.path == "/api/state":
+                return self._send(200, app.state())
+            if u.path == "/api/events":
+                return self._events()
+            if u.path == "/api/overview":
+                try:
+                    return self._send(200, app.dash.overview(app.state()))
+                except Exception as e:
+                    return self._send(500, {"error": "az áttekintés nem olvasható: " + str(e)[:120]})
+            if u.path == "/api/hud":
+                try:
+                    return self._send(200, {"t": app.tele.snapshot(), "a": app.dash.hud()})
+                except Exception as e:
+                    return self._send(500, {"error": "a HUD adatai nem olvashatók: " + str(e)[:120]})
+            if u.path == "/api/report":
+                text = app.dash.report_text((q.get("name") or [""])[0])
+                if text is None:
+                    return self._send(404, {"error": "nincs ilyen jelentés"})
+                return self._send(200, {"text": text})
+            if u.path == "/api/boot":
+                return self._send(200, app.boot_info())
+            if u.path == "/api/inbox":
+                nt = getattr(app.alfred, "notifier", None)
+                if not nt:
+                    return self._send(404, {"error": "nincs postaláda"})
+                return self._send(200, {"unread": nt.unread_count(),
+                                        "items": nt.inbox(unread_only=(q.get("unread") or ["0"])[0] == "1")})
+            if u.path == "/api/settings":
+                st = getattr(app.alfred, "settings", None)
+                sc = getattr(app.alfred, "secrets", None)
+                if not st:
+                    return self._send(404, {"error": "nincs beállítás"})
+                return self._send(200, {"settings": st.all(), "secrets": sc.status() if sc else {}})   # titok értéke soha
+            if u.path == "/api/power":
+                pm = getattr(app.alfred, "power", None)
+                return self._send(200, dict(pm.policy()) if pm else {})
+            if u.path == "/api/world":
+                return self._send(200, app.world().view((q.get("type") or [""])[0], (q.get("sev") or [""])[0]))
+            if u.path == "/api/telegram":
+                tg = app.telegram()
+                return self._send(200, tg.status() if tg else {"mode": "off", "has_token": False, "allow": [], "pairing": {"active": False, "pending": []}})
+            if u.path == "/api/team":
+                try:
+                    return self._send(200, app.team_info())
+                except Exception as e:
+                    return self._send(500, {"error": "a csapat nézet nem olvasható: " + str(e)[:120]})
+            if u.path == "/api/team/plan":
+                txt = (q.get("text") or [""])[0][:300]
+                return self._send(200, app.team().plan(txt) if txt.strip() else {"error": "üres kérés"})
+            if u.path == "/api/memory":
+                m = app.memory()
+                ns = (q.get("ns") or [""])[0] or None
+                return self._send(200, {"items": m.listing(ns=ns), "pending": m.pending(), "counts": m.counts()})
+            if u.path == "/api/brief":
+                br = app.brief()
+                if not br:
+                    return self._send(404, {"error": "nincs brief"})
+                kind = (q.get("kind") or ["morning"])[0]
+                try:
+                    b = br.build(kind)
+                except ValueError as e:
+                    return self._send(400, {"error": str(e)})
+                b["pending"] = br.pending_proposals() if kind == "evening" else []
+                b["status"] = br.status()
+                return self._send(200, b)
+            if u.path == "/api/recent":
+                evs = app.alfred.bus.recent(30) if app.alfred.bus else []
+                return self._send(200, evs)
+            return self._send(404, {"error": "nincs ilyen"})
+
+        def _events(self):
+            self.send_response(200)
+            self.send_header("Content-Type", "text/event-stream")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Connection", "close")
+            self.end_headers()
+            self.close_connection = True
+            q = app.add_client()
+            try:
+                self.wfile.write(b": hello\n\n"); self.wfile.flush()
+                last = self.headers.get("Last-Event-ID") or ""
+                if last.isdigit() and app.alfred.bus:        # W1.4: kimaradt események pótlása
+                    evs, complete = app.alfred.bus.since(int(last))
+                    if not complete:
+                        self.wfile.write(b"data: " + json.dumps({"topic": "resync", "data": {}}).encode() + b"\n\n")
+                    for ev in evs:
+                        self.wfile.write(f"id: {ev['id']}\ndata: {json.dumps(ev, ensure_ascii=False)}\n\n".encode())
+                    self.wfile.flush()
+                while not app.stop.is_set():
+                    try:
+                        ev = q.get(timeout=15)
+                        chunk = (f"id: {ev['id']}\n" if ev.get("id") else "") + f"data: {json.dumps(ev, ensure_ascii=False)}\n\n"
+                    except queue.Empty:
+                        chunk = ": ping\n\n"
+                    self.wfile.write(chunk.encode()); self.wfile.flush()
+            except (OSError, ValueError):
+                pass
+            finally:
+                app.remove_client(q)
+
+        # ---- POST
+        def do_POST(self):
+            if not self._host_ok():
+                return self._send(421, {"error": "ismeretlen Host"})
+            if urllib.parse.urlparse(self.path).path == "/login":
+                return self._login()
+            if not self._authed():
+                return self._send(401, {"error": "nincs belépve"})
+            if not self._origin_ok():
+                return self._send(403, {"error": "idegen Origin"})
+            u = urllib.parse.urlparse(self.path)
+            try:
+                body = self._json_body()
+            except Exception as e:
+                return self._send(400, {"error": str(e)})
+            if u.path == "/api/stop":                         # zár nélkül: generálás közben is működjön
+                return self._send(200, {"text": app.alfred.emergency_stop("felület")})
+            if u.path == "/api/say":
+                return self._say(str(body.get("text", "")))
+            if u.path == "/api/world/refresh":                  # a felhasználó kifejezett kérése (nyilvános, kulcs nélküli források)
+                return self._send(200, app.world().refresh())
+            if u.path.startswith(("/api/memory/", "/api/brief/", "/api/telegram/")) and app.alfred.read_only():
+                return self._send(409, {"error": "csak olvasás mód van bekapcsolva – a módosítás tiltott"})
+            if u.path == "/api/telegram/pair":
+                tg = app.telegram()
+                if not tg:
+                    return self._send(404, {"error": "nincs Telegram-modul"})
+                act = str(body.get("action", ""))
+                try:
+                    uid = int(body.get("id", 0))
+                except (TypeError, ValueError):
+                    uid = 0
+                if act == "start":
+                    return self._send(200, tg.start_pairing())
+                if act == "approve":
+                    ok = tg.approve(uid)
+                    tg.attach()
+                    return self._send(200, {"approved": ok})
+                if act == "reject":
+                    return self._send(200, {"rejected": tg.reject(uid)})
+                if act == "remove":
+                    return self._send(200, {"removed": tg.remove(uid)})
+                if act == "test":
+                    try:
+                        return self._send(200, {"text": tg.test_notification()})
+                    except Exception as e:
+                        return self._send(502, {"error": "a teszt nem ment ki: " + str(e)[:150]})
+                return self._send(400, {"error": "ismeretlen művelet"})
+            if u.path == "/api/brief/approve":
+                br = app.brief()
+                try:
+                    return self._send(200, {"text": br.approve(int(body.get("id")))})
+                except (KeyError, TypeError, ValueError) as e:
+                    return self._send(404, {"error": str(e)})
+            if u.path == "/api/brief/dismiss":
+                br = app.brief()
+                return self._send(200, {"dismissed": br.dismiss(int(body.get("id", 0)))})
+            if u.path == "/api/memory/add":
+                try:
+                    return self._send(200, app.memory().remember("alfred", str(body.get("ns", "general")),
+                                                                 str(body.get("text", "")), origin="user"))
+                except (ValueError, PermissionError) as e:
+                    return self._send(400, {"error": str(e)})
+            if u.path == "/api/memory/approve":
+                return self._send(200, {"approved": app.memory().approve(int(body.get("id", 0)))})
+            if u.path == "/api/memory/update":
+                try:
+                    return self._send(200, {"updated": app.memory().update(int(body.get("id", 0)), str(body.get("text", "")))})
+                except ValueError as e:
+                    return self._send(400, {"error": str(e)})
+            if u.path == "/api/memory/delete":
+                if body.get("confirm") is not True:                 # törlés csak kifejezett megerősítéssel (A41)
+                    return self._send(400, {"error": "a törléshez megerősítés kell"})
+                return self._send(200, {"deleted": app.memory().delete(int(body.get("id", 0)))})
+            if u.path == "/api/inbox/read":
+                nt = getattr(app.alfred, "notifier", None)
+                if not nt:
+                    return self._send(404, {"error": "nincs postaláda"})
+                iid = body.get("id")
+                return self._send(200, {"marked": nt.mark_read(int(iid) if iid is not None else None)})
+            if u.path == "/api/settings":
+                from .settings import SettingError
+                st = getattr(app.alfred, "settings", None)
+                try:
+                    val = st.set(str(body.get("key", "")), body.get("value", ""))
+                    tg = app.telegram()
+                    if tg:
+                        tg.attach()
+                    return self._send(200, {"value": val})
+                except SettingError as e:
+                    return self._send(400, {"error": str(e)})
+            if u.path == "/api/secret":                       # írható, de soha nem olvasható vissza
+                from .settings import SettingError
+                sc = getattr(app.alfred, "secrets", None)
+                try:
+                    name = str(body.get("name", ""))
+                    if body.get("delete"):
+                        r = sc.delete(name)
+                        tg = app.telegram()
+                        if tg:
+                            tg.attach()
+                        return self._send(200, {"deleted": r})
+                    val = str(body.get("value", ""))
+                    if not val.strip():
+                        return self._send(400, {"error": "üres érték"})
+                    sc.set(name, val.strip())
+                    tg = app.telegram()
+                    if tg:
+                        tg.attach()
+                    return self._send(200, {"ok": True})
+                except SettingError as e:
+                    return self._send(400, {"error": str(e)})
+            return self._send(404, {"error": "nincs ilyen"})
+
+        def _login(self):
+            from .phone import login_page, MAX_FAILS
+            page = lambda code, msg: self._send(code, login_page(msg), "text/html; charset=utf-8")
+            if not app.pin:
+                return self._send(404, {"error": "nincs ilyen"})
+            if not self._origin_ok():
+                return self._send(403, {"error": "idegen Origin"})
+            try:
+                n = int(self.headers.get("Content-Length") or 0)
+                if n > 200:
+                    raise ValueError
+                pin = (urllib.parse.parse_qs(self.rfile.read(n).decode("utf-8", "replace")).get("pin") or [""])[0].strip()
+            except ValueError:
+                return page(400, "Hibás kérés.")
+            with app.pin_lock:
+                if app.pin_fails >= MAX_FAILS:
+                    return page(429, "Túl sok rossz PIN – a PIN zárolva. Indítsd újra az Alfrédot egy új PIN-kódért.")
+                if hmac.compare_digest(pin, app.pin):
+                    app.pin_fails = 0
+                    return self._send(302, b"", headers={
+                        "Location": "/", "Set-Cookie": f"{COOKIE}={app.token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=31536000"})
+                app.pin_fails += 1
+                left = MAX_FAILS - app.pin_fails
+            return page(403, "Rossz PIN." + (f" Még {left} próba." if left else " A PIN zárolva, indítsd újra az Alfrédot."))
+
+        def _say(self, text: str):
+            if not text.strip():
+                return self._send(400, {"error": "üres"})
+            if not app.lock.acquire(blocking=False):
+                return self._send(409, {"error": "az Alfréd éppen dolgozik – várd meg, vagy nyomd a STOP-ot"})
+            try:
+                self.send_response(200)
+                self.send_header("Content-Type", "application/x-ndjson; charset=utf-8")
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("Connection", "close")
+                self.end_headers()
+                self.close_connection = True
+
+                def line(d):
+                    try:
+                        self.wfile.write((json.dumps(d, ensure_ascii=False) + "\n").encode())
+                        self.wfile.flush()
+                    except OSError:
+                        pass                                   # a kliens elment; a kérés lefut
+
+                r = app.alfred.handle(text.strip()[:4000], on_token=lambda t: line({"t": "token", "v": t}))
+                line({"t": "reply", "text": r.text, "kind": r.kind, "streamed": r.streamed})
+                if r.kind == "exit" and app.on_exit:
+                    threading.Thread(target=app.on_exit, daemon=True).start()
+            finally:
+                app.lock.release()
+
+    return H
+
+
+class _Server(http.server.ThreadingHTTPServer):
+    daemon_threads = True
+
+    def handle_error(self, request, client_address):      # a megszakadt kapcsolatok ne szemeteljenek
+        pass
+
+
+class WebServer:
+    def __init__(self, alfred, host="127.0.0.1", port=8787, token=None, allowed_hosts=(), pin=None):
+        token = token or load_token(alfred.home or os.path.expanduser("~/.config/alfred"))
+        env_hosts = {h.strip() for h in os.environ.get("ALFRED_WEB_HOSTS", "").split(",") if h.strip()}
+        extra = set(allowed_hosts) | env_hosts | ({host} if host not in ("0.0.0.0", "::") else set())
+        self.app = WebApp(alfred, token, extra)
+        self.app.pin = pin
+        self.httpd = _Server((host, port), make_handler(self.app))
+        self.host, self.port = host, self.httpd.server_address[1]
+        self.app.on_exit = self.close
+
+    @property
+    def url(self) -> str:
+        return f"http://{self.host}:{self.port}/?t={self.app.token}"
+
+    def serve_forever(self):
+        threading.Thread(target=self.app.watcher, daemon=True).start()
+        self.app.tele.start()
+        tg = self.app.telegram()
+        if tg:
+            tg.start()                       # W5.7: csak ha be van kapcsolva és van token, akkor kérdez le
+        try:
+            self.httpd.serve_forever()
+        finally:
+            self.app.stop.set()
+            self.app.tele.stop()
+            tg = self.app.telegram()
+            if tg:
+                tg.close()
+
+    def start_background(self):
+        threading.Thread(target=self.serve_forever, daemon=True).start()
+
+    def close(self):
+        self.app.stop.set()
+        self.app.tele.stop()
+        self.httpd.shutdown()
+        self.httpd.server_close()
+
+
+def run(alfred, host="127.0.0.1", port=8787, quick=True, phone=False, serve=False) -> int:
+    from . import health
+    from .hud import render
+    import sys
+    pin, names = None, []
+    if phone:
+        from . import phone as ph
+        info, why = ph.tailscale_info()
+        if not info:
+            print(f"✗ Telefonos mód: {why}.")
+            return 2
+        host, names, pin = ("127.0.0.1" if serve else info["ip"]), info["names"], ph.new_pin()      # serve: loopback + Tailscale Serve (HTTPS)
+    try:
+        srv = WebServer(alfred, host, port, allowed_hosts=names, pin=pin)
+    except OSError as e:
+        print(f"✗ A(z) {host}:{port} nem nyitható meg: {e}")
+        return 2
+    if alfred.bus:
+        color = sys.stdout.isatty()
+        alfred.bus.subscribe(lambda ev: (lambda l: print(l, flush=True) if l else None)(render(ev, color)))
+    print(f"Alfréd {__version__} – webes felület, rendszerellenőrzés…")
+    from .terminal import autofollow
+    af = autofollow(alfred)
+    if af:
+        print("Sherlock: " + af)
+    print(health.format_report(health.run_checks(alfred, deep=not quick)))
+    if phone:
+        from . import phone as ph
+        p = srv.port
+        fq = next((n for n in names if "." in n), names[0] if names else "")
+        short = (f"https://{fq}" if fq else f"http://127.0.0.1:{p}") if serve else (f"http://{names[0]}:{p}" if names else f"http://{host}:{p}")
+        print("\n📱 TELEFONRÓL (a telefonon a Tailscale legyen bekapcsolva):")
+        print(f"   cím: {short}")
+        print(f"   PIN: {pin}   (telefononként egyszer kell; utána bejelentkezve marad)")
+        if serve:
+            print(f"   (a Tailscale Serve továbbítja a 127.0.0.1:{p} felé; ha még nem fut: tailscale serve --bg {p})")
+        elif names:
+            print(f"   ha a név nem működik: http://{host}:{p}")
+        qr = ph.qr_text(short if serve else f"http://{host}:{p}")
+        if qr:
+            print(qr)
+        else:
+            print("   (QR-kódhoz: sudo apt install qrencode)")
+        print("A géped böngészőjében: " + srv.url)
+    else:
+        print("\nNyisd meg a böngészőben (a link titkos tokent tartalmaz, ne oszd meg):\n  " + srv.url)
+    print("Bezárás mentéssel: Ctrl-C, vagy írd a felületen: end")
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        print()
+    finally:
+        msg = alfred.shutdown()
+        if msg:
+            print(msg)
+    return 0

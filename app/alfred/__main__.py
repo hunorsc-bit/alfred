@@ -1,0 +1,60 @@
+import argparse
+import sys
+
+from . import __version__, __build__
+from .terminal import build, run
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(prog="alfred", description="Alfréd – szöveges mag")
+    ap.add_argument("--db", help="SQLite fájl (alap: ~/alfred/data/alfred.db)")
+    ap.add_argument("--model", help="Ollama modell (alap: qwen3:8b)")
+    ap.add_argument("--once", metavar="SZÖVEG", help="egyetlen kérés végrehajtása és kilépés")
+    ap.add_argument("--igenyek", nargs="?", const="", metavar="SZŰRŐ",
+                    help="fejlesztési igények listája (szűrő: ügynök neve, vagy kész / összes) és kilépés")
+    ap.add_argument("--gyors", action="store_true", help="gyors indulás: nincs modellteszt")
+    ap.add_argument("--check", action="store_true", help="rendszerellenőrzés és kilépés")
+    ap.add_argument("--web", action="store_true", help="böngészős felület indítása (alap: http://127.0.0.1:8787)")
+    ap.add_argument("--port", type=int, default=8787, help="a webes felület portja")
+    ap.add_argument("--host", default="127.0.0.1", help="a webes felület címe (telefonról: a Tailscale-cím)")
+    ap.add_argument("--telefon", action="store_true",
+                    help="webes felület telefonról (Tailscale): rövid cím + PIN-kód; a --web is bekapcsol")
+    ap.add_argument("--serve", action="store_true",
+                    help="a --telefon módban loopbackon hallgat, a Tailscale Serve (HTTPS) továbbít")
+    ap.add_argument("--winport-teszt", action="store_true", help="a platform-réteg (DPAPI, energia, memória) önellenőrzése és kilépés")
+    ap.add_argument("--version", action="version", version=f"Alfréd {__version__} ({__build__})")
+    args = ap.parse_args(argv)
+    if args.winport_teszt:
+        from . import winport
+        print(winport.selftest_report())
+        return 0
+    llm = None
+    if args.model:
+        from .llm import OllamaLLM
+        llm = OllamaLLM(model=args.model)
+    try:
+        alfred = build(args.db, llm)
+    except Exception as e:
+        print(f"✗ Az indítás nem sikerült: {e}")
+        return 2
+    if args.igenyek is not None:
+        print(alfred.handle(("/fejlesztes " + args.igenyek).strip()).text)
+        alfred.shutdown()
+        return 0
+    if args.check:
+        from . import health
+        checks = health.run_checks(alfred)
+        print(health.format_report(checks))
+        alfred.shutdown()
+        return 1 if health.summary(checks)[0] == "fail" else 0
+    if args.web or args.telefon:
+        from .web import run as run_web
+        return run_web(alfred, args.host, args.port, quick=args.gyors, phone=args.telefon, serve=args.serve)
+    code = run(alfred, args.once, quick=args.gyors)
+    if args.once is not None:
+        alfred.shutdown()
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main())

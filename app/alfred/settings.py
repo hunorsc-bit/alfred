@@ -1,0 +1,167 @@
+"""Sémázott beállítások és titokkezelés (W1.3).
+
+- Settings: kulcs → típus/alapérték/ellenőrzés; ismeretlen kulcs vagy rossz érték elutasítva; a tár a store `settings` táblája.
+- Secrets: írható, de SOHA nem megjeleníthető (a felület csak azt látja, hogy van-e); a fájl a winport védelmével
+  (Windows: DPAPI) tárolt, Linuxon 0600.
+"""
+import os
+import re
+
+from . import winport
+
+HHMM = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
+
+
+class SettingError(ValueError):
+    pass
+
+
+def _bool(v):
+    s = str(v).strip().lower()
+    if s in ("1", "true", "igen", "be", "on"):
+        return "1"
+    if s in ("0", "false", "nem", "ki", "off"):
+        return "0"
+    raise SettingError("igen/nem érték kell")
+
+
+def _hhmm(v):
+    v = str(v).strip()
+    if not HHMM.match(v):
+        raise SettingError("óra:perc kell (pl. 08:00)")
+    return v
+
+
+def _int(lo, hi):
+    def f(v):
+        try:
+            n = int(str(v).strip())
+        except ValueError:
+            raise SettingError("egész szám kell")
+        if not lo <= n <= hi:
+            raise SettingError(f"{lo} és {hi} között")
+        return str(n)
+    return f
+
+
+def _choice(*opts):
+    def f(v):
+        v = str(v).strip().lower()
+        if v not in opts:
+            raise SettingError("ezek egyike: " + ", ".join(opts))
+        return v
+    return f
+
+
+def _model(v):
+    v = str(v).strip()
+    if not re.fullmatch(r"[A-Za-z0-9._:/-]{1,60}", v):
+        raise SettingError("modellnév (pl. qwen3:4b)")
+    return v
+
+
+def _idlist(v):
+    ids = [x.strip() for x in str(v).replace(";", ",").split(",") if x.strip()]
+    if len(ids) > 5 or not all(re.fullmatch(r"\d{5,15}", x) for x in ids):
+        raise SettingError("legfeljebb 5 numerikus Telegram-azonosító, vesszővel")
+    return ",".join(ids)
+
+
+# kulcs: (alapérték, ellenőrző, leírás)
+SCHEMA = {
+    "ui.lang": ("hu", _choice("hu", "en"), "felület nyelve"),
+    "ui.scale": ("100", _int(85, 140), "szövegméret %"),
+    "ui.view": ("team", _choice("team", "brain", "admin", "world"), "alapnézet induláskor"),
+    "notify.quiet.enabled": ("1", _bool, "csendes órák"),
+    "notify.quiet.from": ("22:00", _hhmm, "csendes órák kezdete"),
+    "notify.quiet.to": ("07:00", _hhmm, "csendes órák vége"),
+    "notify.dnd": ("0", _bool, "ne zavarj"),
+    "notify.game": ("1", _bool, "játék mód: játék közben nincs felugró"),
+    "notify.windows": ("1", _bool, "Windows-értesítés"),
+    "power.keepalive.ac": ("10", _int(0, 120), "modell memóriában tartása töltőn (perc)"),
+    "power.keepalive.battery": ("2", _int(0, 60), "modell memóriában tartása akkun (perc)"),
+    "power.low_battery": ("20", _int(5, 50), "alacsony akku küszöb %"),
+    "power.allow_big_model": ("0", _bool, "nagy (8B) modell engedélyezése"),
+    "mode.readonly": ("0", _bool, "csak olvasás mód: nem olvasó eszköz tiltva"),
+    "telegram.mode": ("off", _choice("off", "notify", "command"), "Telegram: ki / csak értesítés / parancs-mód"),
+    "telegram.allow": ("", _idlist, "engedélyezett numerikus Telegram-azonosítók"),
+    "telegram.details": ("0", _bool, "Telegramon részletek (címek) is – alapból csak számok"),
+    "notify.telegram": ("1", _bool, "értesítés Telegramra (ha be van kötve)"),
+    "world.offline": ("0", _bool, "Világ: offline mód (nincs hálózati lekérdezés, csak a gyorsítótár)"),
+    "world.auto": ("0", _bool, "Világ: automatikus frissítés 30 percenként (alapból kézi)"),
+    "model.quick": ("qwen3:4b", _model, "gyors modell (útválasztás, brief)"),
+    "model.normal": ("qwen3:4b", _model, "normál modell (beszélgetés, átírás)"),
+    "model.big": ("qwen3:8b", _model, "nagy modell (kutatás, kód) – csak ha engedett"),
+    "model.online": ("0", _bool, "online AI engedélyezése (pénzügyi adat nélkül, jóváhagyással)"),
+    "digest.time": ("08:00", _hhmm, "napi vezetői brief ideje"),
+    "digest.enabled": ("1", _bool, "napi vezetői brief"),
+    "evening.time": ("17:00", _hhmm, "esti zárás ideje"),
+    "evening.enabled": ("1", _bool, "esti zárás"),
+}
+
+SECRET_NAMES = ("telegram.token", "ntfy.topic", "oracle.key", "mail.password", "google.token")
+
+
+class Settings:
+    def __init__(self, store):
+        self.store = store
+
+    def get(self, key: str) -> str:
+        if key not in SCHEMA:
+            raise SettingError("ismeretlen beállítás: " + key)
+        return self.store.get_setting(key, SCHEMA[key][0])
+
+    def flag(self, key: str) -> bool:
+        return self.get(key) == "1"
+
+    def set(self, key: str, value) -> str:
+        if key not in SCHEMA:
+            raise SettingError("ismeretlen beállítás: " + key)
+        v = SCHEMA[key][1](value)
+        self.store.set_setting(key, v)
+        return v
+
+    def all(self) -> dict:
+        return {k: {"value": self.get(k), "default": d[0], "label": d[2]} for k, d in SCHEMA.items()}
+
+
+class Secrets:
+    def __init__(self, directory: str, port=None):
+        self.dir = os.path.join(directory, "secrets")
+        self.port = port or winport.get_port()
+
+    def _path(self, name: str) -> str:
+        if name not in SECRET_NAMES:
+            raise SettingError("ismeretlen titok: " + name)
+        return os.path.join(self.dir, name + ".bin")
+
+    def set(self, name: str, value: str) -> None:
+        p = self._path(name)
+        os.makedirs(self.dir, exist_ok=True)
+        tmp = p + ".tmp"
+        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, "wb") as f:
+            f.write(self.port.protect(value.encode("utf-8")))
+        self.port.retry(lambda: os.replace(tmp, p))
+
+    def get(self, name: str):
+        """Csak a mag belső használatára (pl. Telegram-híd); a webes API soha nem adja ki."""
+        p = self._path(name)
+        if not os.path.exists(p):
+            return None
+        with open(p, "rb") as f:
+            return self.port.unprotect(f.read()).decode("utf-8")
+
+    def has(self, name: str) -> bool:
+        return os.path.exists(self._path(name))
+
+    def delete(self, name: str) -> bool:
+        p = self._path(name)
+        if os.path.exists(p):
+            os.remove(p)
+            return True
+        return False
+
+    def status(self) -> dict:
+        """Mi van beállítva – érték nélkül."""
+        return {n: self.has(n) for n in SECRET_NAMES}

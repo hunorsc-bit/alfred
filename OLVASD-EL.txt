@@ -1,0 +1,36 @@
+ALFRED win-2.00 (alfa) - az "egy nagy frissites": brief, esti zaras, csapat, Vilag, Telegram, telefonos felulet
+
+REGGELI GYORSUTMUTATO (10 perc)
+1. Bontsd ki TELJESEN egy UJ mappaba (ne a regi helyere). Regi: alfred-win-1.11 mappa torolheto.
+2. menu.cmd -> 2 (tesztek). A vegen a jelentes a vagolapra kerul. Varhato: ~666 teszt, 0 hiba (a Windows-specifikusak atugrodnak).
+3. menu.cmd -> 5 (Telefon: HTTPS, Tailscale Serve). Ha nem megy: 6 (HTTP + PIN). A Tailscale mar be van jelentkezve (1.01 ota).
+4. iPhone: nyisd meg a kiirt linket. Alul 5 ful: Fooldal, Alfred, Postalada, Brief, "..." (a tobbi nezet itt van).
+5. TESZTKARTYA.txt: kb. 10 rovid proba telefonrol. A jelentest (vagolap) kuldd el nekem.
+
+MI UJ (1.11 ota)
+- Napi vezetoi brief (alapbol 8:00) + esti zaras (17:00): modell nelkul, a Postaladaba erkezik. Az esti zaras
+  "vallalas-javaslatokat" ad (pl. lejart teendo atolasa holnapra) - ezek CSAK a te jovahagyasodra lesznek teendok.
+  Ha az Alfred az idopontban nem futott: a reggeli 11:00-ig, az esti 22:00-ig meg kijon. Mondatban: "esti zaras".
+- Uj nezetek (telefon-elso): Postalada, Brief, Sasfeszek (23 ugynok csempe, VALOS allapottal: KESZ / KORLATOZVA /
+  ALSZIK) + Univerzum (kapcsolati abra) + Koordinator ("kinek adnad?", nem hajt vegre semmit), Vilag, Gephaz (beallitasok).
+- Ugynok-roster: 15 aktiv + 8 alvo. Stark, Zeus, Athena, Gecko (penz) NINCS bekotve (W3B): "KORLATOZVA - meg nincs bekotve".
+  Hulk: "mentesek listaja", "gyors diagnosztika", "mentes most".
+- Kozos memoria (Gephaz): nevterek (altalanos / munka / penzugy). A penzugyi nevter kulso AI-hoz es Telegramra SOHA.
+  Idegen forrasbol szarmazo "tenyt" csak jovahagyassal vesz fel. Torles megerositessel.
+- Modell-utvalasztas: gyors/normal = qwen3:4b, nagy (8B) csak ha engeded ES van eleg RAM; online AI alapbol tiltva.
+- Vilag v1: USGS foldrengesek, NASA EONET, GDACS riasztasok; kulcs nelkul; megbizhatosagi cimke; offline gyorsitotar.
+  Alapbol KEZI frissites (gomb). Terkep vazlatos, a pontok pontos koordinatak.
+- Telegram (Gephaz -> Telegram): alapbol "Csak ertesites". Parositas: te inditod a gepen, a kodot a botnak kuldod, a gepen
+  jovahagyod. Parancs-mod: /ma /teendok /naptar /uj /allapot /nemit /stop - torles, levelkuldes, kulso AI SOHA. Alapbol
+  csak darabszamok mennek ki (reszletek kulon kapcsolo), penzugyi jellegu sor maszkolva.
+- Magyar/angol menu (Gephaz -> Megjelenes -> ui.lang): az uj nezetek es a menu; a regi oldalak egyelore magyarok.
+
+AMI NINCS BENNE (szandekosan)
+- Hang (W6) es iroda (W3B): kulon hullam. A Herald/Stark/Zeus/Athena ezert alvo/korlatozott.
+- Jogosultsag-atepites (W1.11), titkositas (W1.12), adatmigracio (W2.5), Linux (W8L): kulon jovahagyas kell.
+- Windows-toast ertesites (W4): a Postalada es Telegram mukodik, a felugro Windows-ertesites meg nem.
+
+ISMERT NYITOTT PONTOK
+- qwen3:4b angol "gondolkodo" szoveget ir a valaszba (menu 3 diagnosztika segit). Ha zavar: jelezd.
+- Integralt GPU: menu 7 (OLLAMA_VULKAN=1, OLLAMA_IGPU_ENABLE=1).
+- A DPAPI/energia/jatek-eszleles csak Windowson ellenorizheto: a tesztkartya A/B/E pontjai.

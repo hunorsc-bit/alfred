@@ -1,0 +1,273 @@
+﻿# Alfréd – Windows-előzetes (win-2.00): beágyazott Python + a 2.10-es mag + Tailscale-elérés a telefonról
+# Módok: Telepites | Tesztek | Ellenorzes | Helyi | TelefonServe | Telefon | OllamaIGPU | TailscaleAllapot
+param([ValidateSet('Telepites', 'Tesztek', 'Ellenorzes', 'Helyi', 'TelefonServe', 'Telefon', 'OllamaIGPU', 'TailscaleAllapot')][string]$Mod = 'Tesztek', [string]$Modell = 'qwen3:4b')
+$ErrorActionPreference = 'Continue'
+$ProgressPreference = 'SilentlyContinue'
+try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
+$env:PYTHONUTF8 = '1'; $env:PYTHONIOENCODING = 'utf-8'
+$dir = $PSScriptRoot; if (-not $dir) { $dir = (Get-Location).Path }
+$app = Join-Path $dir 'app'
+$pyDir = Join-Path $dir 'py'
+try { Start-Transcript -Path (Join-Path $dir ('alfred-win-log-' + $Mod + '.txt')) -Force | Out-Null } catch { }
+$script:out = New-Object System.Collections.Generic.List[string]
+function L([string]$s) { [void]$script:out.Add($s); Write-Host $s }
+function Sec([string]$t) { L ''; L ('== ' + $t + ' ==') }
+function Safe([string]$name, [scriptblock]$b) { try { & $b } catch { L ('  HIBA (' + $name + '): ' + $_.Exception.Message) } }
+function MB([long]$b) { return [math]::Round($b / 1MB, 1) }
+function Maszk([string]$t) {
+    if ($env:USERNAME -and $env:USERNAME.Length -ge 3) { $t = $t.Replace($env:USERNAME, '<felhasznalo>') }
+    if ($env:COMPUTERNAME -and $env:COMPUTERNAME.Length -ge 3) { $t = $t.Replace($env:COMPUTERNAME, '<gep>') }
+    $t = [regex]::Replace($t, '\b100\.\d{1,3}\.\d{1,3}\.\d{1,3}\b', '<ts-ip>')
+    $t = [regex]::Replace($t, '[A-Za-z0-9-]+\.[A-Za-z0-9-]+\.ts\.net', '<nev>.ts.net')
+    return $t
+}
+function Finish([string]$tag) {
+    $txt = Maszk ($script:out -join "`r`n")
+    $f = Join-Path $dir ('jelentes-alfred-win-' + $tag + '.txt')
+    try { [System.IO.File]::WriteAllText($f, $txt, (New-Object System.Text.UTF8Encoding($true))) } catch { }
+    try { Set-Clipboard -Value $txt } catch { }
+    L ''
+    L ('Kész. A jelentés a vágólapon van és a ' + (Split-Path $f -Leaf) + ' fájlban (felhasználónév, gépnév, Tailscale-cím és -név nélkül).')
+    try { Stop-Transcript | Out-Null } catch { }
+}
+function Run([string]$exe, [string[]]$a = @(), [int]$timeoutSec = 120) {
+    $o1 = [System.IO.Path]::GetTempFileName(); $o2 = [System.IO.Path]::GetTempFileName()
+    $q = @($a | ForEach-Object { if ($_ -match '\s') { '"' + $_ + '"' } else { $_ } })
+    $to = $false
+    $p = $null
+    if ($q.Count -gt 0) { $p = Start-Process -FilePath $exe -ArgumentList $q -NoNewWindow -PassThru -RedirectStandardOutput $o1 -RedirectStandardError $o2 }
+    else { $p = Start-Process -FilePath $exe -NoNewWindow -PassThru -RedirectStandardOutput $o1 -RedirectStandardError $o2 }
+    $null = $p.Handle
+    if (-not $p.WaitForExit($timeoutSec * 1000)) { try { $p.Kill() } catch { }; $to = $true }
+    $txt = ((Get-Content $o1 -Raw -Encoding UTF8 -ErrorAction SilentlyContinue) + "`n" + (Get-Content $o2 -Raw -Encoding UTF8 -ErrorAction SilentlyContinue)).Trim()
+    Remove-Item $o1, $o2 -ErrorAction SilentlyContinue
+    $code = -999; if (-not $to) { $code = $p.ExitCode }
+    return @{ Code = $code; Text = $txt }
+}
+function FindTailscale {
+    $c = Get-Command 'tailscale' -ErrorAction SilentlyContinue
+    if ($c) { return $c.Source }
+    foreach ($p in @('C:\Program Files\Tailscale\tailscale.exe', 'C:\Program Files (x86)\Tailscale\tailscale.exe')) { if (Test-Path $p) { return $p } }
+    return $null
+}
+function UseEnv {
+    $env:ALFRED_HOME = Join-Path $env:APPDATA 'Alfred'
+    $env:ALFRED_DATA = Join-Path $env:LOCALAPPDATA 'Alfred\data'
+    foreach ($d in @($env:ALFRED_HOME, $env:ALFRED_DATA)) { if (-not (Test-Path $d)) { New-Item -ItemType Directory -Path $d -Force | Out-Null } }
+    $ts = FindTailscale
+    if ($ts) { $env:PATH = (Split-Path $ts) + ';' + $env:PATH }
+}
+function EnsurePython {
+    $py = Join-Path $pyDir 'python.exe'
+    if (-not (Test-Path (Join-Path $app 'alfred\__init__.py'))) { throw 'Az app\alfred mappa hiányzik: a zip-et teljesen ki kell bontani.' }
+    if (-not (Test-Path $py)) {
+        $zip = Join-Path $dir 'python-embed.zip'
+        $ok = $false
+        foreach ($v in @('3.13.17', '3.13.16', '3.13.15', '3.13.14')) {
+            $url = 'https://www.python.org/ftp/python/' + $v + '/python-' + $v + '-embed-amd64.zip'
+            L ('  Python letöltése: ' + $url)
+            try { Invoke-WebRequest -Uri $url -OutFile $zip -UseBasicParsing -ErrorAction Stop; $ok = $true; $got = $v; break } catch { L ('  nem elérhető: ' + $v) }
+        }
+        if (-not $ok) { throw 'A beágyazott Python letöltése nem sikerült (internet kell az első alkalommal).' }
+        $h = (Get-FileHash -Algorithm SHA256 -Path $zip).Hash.ToLower()
+        L ('  Python ' + $got + ' | ' + (MB (Get-Item $zip).Length) + ' MB | SHA-256: ' + $h)
+        if ($got -eq '3.13.17' -and $h -ne '9e35319bffedab8b36ad44d8f377cb4f1733bcec257a0b6d04d94f01486ddb38') { Remove-Item $zip -Force; throw 'A letöltött Python SHA-256 értéke nem egyezik a várttal: leállok.' }
+        Expand-Archive -Path $zip -DestinationPath $pyDir -Force
+    }
+    $pth = Get-ChildItem -Path $pyDir -Filter 'python3*._pth' | Select-Object -First 1
+    if ($pth) {
+        $want = @(($pth.BaseName + '.zip'), '.', '..\app')
+        $cur = @(Get-Content $pth.FullName -ErrorAction SilentlyContinue)
+        if (($cur -join '|') -ne ($want -join '|')) { [System.IO.File]::WriteAllText($pth.FullName, (($want -join "`r`n") + "`r`n"), (New-Object System.Text.UTF8Encoding($false))) }
+    }
+    return $py
+}
+function EdgePath {
+    foreach ($c in @((Join-Path ${env:ProgramFiles(x86)} 'Microsoft\Edge\Application\msedge.exe'), (Join-Path $env:ProgramFiles 'Microsoft\Edge\Application\msedge.exe'))) { if (Test-Path $c) { return $c } }
+    return $null
+}
+function TsInfo {
+    $ts = FindTailscale
+    if (-not $ts) { return $null }
+    $r = Run $ts @('status', '--json') 20
+    try { return ($r.Text | ConvertFrom-Json) } catch { return $null }
+}
+
+$start = Get-Date
+L 'Alfréd Windows-előzetes win-2.00 (a 2.10-es mag + Tailscale-elérés)'
+L ('Időpont: ' + $start.ToString('yyyy-MM-dd HH:mm') + ' | mód: ' + $Mod)
+$os = Get-CimInstance Win32_OperatingSystem -ErrorAction SilentlyContinue
+if ($os) { L ('Windows: ' + $os.Caption + ' build ' + $os.BuildNumber) }
+
+# =====================================================================================================
+if ($Mod -eq 'Telepites') {
+    Sec 'Tailscale telepítése és bejelentkezés (A51: a hivatalos oldalról, aláírás-ellenőrzéssel)'
+    Safe 'telepites' {
+        $ts = FindTailscale
+        if ($ts) { L ('  A Tailscale már telepítve van: ' + (Run $ts @('version') 15).Text.Split("`n")[0]) }
+        else {
+            $f = Join-Path $dir 'tailscale-setup-latest.exe'
+            $url = 'https://pkgs.tailscale.com/stable/tailscale-setup-latest.exe'
+            L ('  Letöltés: ' + $url)
+            Invoke-WebRequest -Uri $url -OutFile $f -UseBasicParsing -ErrorAction Stop
+            $sig = Get-AuthenticodeSignature -FilePath $f
+            L ('  Méret: ' + (MB (Get-Item $f).Length) + ' MB | SHA-256: ' + (Get-FileHash -Algorithm SHA256 -Path $f).Hash.ToLower())
+            L ('  Aláírás: ' + $sig.Status + ' | aláíró: ' + $(if ($sig.SignerCertificate) { ($sig.SignerCertificate.Subject -split ',')[0] } else { 'nincs' }))
+            if ($sig.Status -ne 'Valid' -or ($sig.SignerCertificate.Subject -notmatch 'Tailscale')) { L '  Az aláírás NEM érvényes vagy nem a Tailscale-é: a telepítést NEM indítom.'; return }
+            L '  Aláírás rendben. A telepítő most elindul (egy UAC-kérdést kapsz: engedélyezd).'
+            Start-Process -FilePath $f -Wait
+            Start-Sleep -Seconds 3
+            $ts = FindTailscale
+            if (-not $ts) { L '  A telepítés után sem találom a tailscale.exe-t. Ha a telepítő hibát jelzett, küldd el a szöveget.'; return }
+            L ('  Telepítve: ' + (Run $ts @('version') 15).Text.Split("`n")[0])
+        }
+        $gui = 'C:\Program Files\Tailscale\tailscale-ipn.exe'
+        $inf = TsInfo
+        if ((-not $inf) -or ($inf.BackendState -ne 'Running')) {
+            L '  Bejelentkezés: kattints a tálca jobb oldalán a Tailscale ikonra (a ^ jel alatt lehet) -> "Log in", és lépj be UGYANAZZAL a fiókkal, mint az iPhone-on.'
+            if (Test-Path $gui) { Start-Process -FilePath $gui -ErrorAction SilentlyContinue }
+            for ($i = 0; $i -lt 60; $i++) { Start-Sleep -Seconds 3; $inf = TsInfo; if ($inf -and $inf.BackendState -eq 'Running') { break } }
+        }
+        if ($inf -and $inf.BackendState -eq 'Running') {
+            L '  A Tailscale be van jelentkezve és fut.'
+            try { Run $ts @('set', '--hostname=legion-go') 20 | Out-Null } catch { }
+            $inf = TsInfo
+            Write-Host ('  A gép neve a hálózaton (csak a konzolra írom): ' + $inf.Self.DNSName.TrimEnd('.'))
+            $peers = @($inf.Peer.PSObject.Properties | ForEach-Object { $_.Value })
+            L ('  Más eszközök a hálózatban: ' + $peers.Count + ' | ebből iOS: ' + @($peers | Where-Object { $_.OS -eq 'iOS' }).Count + ' | online: ' + @($peers | Where-Object { $_.Online }).Count)
+            L '  Következő: a menüben 5 (telefon, HTTPS) vagy 6 (telefon, PIN).'
+        } else { L '  A Tailscale még nem fut/nincs bejelentkezve (3 perc után feladtam). Jelentkezz be a tálcaikonról, és futtasd újra az 1-es pontot.' }
+    }
+    Finish 'telepites'
+}
+
+if ($Mod -eq 'TailscaleAllapot') {
+    Sec 'Tailscale állapot'
+    Safe 'allapot' {
+        $ts = FindTailscale
+        if (-not $ts) { L '  A Tailscale nincs telepítve (1-es pont).'; return }
+        $inf = TsInfo
+        if (-not $inf) { L '  Az állapot nem olvasható.'; return }
+        L ('  Állapot: ' + $inf.BackendState)
+        if ($inf.Self) { Write-Host ('  Név (csak a konzolra): ' + $inf.Self.DNSName.TrimEnd('.')) }
+        $peers = @($inf.Peer.PSObject.Properties | ForEach-Object { $_.Value })
+        L ('  Más eszközök: ' + $peers.Count + ' | iOS: ' + @($peers | Where-Object { $_.OS -eq 'iOS' }).Count + ' | online: ' + @($peers | Where-Object { $_.Online }).Count)
+        $sv = Run $ts @('serve', 'status') 15
+        L ('  Serve: ' + ($sv.Text -replace "`r?`n", ' / '))
+    }
+    Finish 'tailscale'
+}
+
+if ($Mod -eq 'Tesztek') {
+    Sec 'A mag tesztjei a beágyazott Pythonnal (Linuxon: 486 zöld; K9)'
+    Safe 'tesztek' {
+        $py = EnsurePython
+        UseEnv
+        L ('  Python: ' + ((Run $py @('--version') 15).Text))
+        $sw = [System.Diagnostics.Stopwatch]::StartNew()
+        Push-Location $app
+        try { $r = Run $py @('-m', 'unittest', 'discover', '-s', 'tests', '-t', '.') 600 } finally { Pop-Location }
+        $sw.Stop()
+        $lines = @($r.Text -split "`r?`n")
+        $ran = @($lines | Where-Object { $_ -match '^Ran \d+ tests' } | Select-Object -Last 1)
+        $res = @($lines | Where-Object { $_ -match '^(OK|FAILED)' } | Select-Object -Last 1)
+        L ('  ' + $ran + ' | ' + $res + ' | ' + [math]::Round($sw.Elapsed.TotalSeconds) + ' mp | kilépési kód: ' + $r.Code)
+        Sec 'Platform-réteg önteszt (DPAPI, energia, memória, felhasználói állapot)'
+        $wp = Run $py @('-m', 'alfred', '--winport-teszt') 60
+        foreach ($ln in ($wp.Text -split "`r?`n")) { if ($ln.Trim()) { L ('  ' + $ln.TrimEnd()) } }
+        $bad = @($lines | Where-Object { $_ -match '^(FAIL|ERROR): ' } | Select-Object -First 40)
+        if ($bad.Count -gt 0) { L ('  Hibás tesztek (' + $bad.Count + ' db, legfeljebb 40):'); foreach ($b in $bad) { L ('    ' + $b) } }
+        $tb = @($lines | Where-Object { $_ -match 'Error|Traceback' } | Select-Object -First 12)
+        if ($bad.Count -gt 0) { foreach ($t in $tb) { L ('    > ' + $t) } }
+    }
+    Finish 'tesztek'
+}
+
+if ($Mod -eq 'Ellenorzes') {
+    Sec 'Alfréd rendszerellenőrzés (--check)'
+    Safe 'check' {
+        $py = EnsurePython
+        UseEnv
+        $r = Run $py @('-m', 'alfred', '--check', '--gyors', '--model', $Modell) 180
+        foreach ($ln in ($r.Text -split "`r?`n")) { if ($ln.Trim()) { L ('  ' + $ln) } }
+        L ('  kilépési kód: ' + $r.Code)
+        Sec ('Modell-diagnosztika: ' + $Modell + ' (miért angol gondolkodás-szöveg a válaszban?)')
+        $ol = Join-Path $env:LOCALAPPDATA 'Programs\Ollama\ollama.exe'
+        if (-not (Test-Path $ol)) { $c = Get-Command 'ollama' -ErrorAction SilentlyContinue; if ($c) { $ol = $c.Source } else { $ol = $null } }
+        if ($ol) {
+            $sh = Run $ol @('show', $Modell) 30
+            foreach ($ln in ($sh.Text -split "`r?`n")) { if ($ln.Trim()) { L ('  ' + $ln.TrimEnd()) } }
+            $ls = Run $ol @('list') 30
+            foreach ($ln in ($ls.Text -split "`r?`n")) { if ($ln.Trim()) { L ('  ' + $ln.TrimEnd()) } }
+        } else { L '  az ollama.exe nem található' }
+        foreach ($th in @('false', 'nincs')) {
+            try {
+                $tp = ''; if ($th -eq 'false') { $tp = ',"think":false' }
+                $body = '{"model":"' + $Modell + '","stream":false' + $tp + ',"options":{"num_predict":80},"messages":[{"role":"user","content":"Válaszolj egy rövid magyar mondattal: mennyi 2+2?"}]}'
+                $w = Invoke-WebRequest -Uri 'http://127.0.0.1:11434/api/chat' -Method Post -Body ([System.Text.Encoding]::UTF8.GetBytes($body)) -ContentType 'application/json; charset=utf-8' -UseBasicParsing -TimeoutSec 180
+                $ms = New-Object System.IO.MemoryStream; $w.RawContentStream.CopyTo($ms)
+                $j = ([System.Text.Encoding]::UTF8.GetString($ms.ToArray())) | ConvertFrom-Json
+                $c = '' + $j.message.content; $t = '' + $j.message.thinking
+                L ('  think=' + $th + ' | content: ' + $c.Substring(0, [Math]::Min(120, $c.Length)).Replace("`n", ' ') + ' | thinking mező hossza: ' + $t.Length + ' | eval: ' + [math]::Round($j.eval_count / ($j.eval_duration / 1e9), 1) + ' tok/s')
+            } catch { L ('  think=' + $th + ' hiba: ' + $_.Exception.Message) }
+        }
+    }
+    Finish 'ellenorzes'
+}
+
+if ($Mod -eq 'OllamaIGPU') {
+    Sec 'Ollama: az integrált GPU bekapcsolása (A49: 4B 30 tok/s a CPU 19,6 helyett)'
+    Safe 'igpu' {
+        L '  Beállítom a felhasználói környezeti változókat: OLLAMA_VULKAN=1 és OLLAMA_IGPU_ENABLE=1 (visszavonás: Rendszer > Speciális > Környezeti változók: töröld a két változót).'
+        [Environment]::SetEnvironmentVariable('OLLAMA_VULKAN', '1', 'User')
+        [Environment]::SetEnvironmentVariable('OLLAMA_IGPU_ENABLE', '1', 'User')
+        $env:OLLAMA_VULKAN = '1'; $env:OLLAMA_IGPU_ENABLE = '1'
+        Get-Process -Name 'ollama app', 'ollama', 'ollama_llama_server' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+        Start-Sleep -Seconds 2
+        $app1 = Join-Path $env:LOCALAPPDATA 'Programs\Ollama\ollama app.exe'
+        $cli = Join-Path $env:LOCALAPPDATA 'Programs\Ollama\ollama.exe'
+        if (Test-Path $app1) { Start-Process -FilePath $app1 } elseif (Test-Path $cli) { Start-Process -FilePath $cli -ArgumentList 'serve' -WindowStyle Hidden }
+        $up = $false
+        for ($i = 0; $i -lt 30; $i++) { try { Invoke-RestMethod -Uri 'http://127.0.0.1:11434/api/version' -TimeoutSec 2 | Out-Null; $up = $true; break } catch { Start-Sleep -Seconds 1 } }
+        if (-not $up) { L '  Az Ollama nem indult újra. Indítsd el kézzel a Start menüből, majd futtasd újra.'; return }
+        try {
+            $body = '{"model":"' + $Modell + '","prompt":"Szia","stream":false,"options":{"num_predict":2}}'
+            Invoke-RestMethod -Uri 'http://127.0.0.1:11434/api/generate' -Method Post -Body ([System.Text.Encoding]::UTF8.GetBytes($body)) -ContentType 'application/json; charset=utf-8' -TimeoutSec 180 | Out-Null
+            $ps = Invoke-RestMethod -Uri 'http://127.0.0.1:11434/api/ps' -TimeoutSec 10
+            foreach ($m in @($ps.models)) { $pct = 0; if ($m.size -gt 0) { $pct = [math]::Round(100 * $m.size_vram / $m.size) }; L ('  Betöltött modell: ' + $m.name + ' | GPU-memória aránya: ' + $pct + '%') }
+        } catch { L ('  A próba-betöltés nem sikerült: ' + $_.Exception.Message) }
+    }
+    Finish 'igpu'
+}
+
+# ---- tartós futások (nincs jelentés, a konzol a felület) -------------------------------------------
+if ($Mod -in @('Helyi', 'Telefon', 'TelefonServe')) {
+    try {
+        $py = EnsurePython
+        UseEnv
+        $ts = FindTailscale
+        if ($Mod -ne 'Helyi') {
+            if (-not $ts) { L 'A Tailscale nincs telepítve: futtasd előbb a meres-menü 1-es pontját.'; throw 'nincs tailscale' }
+            $inf = TsInfo
+            if (-not $inf -or $inf.BackendState -ne 'Running') { L 'A Tailscale nem fut / nincs bejelentkezve: futtasd az 1-es pontot.'; throw 'tailscale nem fut' }
+        }
+        if ($Mod -eq 'TelefonServe') {
+            $sv = Run $ts @('serve', '--bg', '8787') 30
+            L ('tailscale serve: ' + ($sv.Text -replace "`r?`n", ' / '))
+            if ($sv.Text -match 'https://login\.tailscale\.com\S*' ) { L ''; L 'A tailnetben még nincs engedélyezve a Serve/HTTPS. Nyisd meg a fenti linket, kapcsold be, majd indítsd újra ezt a pontot.'; L 'Ha nem megy, használd a 6-os pontot (HTTP, PIN): az nem kér HTTPS-t.'; throw 'serve nincs engedélyezve' }
+            $argl = @('-m', 'alfred', '--telefon', '--serve', '--gyors', '--model', $Modell)
+        } elseif ($Mod -eq 'Telefon') { $argl = @('-m', 'alfred', '--telefon', '--gyors', '--model', $Modell) }
+        else { $argl = @('-m', 'alfred', '--web', '--gyors', '--model', $Modell) }
+        if ($Mod -eq 'Helyi') {
+            $edge = EdgePath
+            $tokf = Join-Path $env:ALFRED_HOME 'web.token'
+            Start-Job -ScriptBlock { param($e, $t) Start-Sleep -Seconds 6; if ($e -and (Test-Path $t)) { $tk = (Get-Content $t -Raw).Trim(); Start-Process -FilePath $e -ArgumentList @('--app=http://127.0.0.1:8787/?t=' + $tk) } } -ArgumentList $edge, $tokf | Out-Null
+        }
+        L ''
+        L ('Indítás: python ' + ($argl -join ' '))
+        L 'Leállítás: Ctrl+C ebben az ablakban (az Alfréd mentéssel zár).'
+        L ''
+        & $py @argl
+    } catch { L ('HIBA: ' + $_.Exception.Message) }
+    try { Stop-Transcript | Out-Null } catch { }
+}

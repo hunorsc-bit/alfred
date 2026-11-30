@@ -1,0 +1,146 @@
+"""Parancstár: minden működő mondat és /parancs, ügynökönként csoportosítva.
+
+Ez a HUD „Parancstár”-ának, a /parancsok parancsnak és a tesztnek a közös forrása. A teszt minden bejegyzés `ex`
+mondatát végigküldi az útválasztón, és ellenőrzi, hogy tényleg az `expect` útvonalra megy-e – így a katalógus nem
+tud elavulni vagy hazudni. Ami nem lett tesztelve, az nem kerül be.
+
+Bejegyzés: (ügynök, csoport, megjelenített alak, példamondat, leírás, várt útvonal, kockázat)
+  • várt útvonal: „intent-név” (pl. calendar.add), „command:név” (/parancs vagy pontos mondat), „agent.create” stb.
+  • kockázat: read | write | destructive | external  (a kapu ezt használja: destructive/external mindig jóváhagyás)
+  • <…> a megjelenített alakban kitöltendő rész; a `ex` mindig konkrét, futtatható mondat.
+"""
+
+CATALOG = [
+    # ------------------------------------------------------------------ ALFRÉD
+    ("alfred", "Beszélgetés és mód", "röviden", "röviden", "Rövid válaszok (2–3 mondat) amíg vissza nem kapcsolod.", "mode.set", "write"),
+    ("alfred", "Beszélgetés és mód", "normál mód", "normál mód", "Visszaáll a teljes hosszúságú válaszra.", "mode.set", "write"),
+    ("alfred", "Ügynökök", "hozz létre egy új ügynököt", "hozz létre egy új ügynököt", "Varázsló: név, leírás, kulcsszavak, eszközök – jóváhagyással ment.", "agent.create", "write"),
+    ("alfred", "Ügynökök", "ügynökök listája", "mutasd az ügynököket", "Beépített és egyéni ügynökök.", "agent.list", "read"),
+    ("alfred", "Ügynökök", "töröld a <név> ügynököt", "töröld a konyvelo ügynököt", "Egyéni ügynök törlése – mindig jóváhagyással.", "agent.delete", "destructive"),
+    ("alfred", "Fejlesztési igények", "fejlesztési igény <ügynök>: <mit>", "fejlesztési igény rose: legyen forráslista a végén", "Fejlesztési kérés rögzítése egy ügynökhöz.", "dev.add", "write"),
+    ("alfred", "Fejlesztési igények", "fejlesztési igények", "fejlesztési igények", "Az összes nyitott fejlesztési igény.", "dev.list", "read"),
+    ("alfred", "Fejlesztési igények", "fejlesztési igény <szám> kész", "fejlesztési igény 3 kész", "Lezárás (újranyitás: „újra”).", "dev.done", "write"),
+    ("alfred", "Rendszer és napló", "nyomkövetés [n]", "nyomkövetés 5", "Az utolsó kérések nyomvonala: útvonal, eszközök, jóváhagyás, idő, modellhasználat.", "trace.list", "read"),
+    ("alfred", "Rendszer és napló", "hatékonyság [n nap]", "hatékonyság 7 napra", "Késleltetés (szabály vs modell), token/mp, jóváhagyások, leggyakoribb eszközök. Energiát nem mér.", "metrics.show", "read"),
+    ("alfred", "Rendszer és napló", "/nyomkovetes [n]", "/nyomkovetes 3", "Ugyanaz parancsként.", "command:nyomkovetes", "read"),
+    ("alfred", "Rendszer és napló", "/hatekonysag [nap]", "/hatekonysag 7", "Ugyanaz parancsként.", "command:hatekonysag", "read"),
+    ("alfred", "Rendszer és napló", "mentés most", "mentés most", "Az adatbázis azonnali mentése a mentések mappába.", "backup.now", "write"),
+    ("alfred", "Rendszer és napló", "mentések listája", "mentések listája", "A meglévő mentések (legújabb elöl).", "backup.list", "read"),
+    ("alfred", "Rendszer és napló", "gyors diagnosztika", "gyors diagnosztika", "Gyors rendszerellenőrzés javítás nélkül (Hulk).", "doctor.run", "read"),
+    ("alfred", "Rendszer és napló", "/ellenorzes", "/ellenorzes", "Beállítások, modell, hálózat, adatbázis ellenőrzése.", "command:ellenorzes", "read"),
+    ("alfred", "Rendszer és napló", "/audit", "/audit", "A hash-láncos napló épségének ellenőrzése.", "command:audit", "read"),
+    ("alfred", "Rendszer és napló", "/log", "/log", "A napló utolsó bejegyzései.", "command:log", "read"),
+    ("alfred", "Rendszer és napló", "/verzio", "/verzio", "Verzió és build.", "command:verzio", "read"),
+    ("alfred", "Súgó", "/sugo", "/sugo", "A teljes parancslista.", "command:sugo", "read"),
+    ("alfred", "Súgó", "/ugynokok", "/ugynokok", "Az ügynökök rövid listája.", "command:ugynokok", "read"),
+    ("alfred", "Súgó", "/parancsok [szó]", "/parancsok", "Ez a Parancstár szövegesen; szóval szűrhető.", "command:parancsok", "read"),
+    ("alfred", "Súgó", "/ido", "/ido", "Pontos idő és dátum.", "command:ido", "read"),
+
+    # ------------------------------------------------------------------ CHRONOS
+    ("chronos", "Emlékeztető", "emlékeztess <mikor>, hogy <mit>", "emlékeztess holnap 9-kor, hogy hívjam Pétert", "Pontos időre szóló emlékeztető; a háttérfigyelő 5 mp-enként ellenőrzi.", "reminder.add", "write"),
+    ("chronos", "Emlékeztető", "mik az emlékeztetőim", "mik az emlékeztetőim", "A nyitott emlékeztetők.", "reminder.list", "read"),
+    ("chronos", "Emlékeztető", "töröld a <szám>. emlékeztetőt", "töröld a 2. emlékeztetőt", "Törlés – kiírja, mit töröl, és igent vár.", "reminder.delete", "destructive"),
+    ("chronos", "Időzítő", "<idő> időzítő", "10 percre időzítő", "Lejáratkor emlékeztetőként szól (fél óra, másfél óra is jó).", "timer.set", "write"),
+    ("chronos", "Naptár", "vegyél fel a naptárba <mikor> <mit>", "vegyél fel a naptárba hétfőn 14:00 fogorvos", "Esemény felvétele.", "calendar.add", "write"),
+    ("chronos", "Naptár", "mi van holnap a naptáramban?", "mi van holnap a naptáramban?", "Esemény-lista egy napra vagy időszakra.", "calendar.list", "read"),
+    ("chronos", "Naptár", "töröld a <szám>. eseményt", "töröld az 5. eseményt", "Törlés – mindig jóváhagyással.", "calendar.delete", "destructive"),
+    ("chronos", "Feladat", "új feladat: <mit>", "új feladat: számla befizetése", "Feladat felvétele (nyitott állapotban).", "task.add", "write"),
+    ("chronos", "Feladat", "mik a teendőim", "mik a teendőim", "A nyitott feladatok.", "task.list", "read"),
+    ("chronos", "Feladat", "a <szám>-as feladat kész", "a 3-as feladat kész", "Feladat lezárása.", "task.done", "write"),
+    ("chronos", "Napi és heti terv", "napi lista", "napi lista", "Naptár + mai emlékeztetők + nyitott teendők, modell nélkül.", "brief.today", "read"),
+    ("chronos", "Reggeli összefoglaló", "reggeli összefoglaló", "reggeli összefoglaló", "Mai lista (hétfőn heti terv), olvasatlan levelek, top 5 hír, rendszerállapot – modell nélkül.", "brief.morning", "read"),
+    ("chronos", "Esti zárás", "esti zárás", "esti zárás", "Mi készült el ma, mi maradt nyitva, holnap; vállalás-javaslatok (csak jóváhagyással lesznek teendők) – modell nélkül.", "brief.evening", "read"),
+    ("chronos", "Reggeli összefoglaló", "mikor jön a reggeli összefoglaló", "mikor jön a reggeli összefoglaló", "Be van-e kapcsolva, hánykor jön, mikor futott utoljára.", "digest.status", "read"),
+    ("chronos", "Reggeli összefoglaló", "reggeli összefoglaló legyen <ó:pp>-kor", "reggeli összefoglaló legyen 6:30-kor", "Az időpont átállítása (alapból 7:00).", "digest.set", "write"),
+    ("chronos", "Reggeli összefoglaló", "kapcsold ki a reggeli összefoglalót", "kapcsold ki a reggeli összefoglalót", "Ki-/bekapcsolás („kapcsold be …”). Csak futó Alfrédnél jön; később indulva délig pótolja.", "digest.set", "write"),
+    ("chronos", "Napi és heti terv", "heti terv", "heti terv", "A következő 7 nap naptára, emlékeztetői, határidői.", "brief.week", "read"),
+    ("chronos", "Google (opcionális)", "mi van a Google naptáramban?", "mi van a Google naptáramban?", "Csak ha az mcp.toml be van állítva; olvasás.", "gcal.list", "read"),
+    ("chronos", "Google (opcionális)", "keress a Drive-on: <szó>", "keress a Drive-on: számla", "Csak ha az mcp.toml be van állítva; olvasás.", "drive.search", "read"),
+
+    # ------------------------------------------------------------------ JEGYZET
+    ("jegyzet", "Jegyzet", "jegyezd meg, hogy <szöveg>", "jegyezd meg, hogy a wifi jelszó a hűtőn van", "Időbélyeges jegyzet.", "note.add", "write"),
+    ("jegyzet", "Jegyzet", "mutasd a jegyzeteimet", "mutasd a jegyzeteimet", "A legutóbbi jegyzetek számozva.", "note.list", "read"),
+    ("jegyzet", "Jegyzet", "keress a jegyzeteimben: <szó>", "keress a jegyzeteimben: wifi", "Szövegrészlet alapján keres.", "note.search", "read"),
+    ("jegyzet", "Jegyzet", "töröld a <szám>. jegyzetet", "töröld a 4. jegyzetet", "Törlés – kiírja a szöveget, igent vár.", "note.delete", "destructive"),
+
+    # ------------------------------------------------------------------ ROSE
+    ("rose", "Kutatás", "mély kutatás: <téma>", "mély kutatás: a Duna szabályozása", "Alkérdésekre bontott offline kutatás: Kiwix + a saját dokumentumok, lefedettség-jelzéssel. Hálózatot nem hív.", "rose.deep", "read"),
+    ("rose", "Kutatás", "Rose, nézz utána: <téma>", "Rose, nézz utána: a Duna hossza", "Offline kutatás (Kiwix), blokkokban, forráslistával.", "rose.research", "read"),
+    ("rose", "Kutatás", "Rose, nézz utána online: <téma>", "Rose, nézz utána online: napelem hatásfok", "Online kutatás – jóváhagyással.", "rose.research_online", "external"),
+    ("rose", "Kutatás", "trend: <téma>", "trend: napelemek", "Elmúlt 30 nap trendje, online – jóváhagyással.", "rose.trend", "external"),
+    ("rose", "Olvasás", "olvasd el ezt: <link>", "olvasd el ezt: https://example.com/cikk", "Weboldal beolvasása és összefoglalás – jóváhagyással.", "web.read", "external"),
+
+    # ------------------------------------------------------------------ PEPPER
+    ("pepper", "Levelezés", "mutasd a leveleimet", "mutasd a leveleimet", "A legutóbbi levelek a Gmailből, számozva (a levél tartalma külső adat).", "mail.list", "read"),
+    ("pepper", "Levelezés", "olvasatlan levelek", "olvasatlan levelek", "Csak az olvasatlanok.", "mail.list", "read"),
+    ("pepper", "Levelezés", "keress a leveleim között: <szó>", "keress a leveleim között: számla", "Feladóra és tárgyra szűr.", "mail.list", "read"),
+    ("pepper", "Levelezés", "olvasd el a <szám>. levelet", "olvasd el a 2. levelet", "A lista sorszáma alapján; nem jelöli olvasottnak.", "mail.read", "read"),
+    ("pepper", "Levélírás", "fogalmazz levelet <cím> címre: <miről>", "fogalmazz levelet peter@example.com címre: kérd meg, hogy küldje el a számlát", "A helyi modell megírja; piszkozatként előtted van, még nem megy el.", "mail.compose", "write"),
+    ("pepper", "Levélírás", "válaszolj a <szám>. levélre: <mit>", "válaszolj a 2. levélre: köszönöm, megkaptam", "Válasz-piszkozat az eredeti levél alapján.", "mail.reply", "write"),
+    ("pepper", "Levélírás", "módosítsd a levelet: <hogyan>", "módosítsd a levelet: legyen rövidebb", "A nyitott piszkozat átírása.", "mail.revise", "write"),
+    ("pepper", "Levélírás", "csatold: <fájl>", "csatold: számla.pdf", "Dokumentum csatolása a piszkozathoz.", "mail.attach", "write"),
+    ("pepper", "Levélírás", "mutasd a piszkozatot", "mutasd a piszkozatot", "A nyitott piszkozat teljes szövege.", "mail.show_draft", "read"),
+    ("pepper", "Levélírás", "dobd el a piszkozatot", "dobd el a piszkozatot", "A nyitott piszkozat eldobása.", "mail.drop_draft", "write"),
+    ("pepper", "Küldés", "küldd el a levelet", "küldd el a levelet", "Elküldi – előtte kiírja a címzettet, a tárgyat, a mellékletet és a teljes szöveget; jóváhagyás kell.", "mail.send", "external"),
+    ("pepper", "Küldés", "mentsd piszkozatnak", "mentsd piszkozatnak", "A Gmail Piszkozatok mappájába teszi (nem megy el); jóváhagyás kell.", "mail.draft", "external"),
+    ("pepper", "Küldés", "küldj levelet <cím> címre, tárgy: …, szöveg: …", "küldj levelet peter@example.com címre, tárgy: Számla, szöveg: Kérlek küldd el.", "Kész szövegű levél: egyből a jóváhagyás.", "mail.compose", "external"),
+    ("pepper", "Dokumentumok", "mutasd a dokumentumaimat", "mutasd a dokumentumaimat", "A dokumentum-mappa tartalma (~/alfred/data/docs).", "doc.list", "read"),
+    ("pepper", "Dokumentumok", "keress a dokumentumaim között: <szó>", "keress a dokumentumaim között: számla", "Névre szűr.", "doc.list", "read"),
+    ("pepper", "Dokumentumok", "olvasd el a <fájl> dokumentumot", "olvasd el a számla.pdf dokumentumot", "Szövegként: txt, md, csv, json, html, docx, xlsx, pdf (a pdf-hez poppler-utils kell).", "doc.read", "read"),
+    ("pepper", "Dokumentumok", "foglald össze a <fájl> fájlt", "foglald össze a szerződés.docx fájlt", "Rövid összefoglaló a helyi modellel.", "doc.read", "read"),
+    ("pepper", "Dokumentumok", "ellenőrizd a <fájl> dokumentumot", "ellenőrizd a számla.pdf dokumentumot", "Típus, hash, makró, PDF-aktív elem, titok. Nem vírusirtó.", "doc.check", "read"),
+    ("pepper", "Dokumentumok", "töltsd le ezt a dokumentumot: <link>", "töltsd le ezt a dokumentumot: https://example.com/files/a.pdf", "Letöltés a dokumentum-mappába (10 MB, engedélyezett típusok) – jóváhagyással; a fájl nem nyílik meg.", "doc.download", "external"),
+    ("pepper", "Dokumentumok", "importáld a dokumentumok közé: <útvonal>", "importáld a dokumentumok közé: /home/tom/Letöltések/szerzodes.pdf", "Fájl másolása a gépedről a dokumentum-mappába („feltöltés”).", "doc.import", "write"),
+    ("pepper", "Dokumentumok", "töröld a <fájl> dokumentumot", "töröld a számla.pdf dokumentumot", "A .kuka mappába kerül (30 napig visszaállítható) – mindig jóváhagyással.", "doc.delete", "destructive"),
+
+    ("rose", "Összehasonlítás", "hasonlítsd össze: <A> és <B>", "hasonlítsd össze: iPhone 16 és Pixel 9", "2–4 termék/szolgáltatás táblázata, előnyök-hátrányok, ajánlás (Gemini, online) – jóváhagyással.", "rose.compare", "external"),
+    ("rose", "Összehasonlítás", "… szempontok: <mik>", "hasonlítsd össze az iPhone 16-t és a Pixel 9-et, szempontok: ár, kamera", "A szempontok megadhatók; alapból ár, minőség, megbízhatóság, garancia.", "rose.compare", "external"),
+
+    # ------------------------------------------------------------------ SZERKESZTŐ
+    ("szerkeszto", "Szöveg", "humanizáld: <szöveg>", "humanizáld: Ez egy rendkívül fontos megállapítás, amely kiemelten releváns.", "Gépies fordulatok kiszedése, természetes magyar.", "text.humanize", "read"),
+    ("szerkeszto", "Szöveg", "írd át emberibben: <szöveg>", "írd át emberibben: Továbbá meg kell jegyezni, hogy a megoldás hatékony.", "Ugyanaz, más megfogalmazással.", "text.humanize", "read"),
+
+    # ------------------------------------------------------------------ ORACLE
+    ("oracle", "Külső AI", "van internet?", "van internet?", "Hálózat- és szolgáltatás-állapot.", "oracle.status", "read"),
+    ("oracle", "Külső AI", "Oracle, <feladat>", "Oracle, fejleszd le ezt a szkriptet: napi mentés", "Kiválasztja a megfelelő szolgáltatót – jóváhagyással, titok nélkül.", "oracle.delegate", "external"),
+    ("oracle", "Külső AI", "kérdezd meg a Claude-ot: <kérdés>", "kérdezd meg a Claude-ot: hogyan szervezzek moduláris kódot?", "Claude = kód; ChatGPT = szöveg; Gemini = friss webes tények.", "oracle.ask", "external"),
+
+    # ------------------------------------------------------------------ SHERLOCK
+    ("sherlock", "Hírek", "mutasd a híreket", "mutasd a híreket", "Top hírek a legutóbbi frissítésből.", "news.top", "read"),
+    ("sherlock", "Hírek", "top 10 hír", "top 10 hír", "A darabszám megadható.", "news.top", "read"),
+    ("sherlock", "Hírek", "hírek az Indexen", "hírek az Indexen", "Egy portál hírei.", "news.top", "read"),
+    ("sherlock", "Hírek", "keress a hírek között: <szó>", "keress a hírek között: benzinár", "Keresés a letöltött hírekben.", "news.search", "read"),
+    ("sherlock", "Portálok és csatornák", "Top 25 hírportál", "Top 25 hírportál", "A portálok listája (népszerűség = becslés).", "news.portals", "read"),
+    ("sherlock", "Portálok és csatornák", "hírkövetés állapota", "hírkövetés állapota", "Hány csatorna működik, mikor frissült.", "news.status", "read"),
+    ("sherlock", "Portálok és csatornák", "frissítsd a híreket", "frissítsd a híreket", "Letöltés a csatornákról – jóváhagyással.", "news.refresh", "external"),
+    ("sherlock", "Portálok és csatornák", "kövesd a híreket 15 percenként", "kövesd a híreket 15 percenként", "Automatikus frissítés – jóváhagyással.", "news.follow", "external"),
+    ("sherlock", "Portálok és csatornák", "állítsd le a hírkövetést", "állítsd le a hírkövetést", "Leállítja az automatikus frissítést.", "news.unfollow", "write"),
+    ("sherlock", "Portálok és csatornák", "adj hozzá egy csatornát: <RSS-link>", "kövesd ezt a csatornát: https://example.com/rss.xml", "Új RSS/Atom csatorna – jóváhagyással.", "news.add_feed", "external"),
+
+    # ------------------------------------------------------------------ BANNER
+    ("banner", "Rendszer", "rendszerállapot", "rendszerállapot", "CPU-hő, memória, modell, szint (ok / figyelmeztetés / kritikus).", "banner.status", "read"),
+    ("banner", "Rendszer", "ürítsd ki a modellt", "ürítsd ki a modellt", "A modell kiürül a memóriából.", "banner.unload", "write"),
+    ("banner", "Vészhelyzet", "vészleállítás", "vészleállítás", "Azonnal megállítja a futó generálást és kiüríti a modellt.", "banner.stop", "write"),
+]
+
+
+def entries(agent: str = None) -> list:
+    """A katalógus szótár-listaként (a HUD és a /parancsok ezt használja)."""
+    out = []
+    for ag, group, cmd, ex, desc, expect, risk in CATALOG:
+        if agent and ag != agent:
+            continue
+        out.append({"agent": ag, "group": group, "cmd": cmd, "ex": ex, "desc": desc, "expect": expect, "risk": risk})
+    return out
+
+
+def search(q: str, agent: str = None) -> list:
+    """Szóra szűr (ékezet- és kis/nagybetű-független)."""
+    from .text import fold
+    q = fold(q or "").strip()
+    res = []
+    for e in entries(agent):
+        hay = fold(" ".join([e["agent"], e["group"], e["cmd"], e["ex"], e["desc"]]))
+        if all(w in hay for w in q.split()):
+            res.append(e)
+    return res

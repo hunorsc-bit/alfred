@@ -1,0 +1,291 @@
+"""Ügynök-roster (W2.1, 15 aktív + 8 alvó), Koordinátor (W2.13) és valós állapot (önellenőrzés).
+
+A roster **manifest-réteg a meglévő eszközök fölött**: nem költöztet adatot, nem ír át ügynököt (A56: nincs W2.5 migráció).
+Egy csempe állapota VALÓS: `ok` (átment az önellenőrzésen), `limited` (korlátozott – pl. offline, nincs bekötve),
+`error`, `sleeping`. Szám csak akkor szerepel a mondatban, ha az adat tényleg megvan; különben a tartalék mondat.
+Alvó ügynöknek NEM lehet eszköze (validate_roster kikényszeríti); az Ultron szándékosan alszik.
+"""
+from dataclasses import dataclass, field
+
+TEAM, FUNC = "team", "func"          # név a csapat (bosszúállós) ill. az agy/admin nézetben
+
+
+@dataclass
+class Agent:
+    id: str
+    team: str                 # csapat-nézet neve
+    func: str                 # funkciónév (agy/admin)
+    color: str
+    role: str                 # egy sor
+    tools: list = field(default_factory=list)       # a MEGLÉVŐ toolbox eszközei, amelyekért felel
+    runtime: str = ""         # melyik meglévő beépített ügynök viszi (ha van)
+    active: bool = True
+    wired: bool = True        # van-e valós megvalósítás ebben a csomagban
+    offline: bool = True
+    model: str = "none"       # none | quick | normal | big
+    memory: tuple = ("general",)
+    wave: str = ""            # melyik hullámban lesz teljes (ha még nem)
+    intro_fallback: str = ""
+    sleep_reason: str = ""
+    wake_when: str = ""
+
+
+ROSTER = [
+    Agent("alfred", "Alfréd", "Alfréd", "#e8b923", "főszervező: útválasztás, beszélgetés, jóváhagyó kapu",
+          ["time.now", "trace.list", "metrics.show", "mode.set", "dev.add", "dev.list", "dev.done"], "", model="normal",
+          memory=("general", "work", "finance"), intro_fallback="Én vagyok a házigazdád. Mondd, mire van szükséged – amihez kell, kérdezek."),
+    Agent("friday", "Friday", "Teendők", "#4ade80", "teendők, listák, napirend, esti zárás",
+          ["task.add", "task.list", "task.done", "task.cancel", "brief.today", "brief.week", "brief.morning", "brief.evening"],
+          "chronos", model="none", memory=("general", "work"), intro_fallback="Készen állok a napirendedre."),
+    Agent("chronos", "Chronos", "Naptár", "#38bdf8", "naptár, emlékeztető, időzítő, ütközés",
+          ["calendar.add", "calendar.list", "calendar.delete", "reminder.add", "reminder.list", "reminder.delete",
+           "digest.status", "digest.set"], "chronos", model="none", intro_fallback="Naptár és emlékeztetők készen."),
+    Agent("kassza", "Gecko", "Pénz", "#f59e0b", "kiadás, keret, havi összegzés – csak helyben, külső AI-nak soha",
+          [], "", wired=False, wave="W3B", memory=("finance",),
+          intro_fallback="A kiadásaidat itt tartom, csak helyben. (Még nincs bekötve.)"),
+    Agent("pepper", "Pepper", "Levelezés", "#fb7185", "Gmail: olvasás, fogalmazás, küldés CSAK jóváhagyással",
+          ["mail.list", "mail.read", "mail.draft", "mail.send"], "pepper", offline=False,
+          intro_fallback="A levelezésed bekötése után segítek, küldés csak jóváhagyással."),
+    Agent("archivum", "Dr. Strange", "Tudástár", "#d946ef", "jegyzet, dokumentum, emlékezet, egységes keresés",
+          ["note.add", "note.list", "note.search", "note.delete", "doc.list", "doc.read", "doc.check", "doc.import",
+           "doc.download", "doc.delete"], "jegyzet", memory=("general", "work"),
+          intro_fallback="Jegyzeteid és dokumentumaid helye. Egyelőre üres."),
+    Agent("rose", "Rose", "Kutatás", "#fb7185", "offline (Kiwix) és online kutatás, jelentés forráslistával",
+          ["rose.research", "rose.research_online", "rose.deep", "rose.compare", "rose.trend", "web.read"], "rose",
+          model="big", intro_fallback="A tudásbázis hozzáadása után kutatok neked."),
+    Agent("sherlock", "Vision", "Hírek", "#a78bfa", "magyar hírek, portálok, követés",
+          ["news.top", "news.search", "news.portals", "news.status", "news.refresh", "news.follow", "news.unfollow",
+           "news.add_feed"], "sherlock", offline=False, intro_fallback="A híreket a következő kapcsolódáskor hozom."),
+    Agent("szerkeszto", "Veronica", "Szövegek", "#ef4444", "átfogalmazás, rövidítés, emberibb magyar szöveg",
+          ["text.humanize"], "szerkeszto", model="normal", intro_fallback="Szövegeidet emberibbé teszem. Add át, mit írjak át."),
+    Agent("oracle", "Oracle", "Külső AI", "#2dd4bf", "külső AI-k hídja (csak kérésre), hálózat- és csatornaállapot",
+          ["oracle.status", "oracle.ask_claude", "oracle.ask_chatgpt", "oracle.ask_gemini"], "oracle", offline=False,
+          intro_fallback="Ha nagyobb agy kell, külső AI-hoz fordulok – de csak a kérésedre."),
+    Agent("banner", "Banner", "Rendszer", "#6ee7b7", "gép, modell, energia, mérés, vészleállítás",
+          ["banner.status", "banner.stop", "banner.unload"], "banner", intro_fallback="Figyelem a gépet és a modellt."),
+    Agent("hulk", "Hulk", "Karbantartás", "#22c55e", "offline-őr: mentés, diagnosztika (helyreállítás külön jóváhagyással)",
+          ["backup.now", "backup.list", "doctor.run"], "", intro_fallback="Még nincs mentés – most készítsek egyet?"),
+    Agent("stark", "Stark", "Iroda", "#f97316", "Word, Excel, PowerPoint, PDF sablonból – W3B-ben ébred",
+          [], "", wired=False, wave="W3B", memory=("general", "work"), intro_fallback="Sablonokat itt találsz, még üres. (Még nincs bekötve.)"),
+    Agent("zeus", "Zeus", "Ügyfelek", "#a3e635", "ügyfelek, árlista, ajánlat – helyben, W3B-ben ébred",
+          [], "", wired=False, wave="W3B", memory=("general", "work"), intro_fallback="Az ügyfeleid és az árlistád helye. Egyelőre üres. (Még nincs bekötve.)"),
+    Agent("athena", "Athena", "Folyamatok", "#6366f1", "számla, fájlrendezés, riport, láncok – W3B-ben ébred",
+          [], "", wired=False, wave="W3B", memory=("general", "work"), intro_fallback="A folyamataid itt futnak, minden külső lépés előtt rákérdezek. (Még nincs bekötve.)"),
+    # ---- alvók (8): nincs eszközük, nem használnak modellt/hálózatot/memóriát
+    Agent("steve", "Steve", "Kódolás", "#2dd4bf", "kódépítés – helyi kódmodell kell hozzá", [], active=False,
+          sleep_reason="kódírásra az Oracle delegál külső AI-nak", wake_when="helyi kód-modell + jóváhagyott fájlírás"),
+    Agent("herald", "Herald", "Hang", "#8b5cf6", "beszédátírás, felolvasás (W6)", [], active=False,
+          sleep_reason="a hang opcionális, a W6-ban jön", wake_when="W6: whisper-cli a pendrive-ról, internet nélkül"),
+    Agent("ultron", "Ultron", "Háttérmunkák", "#ea580c", "háttérben futó önálló munkák", [], active=False,
+          sleep_reason="szándékosan alszik: felügyelet nélküli művelet ellentmond a jóváhagyási alapelvnek",
+          wake_when="csak W9 után, minden lépés jóváhagyással vagy szigorú engedélylistával"),
+    Agent("thor", "Thor", "Ötletek", "#f59e0b", "vállalkozási ötletek, stratégiai csomag", [], active=False,
+          sleep_reason="webkutatás + Rose kell hozzá", wake_when="Rose érett állapotában"),
+    Agent("atlas", "Atlas", "Lehetőségek", "#22d3ee", "lehetőségfigyelő", [], active=False,
+          sleep_reason="konkrét külső adatforrás kell", wake_when="ha megnevezel egy forrást"),
+    Agent("hercules", "Hercules", "Egészség", "#84cc16", "kamera + táplálkozás-elemzés", [], active=False,
+          sleep_reason="egészségadat és kamera: alapból tiltott", wake_when="külön engedély + kamera + helyi feldolgozás"),
+    Agent("spectre", "Spectre", "Szerződések", "#94a3b8", "szerződések átnézése (nem jogi tanács)", [], active=False,
+          sleep_reason="jogi értékelés kockázatos", wake_when="legfeljebb kiemel és összefoglal, W9 után"),
+    Agent("jerome", "Jerome", "Zene", "#f472b6", "zene, hangulat", [], active=False,
+          sleep_reason="szórakoztató funkció, játékmóddal ütközik", wake_when="játékmód-tudatos lejátszóval"),
+]
+BY_ID = {a.id: a for a in ROSTER}
+TOOL_OWNER = {}
+for _a in ROSTER:
+    for _t in _a.tools:
+        TOOL_OWNER.setdefault(_t, _a.id)
+
+
+def validate_roster(roster=ROSTER, tool_names=None) -> list:
+    """Hibák listája (üres = rendben): alvónak nincs eszköze; azonosító egyedi; minden eszköz létezik (ha tool_names adott)."""
+    errs, seen = [], set()
+    for a in roster:
+        if a.id in seen:
+            errs.append("dupla azonosító: " + a.id)
+        seen.add(a.id)
+        if not a.active and a.tools:
+            errs.append(f"alvó ügynöknek nem lehet eszköze: {a.id}")
+        if not a.active and a.model != "none":
+            errs.append(f"alvó ügynök nem használhat modellt: {a.id}")
+        if tool_names is not None:
+            for t in a.tools:
+                if t not in tool_names:
+                    errs.append(f"{a.id}: nincs ilyen eszköz: {t}")
+    if sum(1 for a in roster if a.active) != 15 or sum(1 for a in roster if not a.active) != 8:
+        errs.append("15 aktív + 8 alvó kell")
+    return errs
+
+
+def owner_of(tool: str) -> str:
+    """Melyik roster-ügynök felel az eszközért (Koordinátor-szempont); ismeretlenre 'alfred'."""
+    if tool in TOOL_OWNER:
+        return TOOL_OWNER[tool]
+    for pre, ag in (("calendar.", "chronos"), ("reminder.", "chronos"), ("task.", "friday"), ("brief.", "friday"),
+                    ("note.", "archivum"), ("doc.", "archivum"), ("mail.", "pepper"), ("rose.", "rose"),
+                    ("news.", "sherlock"), ("oracle.", "oracle"), ("banner.", "banner"), ("text.", "szerkeszto")):
+        if tool.startswith(pre):
+            return ag
+    return "alfred"
+
+
+# --------------------------------------------------------------------------- valós állapot
+def _safe(fn, default=None):
+    try:
+        return fn()
+    except Exception:
+        return default
+
+
+class Team:
+    """A roster élő nézete: csempék (állapot + egy mondat valós adatból) és a Koordinátor."""
+
+    def __init__(self, alfred):
+        self.a = alfred
+
+    # ---- adatforrások
+    def _facts(self) -> dict:
+        a, tb = self.a, self.a.toolbox
+        st = a.store
+        now = a.clock()
+        day0 = now.replace(hour=0, minute=0, second=0, microsecond=0)
+        from datetime import timedelta
+        f = {}
+        tasks = _safe(lambda: [t for t in st.list_tasks(active_only=True) if not t.get("agent")], [])
+        f["tasks"] = len(tasks)
+        evs = _safe(lambda: st.list_events(day0, day0 + timedelta(days=1), "event"), [])
+        f["events_today"] = len(evs)
+        nxt = _safe(lambda: [e for e in st.list_events(now, now + timedelta(days=14)) if e["kind"] == "event"], [])
+        f["next_event"] = (nxt[0]["title"], nxt[0]["due"][:16].replace("T", " ")) if nxt else None
+        f["notes"] = _safe(lambda: len(st.list_notes(1000)), None)
+        f["docs"] = _safe(lambda: len(tb.docs.list()), None)
+        ns = _safe(lambda: tb.news.status(), None)
+        f["news"] = ns
+        f["mail"] = _safe(lambda: tb.mail.configured(), False)
+        orc = _safe(lambda: tb.oracle.status(), None)
+        f["online"] = orc["online"] if orc else None
+        f["oracle_keys"] = sum(1 for v in (orc or {}).get("keys", {}).values() if v)
+        sm = a.sysmon
+        snap = _safe(lambda: sm.snapshot(), None) if sm else None
+        f["temp"] = snap.get("temp") if snap else None
+        ms = (snap or {}).get("models")
+        f["model"] = (ms[0].get("name") if ms else None) if ms is not None else None
+        f["backup"] = self._last_backup()
+        f["unread"] = _safe(lambda: a.notifier.unread_count(), 0)
+        return f
+
+    def _last_backup(self):
+        import os
+        d = getattr(self.a, "backup_dir", None)
+        if not d or not os.path.isdir(d):
+            return None
+        fs = sorted(x for x in os.listdir(d) if x.startswith("alfred-") and x.endswith(".db"))
+        if not fs:
+            return None
+        s = fs[-1][7:-3]
+        return f"{s[0:4]}-{s[4:6]}-{s[6:8]} {s[9:11]}:{s[11:13]}"
+
+    # ---- csempe
+    def tile(self, ag: Agent, f: dict) -> dict:
+        d = {"id": ag.id, "team": ag.team, "func": ag.func, "color": ag.color, "role": ag.role, "active": ag.active,
+             "tools": len(ag.tools), "tool_list": list(ag.tools), "offline": ag.offline, "model": ag.model, "memory": list(ag.memory)}
+        if not ag.active:
+            d.update(state="sleeping", reason=ag.sleep_reason, wake_when=ag.wake_when,
+                     line=f"Alszom: {ag.sleep_reason}.")
+            return d
+        if not ag.wired:
+            d.update(state="limited", reason=f"még nincs bekötve ({ag.wave})", line=ag.intro_fallback)
+            return d
+        state, reason, line = "ok", "", ag.intro_fallback
+        if ag.id == "alfred":
+            line = "Én vagyok a házigazdád. Mondd el, mire van szükséged, a többit elintézem – amihez kell, kérdezek."
+        elif ag.id in ("friday",):
+            line = f"Ma {f['events_today']} eseményed és {f['tasks']} nyitott teendőd van."
+        elif ag.id == "chronos":
+            if f["next_event"]:
+                line = f"A következő esemény: {f['next_event'][0]}, {f['next_event'][1]}."
+        elif ag.id == "archivum":
+            parts = []
+            if f["notes"] is not None:
+                parts.append(f"{f['notes']} jegyzet")
+            if f["docs"] is not None:
+                parts.append(f"{f['docs']} dokumentum")
+            if parts:
+                line = ", ".join(parts) + ", egyetlen keresőben."
+        elif ag.id == "pepper":
+            if not f["mail"]:
+                state, reason = "limited", "a levelezés nincs bekötve"
+            else:
+                line = "A levelezés be van kötve. Küldeni csak a jóváhagyásod után fogok."
+        elif ag.id == "sherlock":
+            ns = f["news"]
+            if ns and ns.get("feeds"):
+                line = f"{ns['feeds']} hírforrás követve" + (f", utoljára {ns['last_age']} frissítettem." if ns.get("last_age") else ".")
+            if f["online"] is False:
+                state, reason = "limited", "nincs internet – gyorsítótárból dolgozom"
+        elif ag.id == "oracle":
+            if f["online"] is False:
+                state, reason = "limited", "nincs internet, a külső AI-k nem érhetők el"
+            elif not f["oracle_keys"]:
+                state, reason = "limited", "nincs bekötött külső AI-kulcs"
+        elif ag.id == "banner":
+            bits = []
+            if f["temp"] is not None:
+                bits.append(f"gép {round(f['temp'])}°")
+            if f["model"]:
+                bits.append(f"modell: {f['model']}")
+            if bits:
+                line = ", ".join(bits) + "."
+        elif ag.id == "hulk":
+            if f["backup"]:
+                line = f"Internet nélkül is itt vagyok. Utolsó mentés: {f['backup']}."
+        elif ag.id == "rose":
+            kx = _safe(lambda: self.a.toolbox.rose.kiwix, None)
+            if kx is None or _safe(lambda: kx.available(), False) is False:
+                state, reason = "limited", "nincs offline tudásbázis (online kutatás működhet)"
+            else:
+                line = "Offline tudásbázis elérhető. Kérdezz bármit, forrással válaszolok."
+        d.update(state=state, reason=reason, line=line)
+        return d
+
+    def tiles(self) -> list:
+        f = self._facts()
+        return [self.tile(a, f) for a in ROSTER]
+
+    def summary(self) -> dict:
+        t = self.tiles()
+        act = [x for x in t if x["active"]]
+        return {"active": len(act), "sleeping": len(t) - len(act), "ok": sum(1 for x in act if x["state"] == "ok"),
+                "limited": sum(1 for x in act if x["state"] == "limited"),
+                "error": sum(1 for x in act if x["state"] == "error")}
+
+    # ---- Koordinátor (W2.13)
+    def plan(self, text: str) -> dict:
+        """Megmondja, melyik ügynök venné át a kérést és milyen kockázattal – NEM hajt végre semmit."""
+        r = self.a.router.route(text)
+        tool, ag, risk = r.name, "alfred", "read"
+        if r.kind == "intent":
+            ag = owner_of(r.name)
+            t = self.a.toolbox.tools.get(r.name)
+            risk = t.risk if t else "read"
+        elif r.kind == "command":
+            ag = "alfred"
+        elif r.kind == "agent":
+            ag = BY_ID[r.name].id if r.name in BY_ID else "alfred"
+        else:
+            tool = ""
+        gate = risk in ("write", "destructive", "external")
+        return {"kind": r.kind, "agent": ag, "agent_name": BY_ID[ag].team, "tool": tool, "risk": risk,
+                "needs_approval": risk in ("destructive", "external"),
+                "text": f"{BY_ID[ag].team} venné át" + (f" ({tool})" if tool else "") +
+                        ("; jóváhagyást kérne." if risk in ("destructive", "external") else ".")}
+
+    def handoffs(self, n: int = 12) -> list:
+        """A legutóbbi átadások a nyomkövetési naplóból (ügynök, eszköz, siker, ms)."""
+        out = []
+        for t in self.a.store.traces(n):
+            tools = [x.get("tool", "") for x in (t.get("tools") or [])]
+            ag = owner_of(tools[0]) if tools else ("alfred" if t["kind"] in ("command", "chat") else
+                                                  (t["name"] if t["name"] in BY_ID else "alfred"))
+            out.append({"ts": t["ts"], "agent": ag, "kind": t["kind"], "tools": tools, "ok": bool(t["ok"]), "ms": t["ms"]})
+        return out
