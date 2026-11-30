@@ -47,7 +47,9 @@ CTYPE_EXT = {"application/pdf": ".pdf", "text/plain": ".txt", "text/csv": ".csv"
              "application/vnd.openxmlformats-officedocument.wordprocessingml.document": ".docx",
              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": ".xlsx"}
 OK_DOWNLOAD_CT = set(CTYPE_EXT) | {"application/octet-stream", "binary/octet-stream"}
-BLOCKED_DIRS = {".ssh", ".gnupg", ".config", ".aws", ".kube"}
+BLOCKED_DIRS = {".ssh", ".gnupg", ".config", ".aws", ".kube",
+                # win-2.01: Windows kulcs- és hitelesítő-tárolói (AppData\...\Microsoft\Credentials, Protect, Vault, Crypto)
+                "credentials", "protect", "vault", "crypto", "systemcertificates"}
 ADDR_RE = re.compile(r"^[A-Za-z0-9._%+'-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$")
 
 
@@ -377,7 +379,7 @@ class DocStore:
         if not os.path.isabs(src):
             raise DocError("teljes útvonal kell (pl. /home/te/Letöltések/szamla.pdf vagy ~/Letöltések/szamla.pdf)")
         rp = os.path.realpath(src)
-        parts = set(rp.split(os.sep))
+        parts = {x.lower() for x in re.split(r"[\\/]", rp)}      # win-2.01: kis/nagybetű-független (Windowson „.SSH” = „.ssh”)
         if parts & BLOCKED_DIRS:
             raise DocError("ebből a mappából nem importálok (kulcsok/beállítások helye)")
         if rp.startswith(self.real_root + os.sep):

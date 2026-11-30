@@ -234,10 +234,30 @@ def make_handler(app: WebApp):
                 return True              # win-1.00: iOS Safari; a SameSite=Strict süti, a token/PIN és a Host-ellenőrzés marad
             return urllib.parse.urlparse(origin).hostname in {h.strip("[]") for h in app.allowed_hosts}
 
-        def _json_body(self):
-            n = int(self.headers.get("Content-Length") or 0)
-            if n > MAX_BODY:
+        def _clen(self, limit: int) -> int:
+            """A Content-Length ellenőrzése: nem szám, negatív vagy túl nagy -> ValueError (win-2.01).
+            Negatív értéknél az rfile.read() a kapcsolat végéig várna, és lekötné a szálat."""
+            raw = (self.headers.get("Content-Length") or "0").strip()
+            if not raw.isdigit():
+                raise ValueError("hibás Content-Length")
+            n = int(raw)
+            if n > limit:
                 raise ValueError("túl nagy kérés")
+            return n
+
+        def _reject(self, code, body, limit=MAX_BODY):
+            """Elutasítás a kérés törzsének (korlátos) beolvasása UTÁN (win-2.01). Windowson a beolvasatlan törzzsel lezárt
+            kapcsolatra a rendszer RST-t küld, és a kliens a 4xx válasz helyett „kapcsolat megszakadt" hibát látna."""
+            try:
+                n = self._clen(limit)
+                if n:
+                    self.rfile.read(n)
+            except (ValueError, OSError):
+                self.close_connection = True
+            return self._send(code, body)
+
+        def _json_body(self):
+            n = self._clen(MAX_BODY)
             return json.loads(self.rfile.read(n) or b"{}")
 
         # ---- GET
@@ -370,13 +390,13 @@ def make_handler(app: WebApp):
         # ---- POST
         def do_POST(self):
             if not self._host_ok():
-                return self._send(421, {"error": "ismeretlen Host"})
+                return self._reject(421, {"error": "ismeretlen Host"})
             if urllib.parse.urlparse(self.path).path == "/login":
                 return self._login()
             if not self._authed():
-                return self._send(401, {"error": "nincs belépve"})
+                return self._reject(401, {"error": "nincs belépve"})
             if not self._origin_ok():
-                return self._send(403, {"error": "idegen Origin"})
+                return self._reject(403, {"error": "idegen Origin"})
             u = urllib.parse.urlparse(self.path)
             try:
                 body = self._json_body()
@@ -485,13 +505,11 @@ def make_handler(app: WebApp):
             from .phone import login_page, MAX_FAILS
             page = lambda code, msg: self._send(code, login_page(msg), "text/html; charset=utf-8")
             if not app.pin:
-                return self._send(404, {"error": "nincs ilyen"})
+                return self._reject(404, {"error": "nincs ilyen"}, 200)
             if not self._origin_ok():
-                return self._send(403, {"error": "idegen Origin"})
+                return self._reject(403, {"error": "idegen Origin"}, 200)
             try:
-                n = int(self.headers.get("Content-Length") or 0)
-                if n > 200:
-                    raise ValueError
+                n = self._clen(200)
                 pin = (urllib.parse.parse_qs(self.rfile.read(n).decode("utf-8", "replace")).get("pin") or [""])[0].strip()
             except ValueError:
                 return page(400, "Hibás kérés.")

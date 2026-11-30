@@ -207,3 +207,78 @@ class Cli(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def raw_post(port, path, clen, extra=""):
+    """Nyers HTTP-kérés tetszőleges (akár negatív) Content-Length-dzsel; -> (státuszkód, eltelt mp)."""
+    import socket, time
+    t0 = time.monotonic()
+    s = socket.create_connection(("127.0.0.1", port), timeout=5)
+    try:
+        s.sendall((f"POST {path} HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Length: {clen}\r\n{extra}\r\n").encode())
+        data = s.recv(200).decode("latin-1")
+    finally:
+        s.close()
+    return int(data.split()[1]), time.monotonic() - t0
+
+
+class ContentLengthGuard(unittest.TestCase):
+    """win-2.01: negatív vagy hibás Content-Length nem köthet le szálat (belépés nélkül sem)."""
+
+    def setUp(self):
+        self.a, *_ = make()
+        self.a.home = tempfile.mkdtemp()
+        self.srv = WebServer(self.a, "127.0.0.1", 0, pin="123456")
+        self.srv.start_background()
+
+    def tearDown(self):
+        self.srv.close()
+
+    def test_negative_length_on_login_rejected_fast(self):
+        code, dt = raw_post(self.srv.port, "/login", "-1")
+        self.assertEqual(code, 400)
+        self.assertLess(dt, 3)
+
+    def test_garbage_length_on_login_rejected(self):
+        code, _ = raw_post(self.srv.port, "/login", "abc")
+        self.assertEqual(code, 400)
+
+    def test_negative_length_on_api_rejected_fast(self):
+        code, dt = raw_post(self.srv.port, "/api/say", "-5",
+                            f"Authorization: Bearer {self.srv.app.token}\r\n")
+        self.assertEqual(code, 400)
+        self.assertLess(dt, 3)
+
+    def test_pin_still_works_after_guard(self):
+        self.assertEqual(self.srv.app.pin_fails, 0)
+
+
+class RejectAfterBody(unittest.TestCase):
+    """win-2.01: az elutasított POST-ra is rendes 4xx válasz jön (a törzs beolvasása után), nem kapcsolatbontás."""
+
+    def setUp(self):
+        self.a, *_ = make()
+        self.a.home = tempfile.mkdtemp()
+        self.srv = WebServer(self.a, "127.0.0.1", 0, pin="123456")
+        self.srv.start_background()
+
+    def tearDown(self):
+        self.srv.close()
+
+    def _post(self, path, body, headers):
+        import http.client
+        c = http.client.HTTPConnection("127.0.0.1", self.srv.port, timeout=5)
+        c.request("POST", path, body=body, headers=headers)
+        r = c.getresponse()
+        code = r.status
+        r.read()
+        c.close()
+        return code
+
+    def test_unauthenticated_post_with_body_gets_401(self):
+        self.assertEqual(self._post("/api/say", b'{"text":"szia"}', {"Content-Type": "application/json"}), 401)
+
+    def test_foreign_origin_login_with_body_gets_403(self):
+        self.assertEqual(self._post("/login", b"pin=123456", {"Origin": "http://evil.example",
+                                    "Content-Type": "application/x-www-form-urlencoded"}), 403)
+        self.assertEqual(self.srv.app.pin_fails, 0)

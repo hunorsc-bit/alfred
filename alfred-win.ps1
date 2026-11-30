@@ -1,4 +1,4 @@
-﻿# Alfréd – Windows-előzetes (win-2.00): beágyazott Python + a 2.10-es mag + Tailscale-elérés a telefonról
+﻿# Alfréd – Windows-előzetes (win-2.01): beágyazott Python + a 2.10-es mag + Tailscale-elérés a telefonról
 # Módok: Telepites | Tesztek | Ellenorzes | Helyi | TelefonServe | Telefon | OllamaIGPU | TailscaleAllapot
 param([ValidateSet('Telepites', 'Tesztek', 'Ellenorzes', 'Helyi', 'TelefonServe', 'Telefon', 'OllamaIGPU', 'TailscaleAllapot')][string]$Mod = 'Tesztek', [string]$Modell = 'qwen3:4b')
 $ErrorActionPreference = 'Continue'
@@ -63,7 +63,7 @@ function EnsurePython {
     if (-not (Test-Path $py)) {
         $zip = Join-Path $dir 'python-embed.zip'
         $ok = $false
-        foreach ($v in @('3.13.17', '3.13.16', '3.13.15', '3.13.14')) {
+        foreach ($v in @('3.13.17')) {      # win-2.01: csak a rögzített SHA-256-tal ellenőrizhető verzió (components.lock.json)
             $url = 'https://www.python.org/ftp/python/' + $v + '/python-' + $v + '-embed-amd64.zip'
             L ('  Python letöltése: ' + $url)
             try { Invoke-WebRequest -Uri $url -OutFile $zip -UseBasicParsing -ErrorAction Stop; $ok = $true; $got = $v; break } catch { L ('  nem elérhető: ' + $v) }
@@ -71,7 +71,7 @@ function EnsurePython {
         if (-not $ok) { throw 'A beágyazott Python letöltése nem sikerült (internet kell az első alkalommal).' }
         $h = (Get-FileHash -Algorithm SHA256 -Path $zip).Hash.ToLower()
         L ('  Python ' + $got + ' | ' + (MB (Get-Item $zip).Length) + ' MB | SHA-256: ' + $h)
-        if ($got -eq '3.13.17' -and $h -ne '9e35319bffedab8b36ad44d8f377cb4f1733bcec257a0b6d04d94f01486ddb38') { Remove-Item $zip -Force; throw 'A letöltött Python SHA-256 értéke nem egyezik a várttal: leállok.' }
+        if ($h -ne '9e35319bffedab8b36ad44d8f377cb4f1733bcec257a0b6d04d94f01486ddb38') { Remove-Item $zip -Force; throw 'A letöltött Python SHA-256 értéke nem egyezik a várttal: leállok.' }
         Expand-Archive -Path $zip -DestinationPath $pyDir -Force
     }
     $pth = Get-ChildItem -Path $pyDir -Filter 'python3*._pth' | Select-Object -First 1
@@ -94,7 +94,7 @@ function TsInfo {
 }
 
 $start = Get-Date
-L 'Alfréd Windows-előzetes win-2.00 (a 2.10-es mag + Tailscale-elérés)'
+L 'Alfréd Windows-előzetes win-2.01 (a 2.10-es mag + Tailscale-elérés)'
 L ('Időpont: ' + $start.ToString('yyyy-MM-dd HH:mm') + ' | mód: ' + $Mod)
 $os = Get-CimInstance Win32_OperatingSystem -ErrorAction SilentlyContinue
 if ($os) { L ('Windows: ' + $os.Caption + ' build ' + $os.BuildNumber) }

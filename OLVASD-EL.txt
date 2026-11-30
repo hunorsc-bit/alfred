@@ -1,13 +1,24 @@
-ALFRED win-2.00 (alfa) - az "egy nagy frissites": brief, esti zaras, csapat, Vilag, Telegram, telefonos felulet
+ALFRED win-2.01 (alfa) - javito csomag a 2.00-ra: biztonsagi javitasok + Telegram parancs-mod parositas utan (A59)
 
 REGGELI GYORSUTMUTATO (10 perc)
 1. Bontsd ki TELJESEN egy UJ mappaba (ne a regi helyere). Regi: alfred-win-1.11 mappa torolheto.
-2. menu.cmd -> 2 (tesztek). A vegen a jelentes a vagolapra kerul. Varhato: ~666 teszt, 0 hiba (a Windows-specifikusak atugrodnak).
+2. menu.cmd -> 2 (tesztek). A vegen a jelentes a vagolapra kerul. Varhato: ~681 teszt, 0 hiba (a Windows-specifikusak atugrodnak).
 3. menu.cmd -> 5 (Telefon: HTTPS, Tailscale Serve). Ha nem megy: 6 (HTTP + PIN). A Tailscale mar be van jelentkezve (1.01 ota).
 4. iPhone: nyisd meg a kiirt linket. Alul 5 ful: Fooldal, Alfred, Postalada, Brief, "..." (a tobbi nezet itt van).
-5. TESZTKARTYA.txt: kb. 10 rovid proba telefonrol. A jelentest (vagolap) kuldd el nekem.
+5. TESZTKARTYA.txt: kb. 10 rovid proba telefonrol (uj: G szekcio). A jelentest (vagolap) kuldd el nekem.
 
-MI UJ (1.11 ota)
+MI UJ (2.00 ota, win-2.01)
+- Idegen tartalom (level, weboldal, dokumentum) utan az ugynok mar NEM hivhat eszkozt (A21, kodbol tiltva): csak osszefoglal.
+  Korabban ilyenkor jovahagyast kerhetett (pl. jegyzet mentese a level kerese alapjan) - ez mostantol fel sem merul.
+- Telegram: a gepen jovahagyott parositas utan a mod magatol "Parancs-mod" lesz (A59). Visszaallithato "Csak ertesites"-re.
+  A zart parancskeszlet, a "torles/levelkuldes/kulso AI soha" es a penzugyi maszkolas valtozatlan.
+- Webes felulet: hibas vagy negativ Content-Length azonnal 400 (korabban lekothetett egy szalat, belepes nelkul is).
+  Az elutasitott kerelmekre Windowson is rendes valasz jon (nem "kapcsolat megszakadt").
+- Beagyazott Python: csak a rogzitett SHA-256-u 3.13.17 toltodik le (a tartalek verziok ellenorzes nelkul futottak volna).
+- Dokumentum-import: a tiltott mappak kis/nagybetutol fuggetlenul (".SSH" is), es a Windows hitelesito-taroloi
+  (Credentials, Protect, Vault, Crypto) is tiltottak.
+
+MI UJ (1.11 ota, win-2.00)
 - Napi vezetoi brief (alapbol 8:00) + esti zaras (17:00): modell nelkul, a Postaladaba erkezik. Az esti zaras
   "vallalas-javaslatokat" ad (pl. lejart teendo atolasa holnapra) - ezek CSAK a te jovahagyasodra lesznek teendok.
   Ha az Alfred az idopontban nem futott: a reggeli 11:00-ig, az esti 22:00-ig meg kijon. Mondatban: "esti zaras".

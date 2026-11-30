@@ -1,4 +1,5 @@
-"""Telegram-csatorna (W5.6–W5.8, A13/A14): „Csak értesítés" alapból; parancs-módot a felhasználó kapcsolja be.
+"""Telegram-csatorna (W5.6–W5.8, A13/A14, A59): „Csak értesítés" a párosításig; a gépen jóváhagyott párosítás után
+parancs-mód (A59, win-2.01) – a felhasználó bármikor visszaállíthatja „Csak értesítés"-re vagy kikapcsolhatja.
 
 Biztonsági elvek (K16 tesztelt):
 - Csak a tulajdonos NUMERIKUS azonosítója (engedélylista); magáncsevegés; csoportban/csatornán nem reagál; idegen feladónak NEM válaszol.
@@ -211,6 +212,11 @@ class TelegramBridge:
             ids.append(uid)
         self._st().set("telegram.allow", ",".join(str(i) for i in ids[:5]))
         self.a.store.audit("telegram_paired", {"id_tail": str(uid)[-3:]}, "user")
+        if self.mode() == "notify":
+            # A59 (win-2.01): a gépen jóváhagyott párosítás után a parancs-mód bekapcsol. A zárt parancskészlet,
+            # a „pusztító/külső művelet soha" és a pénzügyi maszkolás változatlan. A „ki" állapotot nem írja felül.
+            self._st().set("telegram.mode", "command")
+            self.a.store.audit("telegram_command_mode_on", {"reason": "A59: párosítás után"}, "gate")
         return True
 
     def reject(self, uid: int) -> bool:

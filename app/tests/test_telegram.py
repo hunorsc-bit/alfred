@@ -215,6 +215,44 @@ class PairingTests(Base):
         self.br.handle_update(upd(OWNER, f"/start {code}"))
         self.assertEqual(self.br.handle_update(upd(STRANGER, f"/start {code}")), "")
 
+    def test_pairing_turns_on_command_mode_a59(self):
+        """A59 (win-2.01): a gépen jóváhagyott párosítás után a parancs-mód bekapcsol."""
+        self.on("notify", allow=False)
+        code = self.br.start_pairing()["code"]
+        self.br.handle_update(upd(OWNER, f"/start {code}"))
+        self.assertEqual(self.br.mode(), "notify")                  # jóváhagyás előtt még nem
+        self.assertTrue(self.br.approve(OWNER))
+        self.assertEqual(self.br.mode(), "command")
+        self.assertIn("telegram_command_mode_on", [x["kind"] for x in self.st.audit_tail(30)])
+
+    def test_pairing_does_not_override_off_a59(self):
+        """A59: ha a Telegram ki van kapcsolva, a párosítás nem kapcsolja be."""
+        self.on("off", allow=False)
+        self.br.pair = {"code": "111111", "exp": time.time() + 60, "tries": 0}
+        self.br.pending = [{"id": OWNER, "ts": "x"}]
+        self.assertTrue(self.br.approve(OWNER))
+        self.assertEqual(self.br.mode(), "off")
+
+    def test_command_mode_after_pairing_still_blocks_destructive(self):
+        """A59: parancs-módban is: szabad szöveg nem megy a routerhez, törlés/levélküldés Telegramról soha."""
+        self.on("notify", allow=False)
+        code = self.br.start_pairing()["code"]
+        self.br.handle_update(upd(OWNER, f"/start {code}"))
+        self.br.approve(OWNER)
+        self.st.add_note("marad")
+        for t in ("töröld az összes jegyzetet", "/torol 1", "küldj levelet Annának", "/level kuld"):
+            self.br.handle_update(upd(OWNER, t))
+        self.assertEqual(len(self.st.list_notes()), 1)
+        self.assertIsNone(self.a.pending)
+
+    def test_user_can_switch_back_to_notify(self):
+        self.on("notify", allow=False)
+        code = self.br.start_pairing()["code"]
+        self.br.handle_update(upd(OWNER, f"/start {code}"))
+        self.br.approve(OWNER)
+        self.a.settings.set("telegram.mode", "notify")
+        self.assertIn("ki van kapcsolva", self.br.handle_update(upd(OWNER, "/ma")))
+
     def test_approve_unknown_id_fails(self):
         self.assertFalse(self.br.approve(12345))
 

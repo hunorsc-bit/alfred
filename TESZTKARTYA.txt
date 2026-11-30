@@ -1,7 +1,7 @@
-TESZTKARTYA win-2.00 - mindegyik pont: MUKODIK / HIBAS / NEM PROBALTAM + megjegyzes
+TESZTKARTYA win-2.01 - mindegyik pont: MUKODIK / HIBAS / NEM PROBALTAM + megjegyzes
 
 A. Tesztek (menu 2) - 5 perc
-   [ ] ~666 teszt, 0 hiba. "Platform-reteg onteszt: rendben"?
+   [ ] ~681 teszt, 0 hiba (a Windows-specifikusak atugrodnak). Ha van hiba: a lista a jelentesben. "Platform-reteg onteszt: rendben"?
 
 B. Telefon (menu 5 vagy 6) - eleres
    [ ] iPhone: megnyilik a link, belep. Alul 5 ful latszik, a "..." megnyit egy lapot a tobbi nezettel.
@@ -26,7 +26,9 @@ E. Vilag - 3 perc (internet kell)
 F. Telegram - 10 perc (opcionalis, kell hozza egy bot: Telegram -> @BotFather -> /newbot)
    [ ] Gephaz -> Telegram: a tokent irasd be (Mentes). Mod: "Csak ertesites". "Parositas inditasa" -> 6 jegyu kod.
    [ ] A botnak ird: /start <kod> -> a gepen/telefonon megjelenik a "Jovahagyom" kartya -> jovahagyod.
-   [ ] "Teszt-ertesites" -> megerkezik Telegramra. Mod "Parancs-mod": /ma /teendok /uj tej /nemit mukodik; "torold az 5. esemenyt" -> NEM csinalja.
+   [ ] UJ (2.01, A59): a jovahagyas utan a Mod magatol "Parancs-mod" lett (Gephaz -> Telegram).
+   [ ] "Teszt-ertesites" -> megerkezik Telegramra. /ma /teendok /uj tej /nemit mukodik; "torold az 5. esemenyt" -> NEM csinalja.
+   [ ] Visszaallitas "Csak ertesites"-re -> a /ma valasza: "A parancs-mod ki van kapcsolva".
    [ ] Egy masik Telegram-fiokbol irva a botnak: SEMMI valasz (ez a helyes).
 
 G. Gephaz / titkok - 2 perc
@@ -34,3 +36,9 @@ G. Gephaz / titkok - 2 perc
 
 H. Adatbazis-vedelem (menu 4/5 utan, Ctrl+C)
    [ ] %LOCALAPPDATA%\Alfred\data\backup\ alatt van alfred-....db
+
+G. 2.01 biztonsagi javitasok - 5 perc
+   [ ] Chatben: "olvasd fel a legutobbi levelem" (ha be van kotve a Gmail), vagy "olvasd el ezt az oldalt: https://hu.wikipedia.org/wiki/Gulyás"
+       -> kapsz osszefoglalot, es az Alfred NEM kezd magatol semmilyen muveletet (jegyzet, torles, kuldes) a tartalom alapjan.
+   [ ] Telefonrol a PIN-belepes es a STOP gomb ugyanugy mukodik, mint a 2.00-ban.
+   [ ] menu 2 elso futasa uj gepen/mappaban: a Python 3.13.17 letoltodik, az SHA-256 egyezik (a jelentesben latszik).

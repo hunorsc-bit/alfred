@@ -322,7 +322,7 @@ class UiStructure24(unittest.TestCase):
 class CliFlag(unittest.TestCase):
     def test_igenyek_flag(self):
         d = tempfile.mkdtemp()
-        env = dict(os.environ, HOME=d)
+        env = dict(os.environ, HOME=d, USERPROFILE=d)      # win-2.01: Windowson a ~ a USERPROFILE – ne a valódi profilba írjon
         db = os.path.join(d, "t.db")
         base = [sys.executable, "-m", "alfred", "--db", db]
         subprocess.run(base + ["--once", "fejlesztési igény rose: jobb forrásmegjelölés"], env=env, capture_output=True, text=True, timeout=60)

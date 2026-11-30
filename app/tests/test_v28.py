@@ -174,6 +174,23 @@ class DocStoreTests(unittest.TestCase):
         self.assertEqual(open(os.path.join(self.d.root, r1["name"])).read(), "egy")
         self.assertEqual(stat.S_IMODE(os.stat(os.path.join(self.d.root, r1["name"])).st_mode), 0o600)
 
+    def test_import_blocks_dirs_case_insensitive_and_windows_stores(self):
+        """win-2.01: a tiltott mappák kis/nagybetűtől függetlenül, és a Windows hitelesítő-tárolói is tiltottak."""
+        for sub in (".SSH", ".Ssh", os.path.join("Microsoft", "Credentials"), os.path.join("Microsoft", "Protect"), "Vault"):
+            base = tempfile.mkdtemp()
+            os.makedirs(os.path.join(base, sub))
+            k = os.path.join(base, sub, "titok.txt")
+            open(k, "w").write("x")
+            with self.assertRaises(DocError, msg=sub):
+                self.d.import_file(k)
+
+    def test_import_ordinary_dir_still_allowed(self):
+        base = tempfile.mkdtemp()
+        os.makedirs(os.path.join(base, "Letoltesek"))
+        k = os.path.join(base, "Letoltesek", "level.txt")
+        open(k, "w").write("szia")
+        self.assertEqual(self.d.import_file(k)["name"], "level.txt")
+
     def test_import_needs_absolute_path_and_blocks_config_dirs(self):
         with self.assertRaises(DocError):
             self.d.import_file("relativ/fajl.txt")
