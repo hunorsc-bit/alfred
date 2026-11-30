@@ -1,4 +1,4 @@
-TESZTKARTYA win-2.02 - mindegyik pont: MUKODIK / HIBAS / NEM PROBALTAM + megjegyzes
+TESZTKARTYA win-2.03 - mindegyik pont: MUKODIK / HIBAS / NEM PROBALTAM + megjegyzes
 
 A. Tesztek (menu 2) - 5 perc
    [ ] ~681 teszt, 0 hiba (a Windows-specifikusak atugrodnak). Ha van hiba: a lista a jelentesben. "Platform-reteg onteszt: rendben"?

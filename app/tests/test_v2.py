@@ -300,6 +300,7 @@ arg_map = {{ title = "summary", when = "start" }}
         finally:
             hub.close()
 
+    @unittest.skipIf(os.name == "nt", "POSIX-jogosultság: Windowson nem értelmezhető (plat.POSIX_PERMS, win-2.03)")
     def test_world_writable_config_refused(self):
         hub = McpHub(self._cfg(mode=0o666))
         self.assertFalse(hub.specs)

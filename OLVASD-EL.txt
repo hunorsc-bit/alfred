@@ -1,4 +1,4 @@
-ALFRED win-2.02 (alfa) - javito csomag a 2.00-ra: biztonsagi javitasok, Telegram parancs-mod parositas utan (A59), Windows-tesztjavitasok
+ALFRED win-2.03 (alfa) - javito csomag a 2.00-ra: biztonsagi javitasok, Telegram parancs-mod parositas utan (A59), Windows-tesztjavitasok
 
 REGGELI GYORSUTMUTATO (10 perc)
 1. Bontsd ki TELJESEN egy UJ mappaba (ne a regi helyere). Regi: alfred-win-1.11 mappa torolheto.
@@ -7,8 +7,9 @@ REGGELI GYORSUTMUTATO (10 perc)
 4. iPhone: nyisd meg a kiirt linket. Alul 5 ful: Fooldal, Alfred, Postalada, Brief, "..." (a tobbi nezet itt van).
 5. TESZTKARTYA.txt: kb. 10 rovid proba telefonrol (uj: G szekcio). A jelentest (vagolap) kuldd el nekem.
 
-MI UJ (2.01 -> 2.02)
-- Windows-tesztjavitasok: rendszerfigyelo (teszt-gyoker), jogosultsag-tesztek Windowson kihagyva, MCP-teszt UTF-8 konfiggal.
+MI UJ (2.01 -> 2.03)
+- Windows-tesztjavitasok: rendszerfigyelo (teszt-gyoker), jogosultsag-tesztek Windowson kihagyva, MCP-teszt UTF-8 konfiggal,
+  a "mindenki altal irhato konfig" teszt Windowson kihagyva (ott nincs ilyen jogosultsag).
 
 MI UJ (2.00 ota, win-2.01)
 - Idegen tartalom (level, weboldal, dokumentum) utan az ugynok mar NEM hivhat eszkozt (A21, kodbol tiltva): csak osszefoglal.
