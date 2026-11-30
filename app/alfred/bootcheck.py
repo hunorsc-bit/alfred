@@ -95,8 +95,54 @@ MIGRATIONS = {2: ("postaláda és kimenő sor táblái", _m2),
               3: ("jogosultsági szabályok (W1.11, A40)", _m3)}
 
 
-def migrate(store, backup_dir=None) -> list:
-    """Az adatbázist SCHEMA_VERSION-re hozza. Hiba esetén visszagörget a migráció előtti mentésre. -> boot-események"""
+def _table_counts(db) -> dict:
+    names = [r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")]
+    return {n: db.execute(f'SELECT COUNT(*) FROM "{n}"').fetchone()[0] for n in names}
+
+
+def _premigration_backup(store, backup_dir: str, cur: int, clock=datetime.now) -> str:
+    """Külön, nem forgó mentés a migráció előtt (W2.5): alfred-migracio-v<régi>-<idő>.db, ellenőrzött épséggel."""
+    os.makedirs(backup_dir, exist_ok=True)
+    dest = os.path.join(backup_dir, f"alfred-migracio-v{cur}-{clock().strftime('%Y%m%d-%H%M%S')}.db")
+    dst = sqlite3.connect(dest)
+    try:
+        with dst:
+            store.db.backup(dst)
+    finally:
+        dst.close()
+    ok, why = check_db(dest)
+    if not ok:
+        try:
+            os.remove(dest)
+        except OSError:
+            pass
+        raise MigrationError(f"a migráció előtti mentés nem ép ({why}) – a migrációt el sem kezdtem, az adatbázis változatlan")
+    return dest
+
+
+def _restore(store, backup: str):
+    """Visszaállítás a migráció előtti mentésből: a kapcsolat zárása, a -wal/-shm törlése (különben a régi napló
+    ráíródna a visszamásolt fájlra), majd visszamásolás."""
+    try:
+        store.db.close()
+    except Exception:
+        pass
+    for ext in ("-wal", "-shm"):
+        try:
+            os.remove(store.path + ext)
+        except OSError:
+            pass
+    winport.get_port().retry(lambda: shutil.copyfile(backup, store.path))
+
+
+def migrate(store, backup_dir=None, clock=datetime.now) -> list:
+    """Az adatbázist SCHEMA_VERSION-re hozza (W2.5).
+
+    1. ellenőrzött, külön mentés a migráció előtt (alfred-migracio-v<régi>-….db, a forgó mentések nem törlik);
+    2. a lépések verziónként, egyenként véglegesítve;
+    3. utóellenőrzés: integritás, egyik tábla sorszáma sem csökkenhet, a napló hash-lánca ép marad (ha előtte ép volt);
+    4. bármely hibánál visszagörgetés a mentésből. -> boot-események
+    """
     db = store.db
     cur = db.execute("PRAGMA user_version").fetchone()[0]
     ev = []
@@ -104,9 +150,16 @@ def migrate(store, backup_dir=None) -> list:
         raise MigrationError(f"az adatbázis újabb verziójú ({cur}), mint a program ({SCHEMA_VERSION}) – nem írom át")
     if cur == SCHEMA_VERSION:
         return ev
+    before = _table_counts(db)
+    chain_ok = None
+    if "audit" in before:
+        try:
+            chain_ok = store.audit_verify()[0]
+        except Exception:
+            chain_ok = None
     backup = None
     if backup_dir and store.path != ":memory:":
-        backup = store.backup(backup_dir)
+        backup = _premigration_backup(store, backup_dir, cur, clock)
     try:
         for v in range(max(cur, 1) + 1, SCHEMA_VERSION + 1):
             desc, fn = MIGRATIONS[v]
@@ -116,13 +169,34 @@ def migrate(store, backup_dir=None) -> list:
             ev.append({"level": "info", "code": "migrated", "text": f"séma {v}: {desc}"})
         if cur == 0 and SCHEMA_VERSION == 1:
             db.execute("PRAGMA user_version=1")
+        # utóellenőrzés
+        r = db.execute("PRAGMA integrity_check").fetchone()
+        if not r or r[0] != "ok":
+            raise MigrationError(f"az integritás-ellenőrzés a migráció után hibát jelzett ({r[0] if r else '?'})")
+        after = _table_counts(db)
+        lost = {t: (n, after.get(t, 0)) for t, n in before.items() if after.get(t, 0) < n}
+        if lost:
+            raise MigrationError("adatvesztés lenne: " + ", ".join(f"{t} {a}→{b}" for t, (a, b) in lost.items()))
+        if chain_ok and not store.audit_verify()[0]:
+            raise MigrationError("a napló hash-lánca a migráció után nem ép")
+        rows = sum(before.values())
+        ev.append({"level": "info", "code": "migration_verified",
+                   "text": f"migráció ellenőrizve: {len(before)} tábla, {rows} sor megvan" +
+                           (f"; mentés: {os.path.basename(backup)}" if backup else "")})
+        try:
+            store.audit("migration", {"from": cur, "to": SCHEMA_VERSION, "tables": len(before), "rows": rows,
+                                      "backup": os.path.basename(backup) if backup else None}, "boot")
+        except Exception:
+            pass
     except Exception as e:
-        db.rollback()
+        try:
+            db.rollback()
+        except Exception:
+            pass
         if backup:
-            store.close()
-            shutil.copyfile(backup, store.path)
-        raise MigrationError(f"a migráció nem sikerült ({e}); az adatbázis a mentésről visszaállt" if backup
-                             else f"a migráció nem sikerült ({e})")
+            _restore(store, backup)
+        raise MigrationError(f"a migráció nem sikerült ({e}); az adatbázis a mentésről visszaállt ({os.path.basename(backup)})"
+                             if backup else f"a migráció nem sikerült ({e})")
     return ev
 
 
