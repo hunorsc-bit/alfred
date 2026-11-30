@@ -3,6 +3,7 @@
 import hashlib
 import json
 import sqlite3
+import threading
 from datetime import datetime
 from typing import Optional
 
@@ -79,11 +80,98 @@ def _iso(d: datetime) -> str:
     return d.strftime("%Y-%m-%dT%H:%M:%S")
 
 
+class _LockedCursor:
+    """A kurzor léptetése is a kapcsolat zárja alatt fut (win-2.04)."""
+    __slots__ = ("_c", "_l")
+
+    def __init__(self, cur, lock):
+        self._c, self._l = cur, lock
+
+    def fetchone(self):
+        with self._l:
+            return self._c.fetchone()
+
+    def fetchall(self):
+        with self._l:
+            return self._c.fetchall()
+
+    def fetchmany(self, *a):
+        with self._l:
+            return self._c.fetchmany(*a)
+
+    def __iter__(self):
+        return iter(self.fetchall())
+
+    def __getattr__(self, name):              # lastrowid, rowcount, description, close …
+        return getattr(self._c, name)
+
+
+class LockedConnection:
+    """Szálbiztos burok egyetlen sqlite3-kapcsolat köré (win-2.04).
+
+    A webes kérések, a háttérfigyelő, a Telegram és az ütemező szálai ugyanazt a kapcsolatot használják
+    (check_same_thread=False); zár nélkül az egyidejű hívás „bad parameter or other API misuse” hibát ad
+    (a Legion Go-n a Telegram-szál így állt le). Minden hívás egy közös RLock alatt fut.
+    """
+
+    def __init__(self, conn):
+        object.__setattr__(self, "_conn", conn)
+        object.__setattr__(self, "lock", threading.RLock())
+
+    def execute(self, *a, **k):
+        with self.lock:
+            return _LockedCursor(self._conn.execute(*a, **k), self.lock)
+
+    def executemany(self, *a, **k):
+        with self.lock:
+            return _LockedCursor(self._conn.executemany(*a, **k), self.lock)
+
+    def executescript(self, *a, **k):
+        with self.lock:
+            return _LockedCursor(self._conn.executescript(*a, **k), self.lock)
+
+    def commit(self):
+        with self.lock:
+            return self._conn.commit()
+
+    def rollback(self):
+        with self.lock:
+            return self._conn.rollback()
+
+    def backup(self, target, *a, **k):
+        with self.lock:
+            return self._conn.backup(getattr(target, "_conn", target), *a, **k)
+
+    def close(self):
+        with self.lock:
+            return self._conn.close()
+
+    def __enter__(self):
+        self.lock.acquire()
+        try:
+            return self._conn.__enter__() and self
+        except BaseException:
+            self.lock.release()
+            raise
+
+    def __exit__(self, *exc):
+        try:
+            return self._conn.__exit__(*exc)
+        finally:
+            self.lock.release()
+
+    def __getattr__(self, name):
+        return getattr(self._conn, name)
+
+    def __setattr__(self, name, value):          # pl. row_factory
+        setattr(self._conn, name, value)
+
+
 class Store:
     def __init__(self, path: str = ":memory:", clock=datetime.now):
         self.clock = clock
         self.path = path
-        self.db = sqlite3.connect(path, check_same_thread=False)
+        self.db = LockedConnection(sqlite3.connect(path, check_same_thread=False))      # win-2.04: szálbiztos
         self.db.row_factory = sqlite3.Row
         if path != ":memory:":                       # W1.9/S2: SQLite-beállítások éles használathoz
             self.db.execute("PRAGMA busy_timeout=5000")
@@ -273,16 +361,18 @@ class Store:
 
     # ---------------- napló (hash-lánc, append-only) ----------------
     def audit(self, kind: str, detail: dict, actor: str = "core") -> int:
-        row = self.db.execute("SELECT hash FROM audit ORDER BY id DESC LIMIT 1").fetchone()
-        prev = row["hash"] if row else GENESIS
-        ts = self._now()
-        det = json.dumps(detail, ensure_ascii=False, sort_keys=True, default=str)
-        h = hashlib.sha256("|".join([prev, ts, actor, kind, det]).encode()).hexdigest()
-        cur = self.db.execute(
-            "INSERT INTO audit(ts,actor,kind,detail,prev,hash) VALUES(?,?,?,?,?,?)",
-            (ts, actor, kind, det, prev, h))
-        self.db.commit()
-        return cur.lastrowid
+        # win-2.04: az előző hash kiolvasása és az új sor beírása egy egység (különben párhuzamos írásnál a lánc elágazik)
+        with self.db.lock:
+            row = self.db.execute("SELECT hash FROM audit ORDER BY id DESC LIMIT 1").fetchone()
+            prev = row["hash"] if row else GENESIS
+            ts = self._now()
+            det = json.dumps(detail, ensure_ascii=False, sort_keys=True, default=str)
+            h = hashlib.sha256("|".join([prev, ts, actor, kind, det]).encode()).hexdigest()
+            cur = self.db.execute(
+                "INSERT INTO audit(ts,actor,kind,detail,prev,hash) VALUES(?,?,?,?,?,?)",
+                (ts, actor, kind, det, prev, h))
+            self.db.commit()
+            return cur.lastrowid
 
     def audit_tail(self, n: int = 10) -> list:
         rows = self.db.execute("SELECT * FROM audit ORDER BY id DESC LIMIT ?", (n,))

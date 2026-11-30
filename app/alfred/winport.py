@@ -8,6 +8,23 @@ import sys
 import time
 
 
+
+# QUERY_USER_NOTIFICATION_STATE (shellapi.h) – win-2.04: a korábbi leképezés eggyel el volt csúszva, és a normál asztali
+# állapotot (5 = QUNS_ACCEPTS_NOTIFICATIONS) „prezentációnak” vette: a Power Manager ezért kiürítette és letiltotta a modellt.
+QUNS = {
+    1: "normal",        # QUNS_NOT_PRESENT – a felhasználó nincs jelen / zárolt képernyő
+    2: "fullscreen",    # QUNS_BUSY – teljes képernyős alkalmazás
+    3: "game",          # QUNS_RUNNING_D3D_FULL_SCREEN – teljes képernyős Direct3D (játék)
+    4: "presentation",  # QUNS_PRESENTATION_MODE
+    5: "normal",        # QUNS_ACCEPTS_NOTIFICATIONS – normál asztal
+    6: "normal",        # QUNS_QUIET_TIME – az első bejelentkezés utáni csendes idő
+    7: "normal",        # QUNS_APP – áruházas (UWP) alkalmazás fut
+}
+
+
+def quns_state(value: int) -> str:
+    return QUNS.get(value, "unknown")
+
 class Port:
     name = "?"
 
@@ -152,13 +169,11 @@ class WinPort(Port):
         return {"total": m.ullTotalPhys, "available": m.ullAvailPhys}
 
     def user_state(self) -> str:
-        # QUNS_*: 1 nincs jelen, 2 teljes képernyős D3D / játék, 3 foglalt (teljes képernyő), 4 elfogadja az értesítést,
-        # 5 prezentáció, 6 asztali munkamenet
         try:
             st = self.ct.c_int(0)
             if self.ct.windll.shell32.SHQueryUserNotificationState(self.ct.byref(st)) != 0:
                 return "unknown"
-            return {1: "normal", 2: "game", 3: "fullscreen", 4: "normal", 5: "presentation", 6: "normal", 7: "busy"}.get(st.value, "unknown")
+            return quns_state(st.value)
         except Exception:
             return "unknown"
 
