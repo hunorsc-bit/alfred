@@ -1,4 +1,4 @@
-ALFRED 3.0 (win-3.04) - jogosultsagok, adatmigracio, titkositas, Iroda (Zeus/Stark/Athena/Gecko), lancok, hang
+ALFRED 3.0 (win-3.05) - jogosultsagok, adatmigracio, titkositas, Iroda (Zeus/Stark/Athena/Gecko), lancok, hang
 
 FRISSITES (1 kattintas)
 1. A zip-et es a mellette levo .sha256 fajlt tedd a Letoltesek mappaba.
@@ -7,6 +7,11 @@ FRISSITES (1 kattintas)
 3. Az ELSO inditaskor az adatbazis 2-es semabol 7-esre all at. Elotte automatikus, ellenorzott mentes keszul
    (%LOCALAPPDATA%\Alfred\data\backup\alfred-migracio-v*-*.db). Hiba eseten magatol visszaall.
 4. TESZTKARTYA.txt: rovid probak. A jelentest (vagolap) kuldd el nekem.
+
+MI UJ (3.04 -> 3.05)
+- Hang telepitese (menu 9): ha a whisper.cpp legujabb kiadasaban nincs Windows-csomag (v1.9.6), a legutobbi
+  kiadasok kozul a legujabb olyat valasztja, amelyben van ellenorizheto x64-es csomag. A mar telepitett Pipert nem
+  tolti le ujra.
 
 MI UJ (3.03 -> 3.04)
 - Csak tesztjavitas: a mappanev-teszt a Windows kis/nagybetu-fuggetlen fajlrendszeren tevesen bukott; most a

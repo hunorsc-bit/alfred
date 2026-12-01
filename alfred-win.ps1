@@ -1,4 +1,4 @@
-﻿# Alfréd 3.0 (win-3.04): beágyazott Python + a 3.0-s mag + Tailscale-elérés a telefonról + hang
+﻿# Alfréd 3.0 (win-3.05): beágyazott Python + a 3.0-s mag + Tailscale-elérés a telefonról + hang
 # Módok: Telepites | Tesztek | Ellenorzes | Helyi | TelefonServe | Telefon | OllamaIGPU | TailscaleAllapot | Hang
 param([ValidateSet('Telepites', 'Tesztek', 'Ellenorzes', 'Helyi', 'TelefonServe', 'Telefon', 'OllamaIGPU', 'TailscaleAllapot', 'Hang')][string]$Mod = 'Tesztek', [string]$Modell = 'qwen3:4b')
 $ErrorActionPreference = 'Continue'
@@ -94,7 +94,7 @@ function TsInfo {
 }
 
 $start = Get-Date
-L 'Alfréd 3.0 (win-3.04): mag + telefon + iroda + hang'
+L 'Alfréd 3.0 (win-3.05): mag + telefon + iroda + hang'
 L ('Időpont: ' + $start.ToString('yyyy-MM-dd HH:mm') + ' | mód: ' + $Mod)
 $os = Get-CimInstance Win32_OperatingSystem -ErrorAction SilentlyContinue
 if ($os) { L ('Windows: ' + $os.Caption + ' build ' + $os.BuildNumber) }
@@ -249,6 +249,24 @@ function GhAsset([string]$repo, [string]$tag, [string]$name) {
     $sha = $null; if ($a.digest -and $a.digest -like 'sha256:*') { $sha = $a.digest.Substring(7).ToLower() }
     return @{ url = $a.browser_download_url; sha = $sha; tag = $rel.tag_name; size = $a.size }
 }
+function GhWinAsset([string]$repo, [string[]]$prefer) {
+    # 3.05: a legújabb kiadásban nem mindig van Windows-csomag (pl. whisper.cpp v1.9.6) -> a legutóbbi 15 kiadásból
+    # a legújabb olyat választjuk, amelyben van a preferált nevű, SHA-256-tal közzétett x64-es fájl
+    $rels = Invoke-RestMethod -Uri ('https://api.github.com/repos/' + $repo + '/releases?per_page=15') -Headers @{ 'Accept' = 'application/vnd.github+json'; 'User-Agent' = 'alfred-setup' } -TimeoutSec 30
+    $seen = @()
+    foreach ($rel in @($rels | Where-Object { -not $_.draft -and -not $_.prerelease })) {
+        foreach ($n in $prefer) {
+            $a = @($rel.assets | Where-Object { $_.name -eq $n }) | Select-Object -First 1
+            if ($a -and $a.digest -and $a.digest -like 'sha256:*') {
+                return @{ url = $a.browser_download_url; sha = $a.digest.Substring(7).ToLower(); tag = $rel.tag_name; name = $a.name }
+            }
+        }
+        $seen += ($rel.tag_name + ': ' + ((@($rel.assets | ForEach-Object { $_.name }) | Select-Object -First 8) -join ', '))
+    }
+    L '  A megnézett kiadások fájljai:'
+    foreach ($x in ($seen | Select-Object -First 5)) { L ('    ' + $x) }
+    throw ('egyik kiadásban sincs ellenőrizhető Windows-csomag (' + ($prefer -join ' / ') + ')')
+}
 function HfSha([string]$repo, [string]$dirPath, [string]$name) {
     $u = 'https://huggingface.co/api/models/' + $repo + '/tree/main' + $(if ($dirPath) { '/' + $dirPath } else { '' })
     $items = Invoke-RestMethod -Uri $u -TimeoutSec 30
@@ -278,9 +296,8 @@ if ($Mod -eq 'Hang') {
     $tmp = Join-Path $env:TEMP ('alfred-hang-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
     New-Item -ItemType Directory -Path $tmp -Force | Out-Null
     Safe 'beszédfelismerés' {
-        $wa = GhAsset 'ggml-org/whisper.cpp' '' 'whisper-bin-x64.zip'
-        if (-not $wa.sha) { throw 'a whisper.cpp kiadás nem közöl SHA-256-ot – ellenőrizetlen fájlt nem telepítek' }
-        L ('  whisper.cpp ' + $wa.tag)
+        $wa = GhWinAsset 'ggml-org/whisper.cpp' @('whisper-bin-x64.zip', 'whisper-blas-bin-x64.zip')
+        L ('  whisper.cpp ' + $wa.tag + ' (' + $wa.name + ')')
         $z = Join-Path $tmp 'whisper.zip'; GetVerified $wa.url $z @{ kind = 'sha256'; v = $wa.sha }
         $wd = Join-Path $hb 'whisper'; if (Test-Path $wd) { Remove-Item $wd -Recurse -Force }
         Expand-Archive -Path $z -DestinationPath $wd -Force
@@ -297,6 +314,10 @@ if ($Mod -eq 'Hang') {
         L ('  KÉSZ: ' + $cli.FullName)
     }
     Safe 'felolvasás' {
+        $pexe = Get-ChildItem -Path (Join-Path $hb 'piper') -Recurse -Filter 'piper.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($pexe -and (Test-Path (Join-Path $hb 'voices\hu_HU-anna-medium.onnx')) -and (Test-Path (Join-Path $hb 'voices\hu_HU-anna-medium.onnx.json'))) {
+            L ('  A felolvasás már telepítve van (' + $pexe.FullName + '), kihagyom.'); return
+        }
         $pa = GhAsset 'rhasspy/piper' '2023.11.14-2' 'piper_windows_amd64.zip'
         $z = Join-Path $tmp 'piper.zip'
         if ($pa.sha) { GetVerified $pa.url $z @{ kind = 'sha256'; v = $pa.sha } }
