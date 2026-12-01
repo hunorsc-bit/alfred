@@ -532,11 +532,18 @@ class Alfred:
                 self.slot = {"intent": name, "args": a, "missing": k}
                 return Reply(ask[1] if ask and ask[0] == k else f"Hiányzik: {k}", "question")
         r = self._gated(name, {k: v for k, v in a.items() if k in params})
+        if name == "reply.prepare" and r.get("draft"):
+            # A21/CaMeL: a modell csak szöveget írt; a piszkozatot a KÓD állítja össze, és jóváhagyás kell hozzá
+            st, ap = self._run_gated("mail.draft", dict(r["draft"]), origin="user",
+                                     summary=f"Gmail-piszkozat mentése: {r['draft']['to']} – {r['draft']['subject']}\n\n{r['draft']['body']}")
+            if st == "approval":
+                return ap
+            return Reply(ap["text"])
         return Reply(r["text"])
 
     def _intent(self, route, text: str) -> Reply:
         name, a = route.name, route.args
-        if name.split(".")[0] in ("client", "price", "quote"):
+        if name.split(".")[0] in ("client", "price", "quote", "inquiry", "reply"):
             return self._office(name, dict(a))
         if name in ("calendar.add", "reminder.add"):
             return self._add_timed(name, a)

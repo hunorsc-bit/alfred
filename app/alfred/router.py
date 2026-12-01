@@ -326,6 +326,15 @@ class Router:
         m = re.match(r"^\s*(?:keszits |irj |csinalj |kerek egy |egy )?(?:uj )?(?:ar)?ajanlat(?:ot|tervezetet)?\s+(.+?)\s*:\s*(.+)$", f)
         if m:
             return Route("intent", "quote.create", {"client": self._client_name(T(m, 1)), "items": T(m, 2)}, 1, 0.9)
+        m = re.search(r"\bvalasz\s*-?\s*tervezet\w*\b.*?\b(\d+)\.?\s*level", f)
+        if m:
+            return Route("intent", "reply.prepare", {"ref": m.group(1)}, 1, 0.9)
+        m = re.search(r"\b(?:osztalyozd|kategorizald)\b.*?\b(\d+)\.?\s*level", f)
+        if m:
+            return Route("intent", "inquiry.classify", {"ref": m.group(1)}, 1, 0.9)
+        if re.search(r"^\s*(?:osztalyozd|kategorizald|valogasd at|rendezd at)\b.*\b(level\w*|postalad\w*)|^\s*(?:mi a |mik a )?surgos level\w*|"
+                     r"\bmelyik level\w* (?:a )?surgos", f):
+            return Route("intent", "inquiry.scan", {}, 1, 0.9)
         m = re.match(r"^\s*(?:mutasd az |listazd az )?(?:ar)?ajanlatok\w*\b\s*[:-]?\s*(.*?)[?.!]*$", f)
         if m:
             return Route("intent", "quote.list", {"client": T(m, 1)} if T(m, 1) else {}, 1, 0.9)

@@ -776,4 +776,6 @@ def build_toolbox(store, clock=datetime.now, oracle=None, *, llm=None, bus=None,
     from .clients import Clients, add_tools as _client_tools
     tb.office_out = Output(office_dir or tempfile.mkdtemp(prefix="alfred-kimenet-"))
     _client_tools(tb, Clients(store, tb.office_out, clock))
+    from .inquiry import Inquiry, add_tools as _inquiry_tools      # W3B.5: levélosztályozás (karantén-hívás)
+    _inquiry_tools(tb, Inquiry(tb.mail, llm, tb.clients))
     return tb

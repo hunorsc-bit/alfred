@@ -129,6 +129,9 @@ CATALOG = [
     ("zeus", "Árlista", "árlista", "árlista", "Az árlista tételei nettó árral és ÁFA-kulccsal.", "price.list", "read"),
     ("zeus", "Ajánlat", "árajánlat <ügyfél>: <tételek>", "árajánlat Kiss Annának: TERV-01 x2, telepítés 3", "Ajánlat-tervezet: összegek és ÁFA kódból, DOCX a Kimenet mappába.", "quote.create", "write"),
     ("zeus", "Ajánlat", "ajánlatok", "ajánlatok", "A korábbi ajánlatok listája.", "quote.list", "read"),
+    ("zeus", "Levelek", "osztályozd a leveleimet", "osztályozd a leveleimet", "Olvasatlan levelek kategóriával (ajánlatkérés, panasz, számla…), sürgős és ügyfél elöl.", "inquiry.scan", "read"),
+    ("zeus", "Levelek", "osztályozd a <szám>. levelet", "osztályozd a 2. levelet", "Egy levél kategóriája, sürgőssége és ügyfele (a levél tartalma adat).", "inquiry.classify", "read"),
+    ("pepper", "Levélírás", "válasz-tervezet a <szám>. levélre", "válasz-tervezet a 3. levélre", "Javasolt válasz a levél alapján; a Gmail-piszkozat csak jóváhagyással.", "reply.prepare", "read"),
 ]
 
 

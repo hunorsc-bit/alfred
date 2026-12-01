@@ -74,7 +74,7 @@ BUILTINS = [
                       "Számot nem számolsz fejben: az ajánlat összegeit és az ÁFA-t az eszköz számolja. Ha egy ügyfél vagy "
                       "tétel nem egyértelmű, kérdezz vissza."),
               tools=["client.add", "client.list", "client.show", "client.note", "price.import", "price.list",
-                     "quote.create", "quote.list"], builtin=True),
+                     "quote.create", "quote.list", "inquiry.scan", "inquiry.classify"], builtin=True),
     AgentSpec("banner", "rendszerfelügyelet: CPU-hő, memória, modell-állapot, vészleállító",
               ["banner"],
               tools=["banner.status", "banner.stop", "banner.unload"], builtin=True),
