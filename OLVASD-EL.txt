@@ -1,3 +1,14 @@
+ALFRED 3.2 (win-3.21) - EGYSZERUBB ELERES: ikonok az asztalon, frissites a talcarol
+
+UTOLJARA meg igy (a regi 1.03-as frissito miatt): talcaikon jobb klikk -> Kilepes, majd C:\Alfred\frissites.cmd.
+Utana MINDEN az asztalrol megy:
+- "Alfred" ikon: elinditja (talcaikon + ablak); ha mar fut, csak megnyitja. Ugyanez: Ctrl+Alt+A.
+- "Alfred frissitese" ikon: a Letoltesek mappaban levo legujabb csomagbol frissit (a futo Alfredot magatol leallitja,
+  frissit, ujrainditja). Ugyanez a talcaikon jobb klikk -> "Frissites" pontjaval.
+- Talcaikon jobb klikk -> "Karbantartas (menu)": a regi menu (diagnosztika, biztonsagos mod, hang, eltavolitas...).
+Az ikonokat az Alfred az elso talcas inditaskor maga hozza letre, es ekkor a frissitot is 1.05-re csereli (az U menupont
+nem kell tobbe). Az 1.05-os frissito ezentul a csomagbol magat is frissiti.
+
 ALFRED 3.2 (win-3.20) - UNIVERZUM 3D (az "Agy" nezet, A32): fekete lyuk, csillagmezo, udvozles, Kezdolap-panel
 
 FRISSITES: zip + .sha256 a Letoltesekbe, majd C:\Alfred\frissites.cmd (az 1.04-es frissito a talcan futo Alfredot is

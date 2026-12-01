@@ -1,7 +1,7 @@
-TESZTKARTYA win-3.20 - mindegyik pont: MUKODIK / HIBAS / NEM PROBALTAM + megjegyzes
+TESZTKARTYA win-3.21 - mindegyik pont: MUKODIK / HIBAS / NEM PROBALTAM + megjegyzes
 
 A. Frissites es tesztek - 5 perc
-   [ ] frissites.cmd: hash egyezik, ~849 teszt, 0 hiba (a Windows-specifikusak atugrodnak), csere megtortent.
+   [ ] frissites.cmd: hash egyezik, ~850 teszt, 0 hiba (a Windows-specifikusak atugrodnak), csere megtortent.
    [ ] Elso inditas (menu 4): "Adatbazis-sema: 7. verzio" (menu 3), a backup mappaban van alfred-migracio-v2-*.db.
    [ ] menu 3: "Titkositas: KI" sor, "Stark: PDF-keszito: edge", "Zeus: ugyfelek", "Athena: lancok: 2 lanc".
 
@@ -37,6 +37,11 @@ E. Hang - 10 perc
    [ ] Hangbol: "torold az 1. jegyzetet" -> NEM indul el. Beirt torles -> jovahagyas-kartya -> hangbol "igen" -> NEM hagyja jova.
    [ ] Telefonon (menu 5, HTTPS) a mikrofon engedelyt ker es mukodik. Mennyire pontos a felismeres? (1-5)
    [ ] Kontroller: a gomb (alapbol 3-as) nyomva tartva felvesz? Ha nem: melyik gombot hasznalnad?
+
+I. Ikonok (3.21) - 2 perc
+   [ ] Frissites utan menu.cmd -> H (vagy Ctrl+Alt+A): az asztalon megjelenik az "Alfred" es az "Alfred frissitese" ikon.
+   [ ] Az "Alfred" ikon megnyitja az ablakot. Talca jobb klikk: "Frissites" es "Karbantartas (menu)" pont latszik.
+   [ ] A C:\Alfred\frissites-jelentes.txt kovetkezo futasakor az elso sor: "frissito-1.05".
 
 U. Univerzum (3.2) - 5 perc
    [ ] Gephaz -> Megjelenes -> megszolitas: Hunor. Majd a "Tobb" -> Univerzum: "Szep ...-t, Hunor." es a te adataid.

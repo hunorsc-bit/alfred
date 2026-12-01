@@ -1,5 +1,5 @@
 ﻿<#
-  Alfréd frissítő (frissito-1.04) – egy kattintásos csomagcsere.
+  Alfréd frissítő (frissito-1.05) – egy kattintásos csomagcsere.
 
   Mappaszerkezet (C:\Alfred):
     aktualis\   a futó verzió (ebből indul a menu.cmd)
@@ -50,7 +50,7 @@ function Vege([int]$kod) {
     exit $kod
 }
 function AlfredLeallit {
-    # frissito-1.04 (W4.1): a háttérben (tálcáról) futó Alfrédot mentéssel leállítja, hogy a mappa cserélhető legyen.
+    # frissito-1.05 (W4.1): a háttérben (tálcáról) futó Alfrédot mentéssel leállítja, hogy a mappa cserélhető legyen.
     $tf = Join-Path $env:APPDATA "Alfred\web.token"
     if (-not (Test-Path $tf)) { return $false }
     $h = @{ Authorization = ("Bearer " + (Get-Content $tf -Raw).Trim()) }
@@ -77,7 +77,7 @@ function Csere([string]$honnan, [string]$hova) {
     catch { throw ("Nem tudom átnevezni: " + $honnan + ". Fut még az Alfréd ebből a mappából? Zárd be az ablakát (Ctrl+C), majd futtasd újra.") }
 }
 
-L ("Alfréd frissítő (frissito-1.04) – " + (Get-Date -Format "yyyy-MM-dd HH:mm"))
+L ("Alfréd frissítő (frissito-1.05) – " + (Get-Date -Format "yyyy-MM-dd HH:mm"))
 L ("Mappa: " + $Gyoker)
 L ("Jelenlegi verzió: " + (Verzio $Akt))
 
@@ -197,6 +197,18 @@ try {
     if (Test-Path $Akt) { Csere $Akt $Elozo }
     Csere $Uj $Akt
     AlfredUjraindit $futott
+    try {
+        # frissito-1.05: ha az új csomag újabb frissítőt hoz, azt teszi a helyére (a mostani futást nem zavarja)
+        $ujf = Join-Path $Akt "frissito\frissites.ps1"
+        if (Test-Path $ujf) {
+            $v = { param($f) $m = Select-String -Path $f -Pattern 'frissito-(\d+)\.(\d+)' | Select-Object -First 1; if ($m) { [int]$m.Matches[0].Groups[1].Value * 100 + [int]$m.Matches[0].Groups[2].Value } else { 0 } }
+            if ((& $v $ujf) -gt (& $v $PSCommandPath)) {
+                Copy-Item $ujf (Join-Path $Gyoker "frissites.ps1") -Force
+                Copy-Item (Join-Path $Akt "frissito\frissites.cmd") (Join-Path $Gyoker "frissites.cmd") -Force
+                L "A frissítő is frissült (a csomagból)."
+            }
+        }
+    } catch {}
     L ("KÉSZ: a futó verzió most " + (Verzio $Akt) + ". Az előző (" + (Verzio $Elozo) + ") az elozo mappában van; visszaállás: frissites.cmd -Vissza") "Green"
     L ("Indítás: " + (Join-Path $Akt "menu.cmd"))
     Vege 0

@@ -55,6 +55,40 @@ function MakeLnk([string]$where, [string]$arg) {
     $l.Save()
 }
 function AutoOn { return (Test-Path (LnkPath 'startup')) }
+$root = Split-Path -Parent $dir                   # C:\Alfred (az aktualis mappa szülője)
+function DeskLnk([string]$name, [string]$target, [string]$arguments, [string]$wd, [string]$ico, [string]$desc) {
+    $p = Join-Path ([Environment]::GetFolderPath('Desktop')) ($name + '.lnk')
+    $ws = New-Object -ComObject WScript.Shell
+    $l = $ws.CreateShortcut($p)
+    $l.TargetPath = $target; $l.Arguments = $arguments; $l.WorkingDirectory = $wd; $l.Description = $desc
+    if (Test-Path $ico) { $l.IconLocation = $ico + ',0' }
+    $l.Save()
+}
+function DesktopIcons {
+    # 3.21: két ikon az asztalon: „Alfréd” (indít/megnyit) és „Alfréd frissítése” (frissites.cmd); csak ha még nincsenek
+    $desk = [Environment]::GetFolderPath('Desktop')
+    if (-not (Test-Path (Join-Path $desk 'Alfréd.lnk'))) {
+        DeskLnk 'Alfréd' (Join-Path $env:WINDIR 'System32\wscript.exe') ('"' + (Join-Path $dir 'inditas-alfred.vbs') + '"') ([IO.Path]::GetTempPath()) (Join-Path $dir 'alfred.ico') 'Alfréd indítása / megnyitása (Ctrl+Alt+A)'
+    }
+    $fc = Join-Path $root 'frissites.cmd'
+    if ((Test-Path $fc) -and -not (Test-Path (Join-Path $desk 'Alfréd frissítése.lnk'))) {
+        DeskLnk 'Alfréd frissítése' $fc '' $root (Join-Path $dir 'alfred-frissites.ico') 'Az Alfréd frissítése a Letöltések mappában lévő csomagból'
+    }
+}
+function FrissitoVer([string]$f) {
+    if (-not (Test-Path $f)) { return 0 }
+    $m = Select-String -Path $f -Pattern 'frissito-(\d+)\.(\d+)' | Select-Object -First 1
+    if (-not $m) { return 0 }
+    return [int]$m.Matches[0].Groups[1].Value * 100 + [int]$m.Matches[0].Groups[2].Value
+}
+function FrissitoCsere {
+    # 3.21: ha a C:\Alfred-ben régebbi frissítő van, mint a csomagban, lecseréli (a futó frissítőt nem érinti: az indításkor fut)
+    $cel = Join-Path $root 'frissites.ps1'; $uj = Join-Path $dir 'frissito\frissites.ps1'
+    if ((Test-Path $cel) -and (Test-Path $uj) -and ((FrissitoVer $uj) -gt (FrissitoVer $cel))) {
+        Copy-Item $uj $cel -Force
+        Copy-Item (Join-Path $dir 'frissito\frissites.cmd') (Join-Path $root 'frissites.cmd') -Force
+    }
+}
 
 # ---- egy példány
 $created = $false
@@ -89,6 +123,9 @@ $mStop = $menu.Items.Add('STOP (vészleállítás)')
 [void]$menu.Items.Add((New-Object System.Windows.Forms.ToolStripSeparator))
 $mAuto = New-Object System.Windows.Forms.ToolStripMenuItem('Indítás bejelentkezéskor'); $mAuto.Checked = (AutoOn); [void]$menu.Items.Add($mAuto)
 [void]$menu.Items.Add((New-Object System.Windows.Forms.ToolStripSeparator))
+$mUpd = $menu.Items.Add('Frissítés (a Letöltések mappából)')
+$mMaint = $menu.Items.Add('Karbantartás (menü)')
+[void]$menu.Items.Add((New-Object System.Windows.Forms.ToolStripSeparator))
 $mQuit = $menu.Items.Add('Kilépés (mentéssel)')
 $ni.ContextMenuStrip = $menu
 
@@ -109,6 +146,14 @@ $mQuit.add_Click({
     [System.Windows.Forms.Application]::Exit()
 })
 if (-not (Test-Path (LnkPath 'programs'))) { try { MakeLnk 'programs' '' } catch { } }    # Start menü + Ctrl+Alt+A
+try { FrissitoCsere } catch { }
+try { DesktopIcons } catch { }
+$mUpd.add_Click({
+    $fc = Join-Path $root 'frissites.cmd'
+    if (Test-Path $fc) { Start-Process -FilePath $fc -WorkingDirectory $root }
+    else { [System.Windows.Forms.MessageBox]::Show('Nem találom a frissítőt: ' + $fc, 'Alfréd') | Out-Null }
+})
+$mMaint.add_Click({ Start-Process -FilePath (Join-Path $dir 'menu.cmd') -WorkingDirectory $dir })
 
 $timer = New-Object System.Windows.Forms.Timer
 $timer.Interval = 3000

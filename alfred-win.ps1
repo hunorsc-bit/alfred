@@ -1,4 +1,4 @@
-﻿# Alfréd 3.2 (win-3.20): beágyazott Python + a 3.0-s mag + Tailscale-elérés a telefonról + hang
+﻿# Alfréd 3.2 (win-3.21): beágyazott Python + a 3.0-s mag + Tailscale-elérés a telefonról + hang
 # Módok: Telepites | Tesztek | Ellenorzes | Helyi | TelefonServe | Telefon | OllamaIGPU | TailscaleAllapot | Hang
 param([ValidateSet('Telepites', 'Tesztek', 'Ellenorzes', 'Helyi', 'TelefonServe', 'Telefon', 'OllamaIGPU', 'TailscaleAllapot', 'Hang', 'FrissitoFrissites', 'Diagnosztika', 'Biztonsagos', 'Eltavolitas')][string]$Mod = 'Tesztek', [string]$Modell = 'qwen3:4b')
 $ErrorActionPreference = 'Continue'
@@ -94,7 +94,7 @@ function TsInfo {
 }
 
 $start = Get-Date
-L 'Alfréd 3.2 (win-3.20): mag + telefon + iroda + hang + tálca + Univerzum'
+L 'Alfréd 3.2 (win-3.21): mag + telefon + iroda + hang + tálca + Univerzum'
 L ('Időpont: ' + $start.ToString('yyyy-MM-dd HH:mm') + ' | mód: ' + $Mod)
 $os = Get-CimInstance Win32_OperatingSystem -ErrorAction SilentlyContinue
 if ($os) { L ('Windows: ' + $os.Caption + ' build ' + $os.BuildNumber) }
@@ -384,7 +384,7 @@ if ($Mod -eq 'Eltavolitas') {
     if (Test-Path $tf) {
         try { Invoke-RestMethod -Uri 'http://127.0.0.1:8787/api/shell/quit' -Headers @{ Authorization = ('Bearer ' + (Get-Content $tf -Raw).Trim()) } -Method Post -Body '{}' -ContentType 'application/json' -TimeoutSec 5 | Out-Null; L '  A futó Alfréd mentéssel leállt.'; Start-Sleep -Seconds 3 } catch { }
     }
-    foreach ($l in @((Join-Path ([Environment]::GetFolderPath('Startup')) 'Alfred.lnk'), (Join-Path ([Environment]::GetFolderPath('Programs')) 'Alfred.lnk'))) {
+    foreach ($l in @((Join-Path ([Environment]::GetFolderPath('Startup')) 'Alfred.lnk'), (Join-Path ([Environment]::GetFolderPath('Programs')) 'Alfred.lnk'), (Join-Path ([Environment]::GetFolderPath('Desktop')) 'Alfréd.lnk'), (Join-Path ([Environment]::GetFolderPath('Desktop')) 'Alfréd frissítése.lnk'))) {
         if (Test-Path $l) { Remove-Item $l -Force; L ('  Parancsikon törölve: ' + $l) }
     }
     $ep = Join-Path $env:LOCALAPPDATA 'Alfred\edge-profil'

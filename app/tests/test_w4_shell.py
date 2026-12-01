@@ -184,7 +184,8 @@ class WindowsFilesTests(unittest.TestCase):
         self.assertIn('"%v%"=="H"', m)
         self.assertIn("FrissitoFrissites", m)
         f = self.read(os.path.join("frissito", "frissites.ps1"))
-        self.assertIn("frissito-1.04", f)
+        self.assertIn("frissito-1.05", f)
+        self.assertIn("A frissítő is frissült", f)                          # 1.05: önfrissítés a csomagból
         self.assertEqual(f.count("AlfredLeallit"), 3)                         # definíció + frissítés + visszaállás
         self.assertIn("/api/shell/quit", f)
         w = self.read("alfred-win.ps1")
@@ -227,3 +228,19 @@ class SafeModeAndDiagTests(unittest.TestCase):
         d = json.loads(zipfile.ZipFile(out).read("alfred-diagnosztika.json"))
         self.assertGreaterEqual(d["tablak"]["notes"], 1)                    # csak darabszám
         self.assertIn("ellenorzes", d)
+
+
+@unittest.skipUnless(os.path.exists(os.path.join(ROOT, "alfred-tray.ps1")), "a csomag gyökere nincs meg")
+class DesktopIconTests(unittest.TestCase):
+    def test_icons_and_shortcuts(self):
+        for ico in ("alfred.ico", "alfred-frissites.ico"):
+            raw = open(os.path.join(ROOT, ico), "rb").read()
+            self.assertEqual(raw[:4], b"\x00\x00\x01\x00")                     # valódi ICO
+            self.assertGreaterEqual(int.from_bytes(raw[4:6], "little"), 4)     # több méret
+        t = open(os.path.join(ROOT, "alfred-tray.ps1"), encoding="utf-8-sig").read()
+        self.assertIn("'Alfréd frissítése'", t)
+        self.assertIn("FrissitoCsere", t)
+        self.assertIn("Frissítés (a Letöltések mappából)", t)
+        self.assertNotIn("$args", t)                                         # PowerShell foglalt neve
+        w = open(os.path.join(ROOT, "alfred-win.ps1"), encoding="utf-8-sig").read()
+        self.assertIn("'Alfréd frissítése.lnk'", w)                           # eltávolításkor törli
