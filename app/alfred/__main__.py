@@ -5,6 +5,23 @@ from . import __version__, __build__
 from .terminal import build, run
 
 
+def _background_log():
+    """pythonw alatt nincs konzol (sys.stdout None): a kimenet a data mappa naplófájljába megy (legfeljebb ~1 MB)."""
+    import os
+    import sys
+    from .terminal import data_dir
+    d = data_dir()
+    os.makedirs(d, exist_ok=True)
+    p = os.path.join(d, "alfred-hatter.log")
+    try:
+        if os.path.getsize(p) > 1_000_000:
+            os.replace(p, p + ".1")
+    except OSError:
+        pass
+    f = open(p, "a", encoding="utf-8", buffering=1)
+    sys.stdout = sys.stderr = f
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="alfred", description="Alfréd – szöveges mag")
     ap.add_argument("--db", help="SQLite fájl (alap: ~/alfred/data/alfred.db)")
@@ -21,6 +38,12 @@ def main(argv=None) -> int:
                     help="webes felület telefonról (Tailscale): rövid cím + PIN-kód; a --web is bekapcsol")
     ap.add_argument("--serve", action="store_true",
                     help="a --telefon módban loopbackon hallgat, a Tailscale Serve (HTTPS) továbbít")
+    ap.add_argument("--hatter", action="store_true",
+                    help="háttér mód a tálcához (W4.1): webes felület ablak nélkül, a kimenet naplófájlba, token nélkül")
+    ap.add_argument("--biztonsagos", action="store_true",
+                    help="biztonságos mód (W4.3): csak olvasás, Telegram és háttérmunkák nélkül – hibakereséshez")
+    ap.add_argument("--diagnosztika", nargs="?", const="", metavar="FÁJL",
+                    help="diagnosztikai csomag (zip) adat és titok nélkül (W4.3); alap: az Asztalra")
     ap.add_argument("--winport-teszt", action="store_true", help="a platform-réteg (DPAPI, energia, memória) önellenőrzése és kilépés")
     ap.add_argument("--jogosultsagok", nargs="?", const="-", metavar="FÁJL",
                     help="a jogosultság-mátrix (PERMISSIONS.md) kiírása; FÁJL megadásával fájlba (W1.11)")
@@ -28,6 +51,8 @@ def main(argv=None) -> int:
                     help="a titkosítás kulcsának visszaállítása a helyreállítási kóddal (új gép / új Windows-profil, W1.12)")
     ap.add_argument("--version", action="version", version=f"Alfréd {__version__} ({__build__})")
     args = ap.parse_args(argv)
+    if args.hatter:
+        _background_log()
     if args.winport_teszt:
         from . import winport
         print(winport.selftest_report())
@@ -41,6 +66,19 @@ def main(argv=None) -> int:
     except Exception as e:
         print(f"✗ Az indítás nem sikerült: {e}")
         return 2
+    if args.biztonsagos:
+        alfred.safe_mode = True
+    if args.diagnosztika is not None:
+        from .diag import make_package
+        try:
+            p = make_package(alfred, args.diagnosztika or None)
+            print(f"✓ Diagnosztikai csomag: {p}\n  (adatbázis, jegyzetek, levelek, titkok és tokenek NINCSENEK benne)")
+            code = 0
+        except OSError as e:
+            print(f"✗ A csomag nem készült el: {e}")
+            code = 2
+        alfred.shutdown()
+        return code
     if args.helyreallitas:
         from .cryptobox import CryptoError
         try:
@@ -72,9 +110,10 @@ def main(argv=None) -> int:
         print(health.format_report(checks))
         alfred.shutdown()
         return 1 if health.summary(checks)[0] == "fail" else 0
-    if args.web or args.telefon:
+    if args.web or args.telefon or args.hatter:
         from .web import run as run_web
-        return run_web(alfred, args.host, args.port, quick=args.gyors, phone=args.telefon, serve=args.serve)
+        return run_web(alfred, args.host, args.port, quick=args.gyors, phone=args.telefon, serve=args.serve,
+                       background=args.hatter)
     code = run(alfred, args.once, quick=args.gyors)
     if args.once is not None:
         alfred.shutdown()

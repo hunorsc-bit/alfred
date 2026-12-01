@@ -47,6 +47,8 @@ class WebApp:
         self.clients_lock = threading.Lock()
         self.stop = threading.Event()
         self.on_exit = None
+        from .shell import ShellQueue
+        self.shell = ShellQueue()                  # W4.1: tálca – Windows-értesítések sora (csak háttér módban bekötve)
         self.dash = Dashboard(alfred)
         from .telemetry import Telemetry
         self.tele = Telemetry(getattr(alfred, "sysmon", None), disk_path=getattr(alfred, "data", None) or os.path.expanduser("~"))
@@ -205,6 +207,12 @@ class WebApp:
         return {"tiles": t.tiles(), "summary": t.summary(), "handoffs": t.handoffs(12),
                 "memory": self.memory().counts(), "models": mr.table() if mr else []}
 
+    def attach_shell(self):
+        """W4.1: a Postaláda „windows” csatornája a tálcán át (háttér mód, Windows)."""
+        nt = getattr(self.alfred, "notifier", None)
+        if nt is not None:
+            nt.drivers["windows"] = self.shell.push
+
     def boot_info(self) -> dict:
         a = self.alfred
         ev = list(getattr(a, "boot", []) or [])
@@ -268,6 +276,16 @@ def make_handler(app: WebApp):
                     return True
             auth = self.headers.get("Authorization") or ""
             return auth.startswith("Bearer ") and hmac.compare_digest(auth[7:], app.token)
+
+        def _loopback(self) -> bool:
+            """Csak a gépről: loopback-kapcsolat ÉS helyi Host ÉS nincs továbbítás (a Tailscale Serve is 127.0.0.1-ről jön)."""
+            if self.client_address[0] not in ("127.0.0.1", "::1", "::ffff:127.0.0.1"):
+                return False
+            if any(self.headers.get(h) for h in ("X-Forwarded-For", "X-Forwarded-Host", "Forwarded", "Tailscale-User-Login")):
+                return False
+            h = self.headers.get("Host") or ""
+            host = h[:h.index("]") + 1] if h.startswith("[") else h.rsplit(":", 1)[0]
+            return host in ("127.0.0.1", "localhost", "[::1]")
 
         def _origin_ok(self) -> bool:
             origin = self.headers.get("Origin")
@@ -349,6 +367,11 @@ def make_handler(app: WebApp):
                 if text is None:
                     return self._send(404, {"error": "nincs ilyen jelentés"})
                 return self._send(200, {"text": text})
+            if u.path == "/api/shell/poll":                     # W4.1: a tálca – csak a gépről
+                if not self._loopback():
+                    return self._send(403, {"error": "csak a gépről"})
+                from .shell import state_for_tray
+                return self._send(200, dict(state_for_tray(app.alfred), toasts=app.shell.pop(), version=__version__))
             if u.path == "/api/voice":                          # W6: állapot (útvonalak nélkül)
                 v = getattr(app.alfred.toolbox, "voice", None)
                 st = v.status() if v else {"stt": False, "tts": False}
@@ -463,6 +486,14 @@ def make_handler(app: WebApp):
                 body = self._json_body()
             except Exception as e:
                 return self._send(400, {"error": str(e)})
+            if u.path == "/api/shell/quit":                   # W4.1: kilépés mentéssel (tálca, frissítő) – csak a gépről
+                if not self._loopback():
+                    return self._send(403, {"error": "csak a gépről"})
+                app.alfred.store.audit("shell_quit", {}, "user")
+                self._send(200, {"text": "Az Alfréd mentéssel leáll."})
+                if app.on_exit:
+                    threading.Thread(target=app.on_exit, daemon=True).start()
+                return
             if u.path == "/api/stop":                         # zár nélkül: generálás közben is működjön
                 return self._send(200, {"text": app.alfred.emergency_stop("felület")})
             if u.path == "/api/say":
@@ -714,9 +745,9 @@ class WebServer:
     def serve_forever(self):
         threading.Thread(target=self.app.watcher, daemon=True).start()
         self.app.tele.start()
-        tg = self.app.telegram()
+        tg = None if getattr(self.app.alfred, "safe_mode", False) else self.app.telegram()
         if tg:
-            tg.start()                       # W5.7: csak ha be van kapcsolva és van token, akkor kérdez le
+            tg.start()                       # W5.7: csak ha be van kapcsolva és van token, akkor kérdez le (biztonságos módban soha)
         try:
             self.httpd.serve_forever()
         finally:
@@ -736,7 +767,7 @@ class WebServer:
         self.httpd.server_close()
 
 
-def run(alfred, host="127.0.0.1", port=8787, quick=True, phone=False, serve=False) -> int:
+def run(alfred, host="127.0.0.1", port=8787, quick=True, phone=False, serve=False, background=False) -> int:
     from . import health
     from .hud import render
     import sys
@@ -753,6 +784,8 @@ def run(alfred, host="127.0.0.1", port=8787, quick=True, phone=False, serve=Fals
     except OSError as e:
         print(f"✗ A(z) {host}:{port} nem nyitható meg: {e}")
         return 2
+    if background:
+        srv.app.attach_shell()                 # W4.1: Windows-értesítés a tálcán át
     if alfred.bus:
         color = sys.stdout.isatty()
         alfred.bus.subscribe(lambda ev: (lambda l: print(l, flush=True) if l else None)(render(ev, color)))
@@ -780,6 +813,8 @@ def run(alfred, host="127.0.0.1", port=8787, quick=True, phone=False, serve=Fals
         else:
             print("   (QR-kódhoz: sudo apt install qrencode)")
         print("A géped böngészőjében: " + srv.url)
+    elif background:
+        print(f"\nHáttér mód: http://{host}:{srv.port} (a tálca nyitja meg; a token nem kerül a naplóba)")
     else:
         print("\nNyisd meg a böngészőben (a link titkos tokent tartalmaz, ne oszd meg):\n  " + srv.url)
     print("Bezárás mentéssel: Ctrl-C, vagy írd a felületen: end")

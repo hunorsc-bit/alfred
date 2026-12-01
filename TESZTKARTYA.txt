@@ -1,7 +1,7 @@
-TESZTKARTYA win-3.05 - mindegyik pont: MUKODIK / HIBAS / NEM PROBALTAM + megjegyzes
+TESZTKARTYA win-3.10 - mindegyik pont: MUKODIK / HIBAS / NEM PROBALTAM + megjegyzes
 
 A. Frissites es tesztek - 5 perc
-   [ ] frissites.cmd: hash egyezik, ~825 teszt, 0 hiba (a Windows-specifikusak atugrodnak), csere megtortent.
+   [ ] frissites.cmd: hash egyezik, ~839 teszt, 0 hiba (a Windows-specifikusak atugrodnak), csere megtortent.
    [ ] Elso inditas (menu 4): "Adatbazis-sema: 7. verzio" (menu 3), a backup mappaban van alfred-migracio-v2-*.db.
    [ ] menu 3: "Titkositas: KI" sor, "Stark: PDF-keszito: edge", "Zeus: ugyfelek", "Athena: lancok: 2 lanc".
 
@@ -37,6 +37,17 @@ E. Hang - 10 perc
    [ ] Hangbol: "torold az 1. jegyzetet" -> NEM indul el. Beirt torles -> jovahagyas-kartya -> hangbol "igen" -> NEM hagyja jova.
    [ ] Telefonon (menu 5, HTTPS) a mikrofon engedelyt ker es mukodik. Mennyire pontos a felismeres? (1-5)
    [ ] Kontroller: a gomb (alapbol 3-as) nyomva tartva felvesz? Ha nem: melyik gombot hasznalnad?
+
+W. Windows-hej (3.1) - 10 perc
+   [ ] menu U: "Frissito: 1.03 -> 1.04".
+   [ ] menu H: nincs konzolablak, a talcan zold "A" ikon, megnyilik az Alfred ablak.
+   [ ] Ablak bezarasa, majd Ctrl+Alt+A -> ujra megnyilik. Dupla kattintas a talcaikonon -> megnyilik.
+   [ ] Chat: "emlekeztess 1 perc mulva: proba" -> 1 perc mulva Windows-buborek. A buborekra kattintva megnyilik az ablak.
+   [ ] Jobb klikk -> "Inditas bejelentkezeskor" pipa -> kijelentkezes/bejelentkezes utan magatol fut (ablak nelkul, ikon).
+   [ ] Jobb klikk -> STOP: buborek a leallitasrol. Kilepes: az ikon eltunik, a %LOCALAPPDATA%\Alfred\data\backup-ban friss mentes.
+   [ ] Futo talca mellett: frissites.cmd (ugyanazzal a zippel, -Zip kapcsoloval) -> "leallitom... ujraindul", a talca ujra zold.
+   [ ] menu D: zip az Asztalon; nyisd meg: nincs benne jegyzet-szoveg, token, e-mail.
+   [ ] menu B: biztonsagos mod: "jegyezd fel: x" -> nem menti (csak olvasas).
 
 F. Regi funkciok - 3 perc
    [ ] Telefon (menu 5/6), PIN, STOP, Postalada, Brief, Telegram /ma ugyanugy mukodik.

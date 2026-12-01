@@ -307,6 +307,8 @@ class Alfred:
         return None
 
     def read_only(self) -> bool:
+        if getattr(self, "safe_mode", False):          # W4.3: biztonságos mód = csak olvasás, háttérmunka nélkül
+            return True
         st = getattr(self, "settings", None)
         try:
             return bool(st and st.flag("mode.readonly"))

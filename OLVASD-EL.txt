@@ -1,12 +1,28 @@
-ALFRED 3.0 (win-3.05) - jogosultsagok, adatmigracio, titkositas, Iroda (Zeus/Stark/Athena/Gecko), lancok, hang
+ALFRED 3.1 (win-3.10) - Windows-hej (W4): talca, hatterben futas, automatikus inditas, Windows-ertesites,
+Ctrl+Alt+A, diagnosztikai csomag, biztonsagos mod, eltavolitas
 
-FRISSITES (1 kattintas)
-1. A zip-et es a mellette levo .sha256 fajlt tedd a Letoltesek mappaba.
-2. C:\Alfred\frissites.cmd -> hash-ellenorzes, kibontas, teljes tesztcsomag; csak zold teszt utan cserel
-   (a regi verzio az "elozo" mappaba kerul, visszaallithato).
-3. Az ELSO inditaskor az adatbazis 2-es semabol 7-esre all at. Elotte automatikus, ellenorzott mentes keszul
-   (%LOCALAPPDATA%\Alfred\data\backup\alfred-migracio-v*-*.db). Hiba eseten magatol visszaall.
-4. TESZTKARTYA.txt: rovid probak. A jelentest (vagolap) kuldd el nekem.
+FRISSITES
+1. A zip-et es a .sha256 fajlt tedd a Letoltesek mappaba, majd: C:\Alfred\frissites.cmd (ez meg a regi, 1.03-as frissito).
+2. EGYSZER: menu.cmd -> U (frissito frissitese 1.04-re). Ettol kezdve a frissites a hatterben futo Alfred mellett is
+   mukodik: leallitja mentessel, cserel, majd ujrainditja.
+
+HASZNALAT (W4)
+- menu.cmd -> H: az Alfred a hatterben indul (nincs konzolablak), a talcan megjelenik egy "A" ikon:
+    zold = kesz, kek = dolgozik, narancs = jovahagyasra var, piros = gep-riasztas (ho/memoria), szurke = nem fut.
+  Dupla kattintas / Ctrl+Alt+A: megnyitja az Alfred ablakot (Edge app-mod, kulon profillal).
+  Jobb klikk: Megnyitas, Alfred inditasa, STOP, "Inditas bejelentkezeskor" (pipa = automatikus inditas), Kilepes (mentessel).
+- Windows-ertesites: a Postalada fontos ertesitesei (pl. emlekezteto) buborekkent jelennek meg; erzekeny ertesitesnel csak
+  "Uj ertesites az Alfredban." Jatek/teljes kepernyo alatt visszatartva. Gephaz -> notify.windows: ki/be.
+- menu 4 (konzolos inditas) tovabbra is megy, de EGYSZERRE csak egy fut (a port foglalt: a 4-es hibat ir, ha a talca fut).
+- menu D: diagnosztikai zip az Asztalra (adatbazis, jegyzet, level, token, jelszo NINCS benne; e-mail, IP, felhasznalonev
+  maszkolva). Hiba eseten ezt kuldd el.
+- menu B: biztonsagos mod (csak olvasas; Telegram, fajlrendezes es lancok nem futnak) - ha valami furcsat csinal.
+- menu X: eltavolitas: parancsikonok es az Edge-profil torlese; az adataidat CSAK akkor torli, ha beirod: TORLES.
+
+NEM PROBALTAM WINDOWSON (W4)
+- A talca (PowerShell + WinForms), a buborek-ertesites, a Ctrl+Alt+A parancsikon, az automatikus inditas, a frissito 1.04
+  leallito/ujrainditó resze, a pythonw hatter mod. A Python-oldal (hatter mod, talca-API, kilepes, diagnosztika) tesztelve.
+- Nincs benne meg: Inno Setup-telepito es pendrive (W4.2, W4.4) - Windows-forditot igenyel; Windows-"wakeup".
 
 MI UJ (3.04 -> 3.05)
 - Hang telepitese (menu 9): ha a whisper.cpp legujabb kiadasaban nincs Windows-csomag (v1.9.6), a legutobbi

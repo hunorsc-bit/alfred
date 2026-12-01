@@ -1,6 +1,6 @@
-﻿# Alfréd 3.0 (win-3.05): beágyazott Python + a 3.0-s mag + Tailscale-elérés a telefonról + hang
+﻿# Alfréd 3.1 (win-3.10): beágyazott Python + a 3.0-s mag + Tailscale-elérés a telefonról + hang
 # Módok: Telepites | Tesztek | Ellenorzes | Helyi | TelefonServe | Telefon | OllamaIGPU | TailscaleAllapot | Hang
-param([ValidateSet('Telepites', 'Tesztek', 'Ellenorzes', 'Helyi', 'TelefonServe', 'Telefon', 'OllamaIGPU', 'TailscaleAllapot', 'Hang')][string]$Mod = 'Tesztek', [string]$Modell = 'qwen3:4b')
+param([ValidateSet('Telepites', 'Tesztek', 'Ellenorzes', 'Helyi', 'TelefonServe', 'Telefon', 'OllamaIGPU', 'TailscaleAllapot', 'Hang', 'FrissitoFrissites', 'Diagnosztika', 'Biztonsagos', 'Eltavolitas')][string]$Mod = 'Tesztek', [string]$Modell = 'qwen3:4b')
 $ErrorActionPreference = 'Continue'
 $ProgressPreference = 'SilentlyContinue'
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
@@ -94,7 +94,7 @@ function TsInfo {
 }
 
 $start = Get-Date
-L 'Alfréd 3.0 (win-3.05): mag + telefon + iroda + hang'
+L 'Alfréd 3.1 (win-3.10): mag + telefon + iroda + hang + tálca'
 L ('Időpont: ' + $start.ToString('yyyy-MM-dd HH:mm') + ' | mód: ' + $Mod)
 $os = Get-CimInstance Win32_OperatingSystem -ErrorAction SilentlyContinue
 if ($os) { L ('Windows: ' + $os.Caption + ' build ' + $os.BuildNumber) }
@@ -349,8 +349,58 @@ if ($Mod -eq 'Hang') {
     Finish 'hang'
 }
 
+# ---- W4.1: a frissítő (C:\Alfred\frissites.ps1) cseréje a csomagban lévő újabbra (1.04: leállítja a háttérben futó Alfrédot)
+if ($Mod -eq 'FrissitoFrissites') {
+    Sec 'Frissítő frissítése'
+    $root = Split-Path -Parent $dir
+    $cel = Join-Path $root 'frissites.ps1'
+    if (-not (Test-Path $cel)) { L ('  Nem találom a frissítőt itt: ' + $root + ' (a csomag nem a C:\Alfred\aktualis mappából fut?)') }
+    else {
+        $old = (Select-String -Path $cel -Pattern 'frissito-(\d+\.\d+)' | Select-Object -First 1).Matches[0].Groups[1].Value
+        Copy-Item -Path (Join-Path $dir 'frissito\frissites.ps1') -Destination $cel -Force
+        Copy-Item -Path (Join-Path $dir 'frissito\frissites.cmd') -Destination (Join-Path $root 'frissites.cmd') -Force
+        $new = (Select-String -Path $cel -Pattern 'frissito-(\d+\.\d+)' | Select-Object -First 1).Matches[0].Groups[1].Value
+        L ('  Frissítő: ' + $old + ' -> ' + $new + ' (' + $cel + ')')
+    }
+    Finish 'frissito'
+}
+
+# ---- W4.3: diagnosztikai csomag (adat és titok nélkül) és eltávolítás
+if ($Mod -eq 'Diagnosztika') {
+    Sec 'Diagnosztikai csomag'
+    Safe 'diagnosztika' {
+        $py = EnsurePython; UseEnv
+        Push-Location $app
+        try { $r = Run $py @('-m', 'alfred', '--diagnosztika') 180 } finally { Pop-Location }
+        L ($r.Text.Trim())
+        L '  Nézd át, mielőtt elküldöd: adatbázis, jegyzet, levél, token és jelszó nincs benne.'
+    }
+    Finish 'diagnosztika'
+}
+if ($Mod -eq 'Eltavolitas') {
+    Sec 'Eltávolítás'
+    UseEnv
+    $tf = Join-Path $env:ALFRED_HOME 'web.token'
+    if (Test-Path $tf) {
+        try { Invoke-RestMethod -Uri 'http://127.0.0.1:8787/api/shell/quit' -Headers @{ Authorization = ('Bearer ' + (Get-Content $tf -Raw).Trim()) } -Method Post -Body '{}' -ContentType 'application/json' -TimeoutSec 5 | Out-Null; L '  A futó Alfréd mentéssel leállt.'; Start-Sleep -Seconds 3 } catch { }
+    }
+    foreach ($l in @((Join-Path ([Environment]::GetFolderPath('Startup')) 'Alfred.lnk'), (Join-Path ([Environment]::GetFolderPath('Programs')) 'Alfred.lnk'))) {
+        if (Test-Path $l) { Remove-Item $l -Force; L ('  Parancsikon törölve: ' + $l) }
+    }
+    $ep = Join-Path $env:LOCALAPPDATA 'Alfred\edge-profil'
+    if (Test-Path $ep) { try { Remove-Item $ep -Recurse -Force; L '  Az Alfréd Edge-profilja törölve.' } catch { L '  Az Edge-profil most nem törölhető (nyitva van az ablak?).' } }
+    L ''
+    L ('  Az adataid (jegyzetek, teendők, beállítások, mentések) MEGMARADTAK: ' + $env:ALFRED_HOME + ' és ' + (Split-Path $env:ALFRED_DATA))
+    $v = Read-Host '  Ha ezeket is törölni akarod, írd be pontosan: TORLES (bármi más: megtartom)'
+    if ($v -ceq 'TORLES') {
+        foreach ($d in @($env:ALFRED_HOME, (Split-Path $env:ALFRED_DATA))) { if (Test-Path $d) { Remove-Item $d -Recurse -Force; L ('  Törölve: ' + $d) } }
+    } else { L '  Az adatok megmaradtak.' }
+    L ('  A programmappát (' + (Split-Path -Parent $dir) + ') ezután kézzel törölheted (ez az ablak még onnan fut).')
+    Finish 'eltavolitas'
+}
+
 # ---- tartós futások (nincs jelentés, a konzol a felület) -------------------------------------------
-if ($Mod -in @('Helyi', 'Telefon', 'TelefonServe')) {
+if ($Mod -in @('Helyi', 'Telefon', 'TelefonServe', 'Biztonsagos')) {
     try {
         $py = EnsurePython
         UseEnv
@@ -366,8 +416,9 @@ if ($Mod -in @('Helyi', 'Telefon', 'TelefonServe')) {
             if ($sv.Text -match 'https://login\.tailscale\.com\S*' ) { L ''; L 'A tailnetben még nincs engedélyezve a Serve/HTTPS. Nyisd meg a fenti linket, kapcsold be, majd indítsd újra ezt a pontot.'; L 'Ha nem megy, használd a 6-os pontot (HTTP, PIN): az nem kér HTTPS-t.'; throw 'serve nincs engedélyezve' }
             $argl = @('-m', 'alfred', '--telefon', '--serve', '--gyors', '--model', $Modell)
         } elseif ($Mod -eq 'Telefon') { $argl = @('-m', 'alfred', '--telefon', '--gyors', '--model', $Modell) }
+        elseif ($Mod -eq 'Biztonsagos') { $argl = @('-m', 'alfred', '--web', '--biztonsagos', '--gyors', '--model', $Modell) }
         else { $argl = @('-m', 'alfred', '--web', '--gyors', '--model', $Modell) }
-        if ($Mod -eq 'Helyi') {
+        if ($Mod -in @('Helyi', 'Biztonsagos')) {
             $edge = EdgePath
             $tokf = Join-Path $env:ALFRED_HOME 'web.token'
             Start-Job -ScriptBlock { param($e, $t) Start-Sleep -Seconds 6; if ($e -and (Test-Path $t)) { $tk = (Get-Content $t -Raw).Trim(); Start-Process -FilePath $e -ArgumentList @('--app=http://127.0.0.1:8787/?t=' + $tk) } } -ArgumentList $edge, $tokf | Out-Null

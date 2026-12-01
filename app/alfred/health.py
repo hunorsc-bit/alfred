@@ -258,6 +258,8 @@ def _w1(alfred) -> list:
     if pm:
         p = pm.policy()
         out.append(Check("info", "Energia", f"{p['reason']} (állapot: {p['state']}, keep_alive: {p['keep_alive']})"))
+    if getattr(alfred, "safe_mode", False):
+        out.append(Check("warn", "Biztonságos mód", "BE: csak olvasás, Telegram és háttérmunkák (fájlrendezés, láncok) nélkül"))
     st = getattr(alfred, "settings", None)
     if st and st.flag("mode.readonly"):
         out.append(Check("warn", "Csak olvasás mód", "BE: a nem olvasó eszközök tiltva"))

@@ -5,7 +5,7 @@ cd /d "%~dp0"
 :menu
 cls
 echo ==============================================
-echo   Alfred 3.0 (win-3.05)
+echo   Alfred 3.1 (win-3.10)
 echo ==============================================
 echo   1  Tailscale telepitese + bejelentkezes (egyszer)
 echo   2  Tesztek futtatasa (Python + mag)
@@ -16,6 +16,11 @@ echo   6  Telefon: HTTP + PIN (egyszerubb, ha az 5 nem megy)
 echo   7  Ollama: integralt GPU bekapcsolasa
 echo   8  Tailscale allapot
 echo   9  Hang telepitese (whisper.cpp + Piper, ellenorzott letoltes)
+echo   H  Inditas a hatterben (talca, ablak nelkul) - Ctrl+Alt+A nyitja
+echo   U  Frissito frissitese (1.04: futo Alfred mellett is cserel)
+echo   D  Diagnosztikai csomag (adat es titok nelkul, az Asztalra)
+echo   B  Biztonsagos mod (csak olvasas, hibakereseshez)
+echo   X  Eltavolitas (parancsikonok; az adatokat csak kulon megerositessel)
 echo   0  Kilepes
 echo.
 set /p v=Valasztas: 
@@ -28,6 +33,11 @@ if "%v%"=="6" powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0alfred-w
 if "%v%"=="7" powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0alfred-win.ps1" -Mod OllamaIGPU
 if "%v%"=="8" powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0alfred-win.ps1" -Mod TailscaleAllapot
 if "%v%"=="9" powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0alfred-win.ps1" -Mod Hang
+if /i "%v%"=="H" start "" wscript.exe "%~dp0inditas-alfred.vbs"
+if /i "%v%"=="U" powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0alfred-win.ps1" -Mod FrissitoFrissites
+if /i "%v%"=="D" powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0alfred-win.ps1" -Mod Diagnosztika
+if /i "%v%"=="B" powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0alfred-win.ps1" -Mod Biztonsagos
+if /i "%v%"=="X" powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0alfred-win.ps1" -Mod Eltavolitas
 if "%v%"=="0" goto :eof
 echo.
 pause
