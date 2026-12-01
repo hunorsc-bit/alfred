@@ -80,6 +80,7 @@ class WebApp:
         """Banner (30 mp-enként, zár nélkül – generálás közben is tudjon leállítani) + emlékeztetők."""
         if banner:
             self.alfred.banner_tick()
+        self._sort_tick()
         if self.lock.acquire(blocking=False):          # foglalt Alfrédnél a következő körben jön
             try:
                 msgs = self.alfred.poll_reminders()
@@ -115,6 +116,22 @@ class WebApp:
                 pm.apply()
             except Exception:
                 pass
+
+    def _sort_tick(self):
+        """W3B.7 (A18): önműködő fájlrendezés 10 percenként, csak jóváhagyott szabályokkal, csak ha az Alfréd szabad."""
+        import time as _t
+        fs = getattr(getattr(self.alfred, "toolbox", None), "filesort", None)
+        if fs is None or _t.monotonic() - getattr(self, "_last_sort", 0) < 600:
+            return
+        self._last_sort = _t.monotonic()
+        if self.alfred.read_only() or not self.lock.acquire(blocking=False):
+            return
+        try:
+            fs.auto_run()
+        except Exception:
+            pass
+        finally:
+            self.lock.release()
 
     def watcher(self):
         n = 0

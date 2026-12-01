@@ -13,7 +13,7 @@ from datetime import datetime
 
 from . import winport
 
-SCHEMA_VERSION = 5
+SCHEMA_VERSION = 6
 
 
 class MigrationError(Exception):
@@ -101,10 +101,16 @@ def _m5(db):
     db.executescript(FI)
 
 
+def _m6(db):
+    from .filesort import SCHEMA as FS
+    db.executescript(FS)
+
+
 MIGRATIONS = {2: ("postaláda és kimenő sor táblái", _m2),
               3: ("jogosultsági szabályok (W1.11, A40)", _m3),
               4: ("ügyfelek, árlista, ajánlatok (W3B.4)", _m4),
-              5: ("kiadások és számlák (W3B.6)", _m5)}
+              5: ("kiadások és számlák (W3B.6)", _m5),
+              6: ("fájlrendezési szabályok és napló (W3B.7)", _m6)}
 
 
 def _table_counts(db) -> dict:

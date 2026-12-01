@@ -360,6 +360,28 @@ class Router:
             if m:
                 st = {"nyitott ": "nyitott", "fizetett ": "fizetve"}.get(m.group(1) or "", "")
                 return Route("intent", "invoice.list", {"status": st} if st else {}, 1, 0.9)
+        # ---- fájlrendezés (Athena): W3B.7, A18
+        if re.search(r"\bfajlrendez\w*|\brendezd el a fajl\w*|\bfutast\b", f):
+            pm = PATH_RE.search(text)
+            if re.search(r"\bengedelyezd\b", f) and pm:
+                return Route("intent", "files.allow", {"path": (pm.group(1) or pm.group(2)).strip()}, 1, 0.9)
+            m = re.match(r"^\s*vond vissza a (\d{8}-\d{6}) futast", f)
+            if m:
+                return Route("intent", "files.undo", {"run": m.group(1)}, 1, 0.9)
+            if re.search(r"\bnaplo\w*", f):
+                return Route("intent", "files.log", {}, 1, 0.9)
+            if re.search(r"\bszabaly\w*", f) and not re.search(r":", f):
+                return Route("intent", "files.rules", {}, 1, 0.9)
+            if re.search(r"\b(terv\w*|mit rendeznel|javasl\w*)\b", f):
+                return Route("intent", "files.plan", {}, 1, 0.9)
+            if re.search(r"\b(rendezd el|futtasd|vegezd el|inditsd)\b", f):
+                return Route("intent", "files.apply", {}, 1, 0.9)
+        m = re.match(r"^\s*(?:fajl)?(?:rendezesi )?szabaly\s*:\s*(\S+)\s+(?:az?\s+)?(.+?)\s+mapp\w*\s*(?:→|->|=>)\s*(.+?)(\s+onmukodo\w*)?\s*$", f)
+        if m:
+            a = {"pattern": T(m, 1), "folder": T(m, 2), "target": T(m, 3)}
+            if m.group(4):
+                a["auto"] = 1
+            return Route("intent", "files.rule_add", a, 1, 0.9)
         # ---- Stark (Iroda): W3B.2–3
         m = re.match(r"^\s*csereld\s+(?:le\s+)?(?:az?\s+)?(.+?\.docx)\S*\s*:\s*(.+?)\s*(?:=>|->|→)\s*(.+)$", f)
         if m:

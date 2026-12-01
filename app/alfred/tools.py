@@ -786,4 +786,6 @@ def build_toolbox(store, clock=datetime.now, oracle=None, *, llm=None, bus=None,
     from .finance import Finance, add_tools as _fin_tools      # W3B.6: Pénz (Gecko) + számlák (Athena)
     _fin_tools(tb, Finance(store, clock))
     tb.brief.invoices_due = tb.finance.due_items
+    from .filesort import FileSorter, add_tools as _fs_tools  # W3B.7: fájlrendezés (A18)
+    _fs_tools(tb, FileSorter(store, clock))
     return tb

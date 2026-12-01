@@ -90,7 +90,8 @@ BUILTINS = [
               ["athena", "folyamat", "szamla"],
               system=("Te Athena vagy, a folyamatok ügynöke. A számla mezőit és ellenőrzését a kód adja; hibás számlát nem veszel "
                       "nyilvántartásba. Minden pénzügyi lépés jóváhagyással megy."),
-              tools=["invoice.check", "invoice.register", "invoice.list", "invoice.paid", "invoice.due"], builtin=True),
+              tools=["invoice.check", "invoice.register", "invoice.list", "invoice.paid", "invoice.due",
+                     "files.rules", "files.plan", "files.log"], builtin=True),
     AgentSpec("banner", "rendszerfelügyelet: CPU-hő, memória, modell-állapot, vészleállító",
               ["banner"],
               tools=["banner.status", "banner.stop", "banner.unload"], builtin=True),

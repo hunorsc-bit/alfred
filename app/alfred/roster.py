@@ -73,7 +73,8 @@ ROSTER = [
            "inquiry.scan", "inquiry.classify"],
           "", memory=("general", "work"), intro_fallback="Az ügyfeleid és az árlistád helye. Mondd: „új ügyfél: …” vagy „árajánlat X-nek: …”."),
     Agent("athena", "Athena", "Folyamatok", "#6366f1", "számla (kódos ellenőrzéssel), esedékesség, fájlrendezés, riport, láncok",
-          ["invoice.check", "invoice.register", "invoice.list", "invoice.paid", "invoice.due"], "", memory=("general", "work"),
+          ["invoice.check", "invoice.register", "invoice.list", "invoice.paid", "invoice.due",
+           "files.allow", "files.rules", "files.rule_add", "files.plan", "files.apply", "files.undo", "files.log"], "", memory=("general", "work"),
           intro_fallback="A számláidat ellenőrzöm és figyelem az esedékességet; minden pénzügyi lépés előtt rákérdezek."),
     # ---- alvók (8): nincs eszközük, nem használnak modellt/hálózatot/memóriát
     Agent("steve", "Steve", "Kódolás", "#2dd4bf", "kódépítés – helyi kódmodell kell hozzá", [], active=False,
