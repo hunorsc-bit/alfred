@@ -1,4 +1,4 @@
-﻿# Alfréd – Windows-előzetes (win-2.03): beágyazott Python + a 2.10-es mag + Tailscale-elérés a telefonról
+﻿# Alfréd 3.0 (win-3.00): beágyazott Python + a 3.0-s mag + Tailscale-elérés a telefonról + hang
 # Módok: Telepites | Tesztek | Ellenorzes | Helyi | TelefonServe | Telefon | OllamaIGPU | TailscaleAllapot | Hang
 param([ValidateSet('Telepites', 'Tesztek', 'Ellenorzes', 'Helyi', 'TelefonServe', 'Telefon', 'OllamaIGPU', 'TailscaleAllapot', 'Hang')][string]$Mod = 'Tesztek', [string]$Modell = 'qwen3:4b')
 $ErrorActionPreference = 'Continue'
@@ -94,7 +94,7 @@ function TsInfo {
 }
 
 $start = Get-Date
-L 'Alfréd Windows-előzetes win-2.03 (a 2.10-es mag + Tailscale-elérés)'
+L 'Alfréd 3.0 (win-3.00): mag + telefon + iroda + hang'
 L ('Időpont: ' + $start.ToString('yyyy-MM-dd HH:mm') + ' | mód: ' + $Mod)
 $os = Get-CimInstance Win32_OperatingSystem -ErrorAction SilentlyContinue
 if ($os) { L ('Windows: ' + $os.Caption + ' build ' + $os.BuildNumber) }

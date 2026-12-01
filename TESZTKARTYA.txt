@@ -1,44 +1,42 @@
-TESZTKARTYA win-2.03 - mindegyik pont: MUKODIK / HIBAS / NEM PROBALTAM + megjegyzes
+TESZTKARTYA win-3.00 - mindegyik pont: MUKODIK / HIBAS / NEM PROBALTAM + megjegyzes
 
-A. Tesztek (menu 2) - 5 perc
-   [ ] ~681 teszt, 0 hiba (a Windows-specifikusak atugrodnak). Ha van hiba: a lista a jelentesben. "Platform-reteg onteszt: rendben"?
+A. Frissites es tesztek - 5 perc
+   [ ] frissites.cmd: hash egyezik, ~819 teszt, 0 hiba (a Windows-specifikusak atugrodnak), csere megtortent.
+   [ ] Elso inditas (menu 4): "Adatbazis-sema: 7. verzio" (menu 3), a backup mappaban van alfred-migracio-v2-*.db.
+   [ ] menu 3: "Titkositas: KI" sor, "Stark: PDF-keszito: edge", "Zeus: ugyfelek", "Athena: lancok: 2 lanc".
 
-B. Telefon (menu 5 vagy 6) - eleres
-   [ ] iPhone: megnyilik a link, belep. Alul 5 ful latszik, a "..." megnyit egy lapot a tobbi nezettel.
-   [ ] A sotet/vilagos tema, a nezetek gordulnek, a gombok konnyen eltalalhatok (nem kicsik)?
+B. Jogosultsagok - 3 perc
+   [ ] Gephaz -> Jogosultsagok: a lista latszik. "note.add" -> "jovahagy": a "jegyezd fel: x" mostantol jovahagyast ker.
+       Visszavonas -> ujra azonnal ment.
+   [ ] Torlesre "engedelyez" szabaly NEM adhato (hibauzenet). "banner.stop"-ra semmilyen szabaly nem adhato.
 
-C. Postalada es Brief - 5 perc
-   [ ] Brief -> Reggeli: latszik a mai lista. "Esti zaras" ful: latszik a "Holnap" es (ha van lejart teendo) vallalas-javaslat.
-   [ ] Vallalas-javaslat "Jovahagyom" -> a teendo hataridoje tenyleg atkerul holnapra (Fooldal/Teendok). "Elvetem" -> eltunik.
-   [ ] Chat: "jegyezd fel: proba" -> Postalada: nincs hiba. Emlekezteto kerese ("emlekeztess 2 perc mulva: teszt") -> 2 perc mulva
-       megjelenik a Postaladaban (fontos).
-   [ ] Mondat: "esti zaras" a chatben -> szoveges esti zaras.
+C. Titkositas - 5 perc (ird le a kodot!)
+   [ ] Gephaz -> Biztonsag -> Bekapcsolas: megjelenik a helyreallito kod (egyszer). Utana: jegyzetek, kereses mukodik.
+   [ ] Alfred ujrainditas utan a jegyzetek olvashatok (DPAPI). menu 3: "Titkositas: BE ... titkositott mezok: N".
 
-D. Sasfeszek / Univerzum - 3 perc
-   [ ] 23 csempe, az aktivak kozul Stark/Zeus/Athena/Gecko "KORLATOZVA - meg nincs bekotve" (ez a helyes).
-   [ ] Csempere koppintas -> reszletek. Univerzum ful: abra, csomopontra koppintas -> reszletek.
-   [ ] Koordinator: "toroljuk az 5. esemenyt" -> Chronos, "jovahagyast kerne".
+D. Iroda - 10 perc
+   [ ] "uj ugyfel: Proba Bela, bela@pelda.hu" -> felveszi. "ugyfeleim" -> latszik.
+   [ ] "arajanlat Proba Belanak: 2 db proba tetel 10000 Ft" (vagy arlista utan cikkszammal) -> DOCX a Kimenet mappaban,
+       Wordben megnyilik, az osszegek helyesek (netto + 27% AFA).
+   [ ] "dokumentum Proba: # Cim | A | B |" -> DOCX megnyilik Wordben. "pdf: Proba.docx" -> PDF megnyilik.
+   [ ] "diasor Proba: # Elso dia - pont" -> PPTX megnyilik PowerPointban.
+   [ ] "kiadas 4500 Ft etterem" -> jovahagyast ker -> igen -> "havi kiadasok" mutatja.
+   [ ] Szamla: tegyel egy szoveges/PDF szamlat a Dokumentumok\Alfred\Bejovo szamlak mappaba ->
+       "futtasd a szamla-feldolgozas lancot" -> fajlonkent jovahagyas -> "szamlak" mutatja, a Naptarban emlekezteto.
+   [ ] "heti riport" -> XLSX + DOCX (+ PDF) a Kimenet mappaban, Excelben/Wordben megnyilik.
+   [ ] "jegyzokonyv Proba: Dontes: inditjuk. Teendo: arajanlat Belanak" -> DOCX; "vedd fel a teendoket" -> teendo lesz.
+   [ ] Fajlrendezes: "engedelyezd a fajlrendezest itt: C:\Users\...\Downloads\proba" -> jovahagyas;
+       "szabaly: *.pdf a ... mappabol -> Szamlak" -> "rendezd el a fajlokat" -> "vond vissza a ... futast" visszateszi.
+   [ ] Sasfeszek: Stark/Zeus/Athena/Gecko csempe VALOS adattal (nem "nincs bekotve").
 
-E. Vilag - 3 perc (internet kell)
-   [ ] Frissites gomb -> foldrengesek/esemenyek a terkepen es listan; Forrasok blokk: 3 forras, melyik OK.
-   [ ] Repulogep-/offline mod (Gephaz -> Vilag: offline) -> Frissites: "Offline mod", a gyorsitotar latszik.
+E. Hang - 10 perc
+   [ ] menu 9: whisper + modell + Piper + hang letoltodik, a jelentesben minden fajlnal "sha256: ..." es KESZ.
+       (A Piper 2023-as kiadasa nem kozol hash-t: ott rakerdez - i = telepites.)
+   [ ] menu 4: a chat mellett mikrofon gomb. Nyomva tartva: "jegyezd fel: tej" -> a jegyzet elmentodik, a valaszt felolvassa.
+   [ ] F9 nyomva tartva ugyanez. Hangszoro ikon a felso savban: felolvasas ki/be.
+   [ ] Hangbol: "torold az 1. jegyzetet" -> NEM indul el. Beirt torles -> jovahagyas-kartya -> hangbol "igen" -> NEM hagyja jova.
+   [ ] Telefonon (menu 5, HTTPS) a mikrofon engedelyt ker es mukodik. Mennyire pontos a felismeres? (1-5)
+   [ ] Kontroller: a gomb (alapbol 3-as) nyomva tartva felvesz? Ha nem: melyik gombot hasznalnad?
 
-F. Telegram - 10 perc (opcionalis, kell hozza egy bot: Telegram -> @BotFather -> /newbot)
-   [ ] Gephaz -> Telegram: a tokent irasd be (Mentes). Mod: "Csak ertesites". "Parositas inditasa" -> 6 jegyu kod.
-   [ ] A botnak ird: /start <kod> -> a gepen/telefonon megjelenik a "Jovahagyom" kartya -> jovahagyod.
-   [ ] UJ (2.01, A59): a jovahagyas utan a Mod magatol "Parancs-mod" lett (Gephaz -> Telegram).
-   [ ] "Teszt-ertesites" -> megerkezik Telegramra. /ma /teendok /uj tej /nemit mukodik; "torold az 5. esemenyt" -> NEM csinalja.
-   [ ] Visszaallitas "Csak ertesites"-re -> a /ma valasza: "A parancs-mod ki van kapcsolva".
-   [ ] Egy masik Telegram-fiokbol irva a botnak: SEMMI valasz (ez a helyes).
-
-G. Gephaz / titkok - 2 perc
-   [ ] Beallitas valtoztatasa (pl. csendes orak) -> "Mentve". "Csak olvasas mod" be -> a Memoria hozzaadas hibat ad (ez a helyes). Kapcsold vissza.
-
-H. Adatbazis-vedelem (menu 4/5 utan, Ctrl+C)
-   [ ] %LOCALAPPDATA%\Alfred\data\backup\ alatt van alfred-....db
-
-G. 2.01 biztonsagi javitasok - 5 perc
-   [ ] Chatben: "olvasd fel a legutobbi levelem" (ha be van kotve a Gmail), vagy "olvasd el ezt az oldalt: https://hu.wikipedia.org/wiki/Gulyás"
-       -> kapsz osszefoglalot, es az Alfred NEM kezd magatol semmilyen muveletet (jegyzet, torles, kuldes) a tartalom alapjan.
-   [ ] Telefonrol a PIN-belepes es a STOP gomb ugyanugy mukodik, mint a 2.00-ban.
-   [ ] menu 2 elso futasa uj gepen/mappaban: a Python 3.13.17 letoltodik, az SHA-256 egyezik (a jelentesben latszik).
+F. Regi funkciok - 3 perc
+   [ ] Telefon (menu 5/6), PIN, STOP, Postalada, Brief, Telegram /ma ugyanugy mukodik.
