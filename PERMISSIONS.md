@@ -38,6 +38,10 @@ A pusztító, külső és pénzügyi eszköz mindig 3 (szabállyal csak tilthat�
 | `doc.pdf` | PDF készítése DOCX-ből vagy XLSX-ből (Edge nyomtatás) a Kimenet mappába (name) | write | 2 értesít | – | **értesít** |
 | `doc.read` | dokumentum olvasása szövegként (name; summary=1: rövid összefoglaló) – txt, md, csv, json, html, docx, xlsx, pdf | read | 1 önálló | – | **önálló** |
 | `doctor.run` | gyors rendszerellenőrzés (adatbázis, titkok, lemez, modell), javítás nélkül | read | 1 önálló | – | **önálló** |
+| `ext.calendar` | a külső naptárak eseményei (days? alap 7) | read | 1 önálló | – | **önálló** |
+| `ext.event_add` | esemény felvétele a CalDAV-naptárba (title, day, start, end) – jóváhagyással | external | 3 jóváhagyás | – | **jóváhagyás** |
+| `ext.task_add` | feladat felvétele Todoistba vagy Trellóba (title, service?, due?, list?) – jóváhagyással | external | 3 jóváhagyás | – | **jóváhagyás** |
+| `ext.tasks` | a Todoist/Trello feladatok | read | 1 önálló | – | **önálló** |
 | `files.allow` | mappa engedélyezése fájlrendezéshez (path) – csak az alkalmazásból | write | 3 jóváhagyás | – | **jóváhagyás** |
 | `files.apply` | a javasolt áthelyezés végrehajtása (folder?) – jóváhagyással, visszavonható | write | 3 jóváhagyás | – | **jóváhagyás** |
 | `files.log` | az elmúlt 30 nap fájlrendezési futásai | read | 1 önálló | – | **önálló** |
@@ -49,6 +53,7 @@ A pusztító, külső és pénzügyi eszköz mindig 3 (szabállyal csak tilthat�
 | `flow.run` | lánc indítása név szerint (name); minden lépés a jóváhagyási kapun megy át, jóváhagyásnál megáll | read | 1 önálló | – | **önálló** |
 | `inquiry.classify` | egy levél osztályozása (kategória, sürgős, ügyfél) – karantén-hívással (ref) | read | 1 önálló | – | **önálló** |
 | `inquiry.scan` | olvasatlan levelek osztályozása, sürgős és ügyfél elöl (n?) | read | 1 önálló | – | **önálló** |
+| `integ.status` | az integrációk állapota (levél, naptár, Todoist, Trello) | read | 1 önálló | – | **önálló** |
 | `invoice.check` | számla beolvasása és ellenőrzése kódból (path): összegek, adószám, bankszámla, határidő | read | 1 önálló | – | **önálló** |
 | `invoice.due` | 3 napon belül esedékes és késedelmes számlák (összeg nélkül) | read | 1 önálló | – | **önálló** |
 | `invoice.list` | a számlák listája (status? nyitott/fizetve) | read | 1 önálló | – | **önálló** |

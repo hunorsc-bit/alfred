@@ -74,6 +74,27 @@ def _name(v):
     return v
 
 
+def _favs(v):
+    """{"ügynök": ["mondat", …]} – ügynökönként legfeljebb 5, mondatonként legfeljebb 200 karakter (A36)."""
+    import json as _j
+    try:
+        d = _j.loads(str(v or "{}"))
+    except ValueError:
+        raise SettingError("kedvencek: érvénytelen formátum")
+    if not isinstance(d, dict) or len(d) > 40:
+        raise SettingError("kedvencek: érvénytelen formátum")
+    out = {}
+    for k, lst in d.items():
+        if not re.fullmatch(r"[a-z0-9_-]{2,30}", str(k)) or not isinstance(lst, list):
+            raise SettingError("kedvencek: érvénytelen ügynök")
+        lst = [" ".join(str(x).split())[:200] for x in lst if str(x).strip()]
+        if len(lst) > 5:
+            raise SettingError("ügynökönként legfeljebb 5 kedvenc")
+        if lst:
+            out[k] = lst
+    return _j.dumps(out, ensure_ascii=False)
+
+
 def _iso_ts(v):
     v = str(v).strip()
     if v and not re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}", v):
@@ -87,6 +108,8 @@ SCHEMA = {
     "ui.scale": ("100", _int(85, 140), "szövegméret %"),
     "ui.view": ("team", _choice("team", "brain", "admin", "world"), "alapnézet induláskor"),
     "user.name": ("", _name, "megszólítás (az Univerzum üdvözlésében)"),
+    "ui.onboarded": ("0", _bool, "az első indítási varázsló lefutott"),
+    "ui.favs": ("{}", _favs, "kedvenc gyorsparancsok ügynökönként (legfeljebb 5)"),
     "ui.last_seen": ("", _iso_ts, "az Univerzum utolsó megnyitása (belső)"),
     "notify.quiet.enabled": ("1", _bool, "csendes órák"),
     "notify.quiet.from": ("22:00", _hhmm, "csendes órák kezdete"),

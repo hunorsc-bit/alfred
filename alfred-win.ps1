@@ -1,6 +1,6 @@
-﻿# Alfréd 3.3 (win-3.30): beágyazott Python + a 3.0-s mag + Tailscale-elérés a telefonról + hang
+﻿# Alfréd 3.4 (win-3.40): beágyazott Python + a 3.0-s mag + Tailscale-elérés a telefonról + hang
 # Módok: Telepites | Tesztek | Ellenorzes | Helyi | TelefonServe | Telefon | OllamaIGPU | TailscaleAllapot | Hang
-param([ValidateSet('Telepites', 'Tesztek', 'Ellenorzes', 'Helyi', 'TelefonServe', 'Telefon', 'OllamaIGPU', 'TailscaleAllapot', 'Hang', 'FrissitoFrissites', 'Diagnosztika', 'Biztonsagos', 'Eltavolitas')][string]$Mod = 'Tesztek', [string]$Modell = 'qwen3:4b')
+param([ValidateSet('Telepites', 'Tesztek', 'Ellenorzes', 'Helyi', 'TelefonServe', 'Telefon', 'OllamaIGPU', 'TailscaleAllapot', 'Hang', 'FrissitoFrissites', 'Diagnosztika', 'Biztonsagos', 'Eltavolitas', 'Kiwix', 'Telepito', 'Leallitas')][string]$Mod = 'Tesztek', [string]$Modell = 'qwen3:4b')
 $ErrorActionPreference = 'Continue'
 $ProgressPreference = 'SilentlyContinue'
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
@@ -94,7 +94,7 @@ function TsInfo {
 }
 
 $start = Get-Date
-L 'Alfréd 3.3 (win-3.30): mag + telefon + iroda + hang + tálca + Univerzum + Tervező'
+L 'Alfréd 3.4 (win-3.40): mag + telefon + iroda + hang + tálca + Univerzum + Tervező + integrációk'
 L ('Időpont: ' + $start.ToString('yyyy-MM-dd HH:mm') + ' | mód: ' + $Mod)
 $os = Get-CimInstance Win32_OperatingSystem -ErrorAction SilentlyContinue
 if ($os) { L ('Windows: ' + $os.Caption + ' build ' + $os.BuildNumber) }
@@ -397,6 +397,89 @@ if ($Mod -eq 'Eltavolitas') {
     } else { L '  Az adatok megmaradtak.' }
     L ('  A programmappát (' + (Split-Path -Parent $dir) + ') ezután kézzel törölheted (ez az ablak még onnan fut).')
     Finish 'eltavolitas'
+}
+
+# ---- W3.4: Kiwix (offline tudásbázis-kiszolgáló) letöltése – a kiadó által közzétett .sha256-tal ellenőrizve
+if ($Mod -eq 'Kiwix') {
+    Sec 'Kiwix telepítése (offline tudásbázis)'
+    UseEnv
+    Safe 'kiwix' {
+        $base = 'https://download.kiwix.org/release/kiwix-tools/'
+        $html = (Invoke-WebRequest -Uri $base -UseBasicParsing -TimeoutSec 30).Content
+        $names = [regex]::Matches($html, 'kiwix-tools_win-(x86_64|i686)-([0-9][0-9.\-]*)\.zip(?!\.)') | ForEach-Object { $_.Value } | Sort-Object -Unique
+        if (-not $names) { throw 'nem találtam Windows-csomagot a letöltőoldalon' }
+        $pick = $names | Sort-Object @{ Expression = { if ($_ -like '*x86_64*') { 0 } else { 1 } } }, @{ Expression = { [version](($_ -replace '^.*-(\d+\.\d+\.\d+).*$', '$1')) }; Descending = $true } | Select-Object -First 1
+        L ('  csomag: ' + $pick)
+        $tmp = Join-Path $env:TEMP ('alfred-kiwix-' + [guid]::NewGuid().ToString('N').Substring(0, 8)); New-Item -ItemType Directory -Path $tmp -Force | Out-Null
+        $z = Join-Path $tmp $pick
+        Invoke-WebRequest -Uri ($base + $pick) -OutFile $z -UseBasicParsing -ErrorAction Stop
+        $h = (Get-FileHash -Algorithm SHA256 -Path $z).Hash.ToLower()
+        $exp = $null
+        try { $exp = ((Invoke-WebRequest -Uri ($base + $pick + '.sha256') -UseBasicParsing -TimeoutSec 20).Content -split '\s+')[0].ToLower() } catch { }
+        L ('    sha256: ' + $h)
+        if ($exp) { if ($exp -ne $h) { Remove-Item $z -Force; throw 'ellenőrzőösszeg-eltérés – leállok, semmi nem került fel' }; L '    egyezik a kiadó .sha256 fájljával' }
+        else { $ans = Read-Host '  A kiadó nem közöl .sha256-ot ehhez a fájlhoz. Telepítsem a fenti értékkel? (i/n)'; if ($ans -ne 'i') { throw 'kihagyva a kérésedre' } }
+        $kd = Join-Path $env:ALFRED_HOME 'kiwix'; if (Test-Path $kd) { Remove-Item $kd -Recurse -Force }
+        Expand-Archive -Path $z -DestinationPath $kd -Force
+        try { Remove-Item $tmp -Recurse -Force } catch { }
+        $exe = Get-ChildItem -Path $kd -Recurse -Filter 'kiwix-serve.exe' | Select-Object -First 1
+        if (-not $exe) { throw 'a kiwix-serve.exe nincs a csomagban' }
+        L ('  KÉSZ: ' + $exe.FullName + ' (GPL – külön folyamatként fut, csak 127.0.0.1-en)')
+        L '  Tudásbázist (ZIM) az Alfréd → Tudásbázisok oldalon adhatsz hozzá.'
+    }
+    Finish 'kiwix'
+}
+
+# ---- W4.2/W4.4: telepítő (Alfred-Setup.exe) építése Inno Setuppal + pendrive, visszaolvasásos ellenőrzéssel
+if ($Mod -eq 'Telepito') {
+    Sec 'Telepítő készítése (Inno Setup)'
+    Safe 'telepito' {
+        $py = EnsurePython                                     # a beágyazott Python is a telepítőbe kerül (ellenőrzött)
+        $iscc = @((Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'), (Join-Path $env:ProgramFiles 'Inno Setup 6\ISCC.exe'),
+                  (Join-Path $env:LOCALAPPDATA 'Programs\Inno Setup 6\ISCC.exe')) | Where-Object { Test-Path $_ } | Select-Object -First 1
+        if (-not $iscc) {
+            $wg = Get-Command winget -ErrorAction SilentlyContinue
+            if (-not $wg) { throw 'nincs Inno Setup és winget sincs: telepítsd kézzel a jrsoftware.org oldalról, majd futtasd újra' }
+            $ans = Read-Host '  Az Inno Setup 6 nincs a gépen. Telepítsem a winget-tel (a winget ellenőrzi a letöltést)? (i/n)'
+            if ($ans -ne 'i') { throw 'kihagyva a kérésedre' }
+            & winget install --id JRSoftware.InnoSetup -e --scope user --accept-package-agreements --accept-source-agreements | Out-Null
+            $iscc = @((Join-Path $env:LOCALAPPDATA 'Programs\Inno Setup 6\ISCC.exe'), (Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe')) | Where-Object { Test-Path $_ } | Select-Object -First 1
+            if (-not $iscc) { throw 'az Inno Setup telepítése után sem találom az ISCC.exe-t' }
+        }
+        $ver = (Select-String -Path (Join-Path $app 'alfred\__init__.py') -Pattern '__build__\s*=\s*"([^"]+)"').Matches[0].Groups[1].Value
+        $out = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Alfred-telepito'
+        New-Item -ItemType Directory -Path $out -Force | Out-Null
+        L ('  ISCC: ' + $iscc + ' · verzió: ' + $ver)
+        $r = Run $iscc @(('/DAppVer=' + $ver), ('/DSrc=' + $dir), ('/DOutDir=' + $out), '/Q', (Join-Path $dir 'installer\alfred.iss')) 900
+        $exe = Join-Path $out ('Alfred-Setup-' + $ver + '.exe')
+        if ($r.Code -ne 0 -or -not (Test-Path $exe)) { throw ('a fordítás nem sikerült: ' + ($r.Text -split "`n" | Select-Object -Last 5) -join ' / ') }
+        $h = (Get-FileHash -Algorithm SHA256 -Path $exe).Hash.ToLower()
+        Set-Content -Path ($exe + '.sha256') -Value ($h + '  ' + (Split-Path $exe -Leaf)) -Encoding ASCII
+        L ('  KÉSZ: ' + $exe + ' (' + (MB (Get-Item $exe).Length) + ' MB) · SHA-256: ' + $h)
+        $drv = Read-Host '  Pendrive meghajtó betűjele a másoláshoz (pl. E) – üres = kihagyom'
+        if ($drv) {
+            $root = ($drv.TrimEnd(':\') + ':\')
+            if (-not (Test-Path $root)) { throw ('nincs ilyen meghajtó: ' + $root) }
+            $dst = Join-Path $root 'Alfred'; New-Item -ItemType Directory -Path $dst -Force | Out-Null
+            Copy-Item $exe, ($exe + '.sha256'), (Join-Path $dir 'OLVASD-EL.txt') -Destination $dst -Force
+            $h2 = (Get-FileHash -Algorithm SHA256 -Path (Join-Path $dst (Split-Path $exe -Leaf))).Hash.ToLower()
+            if ($h2 -ne $h) { throw 'a pendrive-ról visszaolvasott fájl NEM egyezik – a pendrive hibás lehet' }
+            L ('  Pendrive: ' + $dst + ' – visszaolvasva, egyezik.')
+        }
+    }
+    Finish 'telepito'
+}
+
+# ---- az eltávolító / karbantartás: a futó Alfréd mentéssel leáll (a tálca is kilép, amikor nem éri el)
+if ($Mod -eq 'Leallitas') {
+    UseEnv
+    $tf = Join-Path $env:ALFRED_HOME 'web.token'
+    if (Test-Path $tf) {
+        try { Invoke-RestMethod -Uri 'http://127.0.0.1:8787/api/shell/quit' -Headers @{ Authorization = ('Bearer ' + (Get-Content $tf -Raw).Trim()) } -Method Post -Body '{}' -ContentType 'application/json' -TimeoutSec 5 | Out-Null } catch { }
+        Start-Sleep -Seconds 4
+    }
+    try { Stop-Transcript | Out-Null } catch { }
+    exit 0
 }
 
 # ---- tartós futások (nincs jelentés, a konzol a felület) -------------------------------------------

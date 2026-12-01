@@ -5,7 +5,7 @@ cd /d "%TEMP%"
 :menu
 cls
 echo ==============================================
-echo   Alfred 3.3 (win-3.30)
+echo   Alfred 3.4 (win-3.40)
 echo ==============================================
 echo   1  Tailscale telepitese + bejelentkezes (egyszer)
 echo   2  Tesztek futtatasa (Python + mag)
@@ -21,6 +21,8 @@ echo   U  Frissito frissitese (1.04: futo Alfred mellett is cserel)
 echo   D  Diagnosztikai csomag (adat es titok nelkul, az Asztalra)
 echo   B  Biztonsagos mod (csak olvasas, hibakereseshez)
 echo   X  Eltavolitas (parancsikonok; az adatokat csak kulon megerositessel)
+echo   K  Kiwix telepitese (offline tudasbazis, ellenorzott letoltes)
+echo   S  Telepito keszitese (Alfred-Setup.exe, Inno Setup)
 echo   0  Kilepes
 echo.
 set /p v=Valasztas: 
@@ -38,6 +40,8 @@ if /i "%v%"=="U" powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0alfre
 if /i "%v%"=="D" powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0alfred-win.ps1" -Mod Diagnosztika
 if /i "%v%"=="B" powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0alfred-win.ps1" -Mod Biztonsagos
 if /i "%v%"=="X" powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0alfred-win.ps1" -Mod Eltavolitas
+if /i "%v%"=="K" powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0alfred-win.ps1" -Mod Kiwix
+if /i "%v%"=="S" powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0alfred-win.ps1" -Mod Telepito
 if "%v%"=="0" goto :eof
 echo.
 pause

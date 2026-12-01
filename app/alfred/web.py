@@ -388,6 +388,12 @@ def make_handler(app: WebApp):
                 if text is None:
                     return self._send(404, {"error": "nincs ilyen jelentés"})
                 return self._send(200, {"text": text})
+            if u.path == "/api/commands":                       # A36: gyorsparancsok ügynökönként (a Parancstárból)
+                from .commands import entries
+                ag = (q.get("agent") or [""])[0]
+                return self._send(200, {"items": entries(ag or None)})
+            if u.path == "/api/knowledge":                       # W3.4 (K14)
+                return self._send(200, app.alfred.toolbox.knowledge.status())
             if u.path == "/api/integrations":                  # W5.9: állapot + beállítás (titok SOHA nem jön vissza)
                 from .integrations import MAIL_PRESETS, OUTLOOK_NOTE
                 ig = app.alfred.toolbox.integrations
@@ -561,6 +567,27 @@ def make_handler(app: WebApp):
                 return self._send(200, {"text": app.alfred.emergency_stop("felület")})
             if u.path == "/api/say":
                 return self._say(str(body.get("text", "")), "voice" if body.get("voice") is True else "text")
+            if u.path.startswith("/api/knowledge/"):          # W3.4: hozzáadás / eltávolítás / indítás
+                if app.alfred.read_only():
+                    return self._send(409, {"error": "csak olvasás mód van bekapcsolva – a módosítás tiltott"})
+                from .knowledge import KnowledgeError
+                kn = app.alfred.toolbox.knowledge
+                try:
+                    if u.path == "/api/knowledge/add":
+                        r = kn.add(str(body.get("path") or ""))
+                        app.alfred.store.audit("kb_add", {"name": r["name"]}, "user")
+                        return self._send(200, dict(r, text=f"Hozzáadva: {r['name']} ({r['mb']} MB)"))
+                    if u.path == "/api/knowledge/remove":
+                        if body.get("confirm") is not True:
+                            return self._send(400, {"error": "megerősítés kell"})
+                        kn.remove(str(body.get("name") or ""))
+                        app.alfred.store.audit("kb_remove", {"name": str(body.get("name"))[:120]}, "user")
+                        return self._send(200, {"text": "Eltávolítva."})
+                    if u.path == "/api/knowledge/start":
+                        return self._send(200, {"text": "Kiwix: " + kn.start()})
+                except (KnowledgeError, OSError) as e:
+                    return self._send(400, {"error": str(e)})
+                return self._send(404, {"error": "ismeretlen"})
             if u.path.startswith("/api/integrations/"):      # W5.9: beállítás a felületről
                 if app.alfred.read_only():
                     return self._send(409, {"error": "csak olvasás mód van bekapcsolva – a módosítás tiltott"})
@@ -903,6 +930,12 @@ def run(alfred, host="127.0.0.1", port=8787, quick=True, phone=False, serve=Fals
     except OSError as e:
         print(f"✗ A(z) {host}:{port} nem nyitható meg: {e}")
         return 2
+    kn = getattr(alfred.toolbox, "knowledge", None)
+    if kn is not None and not getattr(alfred, "safe_mode", False):
+        try:
+            print("Tudásbázis (Kiwix): " + kn.start())                     # W3.4: kiwix-serve külön folyamatként, csak 127.0.0.1
+        except Exception as e:
+            print(f"Tudásbázis (Kiwix): nem indult ({type(e).__name__})")
     if background:
         srv.app.attach_shell()                 # W4.1: Windows-értesítés a tálcán át
     if alfred.bus:

@@ -1,7 +1,7 @@
-TESZTKARTYA win-3.30 - mindegyik pont: MUKODIK / HIBAS / NEM PROBALTAM + megjegyzes
+TESZTKARTYA win-3.40 - mindegyik pont: MUKODIK / HIBAS / NEM PROBALTAM + megjegyzes
 
 A. Frissites es tesztek - 5 perc
-   [ ] frissites.cmd: hash egyezik, ~863 teszt, 0 hiba (a Windows-specifikusak atugrodnak), csere megtortent.
+   [ ] frissites.cmd: hash egyezik, ~882 teszt, 0 hiba (a Windows-specifikusak atugrodnak), csere megtortent.
    [ ] Elso inditas (menu 4): "Adatbazis-sema: 7. verzio" (menu 3), a backup mappaban van alfred-migracio-v2-*.db.
    [ ] menu 3: "Titkositas: KI" sor, "Stark: PDF-keszito: edge", "Zeus: ugyfelek", "Athena: lancok: 2 lanc".
 
@@ -37,6 +37,17 @@ E. Hang - 10 perc
    [ ] Hangbol: "torold az 1. jegyzetet" -> NEM indul el. Beirt torles -> jovahagyas-kartya -> hangbol "igen" -> NEM hagyja jova.
    [ ] Telefonon (menu 5, HTTPS) a mikrofon engedelyt ker es mukodik. Mennyire pontos a felismeres? (1-5)
    [ ] Kontroller: a gomb (alapbol 3-as) nyomva tartva felvesz? Ha nem: melyik gombot hasznalnad?
+
+N. Integraciok, Tudasbazis, varazslo, kontroller, telepito (3.4) - 20 perc
+   [ ] Elso megnyitas: varazslo (6 lepes) -> a nev bekerul (Univerzum udvozles).
+   [ ] Gephaz -> Integraciok -> Levelezes: Gmail + cim + alkalmazasjelszo -> Mentes es bekapcsolas -> Kapcsolat tesztelese: "Bejelentkezes rendben".
+   [ ] Naptar-feliratkozas: a Google-naptar titkos iCal-cime -> Szinkron most -> a Naptarban szaggatott keretes esemenyek.
+   [ ] (ha van) iCloud CalDAV: https://caldav.icloud.com/ + Apple ID + alkalmazasjelszo -> Szinkron most.
+   [ ] Todoist token -> "todoist feladatok" a chatben; "todoist: proba" -> jovahagyas -> megjelenik a Todoistban.
+   [ ] menu.cmd -> K: Kiwix letoltes (sha256 egyezik). Tudasbazisok: egy .zim hozzaadasa -> "Kiwix: fut".
+   [ ] Sasfeszek -> Chronos: gyorsparancs-gomb a chatbe kuldi; csillag = kedvenc (max 5).
+   [ ] Kontroller: D-pad mozgatja a kijelolest (narancs keret), A megnyom, LB/RB lapoz. Jelezd, ha mas gombok kellenek.
+   [ ] menu.cmd -> S: Alfred-Setup.exe az Asztalon; (opcionalis) pendrive: "visszaolvasva, egyezik".
 
 T. Fooldal / Tervezo / Naptar (3.3) - 10 perc
    [ ] Fooldal: "Blokk foglalasa" -> cim, ma 14:00-15:00, Munka -> megjelenik az idovonalon es a "Kovetkezo" kartyan.

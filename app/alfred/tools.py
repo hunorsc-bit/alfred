@@ -88,6 +88,12 @@ def _parse_iso(s: str) -> datetime:
         raise ToolError("when: ISO formátum kell (ÉÉÉÉ-HH-NNTÓÓ:PP)")
 
 
+def _os_path_join_tmp(name):
+    import os
+    import tempfile as _tf
+    return os.path.join(_tf.gettempdir(), name)
+
+
 def build_toolbox(store, clock=datetime.now, oracle=None, *, llm=None, bus=None, sysmon=None,
                   kiwix=None, mcp=None, reports_dir=None, webreader=None, news=None, docs=None, mail=None,
                   office_dir=None, voice_dir=None) -> ToolBox:
@@ -792,6 +798,8 @@ def build_toolbox(store, clock=datetime.now, oracle=None, *, llm=None, bus=None,
     _flow_tools(tb, Flows(store, tb, clock=clock), None, llm=llm, store=store, clock=clock)
     from .integrations import Integrations, add_tools as _integ_tools   # W5.9–10: integrációk (a titoktárat az indítás köti be)
     _integ_tools(tb, Integrations(store, None, clock, mail=getattr(tb, "mail", None) or mail))
+    from .knowledge import Knowledge                          # W3.4 (K14): Tudásbázisok (ZIM) – a mappát az indítás állítja
+    tb.knowledge = Knowledge(_os_path_join_tmp("alfred-zim"), kiwix=kiwix)
     from .planner import Planner                              # 3.3 (A29): Tervező – időblokkok, követők, visszavonás
     tb.planner = Planner(store, clock, tb)
     import os as _os

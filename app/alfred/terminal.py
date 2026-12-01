@@ -89,6 +89,8 @@ def build(db_path=None, llm=None, clock=datetime.now) -> Alfred:
     a.notifier = Notifier(store, a.settings, port, clock, bus)
     from .cryptobox import CryptoBox
     store.box = CryptoBox(home_dir(), port)
+    toolbox.knowledge.dir = os.path.join(data_dir(), "zim")                    # W3.4: Tudásbázisok
+    toolbox.knowledge.kiwix_dir = os.path.join(home_dir(), "kiwix")
     toolbox.integrations.secrets = a.secrets                  # W5.9: a felületen megadott titkok (DPAPI)
     try:
         toolbox.integrations.apply_mail()                      # a Gépházban beállított fiók felülírja a mail.env-et

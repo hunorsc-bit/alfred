@@ -1,3 +1,30 @@
+ALFRED 3.4 (win-3.40) - INTEGRACIOK A GEPHAZBAN, TUDASBAZISOK, VARAZSLO, KONTROLLER, GYORSPARANCSOK, TELEPITO
+
+FRISSITES: "Alfred frissitese" ikon. Az elso inditaskor az adatbazis a 9-es semara all at (elotte automatikus mentes).
+Az elso megnyitaskor egy rovid VARAZSLO jon (nev, modell, hang, szolgaltatasok, biztonsag, telefon) - "Kihagyom" is lehet.
+
+INTEGRACIOK (Gephaz -> Integraciok) - minden az alkalmazasban allithato, a jelszo/token csak a gepen, titkositva (DPAPI)
+- Levelezes: Gmail / iCloud / egyeb IMAP-SMTP, ALKALMAZASJELSZOVAL. "Kapcsolat tesztelese". Kuldes mindig jovahagyassal.
+  Outlook.com level: a Microsoft csak OAuth-ot enged -> most nem kotheto be (az Outlook-NAPTAR igen, iCal-linkkel).
+- Naptar-feliratkozas (iCal-link): Google ("Titkos cim iCal-formatumban"), Outlook ("Naptar kozzetetele" ICS) - csak olvasas.
+- CalDAV: iCloud (https://caldav.icloud.com/ + Apple ID + alkalmazasjelszo), Nextcloud, Fastmail - a naptarat megkeresi;
+  uj esemeny ("kulso naptarba: Cim, 2026-12-03 10:00-11:00") csak jovahagyassal.
+- Todoist (API-token), Trello (kulcs + token + tabla) - "todoist feladatok", "todoist: uj feladat" (jovahagyassal).
+- Szinkron 15 percenkent; a kulso naptar esemenyei a Tervezoben/Naptarban szaggatott keretesek, csak olvashatok.
+  Ha nincs internet, a kulso irasok sorba kerulnek (ketszer soha nem mennek ki), es a kovetkezo szinkronnal mennek.
+TUDASBAZISOK (bal sav / Tobb -> Tudasbazisok)
+- Offline tudas (Kiwix ZIM): lista, hozzaadas fajlbol/pendrive-rol (csak valodi ZIM), eltavolitas megerositessel, javasolt
+  tudasbazisok letoltooldala. A Kiwix-kiszolgalo: menu.cmd -> K (ellenorzott letoltes), utana magatol indul.
+SASFESZEK: ugynokre kattintva GYORSPARANCSOK (a Parancstarbol) es ugynokonkent legfeljebb 5 KEDVENC (csillag).
+KONTROLLER (Legion Go): D-pad / bal kar = mozgas a gombok kozott, A = valaszt, B = vissza, LB/RB = elozo/kovetkezo oldal,
+  Y (nyomva tartva) = beszed. Kepernyo-billentyuzetnel a beviteli mezo lathato marad.
+TELEPITO: menu.cmd -> S: Alfred-Setup.exe az Asztalon (Inno Setup: ha nincs, winget-tel telepiti a beleegyezeseddel),
+  opcionalisan pendrive-ra masolva, visszaolvasassal ellenorizve. A telepito rendszergazda nelkul, a C:\Alfred-be telepit.
+
+NEM PROBALTAM WINDOWSON (3.4): a valodi Gmail/iCloud/CalDAV/Todoist/Trello kapcsolat (itt nincs internet - hamis
+halozattal tesztelve), a Kiwix-letoltes es -inditas, az Inno Setup forditas es a pendrive, a Legion-kontroller valodi
+gombkiosztasa (szabvanyos kiosztast feltetelez; ha mas, jelezd).
+
 ALFRED 3.3 (win-3.30) - UJ FOOLDAL, TERVEZO es NAPTAR (a csatolt videohoz hasonlo stilusban, A29)
 
 FRISSITES: "Alfred frissitese" ikon. Az elso inditaskor az adatbazis a 8-as semara all at (elotte automatikus mentes).

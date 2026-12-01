@@ -1,0 +1,120 @@
+"""W3 maradék: Tudásbázisok (W3.4, K14), első indítási varázsló (W3.3), kontroller-navigáció és képernyő-billentyűzet
+(W3.5, A24/A30), Sasfészek-munkafelület: gyorsparancsok + legfeljebb 5 kedvenc ügynökönként (W3.9, A36).
+Minden adatból származó szöveg textContent-tel (h()); külső link csak https, új lapon, noopener."""
+
+W3_CSS = r'''
+/* W3.5: jól látható fókusz (kontroller / billentyűzet) */
+body.pad-nav :focus{outline:3px solid #f59e0b!important;outline-offset:3px!important}
+body.kb-open .nav,body.kb-open #navs{display:none!important}
+/* varázsló */
+.w-bg{position:fixed;inset:0;z-index:95;background:rgba(10,10,10,.55);display:grid;place-items:center;padding:16px}
+.w-box{background:var(--card);color:var(--ink);border-radius:26px;width:min(560px,100%);padding:26px;box-shadow:0 24px 70px rgba(0,0,0,.35)}
+.w-box h2{margin:0 0 6px;font-size:26px;font-weight:600}.w-box p{color:var(--dim);line-height:1.5;margin:6px 0 14px}
+.w-steps{display:flex;gap:6px;margin-bottom:18px}.w-steps i{flex:1;height:4px;border-radius:3px;background:var(--line)}.w-steps i.on{background:var(--ink)}
+.w-st{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:var(--soft);margin:8px 0;font-size:14.5px}
+.w-st b{min-width:22px}.w-acts{display:flex;justify-content:space-between;gap:10px;margin-top:20px}
+.w-box input{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--ink);padding:0 14px;font-size:16px}
+/* A36 gyorsparancsok */
+.q-list{display:grid;gap:6px;margin-top:6px}
+.q-row{display:flex;align-items:center;gap:8px}
+.q-row button.q{flex:1;text-align:left;padding:10px 12px;border-radius:12px;background:var(--soft);color:var(--ink);font-size:14px}
+.q-row button.q small{display:block;color:var(--dim);font-size:12px}
+.x-modal{max-height:86vh;overflow:auto}
+.q-row button.star{width:40px;height:40px;border-radius:50%;font-size:18px;color:var(--dim)}.q-row button.star.on{color:#f59e0b}
+'''
+
+W3_JS = r'''
+/* ===== W3.4 Tudásbázisok ===== */
+const KB={d:null};
+(()=>{VIEWS.push(['kb','Tudásbázisok','kb']);const s=document.createElement('section');s.className='view';s.id='v-kb';$('v-agents').after(s);
+ IC.kb=['M4 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4z','M20 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z'];
+ const b=h('button',{class:'nb nsec',id:'nb-kb','aria-label':'Tudásbázisok',onclick:()=>go('kb')},ico('kb',21),h('span',{class:'tip'},'Tudásbázisok'));$('navs').insertBefore(b,$('nb-more'))})();
+async function kbLoad(){try{KB.d=await xapi('/api/knowledge')}catch(e){KB.d={err:e.message}}if(view==='kb')kbRender()}
+function kbRender(){const v=$('v-kb');if(!KB.d){v.replaceChildren(h('div',{class:'x-card'},'Betöltés…'));kbLoad();return}
+ const D=KB.d;if(D.err){v.replaceChildren(h('div',{class:'x-card'},'Nem érhető el: '+D.err));return}
+ const msg=h('div',{class:'x-note'});const say2=(ok,t)=>{msg.textContent=(ok?'✓ ':'✗ ')+t};
+ const act=async(p,b)=>{try{const r=await xapi(p,b);say2(true,r.text||'Kész');KB.d=null;setTimeout(kbRender,900)}catch(e){say2(false,e.status===409?'Csak olvasás mód: tiltott':e.message)}};
+ const inp=h('input',{class:'x-in',placeholder:'pl. E:\\zim\\wikipedia_hu_all_nopic_2026-10.zim',style:'flex:1;min-width:0'});
+ const list=D.items.length?D.items.map(z=>h('div',{class:'x-row'},h('div',{class:'x-l'},z.name,h('small',{},z.mb.toLocaleString('hu-HU')+' MB')),
+   xBtn('Eltávolítás',()=>{if(confirm('Eltávolítod a(z) '+z.name+' tudásbázist? A fájl törlődik a gépről.'))act('/api/knowledge/remove',{name:z.name,confirm:true})},'ghost'))):
+  [h('div',{class:'x-note'},'Még nincs tudásbázis. Adj hozzá egy ZIM-fájlt (lent), vagy tölts le egyet a javasoltak közül.')];
+ v.replaceChildren(h('div',{class:'x-stack'},
+  h('div',{class:'x-card'},h('h3',{},'Tudásbázisok (offline)'),h('div',{class:'x-note'},'A Rose ezekből internet nélkül is forrással válaszol. Hely: '+D.dir),
+   h('div',{class:'x-row'},h('div',{class:'x-l'},'Kiwix-kiszolgáló',h('small',{},D.installed?'telepítve':'nincs telepítve – menu.cmd → K')),
+    h('span',{class:'x-chip '+(D.running?'ok':'')},D.running?'fut':'nem fut'),D.installed&&!D.running?xBtn('Indítás',()=>act('/api/knowledge/start',{})):null),list,msg),
+  h('div',{class:'x-card'},h('h3',{},'Hozzáadás fájlból vagy pendrive-ról'),h('div',{class:'x-note'},'Másolat készül a tudásbázis-mappába; csak valódi ZIM-fájl fogadható el.'),
+   h('div',{style:'display:flex;gap:8px;margin-top:8px'},inp,xBtn('Hozzáadás',()=>{if(inp.value.trim())act('/api/knowledge/add',{path:inp.value.trim()})}))),
+  h('div',{class:'x-card'},h('h3',{},'Javasolt tudásbázisok'),D.suggested.map(s=>h('div',{class:'x-row'},h('div',{class:'x-l'},s.name,h('small',{},s.size+' · '+s.note)),
+   /^https:\/\//.test(s.url)?h('a',{class:'x-b ghost',href:s.url,target:'_blank',rel:'noopener noreferrer'},'Letöltőoldal ↗'):null)),
+   h('div',{class:'x-note'},'Letöltés után: „Hozzáadás fájlból” a letöltött .zim fájl útvonalával.'))))}
+RENDER.kb=kbRender;
+/* ===== W3.3 első indítási varázsló (valós állapotokkal) ===== */
+const WZ={step:0,data:{}};
+async function wzCheck(){try{const s=await xapi('/api/settings');const o=s.settings&&s.settings['ui.onboarded'];if(o&&o.value==='1')return;WZ.name=(s.settings['user.name']||{}).value||'';wzShow()}catch(e){}}
+async function wzDone(){try{await xapi('/api/settings',{key:'ui.onboarded',value:'1'})}catch(e){}const b=document.querySelector('.w-bg');if(b)b.remove()}
+async function wzShow(){const old=document.querySelector('.w-bg');if(old)old.remove();
+ const steps=['Üdv','Modell','Hang','Szolgáltatások','Biztonság','Telefon'];const k=WZ.step;
+ const bar=h('div',{class:'w-steps'},steps.map((_,i)=>h('i',{class:i<=k?'on':''})));
+ const st=(ok,t)=>h('div',{class:'w-st'},h('b',{},ok?'✓':'•'),t);let body=[];
+ if(k===0){const inp=h('input',{value:WZ.name||'',placeholder:'pl. Hunor',maxlength:40});WZ.inp=inp;
+  body=[h('h2',{},'Szia! Én az Alfréd vagyok.'),h('p',{},'Helyben futó asszisztensed vagyok: a teendőid, a naptárad, a leveleid és a fájljaid ezen a gépen maradnak. Hogyan szólítsalak?'),inp]}
+ else if(k===1){const S=(D&&D.state)||{},bn=S.banner||{};body=[h('h2',{},'A helyi modell'),h('p',{},'A gondolkodást a gépen futó modell (Ollama) végzi.'),
+  st(!!bn.model,bn.model?'Betöltve: '+bn.model:'Most nincs betöltve – az első kérdésnél betöltöm. Ha lassú: menu.cmd → 7 (integrált GPU).')]}
+ else if(k===2){let v={};try{v=await xapi('/api/voice')}catch(e){}body=[h('h2',{},'Hang'),h('p',{},'Nyomva tartott mikrofon vagy F9: beszélhetsz hozzám. Minden helyben fut.'),
+  st(v.stt,v.stt?'Beszédfelismerés kész ('+v.model+')':'Beszédfelismerés nincs telepítve – menu.cmd → 9'),st(v.tts,v.tts?'Felolvasás kész':'Felolvasás nincs telepítve – menu.cmd → 9')]}
+ else if(k===3){let I={status:[]};try{I=await xapi('/api/integrations')}catch(e){}const on=I.status.filter(s=>s.enabled).map(s=>s.label);
+  body=[h('h2',{},'Levél, naptár, feladatok'),h('p',{},'Gmail, iCloud, Google/Outlook-naptár, Todoist, Trello: a Gépház → Integrációk alatt kötheted be, alkalmazásjelszóval vagy tokennel.'),
+   st(on.length>0,on.length?'Bekötve: '+on.join(', '):'Még nincs bekötve semmi.'),xBtn('Megnyitom az Integrációkat',()=>{wzDone();go('settings')},'ghost')]}
+ else if(k===4){let s={};try{s=await xapi('/api/security')}catch(e){}const on=s.status&&s.status.key_file;
+  body=[h('h2',{},'Biztonság'),h('p',{},'Törlés, küldés és külső művelet csak a jóváhagyásoddal történik. A jegyzetek és a memória titkosíthatók is (a Windows védi a kulcsot).'),
+   st(!!on,on?'Titkosítás BE':'Titkosítás KI – a Gépház → Biztonság alatt kapcsolható be (egyszer kapsz egy helyreállító kódot: írd le!)')]}
+ else{body=[h('h2',{},'Telefonról is'),h('p',{},'A Tailscale-lel a telefonodról is elérsz, a saját hálózatodon belül.'),st(true,'Indítás: menu.cmd → 5 (HTTPS) vagy 6 (PIN), és nyisd meg a kiírt címet a telefonon.'),
+  st(true,'Tipp: a tálcán az „A” ikon, Ctrl+Alt+A megnyit, az asztalon „Alfréd” és „Alfréd frissítése”.')]}
+ const next=async()=>{if(k===0&&WZ.inp){const n=WZ.inp.value.trim();if(n)try{await xapi('/api/settings',{key:'user.name',value:n})}catch(e){}}
+  if(k>=5){wzDone();toast('Kész! Kérdezz bármit – vagy nézd meg a Főoldalt.');return}WZ.step++;wzShow()};
+ const box=h('div',{class:'w-box',role:'dialog','aria-modal':'true'},bar,body,h('div',{class:'w-acts'},xBtn('Kihagyom',()=>wzDone(),'ghost'),
+  h('div',{style:'display:flex;gap:8px'},k>0?xBtn('Vissza',()=>{WZ.step--;wzShow()},'ghost'):null,xBtn(k>=5?'Kezdjük':'Tovább',next))));
+ document.body.appendChild(h('div',{class:'w-bg'},box))}
+setTimeout(wzCheck,1200);
+/* ===== W3.5 képernyő-billentyűzet: a fókuszban lévő mező látható marad (visualViewport) ===== */
+if(window.visualViewport){const vv=visualViewport;const f=()=>{const open=vv.height<innerHeight*0.78;document.body.classList.toggle('kb-open',open);
+  const a=document.activeElement;if(open&&a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))setTimeout(()=>a.scrollIntoView({block:'center',behavior:'smooth'}),60)};
+ vv.addEventListener('resize',f);document.addEventListener('focusin',()=>setTimeout(f,250))}
+/* ===== W3.5 kontroller-navigáció (Gamepad API, szabványos kiosztás): D-pad/bal kar = fókusz, A = választ, B = vissza,
+   LB/RB = előző/következő nézet. (A Y gomb a push-to-talk, lásd a hang részt.) ===== */
+const PADN={prev:{},t:0};
+function padFocusables(){const m=document.querySelector('.w-bg,.x-modal-bg,.t-modal-bg,.t-pop');const root=m||document;
+ return [...root.querySelectorAll('button,a[href],input,select,textarea,[tabindex="0"]')].filter(e=>!e.disabled&&e.offsetParent!==null&&e.getBoundingClientRect().width>0)}
+function padMove(dx,dy){const els=padFocusables();if(!els.length)return;const cur=document.activeElement&&els.includes(document.activeElement)?document.activeElement:null;
+ if(!cur){els[0].focus();return}const r=cur.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let best=null,bd=1e9;
+ for(const e of els){if(e===cur)continue;const q=e.getBoundingClientRect(),ex=q.left+q.width/2,ey=q.top+q.height/2,vx=ex-cx,vy=ey-cy;
+  if(dx&&Math.sign(vx)!==dx||dy&&Math.sign(vy)!==dy)continue;const along=dx?Math.abs(vx):Math.abs(vy),side=dx?Math.abs(vy):Math.abs(vx),d=along+side*2.5;if(d<bd){bd=d;best=e}}
+ if(best){best.focus();best.scrollIntoView({block:'nearest',inline:'nearest'})}}
+function padView(d){const ids=VIEWS.map(v=>v[0]);const i=ids.indexOf(view);go(ids[(i+d+ids.length)%ids.length])}
+setInterval(()=>{if(!navigator.getGamepads||document.hidden)return;const pads=[...navigator.getGamepads()].filter(Boolean);if(!pads.length)return;
+ const g=pads[0],b=i=>!!(g.buttons[i]&&g.buttons[i].pressed),ax=g.axes||[];const now=performance.now();
+ const st={up:b(12)||ax[1]<-.6,down:b(13)||ax[1]>.6,left:b(14)||ax[0]<-.6,right:b(15)||ax[0]>.6,a:b(0),bb:b(1),lb:b(4),rb:b(5)};
+ const edge=k=>st[k]&&(!PADN.prev[k]||now-PADN.t>380);let acted=false;
+ if(edge('up')){padMove(0,-1);acted=true}else if(edge('down')){padMove(0,1);acted=true}else if(edge('left')){padMove(-1,0);acted=true}else if(edge('right')){padMove(1,0);acted=true}
+ if(st.a&&!PADN.prev.a){const a=document.activeElement;if(a&&a!==document.body)a.click();acted=true}
+ if(st.bb&&!PADN.prev.bb){document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));const m=document.querySelector('.x-modal-bg,.t-modal-bg,.t-pop');if(m)m.remove();else if(view!=='home')go('home');acted=true}
+ if(st.lb&&!PADN.prev.lb){padView(-1);acted=true}if(st.rb&&!PADN.prev.rb){padView(1);acted=true}
+ if(acted){PADN.t=now;document.body.classList.add('pad-nav')}PADN.prev=st},90);
+document.addEventListener('pointerdown',()=>document.body.classList.remove('pad-nav'));
+/* ===== W3.9 / A36 Sasfészek-munkafelület: gyorsparancsok + legfeljebb 5 kedvenc ügynökönként ===== */
+const QC={all:null,favs:null};
+async function qcLoad(){if(!QC.all){try{QC.all=(await xapi('/api/commands')).items}catch(e){QC.all=[]}}
+ if(!QC.favs){try{const s=await xapi('/api/settings');QC.favs=JSON.parse((s.settings['ui.favs']||{}).value||'{}')}catch(e){QC.favs={}}}}
+async function qcSaveFavs(){try{await xapi('/api/settings',{key:'ui.favs',value:JSON.stringify(QC.favs)})}catch(e){toast(e.message,'warn')}}
+const _xTileModal=xTileModal;xTileModal=async function(a){_xTileModal(a);if(!a.active||!a.tool_list||!a.tool_list.length)return;await qcLoad();
+ const modal=document.querySelector('.x-modal');if(!modal)return;const cmds=QC.all.filter(c=>a.tool_list.includes(c.expect));if(!cmds.length)return;
+ const favs=QC.favs[a.id]||[];
+ const run=ex=>{const bg=document.querySelector('.x-modal-bg');if(bg)bg.remove();go('chat');say(ex)};
+ const row=c=>{const on=favs.includes(c.ex);return h('div',{class:'q-row'},h('button',{class:'q',onclick:()=>run(c.ex)},c.ex,h('small',{},c.desc)),
+  h('button',{class:'star'+(on?' on':''),'aria-label':on?'Kedvenc törlése':'Kedvencnek jelölöm',title:on?'Kedvenc törlése':'Kedvenc (legfeljebb 5)',onclick:async()=>{
+   const L=QC.favs[a.id]||[];if(on)QC.favs[a.id]=L.filter(x=>x!==c.ex);else{if(L.length>=5){toast('Legfeljebb 5 kedvenc ügynökönként.','warn');return}QC.favs[a.id]=L.concat([c.ex])}
+   await qcSaveFavs();const ob=document.querySelector('.x-modal-bg');if(ob)ob.remove();xTileModal(a)}},on?'★':'☆'))};
+ const favRows=cmds.filter(c=>favs.includes(c.ex)),rest=cmds.filter(c=>!favs.includes(c.ex));
+ modal.insertBefore(h('div',{},favRows.length?[h('h4',{style:'margin:14px 0 4px'},'Kedvencek'),h('div',{class:'q-list'},favRows.map(row))]:null,
+  h('h4',{style:'margin:14px 0 4px'},'Gyorsparancsok'),h('div',{class:'x-note'},'A parancs mondatként megy, a jóváhagyási kapun át.'),h('div',{class:'q-list'},rest.slice(0,12).map(row))),modal.lastElementChild)};
+'''
