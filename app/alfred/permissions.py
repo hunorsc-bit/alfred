@@ -38,7 +38,9 @@ class PermissionError_(Exception):
 
 
 def is_financial(tool) -> bool:
-    return bool(getattr(tool, "financial", False)) or tool.name.startswith(FINANCE_PREFIXES)
+    """Pénzügyi MŰVELET (A40: mindig 3): a pénzügyi előtagú, nem olvasó eszköz, vagy a kifejezetten jelölt.
+    A pénzügyi adat olvasása nem művelet: 1. szint, de érzékeny (külső AI-hoz és Telegramra nem kerül)."""
+    return bool(getattr(tool, "financial", False)) or (tool.name.startswith(FINANCE_PREFIXES) and tool.risk != "read")
 
 
 def default_level(tool) -> int:

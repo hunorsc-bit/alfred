@@ -783,4 +783,7 @@ def build_toolbox(store, clock=datetime.now, oracle=None, *, llm=None, bus=None,
     tb.brief.client_mail = tb.inquiry.brief_items          # W3B.11: brief v2 – Zeus-blokk, modell nélkül
     from .stark import Stark, add_tools as _stark_tools     # W3B.2–3: Iroda (Stark)
     _stark_tools(tb, Stark(tb.office_out, docs=tb.docs))
+    from .finance import Finance, add_tools as _fin_tools      # W3B.6: Pénz (Gecko) + számlák (Athena)
+    _fin_tools(tb, Finance(store, clock))
+    tb.brief.invoices_due = tb.finance.due_items
     return tb

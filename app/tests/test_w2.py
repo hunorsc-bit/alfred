@@ -50,7 +50,7 @@ class RosterTests(unittest.TestCase):
     def test_tiles_are_honest(self):
         a, llm, st, clock = make()
         tiles = {t["id"]: t for t in roster.Team(a).tiles()}
-        self.assertEqual(tiles["kassza"]["state"], "limited")         # még nincs bekötve – nem hazudunk "KÉSZ"-et
+        self.assertEqual(tiles["kassza"]["state"], "ok")              # W3B.6: bekötve
         self.assertEqual(tiles["stark"]["state"], "ok")               # W3B.2: bekötve
         self.assertEqual(tiles["ultron"]["state"], "sleeping")
         self.assertEqual(tiles["friday"]["state"], "ok")

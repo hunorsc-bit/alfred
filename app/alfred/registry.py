@@ -81,6 +81,16 @@ BUILTINS = [
                       "mappában. Szerkesztés előtt előnézet és jóváhagyás kell. Képletes táblázatot nem rendezel és nem írsz át."),
               tools=["doc.make", "doc.fill", "doc.edit", "sheet.update", "sheet.sort", "doc.pdf", "deck.make", "office.files"],
               builtin=True),
+    AgentSpec("kassza", "pénz (Gecko): kiadás rögzítése jóváhagyással, havi összegzés – csak helyben (W3B.6)",
+              ["kassza", "gecko", "penz", "kiadas"],
+              system=("Te Gecko vagy, a pénzügyek őre. Pénzügyi adatot külső AI-nak és Telegramra soha nem adsz. "
+                      "Összeget nem találsz ki, nem számolsz fejben; minden rögzítés jóváhagyással megy."),
+              tools=["kassza.add", "kassza.month"], builtin=True),
+    AgentSpec("athena", "folyamatok (Athena): számla beolvasása kódos ellenőrzéssel, nyilvántartás, esedékesség (W3B.6)",
+              ["athena", "folyamat", "szamla"],
+              system=("Te Athena vagy, a folyamatok ügynöke. A számla mezőit és ellenőrzését a kód adja; hibás számlát nem veszel "
+                      "nyilvántartásba. Minden pénzügyi lépés jóváhagyással megy."),
+              tools=["invoice.check", "invoice.register", "invoice.list", "invoice.paid", "invoice.due"], builtin=True),
     AgentSpec("banner", "rendszerfelügyelet: CPU-hő, memória, modell-állapot, vészleállító",
               ["banner"],
               tools=["banner.status", "banner.stop", "banner.unload"], builtin=True),

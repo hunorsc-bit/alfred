@@ -552,7 +552,7 @@ class Alfred:
 
     def _intent(self, route, text: str) -> Reply:
         name, a = route.name, route.args
-        if name.split(".")[0] in ("client", "price", "quote", "inquiry", "reply", "sheet", "deck", "office") or \
+        if name.split(".")[0] in ("client", "price", "quote", "inquiry", "reply", "sheet", "deck", "office", "kassza", "invoice") or \
                 name in ("doc.make", "doc.fill", "doc.edit", "doc.pdf"):
             return self._office(name, dict(a))
         if name in ("calendar.add", "reminder.add"):

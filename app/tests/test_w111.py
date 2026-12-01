@@ -24,7 +24,7 @@ class LevelTests(unittest.TestCase):
         self.assertEqual(default_level(tb.get("note.add")), 2)
         self.assertEqual(default_level(tb.get("note.delete")), 3)
         self.assertEqual(default_level(tb.get("finance.pay")), 3)          # pénzügyi: mindig 3
-        self.assertEqual(default_level(tb.get("kassza.report")), 3)        # pénzügyi olvasás is 3
+        self.assertEqual(default_level(tb.get("kassza.report")), 1)        # pénzügyi ADAT olvasása: nem művelet (érzékeny marad)
         self.assertEqual(min_level(tb.get("note.add")), 1)
         self.assertEqual(min_level(tb.get("note.delete")), 3)
 

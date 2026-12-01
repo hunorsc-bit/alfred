@@ -326,6 +326,40 @@ class Router:
         m = re.match(r"^\s*(?:keszits |irj |csinalj |kerek egy |egy )?(?:uj )?(?:ar)?ajanlat(?:ot|tervezetet)?\s+(.+?)\s*:\s*(.+)$", f)
         if m:
             return Route("intent", "quote.create", {"client": self._client_name(T(m, 1)), "items": T(m, 2)}, 1, 0.9)
+        # ---- Pénz (Gecko) és számlák (Athena): W3B.6
+        m = re.match(r"^\s*(?:kiadas|koltottem|fizettem|vettem)\b\D*?(\d[\d .]*(?:[.,]\d+)?)\s*(?:ft|forint|huf)?\b\s*[,-]?\s*(.*?)[.!]*$", f)
+        if m:
+            amount = T(m, 1).strip()
+            rest = T(m, 2)
+            from .finance import CATEGORIES
+            a = {"amount": amount}
+            cat = next((c for c in CATEGORIES if fold(c) in fold(rest)), None)
+            if cat:
+                a["category"] = cat
+            if rest:
+                a["note"] = rest
+            return Route("intent", "kassza.add", a, 1, 0.9)
+        m = re.match(r"^\s*(?:mennyit koltottem|havi kiadas\w*|kiadasaim|kiadasok|koltesek)\b\s*(?:(\d{4}-\d{2}))?.*?[?.!]*$", f)
+        if m:
+            return Route("intent", "kassza.month", {"month": m.group(1)} if m.group(1) else {}, 1, 0.9)
+        if re.search(r"\bszaml\w*", f):
+            pm = PATH_RE.search(text)
+            if pm and re.search(r"\b(vedd fel|rogzitsd|iktasd|vegyel fel)\b", f):
+                a = {"path": (pm.group(1) or pm.group(2)).strip()}
+                if re.search(r"kiadaskent", f):
+                    a["expense"] = 1
+                return Route("intent", "invoice.register", a, 1, 0.9)
+            if pm and re.search(r"\b(ellenorizd|nezd meg|olvasd be|vizsgald meg)\b", f):
+                return Route("intent", "invoice.check", {"path": (pm.group(1) or pm.group(2)).strip()}, 1, 0.9)
+            m = re.match(r"^\s*(?:kifizettem|fizettem ki|fizetve)\s+(?:a\s+)?#?(\d+)\.?\s*szaml\w*|^\s*(?:a\s+)?#?(\d+)\.?\s*szaml\w*\s+(?:ki van fizetve|kifizetve|fizetve)", f)
+            if m:
+                return Route("intent", "invoice.paid", {"id": int(m.group(1) or m.group(2))}, 1, 0.9)
+            if re.search(r"\b(esedekes|lejaro|kesedelmes|lejart)\w*\s+szaml", f):
+                return Route("intent", "invoice.due", {}, 1, 0.9)
+            m = re.match(r"^\s*(?:mutasd a |listazd a )?(nyitott |fizetett )?szamla(?:k|im|kat)\b\s*[?.!]*$", f)
+            if m:
+                st = {"nyitott ": "nyitott", "fizetett ": "fizetve"}.get(m.group(1) or "", "")
+                return Route("intent", "invoice.list", {"status": st} if st else {}, 1, 0.9)
         # ---- Stark (Iroda): W3B.2–3
         m = re.match(r"^\s*csereld\s+(?:le\s+)?(?:az?\s+)?(.+?\.docx)\S*\s*:\s*(.+?)\s*(?:=>|->|→)\s*(.+)$", f)
         if m:
