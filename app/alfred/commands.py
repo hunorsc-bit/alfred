@@ -145,6 +145,7 @@ CATALOG = [
     ("athena", "Fájlrendezés", "rendezd el a fájlokat", "rendezd el a fájlokat", "Áthelyezés a szabályok szerint (≤ 50 fájl, jóváhagyással, visszavonható).", "files.apply", "write"),
     ("athena", "Fájlrendezés", "vond vissza a <futás> futást", "vond vissza a 20261201-090000 futást", "Egy futás visszavonása (30 napig).", "files.undo", "write"),
     ("athena", "Fájlrendezés", "fájlrendezési napló", "fájlrendezési napló", "Az elmúlt 30 nap futásai.", "files.log", "read"),
+    ("herald", "Hang", "hang állapota", "hang állapota", "Telepítve van-e a helyi beszédfelismerés és felolvasás.", "voice.status", "read"),
     ("athena", "Láncok", "láncok", "láncok", "A beépített és saját láncok, legutóbbi futások.", "flow.list", "read"),
     ("athena", "Láncok", "futtasd a NÉV láncot", "futtasd a heti-riport láncot", "Lánc indítása: jóváhagyást kérő lépésnél megáll, az igen után folytatja.", "flow.run", "read"),
     ("athena", "Láncok", "heti riport", "heti riport", "Heti riport XLSX + DOCX a Kimenet mappába – modell nélkül.", "report.weekly", "write"),

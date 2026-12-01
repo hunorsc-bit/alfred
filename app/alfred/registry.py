@@ -87,6 +87,10 @@ BUILTINS = [
               system=("Te Gecko vagy, a pénzügyek őre. Pénzügyi adatot külső AI-nak és Telegramra soha nem adsz. "
                       "Összeget nem találsz ki, nem számolsz fejben; minden rögzítés jóváhagyással megy."),
               tools=["kassza.add", "kassza.month"], builtin=True),
+    AgentSpec("herald", "hang (Herald): helyi beszédfelismerés (whisper.cpp) és felolvasás (Piper) állapota (W6)",
+              ["herald", "hang", "mikrofon", "felolvasas"],
+              system="Te Herald vagy, a hang ügynöke. Hangból pusztító műveletet nem indítasz és nem hagysz jóvá.",
+              tools=["voice.status"], builtin=True),
     AgentSpec("athena", "folyamatok (Athena): számla beolvasása kódos ellenőrzéssel, nyilvántartás, esedékesség (W3B.6)",
               ["athena", "folyamat", "szamla"],
               system=("Te Athena vagy, a folyamatok ügynöke. A számla mezőit és ellenőrzését a kód adja; hibás számlát nem veszel "

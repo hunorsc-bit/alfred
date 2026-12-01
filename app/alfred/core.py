@@ -160,13 +160,15 @@ class Alfred:
         return out
 
     # ================================================================ belépési pont
-    def handle(self, text: str, on_token=None) -> Reply:
+    def handle(self, text: str, on_token=None, channel: str = "text") -> Reply:
+        """channel: text | voice (W6). Hangból pusztító művelet soha, és hangból nem lehet jóváhagyni."""
+        self.channel = "voice" if channel == "voice" else "text"
         text = (text or "").strip()
         if self.closed:
             return Reply("Az Alfréd már le van állítva.", "exit")
         self.tainted = False
         self.personal = False
-        self.store.audit("input", {"text": self._safe_log(text)}, "user")
+        self.store.audit("input", {"text": self._safe_log(text), **({"channel": "voice"} if self.channel == "voice" else {})}, "user")
         if not text:
             return Reply("Mondd csak.")
         self.busy = True
@@ -353,6 +355,9 @@ class Alfred:
             self.store.audit("personal_blocked", {"tool": name}, "gate")
             raise ToolError("személyes adat (naptár/jegyzet/feladat) van a munkamenetben – "
                             "külső AI-nak nem küldhető")
+        if getattr(self, "channel", "text") == "voice" and tool.risk == "destructive":
+            self.store.audit("voice_blocked", {"tool": name}, "gate")
+            raise ToolError("hangból pusztító művelet nem indítható (W6) – írd be, vagy koppints a felületen")
         if tool.prepare:
             args = tool.prepare(args)       # pl. titokszűrés, offline-ellenőrzés
         g = self._gate(tool, origin)
@@ -488,6 +493,11 @@ class Alfred:
     def _approval_answer(self, text: str) -> Optional[Reply]:
         f = fold(text).strip(" .!")
         pa = self.pending
+        if f in YES and getattr(self, "channel", "text") == "voice":
+            # W6: a félrehallott „igen” ne hagyjon jóvá semmit – a jóváhagyás koppintás vagy beírt szöveg
+            self.store.audit("voice_approval_refused", {}, "gate")
+            return Reply("Hangból nem hagyok jóvá. Koppints az „Igen, jóváhagyom” gombra, vagy írd be: igen. "
+                         "(Elvetni hanggal is lehet: „nem”.)\n" + pa.get("summary", ""), "approval")
         if f in YES:
             self.pending = None
             d = self._verify(pa)
@@ -581,7 +591,7 @@ class Alfred:
     def _intent(self, route, text: str) -> Reply:
         name, a = route.name, route.args
         if name.split(".")[0] in ("client", "price", "quote", "inquiry", "reply", "sheet", "deck", "office", "kassza", "invoice",
-                                  "files", "flow", "report", "meeting", "minutes") or \
+                                  "files", "flow", "report", "meeting", "minutes", "voice") or \
                 name in ("doc.make", "doc.fill", "doc.edit", "doc.pdf"):
             return self._office(name, dict(a))
         if name in ("calendar.add", "reminder.add"):

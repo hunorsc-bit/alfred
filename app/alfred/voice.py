@@ -1,0 +1,178 @@
+"""Hang (W6, Herald): helyi beszédfelismerés (whisper.cpp) és felolvasás (Piper) – internet és felhő nélkül.
+
+- A böngésző beszédfelismerését NEM használjuk (felhőalapú lehet, A30): a felület 16 kHz-es mono WAV-ot rögzít,
+  és azt a gépen futó whisper-cli írja át.
+- A Piper (GPL) KÜLÖN FOLYAMATKÉNT fut, a kódját nem linkeljük (A50).
+- A beszédfelismerés, a felolvasás és a modell-generálás SOHA nem fut egyszerre: a webes réteg ugyanazt a zárat
+  használja hozzájuk, mint a chathez (foglalt Alfrédnél 409).
+- Hangból pusztító művelet soha, és hangból nem lehet jóváhagyni: a jóváhagyás koppintás vagy beírt „igen” (core).
+Elrendezés (a „Hang telepítése” menüpont tölti le, hash-ellenőrzéssel):
+  <ALFRED_HOME>/hang/whisper/whisper-cli.exe   <ALFRED_HOME>/hang/models/ggml-*.bin
+  <ALFRED_HOME>/hang/piper/piper.exe           <ALFRED_HOME>/hang/voices/hu_HU-*.onnx (+ .onnx.json)
+"""
+import glob
+import io
+import os
+import re
+import subprocess
+import tempfile
+import wave
+
+MAX_SECONDS = 60
+MAX_WAV = 16000 * 2 * MAX_SECONDS + 4096          # 16 kHz, 16 bit, mono
+MAX_TTS_CHARS = 600
+NOISE = re.compile(r"\[(?:BLANK_AUDIO|MUSIC|NOISE|ZENE|ZAJ|SILENCE|.{0,30}?)\]|\((?:zene|nevetés|taps|music)\)", re.I)
+
+
+class VoiceError(Exception):
+    pass
+
+
+def _first(patterns):
+    for p in patterns:
+        hits = sorted(glob.glob(p, recursive=True))
+        if hits:
+            return hits[0]
+    return None
+
+
+def check_wav(data: bytes) -> float:
+    """Csak 16 kHz, 16 bites, mono PCM WAV, legfeljebb 60 mp. -> hossz másodpercben"""
+    if not data or len(data) > MAX_WAV or data[:4] != b"RIFF" or data[8:12] != b"WAVE":
+        raise VoiceError("16 kHz-es mono WAV kell (legfeljebb 60 mp)")
+    try:
+        with wave.open(io.BytesIO(data)) as w:
+            if w.getnchannels() != 1 or w.getsampwidth() != 2 or w.getframerate() != 16000 or w.getcomptype() != "NONE":
+                raise VoiceError("16 kHz-es, 16 bites mono PCM WAV kell")
+            secs = w.getnframes() / 16000.0
+    except (wave.Error, EOFError) as e:
+        raise VoiceError(f"hibás WAV: {e}")
+    if secs < 0.3:
+        raise VoiceError("túl rövid felvétel")
+    if secs > MAX_SECONDS + 0.5:
+        raise VoiceError("legfeljebb 60 mp-es felvétel")
+    return secs
+
+
+def clean_transcript(out: str) -> str:
+    lines = []
+    for l in (out or "").splitlines():
+        l = re.sub(r"^\s*\[\d\d:\d\d[:.\d]*\s*-->\s*\d\d:\d\d[:.\d]*\]\s*", "", l)
+        l = NOISE.sub(" ", l).strip()
+        if l:
+            lines.append(l)
+    return " ".join(" ".join(lines).split())[:2000]
+
+
+def tts_text(text: str) -> str:
+    """Felolvasható szöveg: jelölések, URL-ek, emojik nélkül, legfeljebb 600 karakter, mondathatáron vágva."""
+    t = re.sub(r"https?://\S+", " link ", str(text or ""))
+    t = re.sub(r"[`*_#>|•✓✗⚠→←]+", " ", t)
+    t = re.sub(r"[^\w\s.,;:!?()'\"%/+\-–—„”€$]", " ", t)
+    t = " ".join(t.split())
+    if len(t) > MAX_TTS_CHARS:
+        cut = t[:MAX_TTS_CHARS]
+        p = max(cut.rfind(". "), cut.rfind("! "), cut.rfind("? "))
+        t = cut[:p + 1] if p > 200 else cut
+    return t
+
+
+class Voice:
+    def __init__(self, base_dir: str, run=subprocess.run, threads: int = 4):
+        self.base, self.run, self.threads = base_dir, run, threads
+
+    # ---- összetevők
+    def whisper(self):
+        b = self.base
+        return _first([os.path.join(b, "whisper", "whisper-cli.exe"), os.path.join(b, "whisper", "**", "whisper-cli.exe"),
+                       os.path.join(b, "whisper", "whisper-cli"), os.path.join(b, "whisper", "main.exe")])
+
+    def model(self):
+        return _first([os.path.join(self.base, "models", "ggml-*.bin")])
+
+    def piper(self):
+        b = self.base
+        return _first([os.path.join(b, "piper", "piper.exe"), os.path.join(b, "piper", "piper", "piper.exe"),
+                       os.path.join(b, "piper", "piper")])
+
+    def voice(self):
+        return _first([os.path.join(self.base, "voices", "hu_HU-*.onnx"), os.path.join(self.base, "voices", "*.onnx")])
+
+    def status(self) -> dict:
+        w, m, p, v = self.whisper(), self.model(), self.piper(), self.voice()
+        return {"stt": bool(w and m), "tts": bool(p and v and os.path.exists((v or "") + ".json")),
+                "whisper": w, "model": os.path.basename(m) if m else None, "piper": p, "voice": os.path.basename(v) if v else None,
+                "dir": self.base}
+
+    def status_text(self) -> str:
+        s = self.status()
+        a = f"Beszédfelismerés: {'kész (' + s['model'] + ')' if s['stt'] else 'nincs telepítve'}"
+        b = f"Felolvasás: {'kész (' + s['voice'] + ')' if s['tts'] else 'nincs telepítve'}"
+        tail = "" if s["stt"] and s["tts"] else "\nTelepítés: menu.cmd → „Hang telepítése” (internet kell, ellenőrzött letöltés)."
+        return f"{a}\n{b}{tail}"
+
+    # ---- beszéd → szöveg
+    def transcribe(self, wav: bytes, timeout: int = 120) -> str:
+        w, m = self.whisper(), self.model()
+        if not (w and m):
+            raise VoiceError("a beszédfelismerés nincs telepítve (menu.cmd → Hang telepítése)")
+        check_wav(wav)
+        d = tempfile.mkdtemp(prefix="alfred-hang-")
+        p = os.path.join(d, "be.wav")
+        try:
+            with open(p, "wb") as f:
+                f.write(wav)
+            r = self.run([w, "-m", m, "-f", p, "-l", "hu", "-nt", "-np", "-t", str(self.threads)],
+                         capture_output=True, timeout=timeout)
+            if r.returncode != 0:
+                raise VoiceError(f"a beszédfelismerés hibával állt le (kód {r.returncode})")
+            return clean_transcript(r.stdout.decode("utf-8", "replace"))
+        except subprocess.TimeoutExpired:
+            raise VoiceError("a beszédfelismerés túl sokáig tartott")
+        finally:
+            for x in os.listdir(d):
+                try:
+                    os.remove(os.path.join(d, x))
+                except OSError:
+                    pass
+            try:
+                os.rmdir(d)
+            except OSError:
+                pass
+
+    # ---- szöveg → beszéd
+    def speak(self, text: str, timeout: int = 60) -> bytes:
+        p, v = self.piper(), self.voice()
+        if not (p and v):
+            raise VoiceError("a felolvasás nincs telepítve (menu.cmd → Hang telepítése)")
+        t = tts_text(text)
+        if not t:
+            raise VoiceError("nincs felolvasható szöveg")
+        d = tempfile.mkdtemp(prefix="alfred-hang-")
+        out = os.path.join(d, "ki.wav")
+        try:
+            r = self.run([p, "--model", v, "--output_file", out], input=t.encode("utf-8"), capture_output=True, timeout=timeout)
+            if r.returncode != 0 or not os.path.exists(out):
+                raise VoiceError(f"a felolvasás hibával állt le (kód {r.returncode})")
+            data = open(out, "rb").read()
+            if data[:4] != b"RIFF":
+                raise VoiceError("a felolvasó nem WAV-ot adott")
+            return data
+        except subprocess.TimeoutExpired:
+            raise VoiceError("a felolvasás túl sokáig tartott")
+        finally:
+            try:
+                os.remove(out)
+            except OSError:
+                pass
+            try:
+                os.rmdir(d)
+            except OSError:
+                pass
+
+
+def add_tools(tb, voice: "Voice"):
+    from .tools import Tool
+    tb.add(Tool("voice.status", "a hang állapota: beszédfelismerés (whisper.cpp) és felolvasás (Piper) telepítve van-e",
+                "read", {}, lambda: {"text": voice.status_text()}))
+    tb.voice = voice

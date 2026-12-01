@@ -90,7 +90,7 @@ def _parse_iso(s: str) -> datetime:
 
 def build_toolbox(store, clock=datetime.now, oracle=None, *, llm=None, bus=None, sysmon=None,
                   kiwix=None, mcp=None, reports_dir=None, webreader=None, news=None, docs=None, mail=None,
-                  office_dir=None) -> ToolBox:
+                  office_dir=None, voice_dir=None) -> ToolBox:
     from .oracle import OracleToolkit, OracleError, OracleOffline, ROLES
     from .rose import Rose
     from .llm import EmergencyStop
@@ -790,4 +790,7 @@ def build_toolbox(store, clock=datetime.now, oracle=None, *, llm=None, bus=None,
     _fs_tools(tb, FileSorter(store, clock))
     from .flows import Flows, add_tools as _flow_tools        # W3B.8/12: láncok + heti riport; W3B.9: jegyzőkönyv
     _flow_tools(tb, Flows(store, tb, clock=clock), None, llm=llm, store=store, clock=clock)
+    import os as _os
+    from .voice import Voice, add_tools as _voice_tools        # W6: Herald (whisper.cpp + Piper, helyben)
+    _voice_tools(tb, Voice(voice_dir or _os.path.join(tempfile.gettempdir(), "alfred-nincs-hang")))
     return tb

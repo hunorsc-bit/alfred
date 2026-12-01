@@ -81,8 +81,8 @@ ROSTER = [
     # ---- alvók (8): nincs eszközük, nem használnak modellt/hálózatot/memóriát
     Agent("steve", "Steve", "Kódolás", "#2dd4bf", "kódépítés – helyi kódmodell kell hozzá", [], active=False,
           sleep_reason="kódírásra az Oracle delegál külső AI-nak", wake_when="helyi kód-modell + jóváhagyott fájlírás"),
-    Agent("herald", "Herald", "Hang", "#8b5cf6", "beszédátírás, felolvasás (W6)", [], active=False,
-          sleep_reason="a hang opcionális, a W6-ban jön", wake_when="W6: whisper-cli a pendrive-ról, internet nélkül"),
+    Agent("herald", "Herald", "Hang", "#8b5cf6", "beszédátírás (whisper.cpp) és felolvasás (Piper) – helyben, felhő nélkül",
+          ["voice.status"], "", intro_fallback="Nyomd le a mikrofon gombot (vagy F9), beszélj, engedd el. Hangból nem hagyok jóvá."),
     Agent("ultron", "Ultron", "Háttérmunkák", "#ea580c", "háttérben futó önálló munkák", [], active=False,
           sleep_reason="szándékosan alszik: felügyelet nélküli művelet ellentmond a jóváhagyási alapelvnek",
           wake_when="csak W9 után, minden lépés jóváhagyással vagy szigorú engedélylistával"),
@@ -119,8 +119,8 @@ def validate_roster(roster=ROSTER, tool_names=None) -> list:
             for t in a.tools:
                 if t not in tool_names:
                     errs.append(f"{a.id}: nincs ilyen eszköz: {t}")
-    if sum(1 for a in roster if a.active) != 15 or sum(1 for a in roster if not a.active) != 8:
-        errs.append("15 aktív + 8 alvó kell")
+    if sum(1 for a in roster if a.active) != 16 or sum(1 for a in roster if not a.active) != 7:
+        errs.append("16 aktív + 7 alvó kell")
     return errs
 
 
@@ -257,6 +257,14 @@ class Team:
         elif ag.id == "hulk":
             if f["backup"]:
                 line = f"Internet nélkül is itt vagyok. Utolsó mentés: {f['backup']}."
+        elif ag.id == "herald":
+            vs = _safe(lambda: self.a.toolbox.voice.status(), None)
+            if not vs or not vs["stt"]:
+                state, reason = "limited", "a beszédfelismerés nincs telepítve (menu.cmd → Hang telepítése)"
+            elif not vs["tts"]:
+                state, reason = "limited", "a felolvasás (Piper) nincs telepítve – a beszédfelismerés működik"
+            else:
+                line = f"Hallak és felolvasok, helyben ({vs['model']}, {vs['voice']}). Hangból nem hagyok jóvá."
         elif ag.id == "kassza":
             if f.get("exp_count"):
                 line = f"Ebben a hónapban {f['exp_count']} kiadást rögzítettél. Összeg csak az alkalmazásban látszik."

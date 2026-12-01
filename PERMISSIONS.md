@@ -104,4 +104,5 @@ A pusztító, külső és pénzügyi eszköz mindig 3 (szabállyal csak tilthat�
 | `text.humanize` | szöveg emberibbé tétele: gépies fordulatok kiszedése, tartalom változatlan | read | 1 önálló | – | **önálló** |
 | `time.now` | aktuális dátum és idő | read | 1 önálló | – | **önálló** |
 | `trace.list` | az utolsó kérések nyomvonala: útvonal, eszközök, jóváhagyás, idő, modellhasználat (n?) | read | 1 önálló | – | **önálló** |
+| `voice.status` | a hang állapota: beszédfelismerés (whisper.cpp) és felolvasás (Piper) telepítve van-e | read | 1 önálló | – | **önálló** |
 | `web.read` | weboldal letöltése és olvasása tiszta szövegként (summary=1: rövid összefoglaló) | external | 3 jóváhagyás | – | **jóváhagyás** |

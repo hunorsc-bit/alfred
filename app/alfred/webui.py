@@ -174,6 +174,9 @@ body.busy #busybar{opacity:1}
 #quick button{white-space:nowrap;background:var(--soft);border-radius:999px;padding:6px 13px;font-size:13px}
 #f{display:flex;gap:8px;padding:10px 14px 14px;align-items:center}
 #in{flex:1;min-width:0;background:var(--soft);border:0;outline:0;border-radius:999px;padding:12px 16px;font-size:16px}
+#mic{width:44px;height:44px;border-radius:50%;background:var(--soft);color:var(--ink);display:none;place-items:center;flex:none;touch-action:none;-webkit-user-select:none;user-select:none}
+body.voice-on #mic{display:grid}body:not(.tts-on) #b-spk{display:none!important}#b-spk.off{opacity:.45}#mic.rec{background:#dc2626;color:#fff;animation:pulse 1s infinite}#mic.wait{opacity:.6}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(220,38,38,.25)}}
 #send{width:44px;height:44px;border-radius:50%;background:linear-gradient(150deg,var(--acc2),var(--acc));color:#fff;display:grid;place-items:center;flex:none}
 #send:disabled,#in:disabled{opacity:.5}
 .qa{display:flex;flex-direction:column;gap:6px;margin-top:8px}
@@ -290,7 +293,7 @@ sun:['M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z','M12 2v2','M12 20v2','M4.9 4.9l1.4 1.4
 moon:['M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z'],bolt:['M13 2 4 14h7l-1 8 9-12h-7z'],
 bell:['M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9','M13.7 21a2 2 0 0 1-3.4 0'],
 search:['M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14z','M21 21l-4.3-4.3'],send:['M22 2 11 13','M22 2l-7 20-4-9-9-4z'],
-stop:['M6 6h12v12H6z'],plus:['M12 5v14','M5 12h14'],trash:['M3 6h18','M8 6V4h8v2','M6 6l1 14h10l1-14'],
+stop:['M6 6h12v12H6z'],mic:['M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z','M5 11a7 7 0 0 0 14 0','M12 18v3'],spk:['M4 9h4l5-4v14l-5-4H4z','M16 9a4 4 0 0 1 0 6','M18.5 6.5a8 8 0 0 1 0 11'],plus:['M12 5v14','M5 12h14'],trash:['M3 6h18','M8 6V4h8v2','M6 6l1 14h10l1-14'],
 check:['M5 12.5l4.5 4.5L19 7'],arrow:['M7 17 17 7','M8 7h9v9'],cal:['M4 6h16v14H4z','M4 10h16','M8 3v4','M16 3v4'],
 alert:['M12 3 2 20h20z','M12 10v4','M12 17.5v.5'],cpu:['M6 6h12v12H6z','M9 9h6v6H9z'],
 hud:['M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z','M12 8.2a3.8 3.8 0 1 0 0 7.6a3.8 3.8 0 0 0 0-7.6z','M12 0.8v3','M12 20.2v3','M0.8 12h3','M20.2 12h3'],
@@ -596,7 +599,7 @@ function buildChat(){const v=$('v-chat');
   h('aside',{class:'card cside',id:'c-list'}),
   h('section',{class:'card'},h('div',{class:'ch2'},avatar('alfred','Alfréd',38),h('div',{},h('div',{class:'n'},'Alfréd'),h('div',{class:'d',id:'c-sub'},'…'))),
    h('div',{id:'log','aria-live':'polite'}),h('div',{id:'quick'}),
-   h('form',{id:'f',onsubmit:e=>{e.preventDefault();const i=$('in');const t=i.value;i.value='';i.placeholder='Mondd, mit szeretnél…';say(t)}},h('input',{id:'in',autocomplete:'off',placeholder:'Mondd, mit szeretnél…',enterkeyhint:'send'}),h('button',{id:'send','aria-label':'Küld'},ico('send',18)))),
+   h('form',{id:'f',onsubmit:e=>{e.preventDefault();const i=$('in');const t=i.value;i.value='';i.placeholder='Mondd, mit szeretnél…';say(t)}},h('input',{id:'in',autocomplete:'off',placeholder:'Mondd, mit szeretnél…',enterkeyhint:'send'}),h('button',{id:'mic',type:'button','aria-label':'Beszéd (tartsd nyomva, vagy F9)',title:'Tartsd nyomva és beszélj (F9)'},ico('mic',19)),h('button',{id:'send','aria-label':'Küld'},ico('send',18)))),
   h('aside',{class:'card cside r',id:'c-side'})));
  for(const q of QUICK)$('quick').appendChild(h('button',{onclick:()=>say(q)},q));
  add('bot','Szia! Írj vagy kérdezz – a „/sugo” mutatja, mit tudok.')}
@@ -620,7 +623,7 @@ async function say(text,opt){opt=opt||{};text=String(text||'').trim();if(busy||!
  if(!quiet){clearBtns();put('me',text);bot=put('bot','…')}
  const fail=m=>{if(bot)bot.textContent=m;else toast(m,'warn')};
  setBusy(true);
- try{const r=await fetch('/api/say',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})});
+ try{const r=await fetch('/api/say',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(opt.voice?{text,voice:true}:{text})});
   if(r.status===401){fail('Nem vagy belépve – nyisd meg újra a terminálban kiírt linket.');return}
   if(r.status===409){const j=await r.json();fail(j.error);return}
   const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
@@ -632,6 +635,7 @@ async function say(text,opt){opt=opt||{};text=String(text||'').trim();if(busy||!
      if(quiet){go('chat');clearBtns();add('me',text);bot=add('bot','')}
      bot.textContent=m.text;
      if(m.kind==='approval'){const o=hud?{hud:true}:{},b=h('div',{class:'btns'},h('button',{class:hud?'hud-btn':'yes',onclick:()=>say('igen',o)},'Igen, jóváhagyom'),h('button',{class:hud?'hud-btn warn':'no',onclick:()=>say('nem',o)},'Nem'));bot.appendChild(b)}
+     if(opt.voice&&VO.tts&&VO.read)speak(m.text);
      if(m.kind==='exit')put('sys','Az Alfréd bezárt. Indítsd újra: ebredj --web');
      box().scrollTop=box().scrollHeight}}}
  }catch(e){fail('Kapcsolati hiba: '+e)}
@@ -641,6 +645,7 @@ async function say(text,opt){opt=opt||{};text=String(text||'').trim();if(busy||!
 function buildTools(){const t=$('tools');
  t.append(h('button',{class:'ib',id:'b-short',title:'Rövid mód','aria-label':'Rövid mód',onclick:()=>say(D&&D.state&&D.state.short?'normál mód':'röviden',{quiet:true})},ico('bolt',19)),
   h('button',{class:'ib',id:'b-bell',title:'Emlékeztetők','aria-label':'Emlékeztetők',onclick:()=>go('tasks')},ico('bell',19),h('span',{class:'dot'})),
+  h('button',{class:'ib',id:'b-spk',title:'Felolvasás (hangos kérdésre)','aria-label':'Felolvasás be/ki',onclick:()=>{VO.read=!VO.read;try{localStorage.setItem('alfred_tts',VO.read?'1':'0')}catch(e){}$('b-spk').classList.toggle('off',!VO.read);toast(VO.read?'Felolvasás bekapcsolva':'Felolvasás kikapcsolva')}},ico('spk',19)),
   h('button',{class:'ib',id:'b-theme',title:'Téma','aria-label':'Téma',onclick:toggleTheme},ico('moon',19)),
   h('button',{id:'stop',title:'Vészleállítás','aria-label':'Vészleállítás',onclick:stopNow},ico('stop',16),h('span',{},'STOP')),
   h('div',{class:'me-dot',id:'me'},'A',h('i')));
@@ -687,6 +692,45 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 if(window.Notification&&Notification.permission==='default')document.addEventListener('click',()=>Notification.requestPermission(),{once:true});
+/* ---------- hang (W6): helyi whisper.cpp + Piper; a böngésző beszédfelismerését NEM használjuk ---------- */
+const VO={stt:false,tts:false,read:true,rec:null,pad:3,padDown:false};
+try{VO.read=localStorage.getItem('alfred_tts')!=='0';const pb=localStorage.getItem('alfred_ptt_pad');if(pb!==null)VO.pad=parseInt(pb,10)}catch(e){}
+async function voiceInit(){try{const r=await fetch('/api/voice');if(!r.ok)return;const j=await r.json();VO.stt=!!j.stt;VO.tts=!!j.tts;
+ document.body.classList.toggle('tts-on',VO.tts);const bs=$('b-spk');if(bs)bs.classList.toggle('off',!VO.read);
+ document.body.classList.toggle('voice-on',VO.stt&&!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia))}catch(e){}}
+function wavEncode(chunks,rate){let n=0;for(const c of chunks)n+=c.length;const all=new Float32Array(n);let o=0;for(const c of chunks){all.set(c,o);o+=c.length}
+ const ratio=rate/16000,len=Math.floor(n/ratio),buf=new ArrayBuffer(44+len*2),dv=new DataView(buf);
+ const ws=(p,s)=>{for(let i=0;i<s.length;i++)dv.setUint8(p+i,s.charCodeAt(i))};
+ ws(0,'RIFF');dv.setUint32(4,36+len*2,true);ws(8,'WAVE');ws(12,'fmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);
+ dv.setUint32(24,16000,true);dv.setUint32(28,32000,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);ws(36,'data');dv.setUint32(40,len*2,true);
+ for(let i=0;i<len;i++){const a=Math.floor(i*ratio),b=Math.min(n,Math.floor((i+1)*ratio));let s=0;for(let k=a;k<b;k++)s+=all[k];s=b>a?s/(b-a):0;
+  s=Math.max(-1,Math.min(1,s));dv.setInt16(44+i*2,s<0?s*32768:s*32767,true)}
+ return new Blob([buf],{type:'audio/wav'})}
+async function recStart(){if(VO.rec||busy||!VO.stt)return;const m=$('mic');
+ try{const st=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true}});
+  const ac=new (window.AudioContext||window.webkitAudioContext)(),src=ac.createMediaStreamSource(st),pr=ac.createScriptProcessor(4096,1,1),chunks=[];
+  pr.onaudioprocess=e=>{chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));if(chunks.length*4096/ac.sampleRate>59)recStop()};
+  src.connect(pr);pr.connect(ac.destination);VO.rec={st,ac,pr,src,chunks,t0:Date.now()};if(m)m.classList.add('rec')}
+ catch(e){toast('A mikrofon nem érhető el: '+(e.message||e)+(location.protocol!=='https:'&&location.hostname!=='127.0.0.1'&&location.hostname!=='localhost'?' (telefonon HTTPS kell: Tailscale Serve)':''),'warn')}}
+async function recStop(){const r=VO.rec;if(!r)return;VO.rec=null;const m=$('mic');if(m){m.classList.remove('rec');m.classList.add('wait')}
+ try{r.pr.disconnect();r.src.disconnect();r.st.getTracks().forEach(t=>t.stop())}catch(e){}
+ const rate=r.ac.sampleRate;try{r.ac.close()}catch(e){}
+ try{if(Date.now()-r.t0<400){toast('Tartsd nyomva, amíg beszélsz.');return}
+  const res=await fetch('/api/voice/stt',{method:'POST',headers:{'Content-Type':'audio/wav'},body:wavEncode(r.chunks,rate)});
+  const j=await res.json();if(!res.ok){toast(j.error||'A beszédfelismerés nem sikerült','warn');return}
+  if(!j.text){toast('Nem értettem – próbáld újra.');return}
+  go('chat');say(j.text,{voice:true})}
+ catch(e){toast('Hang: '+e,'warn')}finally{if(m)m.classList.remove('wait')}}
+let spkAudio=null;
+async function speak(text){try{const r=await fetch('/api/voice/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})});
+ if(!r.ok)return;const b=await r.blob();if(spkAudio){spkAudio.pause();URL.revokeObjectURL(spkAudio.src)}spkAudio=new Audio(URL.createObjectURL(b));spkAudio.play().catch(()=>{})}catch(e){}}
+(function(){const m=$('mic');if(m){m.onpointerdown=e=>{e.preventDefault();try{m.setPointerCapture(e.pointerId)}catch(x){}recStart()};
+ m.onpointerup=m.onpointercancel=()=>recStop();m.oncontextmenu=e=>e.preventDefault()}
+ document.addEventListener('keydown',e=>{if(e.key==='F9'&&!e.repeat){e.preventDefault();recStart()}});
+ document.addEventListener('keyup',e=>{if(e.key==='F9'){e.preventDefault();recStop()}});
+ setInterval(()=>{if(!VO.stt||!navigator.getGamepads)return;let d=false;for(const g of navigator.getGamepads()){if(g&&g.buttons[VO.pad]&&g.buttons[VO.pad].pressed)d=true}
+  if(d&&!VO.padDown){VO.padDown=true;recStart()}else if(!d&&VO.padDown){VO.padDown=false;recStop()}},80);
+ voiceInit()})();
 /*@@EXT_JS@@*/
 function fromHash(){const hm=location.hash.match(/^#\/(\w+)(?:\/([\w-]+))?/)||[],st=hm[1];
  go(VIEWS.some(v=>v[0]===st)?st:'home',st==='agents'?hm[2]:'')}

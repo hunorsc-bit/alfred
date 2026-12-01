@@ -349,6 +349,10 @@ def make_handler(app: WebApp):
                 if text is None:
                     return self._send(404, {"error": "nincs ilyen jelentés"})
                 return self._send(200, {"text": text})
+            if u.path == "/api/voice":                          # W6: állapot (útvonalak nélkül)
+                v = getattr(app.alfred.toolbox, "voice", None)
+                st = v.status() if v else {"stt": False, "tts": False}
+                return self._send(200, {"stt": st["stt"], "tts": st["tts"], "model": st.get("model"), "voice": st.get("voice")})
             if u.path == "/api/boot":
                 return self._send(200, app.boot_info())
             if u.path == "/api/inbox":
@@ -453,6 +457,8 @@ def make_handler(app: WebApp):
             if not self._origin_ok():
                 return self._reject(403, {"error": "idegen Origin"})
             u = urllib.parse.urlparse(self.path)
+            if u.path == "/api/voice/stt":                    # W6: nyers WAV-törzs, nem JSON
+                return self._stt()
             try:
                 body = self._json_body()
             except Exception as e:
@@ -460,7 +466,9 @@ def make_handler(app: WebApp):
             if u.path == "/api/stop":                         # zár nélkül: generálás közben is működjön
                 return self._send(200, {"text": app.alfred.emergency_stop("felület")})
             if u.path == "/api/say":
-                return self._say(str(body.get("text", "")))
+                return self._say(str(body.get("text", "")), "voice" if body.get("voice") is True else "text")
+            if u.path == "/api/voice/tts":
+                return self._tts(str(body.get("text", "")))
             if u.path == "/api/world/refresh":                  # a felhasználó kifejezett kérése (nyilvános, kulcs nélküli források)
                 return self._send(200, app.world().refresh())
             if u.path.startswith(("/api/memory/", "/api/brief/", "/api/telegram/", "/api/permissions/", "/api/security/")) and app.alfred.read_only():
@@ -603,7 +611,46 @@ def make_handler(app: WebApp):
                 left = MAX_FAILS - app.pin_fails
             return page(403, "Rossz PIN." + (f" Még {left} próba." if left else " A PIN zárolva, indítsd újra az Alfrédot."))
 
-        def _say(self, text: str):
+        def _voice(self):
+            return getattr(app.alfred.toolbox, "voice", None)
+
+        def _stt(self):
+            """W6: helyi beszédfelismerés. Ugyanaz a zár, mint a chaté: a modell-generálással soha nem fut egyszerre."""
+            from .voice import MAX_WAV, VoiceError
+            v = self._voice()
+            try:
+                n = self._clen(MAX_WAV)
+            except ValueError as e:
+                return self._reject(413, {"error": str(e)}, MAX_WAV)
+            data = self.rfile.read(n) if n else b""
+            if v is None:
+                return self._send(503, {"error": "a hang ebben a telepítésben nincs bekötve"})
+            if not app.lock.acquire(blocking=False):
+                return self._send(409, {"error": "az Alfréd éppen dolgozik – várd meg, vagy nyomd a STOP-ot"})
+            try:
+                text = v.transcribe(data)
+            except VoiceError as e:
+                return self._send(422, {"error": str(e)})
+            finally:
+                app.lock.release()
+            return self._send(200, {"text": text})
+
+        def _tts(self, text: str):
+            from .voice import VoiceError
+            v = self._voice()
+            if v is None:
+                return self._send(503, {"error": "a hang ebben a telepítésben nincs bekötve"})
+            if not app.lock.acquire(blocking=False):
+                return self._send(409, {"error": "az Alfréd éppen dolgozik"})
+            try:
+                wav = v.speak(text)
+            except VoiceError as e:
+                return self._send(422, {"error": str(e)})
+            finally:
+                app.lock.release()
+            return self._send(200, wav, ctype="audio/wav")
+
+        def _say(self, text: str, channel: str = "text"):
             if not text.strip():
                 return self._send(400, {"error": "üres"})
             if not app.lock.acquire(blocking=False):
@@ -623,7 +670,7 @@ def make_handler(app: WebApp):
                     except OSError:
                         pass                                   # a kliens elment; a kérés lefut
 
-                r = app.alfred.handle(text.strip()[:4000], on_token=lambda t: line({"t": "token", "v": t}))
+                r = app.alfred.handle(text.strip()[:4000], on_token=lambda t: line({"t": "token", "v": t}), channel=channel)
                 line({"t": "reply", "text": r.text, "kind": r.kind, "streamed": r.streamed})
                 if r.kind == "exit" and app.on_exit:
                     threading.Thread(target=app.on_exit, daemon=True).start()

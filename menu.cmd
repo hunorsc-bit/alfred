@@ -15,6 +15,7 @@ echo   5  Telefon: HTTPS (Tailscale Serve)
 echo   6  Telefon: HTTP + PIN (egyszerubb, ha az 5 nem megy)
 echo   7  Ollama: integralt GPU bekapcsolasa
 echo   8  Tailscale allapot
+echo   9  Hang telepitese (whisper.cpp + Piper, ellenorzott letoltes)
 echo   0  Kilepes
 echo.
 set /p v=Valasztas: 
@@ -26,6 +27,7 @@ if "%v%"=="5" powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0alfred-w
 if "%v%"=="6" powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0alfred-win.ps1" -Mod Telefon
 if "%v%"=="7" powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0alfred-win.ps1" -Mod OllamaIGPU
 if "%v%"=="8" powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0alfred-win.ps1" -Mod TailscaleAllapot
+if "%v%"=="9" powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0alfred-win.ps1" -Mod Hang
 if "%v%"=="0" goto :eof
 echo.
 pause

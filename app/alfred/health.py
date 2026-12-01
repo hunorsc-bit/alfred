@@ -267,13 +267,16 @@ def _w1(alfred) -> list:
     return out
 
 
-def _optional() -> list:
-    base = os.path.expanduser("~/alfred")
+def _optional(alfred=None) -> list:
     out = []
-    w = glob.glob(os.path.join(base, "tools", "whisper.cpp", "build", "bin", "*cli*"))
-    out.append(Check("info", "Hang: beszédfelismerés", "whisper.cpp megvan" if w else "nincs (a B fázisban kell)"))
-    v = glob.glob(os.path.join(base, "data", "voices", "*.onnx"))
-    out.append(Check("info", "Hang: felolvasás", "Piper hang megvan" if v else "nincs (a B fázisban kell)"))
+    v = getattr(getattr(alfred, "toolbox", None), "voice", None)
+    if v is not None:                                   # W6: a hang a saját mappájában (ALFRED_HOME/hang)
+        st = v.status()
+        out.append(Check("ok" if st["stt"] else "info", "Hang: beszédfelismerés",
+                         f"whisper.cpp + {st['model']}" if st["stt"] else "nincs telepítve (menu.cmd → 9 Hang telepítése)"))
+        out.append(Check("ok" if st["tts"] else "info", "Hang: felolvasás",
+                         f"Piper + {st['voice']}" if st["tts"] else "nincs telepítve (menu.cmd → 9 Hang telepítése)"))
+    base = os.path.expanduser("~/alfred")
     z = glob.glob(os.path.join(base, "data", "zim", "*.zim"))
     out.append(Check("info", "Tudásbázis (ZIM)", f"{len(z)} fájl" if z else "nincs"))
     return out
@@ -297,7 +300,7 @@ def run_checks(alfred, deep: bool = True, optional: bool = True) -> list:
                 checks += fn(alfred)
             except Exception as e:
                 checks.append(Check("warn", fn.__name__.strip("_"), repr(e)))
-        checks += _optional()
+        checks += _optional(alfred)
     return checks
 
 

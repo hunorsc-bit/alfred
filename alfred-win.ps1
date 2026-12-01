@@ -1,6 +1,6 @@
 ﻿# Alfréd – Windows-előzetes (win-2.03): beágyazott Python + a 2.10-es mag + Tailscale-elérés a telefonról
-# Módok: Telepites | Tesztek | Ellenorzes | Helyi | TelefonServe | Telefon | OllamaIGPU | TailscaleAllapot
-param([ValidateSet('Telepites', 'Tesztek', 'Ellenorzes', 'Helyi', 'TelefonServe', 'Telefon', 'OllamaIGPU', 'TailscaleAllapot')][string]$Mod = 'Tesztek', [string]$Modell = 'qwen3:4b')
+# Módok: Telepites | Tesztek | Ellenorzes | Helyi | TelefonServe | Telefon | OllamaIGPU | TailscaleAllapot | Hang
+param([ValidateSet('Telepites', 'Tesztek', 'Ellenorzes', 'Helyi', 'TelefonServe', 'Telefon', 'OllamaIGPU', 'TailscaleAllapot', 'Hang')][string]$Mod = 'Tesztek', [string]$Modell = 'qwen3:4b')
 $ErrorActionPreference = 'Continue'
 $ProgressPreference = 'SilentlyContinue'
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
@@ -238,6 +238,94 @@ if ($Mod -eq 'OllamaIGPU') {
         } catch { L ('  A próba-betöltés nem sikerült: ' + $_.Exception.Message) }
     }
     Finish 'igpu'
+}
+
+# ---- W6: hang telepítése (whisper.cpp + Piper) – csak a kiadó által közzétett SHA-256-tal egyező fájl kerül fel ----------
+function GhAsset([string]$repo, [string]$tag, [string]$name) {
+    $u = 'https://api.github.com/repos/' + $repo + '/releases/' + $(if ($tag) { 'tags/' + $tag } else { 'latest' })
+    $rel = Invoke-RestMethod -Uri $u -Headers @{ 'Accept' = 'application/vnd.github+json'; 'User-Agent' = 'alfred-setup' } -TimeoutSec 30
+    $a = @($rel.assets | Where-Object { $_.name -eq $name }) | Select-Object -First 1
+    if (-not $a) { throw ('a kiadásban nincs ilyen fájl: ' + $name + ' (' + $repo + ' ' + $rel.tag_name + ')') }
+    $sha = $null; if ($a.digest -and $a.digest -like 'sha256:*') { $sha = $a.digest.Substring(7).ToLower() }
+    return @{ url = $a.browser_download_url; sha = $sha; tag = $rel.tag_name; size = $a.size }
+}
+function HfSha([string]$repo, [string]$dirPath, [string]$name) {
+    $u = 'https://huggingface.co/api/models/' + $repo + '/tree/main' + $(if ($dirPath) { '/' + $dirPath } else { '' })
+    $items = Invoke-RestMethod -Uri $u -TimeoutSec 30
+    $it = @($items | Where-Object { $_.path -eq ((@($dirPath, $name) | Where-Object { $_ }) -join '/') }) | Select-Object -First 1
+    if (-not $it) { throw ('a Hugging Face-tárban nincs ilyen fájl: ' + $name) }
+    if ($it.lfs -and $it.lfs.oid) { return @{ kind = 'sha256'; v = $it.lfs.oid.ToLower() } }
+    return @{ kind = 'gitsha1'; v = $it.oid.ToLower() }
+}
+function GitBlobSha1([string]$path) {
+    $b = [System.IO.File]::ReadAllBytes($path)
+    $hdr = [System.Text.Encoding]::ASCII.GetBytes('blob ' + $b.Length + [char]0)
+    $sha = [System.Security.Cryptography.SHA1]::Create()
+    $all = New-Object byte[] ($hdr.Length + $b.Length); [Array]::Copy($hdr, $all, $hdr.Length); [Array]::Copy($b, 0, $all, $hdr.Length, $b.Length)
+    return (($sha.ComputeHash($all) | ForEach-Object { $_.ToString('x2') }) -join '')
+}
+function GetVerified([string]$url, [string]$out, $expect) {
+    L ('  letöltés: ' + $url)
+    Invoke-WebRequest -Uri $url -OutFile $out -UseBasicParsing -ErrorAction Stop
+    if ($expect.kind -eq 'gitsha1') { $h = GitBlobSha1 $out } else { $h = (Get-FileHash -Algorithm SHA256 -Path $out).Hash.ToLower() }
+    L ('    ' + (MB (Get-Item $out).Length) + ' MB | ' + $expect.kind + ': ' + $h)
+    if ($h -ne $expect.v) { Remove-Item $out -Force; throw ('ellenőrzőösszeg-eltérés: ' + (Split-Path $out -Leaf) + ' – leállok, semmi nem került fel') }
+}
+if ($Mod -eq 'Hang') {
+    Sec 'Hang telepítése (W6: whisper.cpp + Piper, helyben)'
+    UseEnv
+    $hb = Join-Path $env:ALFRED_HOME 'hang'
+    $tmp = Join-Path $env:TEMP ('alfred-hang-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
+    New-Item -ItemType Directory -Path $tmp -Force | Out-Null
+    Safe 'beszédfelismerés' {
+        $wa = GhAsset 'ggml-org/whisper.cpp' '' 'whisper-bin-x64.zip'
+        if (-not $wa.sha) { throw 'a whisper.cpp kiadás nem közöl SHA-256-ot – ellenőrizetlen fájlt nem telepítek' }
+        L ('  whisper.cpp ' + $wa.tag)
+        $z = Join-Path $tmp 'whisper.zip'; GetVerified $wa.url $z @{ kind = 'sha256'; v = $wa.sha }
+        $wd = Join-Path $hb 'whisper'; if (Test-Path $wd) { Remove-Item $wd -Recurse -Force }
+        Expand-Archive -Path $z -DestinationPath $wd -Force
+        $mdl = 'ggml-small-q5_1.bin'
+        $ms = HfSha 'ggerganov/whisper.cpp' '' $mdl
+        $md = Join-Path $hb 'models'; New-Item -ItemType Directory -Path $md -Force | Out-Null
+        $mp = Join-Path $md $mdl
+        if (-not (Test-Path $mp) -or ((Get-FileHash -Algorithm SHA256 -Path $mp).Hash.ToLower() -ne $ms.v)) {
+            GetVerified ('https://huggingface.co/ggerganov/whisper.cpp/resolve/main/' + $mdl) (Join-Path $tmp $mdl) $ms
+            Move-Item (Join-Path $tmp $mdl) $mp -Force
+        } else { L ('  a modell már megvan és ép: ' + $mdl) }
+        $cli = Get-ChildItem -Path $wd -Recurse -Filter 'whisper-cli.exe' | Select-Object -First 1
+        if (-not $cli) { throw 'a whisper-cli.exe nincs a csomagban' }
+        L ('  KÉSZ: ' + $cli.FullName)
+    }
+    Safe 'felolvasás' {
+        $pa = GhAsset 'rhasspy/piper' '2023.11.14-2' 'piper_windows_amd64.zip'
+        $z = Join-Path $tmp 'piper.zip'
+        if ($pa.sha) { GetVerified $pa.url $z @{ kind = 'sha256'; v = $pa.sha } }
+        else {
+            L '  A Piper-kiadás (2023) nem közöl SHA-256-ot. Letöltöm, megmutatom az ellenőrzőösszegét, és csak a beleegyezéseddel telepítem.'
+            Invoke-WebRequest -Uri $pa.url -OutFile $z -UseBasicParsing -ErrorAction Stop
+            $h = (Get-FileHash -Algorithm SHA256 -Path $z).Hash.ToLower()
+            L ('    SHA-256: ' + $h)
+            $ans = Read-Host '  Telepítsem? (i/n)'
+            if ($ans -ne 'i') { throw 'kihagyva a kérésedre' }
+            L ('  elfogadva (első használatkor rögzített érték): ' + $h)
+            Set-Content -Path (Join-Path $hb 'piper.sha256') -Value $h -Encoding ASCII
+        }
+        $pd = Join-Path $hb 'piper'; if (Test-Path $pd) { Remove-Item $pd -Recurse -Force }
+        Expand-Archive -Path $z -DestinationPath $pd -Force
+        $vd = Join-Path $hb 'voices'; New-Item -ItemType Directory -Path $vd -Force | Out-Null
+        $vp = 'hu/hu_HU/anna/medium'
+        foreach ($f in @('hu_HU-anna-medium.onnx', 'hu_HU-anna-medium.onnx.json')) {
+            $e = HfSha 'rhasspy/piper-voices' $vp $f
+            GetVerified ('https://huggingface.co/rhasspy/piper-voices/resolve/main/' + $vp + '/' + $f) (Join-Path $tmp $f) $e
+            Move-Item (Join-Path $tmp $f) (Join-Path $vd $f) -Force
+        }
+        L '  KÉSZ: Piper + magyar hang (anna, CC0). A Piper GPL-licencű: külön folyamatként fut.'
+    }
+    try { Remove-Item $tmp -Recurse -Force } catch { }
+    L ''
+    L 'Az Alfréd következő indításakor a chat mellett megjelenik a mikrofon gomb (nyomva tartva beszélsz; F9 ugyanez).'
+    L 'Telefonon a mikrofonhoz HTTPS kell: az 5-ös pont (Tailscale Serve).'
+    Finish 'hang'
 }
 
 # ---- tartós futások (nincs jelentés, a konzol a felület) -------------------------------------------

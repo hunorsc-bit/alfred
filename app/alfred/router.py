@@ -360,6 +360,10 @@ class Router:
             if m:
                 st = {"nyitott ": "nyitott", "fizetett ": "fizetve"}.get(m.group(1) or "", "")
                 return Route("intent", "invoice.list", {"status": st} if st else {}, 1, 0.9)
+        # ---- hang (Herald): W6
+        if re.match(r"^\s*(?:mi a |milyen a )?hang(?: allapota| allapot| beallitasa)?\s*[?.!]*$", f) or \
+                re.match(r"^\s*(?:mukodik a hang|hallasz|van hang)\s*[?.!]*$", f):
+            return Route("intent", "voice.status", {}, 1, 0.9)
         # ---- láncok, heti riport (Athena): W3B.8/12; jegyzőkönyv (Stark): W3B.9
         if re.match(r"^\s*(?:keszits |kerek |csinalj )?(?:egy )?heti riport\w*\s*[?.!]*$", f):
             return Route("intent", "report.weekly", {}, 1, 0.9)
