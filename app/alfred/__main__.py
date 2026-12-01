@@ -18,8 +18,8 @@ def _background_log():
             os.replace(p, p + ".1")
     except OSError:
         pass
-    f = open(p, "a", encoding="utf-8", buffering=1)
-    sys.stdout = sys.stderr = f
+    from .maintenance import RotatingLog
+    sys.stdout = sys.stderr = RotatingLog(p)                 # W8: futás közben is forog
 
 
 def main(argv=None) -> int:

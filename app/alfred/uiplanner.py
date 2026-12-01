@@ -141,7 +141,7 @@ html.tal-on,body.tal-on,body.tal-on main,body.tal-on .main{background:var(--t-bg
 
 PLAN_JS = r'''
 /* ===== Főoldal / Tervező / Naptár (A29, Talmo-stílus) ===== */
-const TP={home:null,week:null,cal:null,day:'',lane:'all',mode:'tl',calMode:'week',calStart:'',homeF:'all'};
+const TP={ros:[],at:{},home:null,week:null,cal:null,day:'',lane:'all',mode:'tl',calMode:'week',calStart:'',homeF:'all'};
 const T_IC={work:['M4 20h4L19 9l-4-4L4 16z','M14 6l4 4'],meeting:['M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6z','M3 20a6 6 0 0 1 12 0','M16 11a3 3 0 1 0 0-6','M17 14a5 5 0 0 1 4 6'],
  site:['M12 21s7-6.3 7-11a7 7 0 0 0-14 0c0 4.7 7 11 7 11z','M12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z'],review:['M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z','M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z'],
  call:['M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2'],reminder:['M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9','M13.7 21a2 2 0 0 1-3.4 0'],
@@ -153,7 +153,8 @@ const T_IC={work:['M4 20h4L19 9l-4-4L4 16z','M14 6l4 4'],meeting:['M9 11a3 3 0 1
 Object.assign(IC,{planner:T_IC.plan,calendar:T_IC.cal});
 function tIco(n,s){const v=document.createElementNS(NS,'svg');for(const [k,x] of Object.entries({viewBox:'0 0 24 24',width:s||16,height:s||16,fill:'none',stroke:'currentColor','stroke-width':1.8,'stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'}))v.setAttribute(k,x);
  for(const d of T_IC[n]||[]){const p=document.createElementNS(NS,'path');p.setAttribute('d',d);v.appendChild(p)}return v}
-function tRC(el,...k){el.replaceChildren(...k.flat(3).filter(x=>x!=null&&x!==false))}
+function tRC(el,...k){if(el.querySelector('.t-grid')){for(const r of TP.ros)r.disconnect();TP.ros=[]}el.replaceChildren(...k.flat(3).filter(x=>x!=null&&x!==false))}   /* W8: a régi méretfigyelők leválnak */
+function tFresh(key,el){return !!(TP[key]&&!TP[key].err&&Date.now()-(TP.at[key]||0)<60000&&el&&el.querySelector('.tal .t-head'))}   /* W8: a 4 mp-enkénti frissítés nem rajzol újra */
 const tN=x=>String(x).replace('.',',');
 const tM=s=>+s.slice(0,2)*60+ +s.slice(3,5),tHM=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
 const T_MON=['jan.','febr.','márc.','ápr.','máj.','jún.','júl.','aug.','szept.','okt.','nov.','dec.'],T_DS=['H','K','Sze','Cs','P','Szo','V'];
@@ -164,12 +165,12 @@ async function tapi(path,body){return xapi(path,body)}
 (()=>{for(const [id,label] of [['planner','Tervező'],['calendar','Naptár']]){VIEWS.splice(1,0,[id,label,id]);const s=document.createElement('section');s.className='view';s.id='v-'+id;$('v-home').after(s);
  const b=h('button',{class:'nb nsec',id:'nb-'+id,'aria-label':label,onclick:()=>go(id)},ico(id,21),h('span',{class:'tip'},label));$('nb-home').after(b)}})();
 function tOn(on){document.body.classList.toggle('tal-on',on);document.documentElement.classList.toggle('tal-on',on)}
-const _tGo=go;go=function(v,sub){_tGo(v,sub);tOn(['home','planner','calendar'].includes(v))};
+const _tGo=go;go=function(v,sub){if(v!==view&&['home','planner','calendar'].includes(v)){TP.dirty=true;TP[{home:'home',planner:'week',calendar:'cal'}[v]]=null}_tGo(v,sub);tOn(['home','planner','calendar'].includes(v))};
 /* ---------- közös: toast + visszavonás, felugró menü, ablak ---------- */
 function tToast(text,undo){const o=document.querySelector('.t-toast');if(o)o.remove();
  const t=h('div',{class:'t-toast',role:'status'},h('span',{},'✓ '+text),undo?h('button',{onclick:async()=>{t.remove();try{const r=await tapi('/api/plan/undo',{undo});tToast(r.text)}catch(e){tToast(e.message)}tReload()}},'Visszavonás'):null);
  document.body.appendChild(t);setTimeout(()=>t.remove(),7000)}
-function tReload(){TP.home=TP.week=TP.cal=null;if(view==='home')renderHome();else if(view==='planner')tPlanner();else if(view==='calendar')tCalendar()}
+function tReload(){TP.home=TP.week=TP.cal=null;TP.dirty=true;if(view==='home')renderHome();else if(view==='planner')tPlanner();else if(view==='calendar'){TP.dirty=true;tCalendar()}}
 async function tDo(path,body){try{const r=await tapi(path,body);tToast(r.text||'Kész',r.undo);tReload();return r}catch(e){tToast(e.status===409?'Csak olvasás mód: a módosítás tiltott':e.message);tReload()}}
 function tPop(it,x,y){const o=document.querySelector('.t-pop');if(o)o.remove();
  if(it.movable===false){const p=h('div',{class:'t-pop'},h('div',{class:'ti'},it.title),h('div',{class:'tm'},tDate(it.day)+(it.allday?' · egész nap':' · '+it.start+'–'+it.end)+' · külső naptár ('+(it.ext||'')+')'),
@@ -227,7 +228,7 @@ function tTimeline(rows,items,o){o=o||{};const H0=o.from||8*60,H1=o.to||19*60+30
   for(const it of items){if(!it.follows||!pos[it.ref]||!pos[it.follows])continue;const a=pos[it.follows],b=pos[it.ref],x1=a.x+a.w,y1=a.y,x2=b.x-2,y2=b.y,mx=x1+Math.max(10,(x2-x1)/2);
    const p=document.createElementNS(NS,'path');p.setAttribute('d','M'+x1+' '+y1+' H'+mx+' V'+y2+' H'+x2);p.setAttribute('fill','none');p.setAttribute('stroke','currentColor');p.setAttribute('stroke-width','1.4');p.setAttribute('opacity','.55');arrows.appendChild(p);
    const hd=document.createElementNS(NS,'path');hd.setAttribute('d','M'+(x2-7)+' '+(y2-4)+' L'+x2+' '+y2+' L'+(x2-7)+' '+(y2+4)+'z');hd.setAttribute('fill','currentColor');hd.setAttribute('opacity','.55');arrows.appendChild(hd)}}
- const wrap=h('div',{class:'t-tl'},grid);requestAnimationFrame(layout);new ResizeObserver(()=>layout()).observe(grid);return wrap}
+ const wrap=h('div',{class:'t-tl'},grid);requestAnimationFrame(layout);const ro=new ResizeObserver(()=>layout());ro.observe(grid);TP.ros.push(ro);return wrap}
 function tDrag(b,it,ri,G){let st=null;
  b.onpointerdown=e=>{if(e.button)return;if(it.movable===false){tPop(it,e.clientX,e.clientY);return}st={x:e.clientX,y:e.clientY,moved:false,l:parseFloat(b.style.left),t:parseFloat(b.style.top)};b.setPointerCapture(e.pointerId)};
  b.onpointermove=e=>{if(!st)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;if(!st.moved&&Math.abs(dx)+Math.abs(dy)<5)return;st.moved=true;b.classList.add('drag');
@@ -245,8 +246,8 @@ function tSpark(vals){const W=130,H=46,m=Math.max(1,...vals),pts=vals.map((v,i)=
  const p=document.createElementNS(NS,'path');p.setAttribute('d',d);p.setAttribute('fill','none');p.setAttribute('stroke','currentColor');p.setAttribute('stroke-width','2.2');s.appendChild(p);return s}
 const T_LANES=[['naptar','Naptár','NA'],['munka','Munka','MU'],['ugyfel','Ügyfelek','ÜF'],['szemelyes','Személyes','SZ'],['iroda','Iroda','IR']];
 /* ---------- Főoldal ---------- */
-async function tLoadHome(){try{TP.home=await tapi('/api/plan/home')}catch(e){TP.home={err:e.message}}if(view==='home')renderHome()}
-renderHome=function(){const v=$('v-home');tOn(true);if(!TP.home){tRC(v,h('div',{class:'tal'},h('div',{class:'t-head'},h('h1',{},'Főoldal'))));tLoadHome();return}
+async function tLoadHome(){TP.at.home=Date.now();try{TP.home=await tapi('/api/plan/home')}catch(e){TP.home={err:e.message}}if(view==='home'){TP.dirty=true;renderHome()}}
+renderHome=function(){const v=$('v-home');tOn(true);if(tFresh('home',v)&&!TP.dirty)return;TP.dirty=false;if(TP.home&&Date.now()-(TP.at.home||0)>=60000)TP.home=null;if(!TP.home){tRC(v,h('div',{class:'tal'},h('div',{class:'t-head'},h('h1',{},'Főoldal'))));tLoadHome();return}
  const H=TP.home;if(H.err){tRC(v,h('div',{class:'tal'},h('h1',{},'Főoldal'),h('p',{},'Nem érhető el: '+H.err)));return}
  const st=(D&&D.state)||{},bn=st.banner||{},pend=st.pending;
  const head=h('div',{class:'t-head'},h('div',{},h('h1',{},'Főoldal'),h('div',{class:'sub'},H.date_label+' · '+(H.left_today?'ma még '+H.left_today+' programod van':'ma már nincs több programod'),
@@ -263,7 +264,7 @@ renderHome=function(){const v=$('v-home');tOn(true);if(!TP.home){tRC(v,h('div',{
  const lanes=T_LANES.filter(([k])=>TP.homeF==='all'||k!=='naptar').map(([k,l,av])=>({key:k,label:l,av,sub:'',match:i=>i.lane===k}));
  const used=new Set(H.items.map(i=>i.lane));const rows=lanes.filter(r=>used.has(r.key)||['naptar','munka'].includes(r.key));
  const tl=h('div',{class:'t-card'},h('div',{class:'t-ch'},h('div',{},h('h3',{},'Ma az idővonalon'),h('div',{class:'sub'},'Húzd a blokkot az áthelyezéshez · most '+H.now)),
-   h('div',{style:'display:flex;gap:10px'},h('div',{class:'t-seg light'},h('button',{class:TP.homeF==='all'?'on':'',onclick:()=>{TP.homeF='all';renderHome()}},'Mind'),h('button',{class:TP.homeF==='plan'?'on':'',onclick:()=>{TP.homeF='plan';renderHome()}},'Csak tervek')),
+   h('div',{style:'display:flex;gap:10px'},h('div',{class:'t-seg light'},h('button',{class:TP.homeF==='all'?'on':'',onclick:()=>{TP.homeF='all';TP.dirty=true;renderHome()}},'Mind'),h('button',{class:TP.homeF==='plan'?'on':'',onclick:()=>{TP.homeF='plan';TP.dirty=true;renderHome()}},'Csak tervek')),
     h('button',{class:'t-round','aria-label':'Tervező',onclick:()=>go('planner')},tIco('arrow',18)))),
   H.items.length?tTimeline(rows,H.items.filter(i=>TP.homeF==='all'||i.lane!=='naptar'),{now:H.now,who:'Sáv',lw:innerWidth<620?120:170,rh:64,bh:40}):h('div',{class:'t-li'},'Mára még nincs blokk vagy esemény. „Blokk foglalása” → itt jelenik meg.'));
  const N=H.next[0];const nx=h('div',{class:'t-next'},h('div',{class:'t-ch',style:'margin:0'},h('div',{},h('h3',{},'Következő'),h('div',{class:'sub'},'A napod'+(st.user?'':''))),h('span',{style:'width:12px;height:12px;border-radius:50%;background:var(--t-on);opacity:.9;margin-top:6px'})),
@@ -280,8 +281,8 @@ renderHome=function(){const v=$('v-home');tOn(true);if(!TP.home){tRC(v,h('div',{
  tRC(v,h('div',{class:'tal'},head,cards,h('div',{class:'t-row'},tl,nx),bottom))};
 RENDER.home=renderHome;
 /* ---------- Tervező ---------- */
-async function tLoadWeek(){try{TP.week=await tapi('/api/plan/week?day='+encodeURIComponent(TP.day||''))}catch(e){TP.week={err:e.message}}if(view==='planner')tPlanner()}
-function tPlanner(){const v=$('v-planner');tOn(true);if(!TP.week){tRC(v,h('div',{class:'tal'},h('div',{class:'t-head'},h('h1',{},'Tervező'))));tLoadWeek();return}
+async function tLoadWeek(){TP.at.week=Date.now();try{TP.week=await tapi('/api/plan/week?day='+encodeURIComponent(TP.day||''))}catch(e){TP.week={err:e.message}}if(view==='planner'){TP.dirty=true;tPlanner()}}
+function tPlanner(){const v=$('v-planner');tOn(true);if(tFresh('week',v)&&!TP.dirty)return;TP.dirty=false;if(TP.week&&Date.now()-(TP.at.week||0)>=60000)TP.week=null;if(!TP.week){tRC(v,h('div',{class:'tal'},h('div',{class:'t-head'},h('h1',{},'Tervező'))));tLoadWeek();return}
  const W=TP.week;if(W.err){tRC(v,h('div',{class:'tal'},h('h1',{},'Tervező'),h('p',{},W.err)));return}TP.day=W.sel;
  const exp=()=>{const rows=[['nap','kezdés','vége','cím','sáv','állapot']].concat(W.items.map(i=>[i.day,i.start,i.end,i.title,W.lanes[i.lane]||i.lane,i.status]));
   const csv=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\r\n');const a=h('a',{href:URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'})),download:'alfred-het-'+W.monday+'.csv'});document.body.appendChild(a);a.click();a.remove()};
@@ -292,8 +293,8 @@ function tPlanner(){const v=$('v-planner');tOn(true);if(!TP.week){tRC(v,h('div',
   wd.map(d=>h('div',{class:'t-day'+(d.date===W.sel?' on':''),onclick:()=>{TP.day=d.date;TP.week=null;tPlanner()}},h('div',{class:'dn'},T_DS[wd.indexOf(d)],d.today?h('small',{},'Ma'):null),h('div',{class:'num'},String(d.num)),h('div',{class:'bar'},h('i',{style:'width:'+Math.round(d.fill*100)+'%'})))),
   h('button',{class:'t-round','aria-label':'Következő hét',onclick:()=>{TP.day=tAdd(W.monday,7);TP.week=null;tPlanner()}},tIco('right',18)));
  const F=[['all','Mind'],['naptar','Naptár'],['munka','Munka'],['ugyfel','Ügyfelek'],['szemelyes','Személyes']];
- const tools=h('div',{class:'t-tools'},strip,h('div',{class:'t-filters'},F.map(([k,l])=>h('button',{class:'f'+(TP.lane===k?' on':''),onclick:()=>{TP.lane=k;tPlanner()}},l)),
-  h('div',{class:'t-seg light'},h('button',{class:TP.mode==='tl'?'on':'',onclick:()=>{TP.mode='tl';tPlanner()}},tIco('tl',15),' Idővonal'),h('button',{class:TP.mode==='list'?'on':'',onclick:()=>{TP.mode='list';tPlanner()}},tIco('list',15),' Lista'))));
+ const tools=h('div',{class:'t-tools'},strip,h('div',{class:'t-filters'},F.map(([k,l])=>h('button',{class:'f'+(TP.lane===k?' on':''),onclick:()=>{TP.lane=k;TP.dirty=true;tPlanner()}},l)),
+  h('div',{class:'t-seg light'},h('button',{class:TP.mode==='tl'?'on':'',onclick:()=>{TP.mode='tl';TP.dirty=true;tPlanner()}},tIco('tl',15),' Idővonal'),h('button',{class:TP.mode==='list'?'on':'',onclick:()=>{TP.mode='list';TP.dirty=true;tPlanner()}},tIco('list',15),' Lista'))));
  const items=W.items.filter(i=>TP.lane==='all'||i.lane===TP.lane&&!(TP.lane==='munka'&&false));
  const rows=wd.map(d=>({key:d.date,label:d.name,sub:tN(d.hours)+' ó foglalt',av:T_DS[new Date(d.date+'T12:00:00').getDay()===0?6:new Date(d.date+'T12:00:00').getDay()-1],sel:d.date===W.sel,match:i=>i.day===d.date}));
  const main=TP.mode==='tl'?h('div',{class:'t-card'},tTimeline(rows,items,{now:wd.some(d=>d.today)?W.now:null,who:'Nap',lw:innerWidth<620?130:190,rh:80,bh:48,times:true,rowsMove:true}),
@@ -310,8 +311,8 @@ function tPlanner(){const v=$('v-planner');tOn(true);if(!TP.week){tRC(v,h('div',
  tRC(v,h('div',{class:'tal'},head,tools,h('div',{class:'t-row t-row-plan'},main,side)))}
 RENDER.planner=tPlanner;
 /* ---------- Naptár ---------- */
-async function tLoadCal(){try{TP.cal=await tapi('/api/plan/cal?mode='+TP.calMode+'&start='+encodeURIComponent(TP.calStart||''))}catch(e){TP.cal={err:e.message}}if(view==='calendar')tCalendar()}
-function tCalendar(){const v=$('v-calendar');tOn(true);if(!TP.cal){tRC(v,h('div',{class:'tal'},h('div',{class:'t-head'},h('h1',{},'Naptár'))));tLoadCal();return}
+async function tLoadCal(){TP.at.cal=Date.now();try{TP.cal=await tapi('/api/plan/cal?mode='+TP.calMode+'&start='+encodeURIComponent(TP.calStart||''))}catch(e){TP.cal={err:e.message}}if(view==='calendar'){TP.dirty=true;tCalendar()}}
+function tCalendar(){const v=$('v-calendar');tOn(true);if(tFresh('cal',v)&&!TP.dirty)return;TP.dirty=false;if(TP.cal&&Date.now()-(TP.at.cal||0)>=60000)TP.cal=null;if(!TP.cal){tRC(v,h('div',{class:'tal'},h('div',{class:'t-head'},h('h1',{},'Naptár'))));tLoadCal();return}
  const C=TP.cal;if(C.err){tRC(v,h('div',{class:'tal'},h('h1',{},'Naptár'),h('p',{},C.err)));return}
  const ref=C.ref||C.today,rd=new Date(ref+'T12:00:00'),title=rd.getFullYear()+'. '+['január','február','március','április','május','június','július','augusztus','szeptember','október','november','december'][rd.getMonth()];
  const nav=k=>{TP.calStart=tAdd(ref,k*(TP.calMode==='week'?7:30));TP.cal=null;tCalendar()};

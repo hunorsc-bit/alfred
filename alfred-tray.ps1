@@ -155,6 +155,7 @@ $mUpd.add_Click({
 })
 $mMaint.add_Click({ Start-Process -FilePath (Join-Path $dir 'menu.cmd') -WorkingDirectory $dir })
 
+$script:wasUp = $false; $script:fails = 0; $script:restarts = @()
 $timer = New-Object System.Windows.Forms.Timer
 $timer.Interval = 3000
 $timer.add_Tick({
@@ -172,9 +173,22 @@ $timer.add_Tick({
             $msg = $ts[$ts.Count - 1]; if ($ts.Count -gt 1) { $msg = $msg + ' (és még ' + ($ts.Count - 1) + ')' }
             $ni.ShowBalloonTip(6000, 'Alfréd', $msg, [System.Windows.Forms.ToolTipIcon]::Info)
         }
+        $script:wasUp = $true; $script:fails = 0
     } catch {
         $ni.Icon = $IC['nem fut']; $ni.Text = 'Alfréd – nem fut (jobb klikk: indítás)'
         $mStart.Enabled = $true; $mStop.Enabled = $false
+        # W8 őrkutya: ha a mag VÁRATLANUL állt le (nem Kilépés/frissítés), óránként legfeljebb 3-szor újraindítja
+        $script:fails = [int]$script:fails + 1
+        if ($script:wasUp -and $script:fails -eq 3) {
+            $flag = Join-Path $env:ALFRED_DATA 'alfred-quit.flag'
+            $intended = $false
+            if (Test-Path $flag) { $intended = ((Get-Date) - (Get-Item $flag).LastWriteTime).TotalMinutes -lt 5 }
+            $script:restarts = @($script:restarts | Where-Object { $_ -gt (Get-Date).AddHours(-1) })
+            if (-not $intended -and $script:restarts.Count -lt 3) {
+                $script:restarts += (Get-Date)
+                if (StartCore) { $ni.ShowBalloonTip(5000, 'Alfréd', 'Az Alfréd váratlanul leállt, újraindítottam.', [System.Windows.Forms.ToolTipIcon]::Warning) }
+            } elseif ($intended) { $script:wasUp = $false }
+        }
     }
 })
 $timer.Start()

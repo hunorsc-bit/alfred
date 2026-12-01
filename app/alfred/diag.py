@@ -81,6 +81,7 @@ def make_package(alfred, path: str = None) -> str:
         z.writestr("alfred-diagnosztika.json", json.dumps(info, ensure_ascii=False, indent=1))
         z.writestr("hatter-naplo.txt", log)
         z.writestr("frissites-jelentes.txt", upd)
+        z.writestr("felulet-hibak.txt", mask(_tail(os.path.join(data_dir(), "felulet-hibak.log"), 200)))
         z.writestr("OLVASD-EL.txt", "Ez a csomag adatot és titkot nem tartalmaz (lásd: alfred/diag.py). "
                                     "Nézd át, mielőtt elküldöd.\n")
     with open(path, "wb") as f:

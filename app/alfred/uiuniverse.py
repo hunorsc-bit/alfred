@@ -108,7 +108,7 @@ VIEWS.push(['universe',EX.lang==='en'?'Universe':'Univerzum','universe']);
  IC.universe=['M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z','M2 12c3-2 7-3 10-3s7 1 10 3c-3 2-7 3-10 3S5 14 2 12z','M5 5h.01','M19 6h.01','M18 19h.01','M6 18h.01'];
  const b=h('button',{class:'nb nsec',id:'nb-universe','aria-label':'Univerzum',onclick:()=>go('universe')},ico('universe',21),h('span',{class:'tip'},'Univerzum'));
  $('navs').insertBefore(b,$('nb-more'))})();
-RENDER.universe=uOpen;
+RENDER.universe=()=>{if(document.body.classList.contains('uni-on')&&$('u-cv')&&U.data&&!U.data.err&&Date.now()-U.at<60000)return;uOpen()};   /* W8: nincs 4 mp-enkénti újraépítés */
 U.saver=false;try{if(matchMedia('(prefers-reduced-motion: reduce)').matches){U.saver=true;U.auto=false}}catch(e){}
 try{navigator.getBattery&&navigator.getBattery().then(b=>{const f=()=>{U.saver=!b.charging||U.saver===2;};f();b.addEventListener('chargingchange',f)})}catch(e){}
 const _uGo=go;go=function(v,sub){if(view!=='universe'&&v==='universe')U.back=view;_uGo(v,sub);document.body.classList.toggle('uni-on',v==='universe');if(v!=='universe')uStop()};

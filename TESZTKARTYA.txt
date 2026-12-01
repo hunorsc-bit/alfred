@@ -1,7 +1,7 @@
-TESZTKARTYA win-3.40 - mindegyik pont: MUKODIK / HIBAS / NEM PROBALTAM + megjegyzes
+TESZTKARTYA win-3.50 - mindegyik pont: MUKODIK / HIBAS / NEM PROBALTAM + megjegyzes
 
 A. Frissites es tesztek - 5 perc
-   [ ] frissites.cmd: hash egyezik, ~882 teszt, 0 hiba (a Windows-specifikusak atugrodnak), csere megtortent.
+   [ ] frissites.cmd: hash egyezik, ~891 teszt, 0 hiba (a Windows-specifikusak atugrodnak), csere megtortent.
    [ ] Elso inditas (menu 4): "Adatbazis-sema: 7. verzio" (menu 3), a backup mappaban van alfred-migracio-v2-*.db.
    [ ] menu 3: "Titkositas: KI" sor, "Stark: PDF-keszito: edge", "Zeus: ugyfelek", "Athena: lancok: 2 lanc".
 
@@ -37,6 +37,12 @@ E. Hang - 10 perc
    [ ] Hangbol: "torold az 1. jegyzetet" -> NEM indul el. Beirt torles -> jovahagyas-kartya -> hangbol "igen" -> NEM hagyja jova.
    [ ] Telefonon (menu 5, HTTPS) a mikrofon engedelyt ker es mukodik. Mennyire pontos a felismeres? (1-5)
    [ ] Kontroller: a gomb (alapbol 3-as) nyomva tartva felvesz? Ha nem: melyik gombot hasznalnad?
+
+S. Stabilitas (3.5) - nehany nap
+   [ ] Hagyd futni a talcan 1-2 napig (alvas/ebredes, telefonrol is). Feladatkezelo: a pythonw.exe memoriaja nem no folyamatosan?
+   [ ] A telefon Fooldala gyors marad, az akku nem merul gyorsabban, mint korabban?
+   [ ] Feladatkezeloben allitsd le a pythonw.exe-t -> 10-15 mp mulva buborek: "ujrainditottam". (Kilepes utan NEM indul ujra.)
+   [ ] menu D: a zipben van felulet-hibak.txt (lehet ures).
 
 N. Integraciok, Tudasbazis, varazslo, kontroller, telepito (3.4) - 20 perc
    [ ] Elso megnyitas: varazslo (6 lepes) -> a nev bekerul (Univerzum udvozles).

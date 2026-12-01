@@ -117,4 +117,8 @@ const _xTileModal=xTileModal;xTileModal=async function(a){_xTileModal(a);if(!a.a
  const favRows=cmds.filter(c=>favs.includes(c.ex)),rest=cmds.filter(c=>!favs.includes(c.ex));
  modal.insertBefore(h('div',{},favRows.length?[h('h4',{style:'margin:14px 0 4px'},'Kedvencek'),h('div',{class:'q-list'},favRows.map(row))]:null,
   h('h4',{style:'margin:14px 0 4px'},'Gyorsparancsok'),h('div',{class:'x-note'},'A parancs mondatként megy, a jóváhagyási kapun át.'),h('div',{class:'q-list'},rest.slice(0,12).map(row))),modal.lastElementChild)};
+/* ===== W8: a felület váratlan hibái a diagnosztikai naplóba (maszkolva, munkamenetenként legfeljebb 20) ===== */
+let CLOG=0;function clog(msg,src,line){if(++CLOG>20)return;try{fetch('/api/clientlog',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({msg:String(msg).slice(0,300),src:String(src||'').slice(-80),line:line||0})}).catch(()=>{})}catch(e){}}
+window.addEventListener('error',e=>clog(e.message,e.filename,e.lineno));
+window.addEventListener('unhandledrejection',e=>{const r=e.reason;if(r&&r.status)return;clog('promise: '+(r&&r.message||r),'',0)});
 '''

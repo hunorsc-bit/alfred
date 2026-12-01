@@ -666,8 +666,9 @@ function render(force){if(!D)return;renderChatSide();
  if(RENDER[view])RENDER[view]()}
 let lastRef=0;
 async function refresh(force){const now=Date.now();if(!force&&now-lastRef<700)return;lastRef=now;
- try{const r=await fetch('/api/overview');if(r.status===401){toast('Nem vagy belépve – nyisd meg újra a terminálban kiírt linket.','warn');return}
-  if(!r.ok)throw new Error(r.status);D=await r.json();render(force);status(D.state)}catch(e){const d=$('me').lastChild;d.className='crit';$('me').title='nincs kapcsolat'}}
+ try{const r=await fetch('/api/overview',{headers:(D&&window.__ovTag&&!force)?{'If-None-Match':window.__ovTag}:{}});if(r.status===401){toast('Nem vagy belépve – nyisd meg újra a terminálban kiírt linket.','warn');return}
+  if(r.status===304){status(D.state);return}   /* W8: változatlan adat – nincs törzs, nincs újrarajzolás */
+  if(!r.ok)throw new Error(r.status);window.__ovTag=r.headers.get('ETag');D=await r.json();render(force);status(D.state)}catch(e){const d=$('me').lastChild;d.className='crit';$('me').title='nincs kapcsolat'}}
 function onEvent(ev){const t=ev.topic,d=ev.data||{};
  if(t==='banner.emergency_stop'){const b=$('band');b.style.display='block';b.textContent='██ VÉSZLEÁLLÍTÁS ██ '+(d.reason||'');setTimeout(()=>b.style.display='none',15000);sys('🛑 Vészleállítás: '+(d.reason||''));refresh()}
  else if(t==='banner.warn'){refresh()}

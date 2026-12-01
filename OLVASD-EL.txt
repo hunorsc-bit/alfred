@@ -1,3 +1,20 @@
+ALFRED 3.5 (win-3.50) - W8 STABILIZALAS (hosszu, napokig tarto futasra)
+
+- Kevesebb adatforgalom es CPU: a felulet 4 mp-enkenti frissitesere valtozatlan adatnal a gep "304 - valtozatlan" valaszt ad
+  (nagy adatbazisnal ez kb. 320 KB helyett 0 KB), es a Fooldal / Tervezo / Naptar / Univerzum nem rajzolodik ujra feleslegesen
+  (az Univerzum kodos hattere sem generalodik ujra 4 mp-enkent). A regi meretfigyelok leval-nak (napokig futva nincs szivargas).
+- Elo esemenykapcsolatok: a telefon alvas/ebredes utani bontasat 1 mp-en belul eszreveszi (korabban 15-30 mp-ig foglalt egy szalat);
+  egyszerre legfeljebb 20 ilyen kapcsolat.
+- Napi karbantartas (csak ha az Alfred szabad): nyomkovetes 90 nap / max. 20 000 sor, kimeno sor 30 nap, OLVASOTT ertesites
+  180 nap, kesz kulso muvelet 30 nap, lancfuttatas 365 nap; PRAGMA optimize; vasarnap VACUUM (ha sok a szabad lap).
+  Az audit-naplo NEM torlodik (hash-lanc).
+- A hatternaplo futas kozben is forog (~1 MB + 1 regi).
+- Talca-orkutya: ha a mag VARATLANUL leall, a talca ujrainditja (oranként legfeljebb 3-szor); Kilepes es frissites utan nem.
+- A felulet varatlan hibai maszkolva a diagnosztikai csomagba kerulnek (felulet-hibak.txt; munkamenetenkent max. 20).
+- Merve (nagy adatbazis: 5000 jegyzet, 2000 teendo, 1500 esemeny, 20 000 nyomkovetes, 600 blokk): minden vegpont 25 ms alatt.
+
+NEM PROBALTAM WINDOWSON (3.5): a talca-orkutya, a select-alapu kapcsolatfigyeles Windows-socketen (szabvanyos), hosszu (napos) futas.
+
 ALFRED 3.4 (win-3.40) - INTEGRACIOK A GEPHAZBAN, TUDASBAZISOK, VARAZSLO, KONTROLLER, GYORSPARANCSOK, TELEPITO
 
 FRISSITES: "Alfred frissitese" ikon. Az elso inditaskor az adatbazis a 9-es semara all at (elotte automatikus mentes).

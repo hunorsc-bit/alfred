@@ -11,6 +11,7 @@ import json
 import os
 import queue
 import secrets
+import socket
 import threading
 import time
 import urllib.parse
@@ -85,6 +86,7 @@ class WebApp:
         self._sort_tick()
         self._flow_tick()
         self._integ_tick()
+        self._maint_tick()
         if self.lock.acquire(blocking=False):          # foglalt Alfrédnél a következő körben jön
             try:
                 msgs = self.alfred.poll_reminders()
@@ -132,6 +134,23 @@ class WebApp:
             return
         try:
             fs.auto_run()
+        except Exception:
+            pass
+        finally:
+            self.lock.release()
+
+    def _maint_tick(self):
+        """W8: napi karbantartás (megtartás + PRAGMA optimize; vasárnap VACUUM), csak ha az Alfréd szabad."""
+        import time as _t
+        if _t.monotonic() - getattr(self, "_last_maint", _t.monotonic() - 86400 + 600) < 86400:
+            return                                             # az első futás az indulás után ~10 perccel
+        if self.alfred.read_only() or not self.lock.acquire(blocking=False):
+            return
+        try:
+            self._last_maint = _t.monotonic()
+            from . import maintenance
+            now = self.alfred.clock()
+            maintenance.run(self.alfred.store, now, vacuum=now.weekday() == 6)
         except Exception:
             pass
         finally:
@@ -375,7 +394,13 @@ def make_handler(app: WebApp):
                 return self._events()
             if u.path == "/api/overview":
                 try:
-                    return self._send(200, app.dash.overview(app.state()))
+                    # W8: ETag – a 4 mp-enkénti frissítésnél változatlan adatra 304 (nincs törzs, nincs újrarajzolás)
+                    import hashlib
+                    raw = json.dumps(app.dash.overview(app.state()), ensure_ascii=False).encode()
+                    tag = '"' + hashlib.sha1(raw).hexdigest()[:20] + '"'
+                    if self.headers.get("If-None-Match") == tag:
+                        return self._send(304, b"", headers={"ETag": tag})
+                    return self._send(200, raw, headers={"ETag": tag})
                 except Exception as e:
                     return self._send(500, {"error": "az áttekintés nem olvasható: " + str(e)[:120]})
             if u.path == "/api/hud":
@@ -515,6 +540,9 @@ def make_handler(app: WebApp):
             self.send_header("Connection", "close")
             self.end_headers()
             self.close_connection = True
+            if len(app.clients) >= 20:                     # W8: legfeljebb 20 élő eseménykapcsolat (szál-kimerülés ellen)
+                self.wfile.write(b": tul sok kapcsolat\n\n")
+                return
             q = app.add_client()
             try:
                 self.wfile.write(b": hello\n\n"); self.wfile.flush()
@@ -526,12 +554,25 @@ def make_handler(app: WebApp):
                     for ev in evs:
                         self.wfile.write(f"id: {ev['id']}\ndata: {json.dumps(ev, ensure_ascii=False)}\n\n".encode())
                     self.wfile.flush()
+                import select
+                idle = 0
                 while not app.stop.is_set():
                     try:
-                        ev = q.get(timeout=15)
+                        ev = q.get(timeout=1)
                         chunk = (f"id: {ev['id']}\n" if ev.get("id") else "") + f"data: {json.dumps(ev, ensure_ascii=False)}\n\n"
+                        idle = 0
                     except queue.Empty:
-                        chunk = ": ping\n\n"
+                        # W8: a bontott kapcsolatot másodpercen belül észrevesszük (olvasható + üres = a kliens elment)
+                        try:
+                            r, _, _ = select.select([self.connection], [], [], 0)
+                            if r and not self.connection.recv(1, socket.MSG_PEEK):
+                                break
+                        except (OSError, ValueError):
+                            break
+                        idle += 1
+                        if idle < 15:
+                            continue
+                        idle, chunk = 0, ": ping\n\n"
                     self.wfile.write(chunk.encode()); self.wfile.flush()
             except (OSError, ValueError):
                 pass
@@ -558,11 +599,28 @@ def make_handler(app: WebApp):
             if u.path == "/api/shell/quit":                   # W4.1: kilépés mentéssel (tálca, frissítő) – csak a gépről
                 if not self._loopback():
                     return self._send(403, {"error": "csak a gépről"})
+                try:                                           # W8: jelzés a tálcának – szándékos leállás, NEM kell újraindítani
+                    from .terminal import data_dir
+                    os.makedirs(data_dir(), exist_ok=True)
+                    with open(os.path.join(data_dir(), "alfred-quit.flag"), "w") as f:
+                        f.write(str(int(time.time())))
+                except OSError:
+                    pass
                 app.alfred.store.audit("shell_quit", {}, "user")
                 self._send(200, {"text": "Az Alfréd mentéssel leáll."})
                 if app.on_exit:
                     threading.Thread(target=app.on_exit, daemon=True).start()
                 return
+            if u.path == "/api/clientlog":                    # W8: a felület hibái (maszkolva, korlátozva) a diagnosztikához
+                app._clog = getattr(app, "_clog", 0) + 1
+                if app._clog <= 50:
+                    try:
+                        from .maintenance import client_error
+                        from .terminal import data_dir
+                        client_error(data_dir(), body.get("msg", ""), body.get("src", ""), body.get("line", 0))
+                    except Exception:
+                        pass
+                return self._send(200, {"ok": True})
             if u.path == "/api/stop":                         # zár nélkül: generálás közben is működjön
                 return self._send(200, {"text": app.alfred.emergency_stop("felület")})
             if u.path == "/api/say":
