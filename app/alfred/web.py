@@ -367,6 +367,19 @@ def make_handler(app: WebApp):
                 if text is None:
                     return self._send(404, {"error": "nincs ilyen jelentés"})
                 return self._send(200, {"text": text})
+            if u.path in ("/api/plan/week", "/api/plan/home", "/api/plan/cal"):      # 3.3: Főoldal, Tervező, Naptár
+                from .planner import PlanError
+                pl = app.alfred.toolbox.planner
+                try:
+                    with app.lock:
+                        if u.path == "/api/plan/week":
+                            return self._send(200, pl.week((q.get("day") or [""])[0]))
+                        if u.path == "/api/plan/cal":
+                            return self._send(200, pl.calendar((q.get("start") or [""])[0], int((q.get("days") or ["7"])[0]),
+                                                              (q.get("mode") or [""])[0]))
+                        return self._send(200, pl.home(app.alfred))
+                except (PlanError, ValueError) as e:
+                    return self._send(400, {"error": str(e)})
             if u.path == "/api/universe":                       # Univerzum 3D (ex Agy, A32): csak olvasás, valós adat
                 from .universe import Universe
                 st = getattr(app.alfred, "settings", None)
@@ -523,6 +536,35 @@ def make_handler(app: WebApp):
                 return self._send(200, {"text": app.alfred.emergency_stop("felület")})
             if u.path == "/api/say":
                 return self._say(str(body.get("text", "")), "voice" if body.get("voice") is True else "text")
+            if u.path.startswith("/api/plan/"):              # 3.3: a felhasználó saját tervező-műveletei (naplózva, visszavonhatók)
+                if app.alfred.read_only():
+                    return self._send(409, {"error": "csak olvasás mód van bekapcsolva – a módosítás tiltott"})
+                from .planner import PlanError
+                pl = app.alfred.toolbox.planner
+                b = body
+                try:
+                    with app.lock:
+                        if u.path == "/api/plan/add":
+                            return self._send(200, pl.add(b.get("title"), b.get("day"), b.get("start"), b.get("end"),
+                                                          b.get("lane") or "munka", b.get("status") or "booked",
+                                                          b.get("kind") or "work", b.get("follows"), b.get("task")))
+                        if u.path == "/api/plan/event":
+                            return self._send(200, pl.add_event(b.get("title"), b.get("day"), b.get("start"), b.get("end")))
+                        if u.path == "/api/plan/move":
+                            return self._send(200, pl.move(str(b.get("ref")), str(b.get("day")), str(b.get("start"))))
+                        if u.path == "/api/plan/shift":
+                            return self._send(200, pl.shift(str(b.get("ref")), int(b.get("minutes") or 15)))
+                        if u.path == "/api/plan/status":
+                            return self._send(200, pl.set_status(str(b.get("ref")), str(b.get("status"))))
+                        if u.path == "/api/plan/delete":
+                            if b.get("confirm") is not True:
+                                return self._send(400, {"error": "a törléshez megerősítés kell"})
+                            return self._send(200, pl.delete(str(b.get("ref"))))
+                        if u.path == "/api/plan/undo":
+                            return self._send(200, pl.undo(int(b.get("undo") or 0)))
+                except (PlanError, ValueError, TypeError) as e:
+                    return self._send(400, {"error": str(e)})
+                return self._send(404, {"error": "ismeretlen"})
             if u.path == "/api/voice/tts":
                 return self._tts(str(body.get("text", "")))
             if u.path == "/api/world/refresh":                  # a felhasználó kifejezett kérése (nyilvános, kulcs nélküli források)

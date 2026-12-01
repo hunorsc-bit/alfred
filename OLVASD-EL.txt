@@ -1,3 +1,25 @@
+ALFRED 3.3 (win-3.30) - UJ FOOLDAL, TERVEZO es NAPTAR (a csatolt videohoz hasonlo stilusban, A29)
+
+FRISSITES: "Alfred frissitese" ikon. Az elso inditaskor az adatbazis a 8-as semara all at (elotte automatikus mentes).
+
+FOOLDAL
+- Fejlec: mai datum, hany programod van meg ma. Jobbra: gepallapot (homerseklet, modell) es "Blokk foglalasa".
+- 4 kartya: foglalt orak a heten (fekete, napi gorbevel), nyitott teendok (ma / lejart), fajlok a heten, kiadas a honapban.
+- "Ma az idovonalon": savok (Naptar, Munka, Ugyfelek, Szemelyes, Iroda), a blokkok HUZHATOK; a "most" vonal.
+- Fekete "Kovetkezo" kartya: mennyi ido mulva, "+15 perc" (a kovetoi is csusznak), "Megnyitas"; alatta "Utana" lista.
+- Alul: teendok, ugyfelek, legutobbi fajl.
+TERVEZO (bal sav / Tobb -> Tervezo)
+- Napvalaszto (H-P, kitoltottseg-csikkal), het lapozas; szurok: Mind / Naptar / Munka / Ugyfelek / Szemelyes; Idovonal / Lista.
+- Sorok = a het napjai ("x o foglalt"). A blokkot HUZD: oldalra = ido (15 perces lepes), fel-le = masik nap.
+  A "koveti" lancban levo blokkok vele mozognak (nyil jelzi). Alul fekete tabletta: "... -> 10:30 · a kovetok is  [Visszavonas]".
+- Kattintas egy blokkra: +15 / -15 perc, Kesz, Ceruzas (meg nem biztos), Foglalt, Torles (megerositessel, visszavonhato).
+- Jobbra: "<nap> szamokban" (foglalt orak - atfedes nelkul szamolva, blokkok, esemenyek, kesz, ceruzas) es "Meg van hely" (szabad orak 8-18).
+- "Het exportalasa": CSV a het blokkjairol.
+NAPTAR (bal sav / Tobb -> Naptar)
+- Heti racs (7-22 ora) es Havi nezet; "Ma", lapozas; "+ Esemeny" (cim, nap, kezdes-vege); dupla kattintas egy ures savra = uj esemeny.
+- Az esemenyek es blokkok huzhatok (15 perc / masik nap); az egyideju elemek egymas melle kerulnek.
+- Sotet mod (hold ikon): a fekete/feher elemek megfordulnak.
+
 ALFRED 3.2 (win-3.23) - frissito 1.06: megvarja, hogy az Alfred TELJESEN kilepjen (mentes), 20 mp-ig ujraprobalja a cseret,
 es ha megsem megy, kiirja, mi fogja a mappat. A menu.cmd ablaka mar nem az aktualis mappaban all (nem akadalyozza a cseret).
 EZT AZ EGYET meg igy: zard be a menu.cmd ablakokat es a talcan az Alfredot (Kilepes), varj 10 mp-et, majd "Alfred frissitese".

@@ -150,7 +150,7 @@ class MinutesTests(unittest.TestCase):
 class MigrationTests(unittest.TestCase):
     def test_schema_7_has_flow_runs(self):
         from alfred import bootcheck
-        self.assertEqual(bootcheck.SCHEMA_VERSION, 7)
+        self.assertGreaterEqual(bootcheck.SCHEMA_VERSION, 7)
         self.assertIn(7, bootcheck.MIGRATIONS)
 
 

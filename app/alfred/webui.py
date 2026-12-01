@@ -746,6 +746,7 @@ connect();let tick=0;setInterval(()=>{if(document.hidden)return;tick++;if(view==
 from .hudview import HUD_CSS, HUD_JS  # noqa: E402
 from .uiext import EXT_CSS, EXT_JS  # noqa: E402
 from .uiuniverse import UNI_CSS, UNI_JS  # noqa: E402
+from .uiplanner import PLAN_CSS, PLAN_JS  # noqa: E402
 
 INDEX_HTML = (INDEX_HTML.replace("/*@@HUD_CSS@@*/", HUD_CSS).replace("/*@@HUD_JS@@*/", HUD_JS)
-              .replace("/*@@EXT_CSS@@*/", EXT_CSS + UNI_CSS).replace("/*@@EXT_JS@@*/", EXT_JS + UNI_JS))
+              .replace("/*@@EXT_CSS@@*/", EXT_CSS + UNI_CSS + PLAN_CSS).replace("/*@@EXT_JS@@*/", EXT_JS + PLAN_JS + UNI_JS))

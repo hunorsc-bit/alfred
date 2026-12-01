@@ -1,7 +1,7 @@
-TESZTKARTYA win-3.23 - mindegyik pont: MUKODIK / HIBAS / NEM PROBALTAM + megjegyzes
+TESZTKARTYA win-3.30 - mindegyik pont: MUKODIK / HIBAS / NEM PROBALTAM + megjegyzes
 
 A. Frissites es tesztek - 5 perc
-   [ ] frissites.cmd: hash egyezik, ~851 teszt, 0 hiba (a Windows-specifikusak atugrodnak), csere megtortent.
+   [ ] frissites.cmd: hash egyezik, ~863 teszt, 0 hiba (a Windows-specifikusak atugrodnak), csere megtortent.
    [ ] Elso inditas (menu 4): "Adatbazis-sema: 7. verzio" (menu 3), a backup mappaban van alfred-migracio-v2-*.db.
    [ ] menu 3: "Titkositas: KI" sor, "Stark: PDF-keszito: edge", "Zeus: ugyfelek", "Athena: lancok: 2 lanc".
 
@@ -37,6 +37,15 @@ E. Hang - 10 perc
    [ ] Hangbol: "torold az 1. jegyzetet" -> NEM indul el. Beirt torles -> jovahagyas-kartya -> hangbol "igen" -> NEM hagyja jova.
    [ ] Telefonon (menu 5, HTTPS) a mikrofon engedelyt ker es mukodik. Mennyire pontos a felismeres? (1-5)
    [ ] Kontroller: a gomb (alapbol 3-as) nyomva tartva felvesz? Ha nem: melyik gombot hasznalnad?
+
+T. Fooldal / Tervezo / Naptar (3.3) - 10 perc
+   [ ] Fooldal: "Blokk foglalasa" -> cim, ma 14:00-15:00, Munka -> megjelenik az idovonalon es a "Kovetkezo" kartyan.
+   [ ] Meg egy blokk 15:30-16:00, "Koveti" = az elozo. A Tervezoben nyil koti ossze oket.
+   [ ] Az elsot huzd 30 percet jobbra -> mindketto csuszik, alul "a kovetok is"; "Visszavonas" -> visszaall.
+   [ ] Blokkra kattintva: Kesz -> szurke pipas lesz; Torles -> megerosites utan eltunik; Visszavonas -> visszajon.
+   [ ] Kovetkezo kartya: "+15 perc" -> a blokk es a kovetoi 15 percet csusznak.
+   [ ] Naptar: "+ Esemeny", huzas masik napra; Havi nezet; "Ma".
+   [ ] Telefonon (Tailscale): a harom oldal olvashato, az idovonal oldalra gorgetheto.
 
 I. Ikonok (3.21) - 2 perc
    [ ] Frissites utan menu.cmd -> H (vagy Ctrl+Alt+A): az asztalon megjelenik az "Alfred" es az "Alfred frissitese" ikon.
