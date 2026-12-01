@@ -118,3 +118,41 @@ class FlowTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class BriefV2Tests(unittest.TestCase):
+    """W3B.11 (A20): a brief Zeus-blokkja modell NÉLKÜL, fejlécből; sürgős ügyfél-levél a prioritások élén."""
+
+    def setUp(self):
+        self.a, self.llm, self.st, _ = make([])
+        self.fm = FakeMail()
+        self.a.toolbox.mail = self.fm
+        self.a.toolbox.inquiry.mail = self.fm
+        self.a.toolbox.clients.add("Kiss Anna", email="anna@pelda.hu")
+        self.a.toolbox.clients.add("Nagy Béla", email="bela@ceg.hu")
+
+    def test_morning_has_client_block_and_priority(self):
+        n_calls = len(self.llm.calls)
+        self.st.add_task("sima teendő")
+        b = self.a.toolbox.brief.morning()
+        self.assertEqual(len(self.llm.calls), n_calls)                   # modell nélkül
+        secs = {s["key"]: s for s in b["sections"]}
+        self.assertIn("clients", secs)
+        self.assertIn("Nagy Béla", secs["clients"]["text"])
+        self.assertIn("Kiss Anna", secs["clients"]["text"])
+        self.assertNotIn("spam", secs["clients"]["text"])
+        first = secs["priority"]["text"].splitlines()[0]
+        self.assertIn("Nagy Béla", first)
+        self.assertIn("sürgős ügyfél-levél", first)
+
+    def test_no_mail_configured_is_silent(self):
+        class Broken:
+            def list(self, **k):
+                raise RuntimeError("nincs beállítva")
+        self.a.toolbox.inquiry.mail = Broken()
+        b = self.a.toolbox.brief.morning()
+        self.assertNotIn("clients", [s["key"] for s in b["sections"]])
+
+    def test_evening_unaffected(self):
+        b = self.a.toolbox.brief.evening()
+        self.assertNotIn("sürgős ügyfél-levél", b["text"])

@@ -778,4 +778,5 @@ def build_toolbox(store, clock=datetime.now, oracle=None, *, llm=None, bus=None,
     _client_tools(tb, Clients(store, tb.office_out, clock))
     from .inquiry import Inquiry, add_tools as _inquiry_tools      # W3B.5: levélosztályozás (karantén-hívás)
     _inquiry_tools(tb, Inquiry(tb.mail, llm, tb.clients))
+    tb.brief.client_mail = tb.inquiry.brief_items          # W3B.11: brief v2 – Zeus-blokk, modell nélkül
     return tb

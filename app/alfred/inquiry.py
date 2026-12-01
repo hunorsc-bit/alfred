@@ -153,6 +153,23 @@ class Inquiry:
         out.sort(key=lambda r: (not r["surgos"], r["ugyfel"] is None))
         return out
 
+    def brief_items(self, n: int = 20) -> list:
+        """W3B.11 (A20): modell NÉLKÜL, csak fejlécből – az olvasatlan levelek közül az ügyféltől jövők és a sürgősek.
+        -> [{"ref", "ugyfel", "targy", "kategoria", "surgos"}]; hiba (pl. nincs beállított levelezés) esetén üres lista."""
+        try:
+            rows = self.mail.list(n=n, unread=True)
+        except Exception:
+            return []
+        out = []
+        for i, m in enumerate(rows, start=1):
+            r = rule_classify(m.get("subject", ""), "")
+            c = self._client({"from": m.get("from", "")})
+            if c or r["surgos"]:
+                out.append({"ref": str(i), "ugyfel": c["name"] if c else None, "targy": _clean(m.get("subject"), 120),
+                            "kategoria": r["kategoria"], "surgos": r["surgos"]})
+        out.sort(key=lambda r: (not r["surgos"], r["ugyfel"] is None))
+        return out
+
     def prepare_reply(self, ref) -> dict:
         mail = self.mail.read(ref)
         cls = self.classify_mail(mail)

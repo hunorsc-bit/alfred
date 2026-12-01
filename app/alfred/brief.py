@@ -27,6 +27,8 @@ class Brief:
         """digest: a meglévő Digest (reggeli blokkok újrahasznosítása); inbox_unread: fn() -> int."""
         self.store, self.clock, self.digest, self.inbox_unread = store, clock, digest, inbox_unread
         self.deliver = None          # fn(kind, title, text) – az Alfred köti be (Notifier); None = csak visszaadja
+        self.client_mail = None      # W3B.11: fn() -> [{"ref","ugyfel","targy","kategoria","surgos"}] (Zeus, modell nélkül)
+        self.invoices_due = None     # W3B.11: fn() -> [{"id","partner","due","late"}] (Athena, W3B.6)
         self.scheduler = False       # csak éles futásnál (terminal.build); a tesztek csendben maradnak
 
     # ------------------------------------------------------------ beállítások
@@ -62,15 +64,33 @@ class Brief:
         except Exception as e:
             return f"(nem sikerült: {str(e)[:100]})"
 
+    def _provider(self, fn):
+        if not fn:
+            return []
+        try:
+            return list(fn() or [])
+        except Exception:
+            return []
+
     def priorities(self, now=None, limit=5) -> list:
-        """Lejárt, mára esedékes, majd a legrégebben nyitva álló teendők – ebben a sorrendben."""
+        """Kódalapú sorrend (A20): sürgős ügyfél-levél (W3B.11), késedelmes számla, lejárt, mára esedékes, majd a
+        legrégebben nyitva álló teendők."""
         now = now or self.clock()
+        head = []
+        for m in self._provider(self.client_mail):
+            if m.get("surgos") and m.get("ugyfel"):
+                head.append({"id": f"levél {m['ref']}", "title": f"{m['ugyfel']}: {m['targy']}", "tag": "sürgős ügyfél-levél"})
+        for inv in self._provider(self.invoices_due):
+            if inv.get("late"):
+                head.append({"id": f"számla {inv['id']}", "title": f"{inv.get('partner', '')} – esedékes {inv.get('due', '')}",
+                             "tag": "késedelmes számla"})
+        head = head[:2]
         today = now.date().isoformat()
         ts = self._tasks()
         over = [t for t in ts if t.get("due") and str(t["due"])[:10] < today]
         due = [t for t in ts if t.get("due") and str(t["due"])[:10] == today]
         rest = [t for t in ts if not t.get("due")]
-        out = []
+        out = list(head)
         for lab, grp in (("lejárt", over), ("ma", due), ("", rest)):
             for t in grp:
                 out.append({"id": t["id"], "title": t["title"], "tag": lab})
@@ -83,8 +103,13 @@ class Brief:
         pr = self.priorities(now)
         if pr:
             secs.append(self._sec("priority", "Mai prioritások",
-                                  "\n".join(f"{i}. #{p['id']} {p['title']}" + (f" ({p['tag']})" if p["tag"] else "")
-                                            for i, p in enumerate(pr, 1))))
+                                  "\n".join(f"{i}. " + (f"#{p['id']}" if isinstance(p["id"], int) else p["id"]) + f" {p['title']}"
+                                            + (f" ({p['tag']})" if p["tag"] else "") for i, p in enumerate(pr, 1))))
+        cm = self._provider(self.client_mail)
+        if cm:
+            secs.append(self._sec("clients", "Ügyfél-levelek",
+                                  "\n".join(("‼ " if m["surgos"] else "") + (m["ugyfel"] or "ismeretlen feladó") + f" – {m['targy']} "
+                                            f"(levél {m['ref']})" for m in cm[:6])))
         secs.append(self._sec("today", "Mai nap", self._digest_block("today")))
         if now.weekday() == 0:
             secs.append(self._sec("week", "Heti terv", self._digest_block("week")))
