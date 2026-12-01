@@ -499,11 +499,21 @@ class Alfred:
                 self._trace["approval"] = "granted"
                 self._trace["name"] = d["action"]
             self.store.audit("approval_granted", {"action": d["action"]}, "gate")
-            return self._execute_approved(d)
+            r = self._execute_approved(d)
+            fw, self.flow_waiting = getattr(self, "flow_waiting", None), None
+            fl = getattr(self.toolbox, "flows", None)
+            if fw and fl is not None:                     # W3B.12: a lánc a jóváhagyott lépés után folytatódik
+                nxt = fl.resume(self, fw, r.text)
+                return nxt if nxt is not None else r
+            return r
         self.pending = None
         if getattr(self, "_trace", None) is not None:
             self._trace["approval"] = "denied"
         self.store.audit("approval_denied", {"text": text[:80]}, "gate")
+        fw, self.flow_waiting = getattr(self, "flow_waiting", None), None
+        fl = getattr(self.toolbox, "flows", None)
+        if fw and fl is not None:
+            fl.stop(fw, "a felhasználó nem hagyta jóvá")
         if f in NO:
             return Reply("Rendben, nem csináltam semmit.")
         return None  # új kérés: a függő műveletet elvetettük, megy tovább a feldolgozás
@@ -531,6 +541,8 @@ class Alfred:
         """W3B (Zeus): általános irodai szándék – hiányzó kötelező adatnál visszakérdez, a kapun át fut."""
         if name not in self.toolbox.tools:
             return Reply("Ez az irodai funkció ebben a telepítésben nincs bekötve.")
+        if name == "flow.run":
+            return self._flow_run(a.get("name", ""))
         ask = self.OFFICE_ASK.get(name)
         params = self.toolbox.get(name).params
         for k, (typ, req) in params.items():
@@ -550,10 +562,26 @@ class Alfred:
             return Reply(ap["text"])
         return Reply(r["text"])
 
+    def _flow_run(self, fname: str) -> Reply:
+        """W3B.12: lánc indítása – a lépések a kapun mennek át; jóváhagyásnál a lánc megáll és az igen után folytatódik."""
+        from .flows import FlowError
+        fl = getattr(self.toolbox, "flows", None)
+        fname = (fname or "").strip().lower()
+        if fl is None:
+            return Reply("A láncmotor ebben a telepítésben nincs bekötve.")
+        if not fname:
+            self.slot = {"intent": "flow.run", "args": {}, "missing": "name"}
+            return Reply("Melyik láncot indítsam?\n" + self._gated("flow.list", {})["text"], "question")
+        try:
+            rep, text = fl.start(self, fname)
+        except FlowError as e:
+            return Reply(f"Nem indítottam el: {e}")
+        return rep if rep is not None else Reply(text)
+
     def _intent(self, route, text: str) -> Reply:
         name, a = route.name, route.args
         if name.split(".")[0] in ("client", "price", "quote", "inquiry", "reply", "sheet", "deck", "office", "kassza", "invoice",
-                                  "files") or \
+                                  "files", "flow", "report", "meeting", "minutes") or \
                 name in ("doc.make", "doc.fill", "doc.edit", "doc.pdf"):
             return self._office(name, dict(a))
         if name in ("calendar.add", "reminder.add"):

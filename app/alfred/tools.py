@@ -788,4 +788,6 @@ def build_toolbox(store, clock=datetime.now, oracle=None, *, llm=None, bus=None,
     tb.brief.invoices_due = tb.finance.due_items
     from .filesort import FileSorter, add_tools as _fs_tools  # W3B.7: fájlrendezés (A18)
     _fs_tools(tb, FileSorter(store, clock))
+    from .flows import Flows, add_tools as _flow_tools        # W3B.8/12: láncok + heti riport; W3B.9: jegyzőkönyv
+    _flow_tools(tb, Flows(store, tb, clock=clock), None, llm=llm, store=store, clock=clock)
     return tb

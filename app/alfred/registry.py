@@ -79,7 +79,8 @@ BUILTINS = [
               ["stark", "iroda", "dokumentum", "tablazat", "diasor"],
               system=("Te Stark vagy, az iroda ügynöke. Meglévő fájlt soha nem írsz felül: minden eredmény új fájl a Kimenet "
                       "mappában. Szerkesztés előtt előnézet és jóváhagyás kell. Képletes táblázatot nem rendezel és nem írsz át."),
-              tools=["doc.make", "doc.fill", "doc.edit", "sheet.update", "sheet.sort", "doc.pdf", "deck.make", "office.files"],
+              tools=["doc.make", "doc.fill", "doc.edit", "sheet.update", "sheet.sort", "doc.pdf", "deck.make", "office.files",
+                     "meeting.minutes", "minutes.accept"],
               builtin=True),
     AgentSpec("kassza", "pénz (Gecko): kiadás rögzítése jóváhagyással, havi összegzés – csak helyben (W3B.6)",
               ["kassza", "gecko", "penz", "kiadas"],
@@ -91,7 +92,7 @@ BUILTINS = [
               system=("Te Athena vagy, a folyamatok ügynöke. A számla mezőit és ellenőrzését a kód adja; hibás számlát nem veszel "
                       "nyilvántartásba. Minden pénzügyi lépés jóváhagyással megy."),
               tools=["invoice.check", "invoice.register", "invoice.list", "invoice.paid", "invoice.due",
-                     "files.rules", "files.plan", "files.log"], builtin=True),
+                     "files.rules", "files.plan", "files.log", "flow.list", "flow.run", "report.weekly"], builtin=True),
     AgentSpec("banner", "rendszerfelügyelet: CPU-hő, memória, modell-állapot, vészleállító",
               ["banner"],
               tools=["banner.status", "banner.stop", "banner.unload"], builtin=True),

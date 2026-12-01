@@ -81,6 +81,7 @@ class WebApp:
         if banner:
             self.alfred.banner_tick()
         self._sort_tick()
+        self._flow_tick()
         if self.lock.acquire(blocking=False):          # foglalt Alfrédnél a következő körben jön
             try:
                 msgs = self.alfred.poll_reminders()
@@ -130,6 +131,31 @@ class WebApp:
             fs.auto_run()
         except Exception:
             pass
+        finally:
+            self.lock.release()
+
+    def _flow_tick(self):
+        """W3B.12: napi indítójú láncok (csak jóváhagyás nélküliek – ezt a betöltés garantálja), percenként ellenőrizve."""
+        import time as _t
+        fl = getattr(getattr(self.alfred, "toolbox", None), "flows", None)
+        if fl is None or _t.monotonic() - getattr(self, "_last_flow", 0) < 60:
+            return
+        self._last_flow = _t.monotonic()
+        if self.alfred.read_only() or not self.lock.acquire(blocking=False):
+            return
+        try:
+            for name in fl.due_daily():
+                try:
+                    rep, text = fl.start(self.alfred, name)
+                    if rep is not None:                  # egy felhasználói „jóváhagy” szabály miatt megállna: háttérben nem vár
+                        rid, self.alfred.flow_waiting, self.alfred.pending = self.alfred.flow_waiting, None, None
+                        fl.stop(rid, "napi indításnál jóváhagyás kellett volna – kézzel futtasd")
+                    else:
+                        nt = getattr(self.alfred, "notifier", None)
+                        if nt:
+                            nt.notify(2, "athena", f"Lánc lefutott: {name}", text, channels=())
+                except Exception:
+                    pass
         finally:
             self.lock.release()
 

@@ -89,6 +89,8 @@ def build(db_path=None, llm=None, clock=datetime.now) -> Alfred:
     a.notifier = Notifier(store, a.settings, port, clock, bus)
     from .cryptobox import CryptoBox
     store.box = CryptoBox(home_dir(), port)          # W1.12 (A47): mezőszintű titkosítás (bekapcsolás a Gépházban)
+    toolbox.flows.dir = os.path.join(home_dir(), "flows.d")                                     # W3B.12: saját láncok
+    toolbox.flows.invoice_dir = os.path.join(os.path.expanduser("~"), "Documents", "Alfred", "Bejövő számlák")
     toolbox.filesort.notify = lambda lv, src, title, body: a.notifier.notify(lv, src, title, body, channels=())   # W3B.7
     a.power = PowerManager(port, a.settings, llm, bus)
     br = toolbox.brief                    # W2.9/W2.11: brief + esti zárás a postaládába kézbesít (érzékeny: külsőleg csak általános szöveg)

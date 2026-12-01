@@ -360,6 +360,24 @@ class Router:
             if m:
                 st = {"nyitott ": "nyitott", "fizetett ": "fizetve"}.get(m.group(1) or "", "")
                 return Route("intent", "invoice.list", {"status": st} if st else {}, 1, 0.9)
+        # ---- láncok, heti riport (Athena): W3B.8/12; jegyzőkönyv (Stark): W3B.9
+        if re.match(r"^\s*(?:keszits |kerek |csinalj )?(?:egy )?heti riport\w*\s*[?.!]*$", f):
+            return Route("intent", "report.weekly", {}, 1, 0.9)
+        if re.match(r"^\s*(?:milyen |mutasd a |listazd a )?(?:lancok|lancaim|folyamatlancok|workflow\w*)\b\s*(?:vannak)?\s*[?.!]*$", f):
+            return Route("intent", "flow.list", {}, 1, 0.9)
+        m = re.match(r"^\s*(?:futtasd|inditsd(?: el)?) (?:a |az )?([a-z0-9][a-z0-9-]{1,40}) (?:lanc\w*|folyamat\w*)\s*[?.!]*$", f) or \
+            re.match(r"^\s*lanc\s*:\s*([a-z0-9][a-z0-9-]{1,40})\s*$", f)
+        if m:
+            return Route("intent", "flow.run", {"name": m.group(1)}, 1, 0.9)
+        m = re.match(r"^\s*jegyzokonyv\s*(.*?)\s*:\s*(.+)$", f, re.S)
+        if m:
+            a = {"text": T(m, 2)}
+            if T(m, 1):
+                a["title"] = T(m, 1)
+            return Route("intent", "meeting.minutes", a, 1, 0.9)
+        m = re.match(r"^\s*vedd fel a teendoket\b\s*:?\s*([\d ,es]*)[?.!]*$", f)
+        if m:
+            return Route("intent", "minutes.accept", {"which": m.group(1).strip()} if m.group(1).strip() else {}, 1, 0.9)
         # ---- fájlrendezés (Athena): W3B.7, A18
         if re.search(r"\bfajlrendez\w*|\brendezd el a fajl\w*|\bfutast\b", f):
             pm = PATH_RE.search(text)
