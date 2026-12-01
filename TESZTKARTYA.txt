@@ -1,7 +1,7 @@
-TESZTKARTYA win-3.50 - mindegyik pont: MUKODIK / HIBAS / NEM PROBALTAM + megjegyzes
+TESZTKARTYA win-3.60 - mindegyik pont: MUKODIK / HIBAS / NEM PROBALTAM + megjegyzes
 
 A. Frissites es tesztek - 5 perc
-   [ ] frissites.cmd: hash egyezik, ~891 teszt, 0 hiba (a Windows-specifikusak atugrodnak), csere megtortent.
+   [ ] frissites.cmd: hash egyezik, ~901 teszt, 0 hiba (a Windows-specifikusak atugrodnak), csere megtortent.
    [ ] Elso inditas (menu 4): "Adatbazis-sema: 7. verzio" (menu 3), a backup mappaban van alfred-migracio-v2-*.db.
    [ ] menu 3: "Titkositas: KI" sor, "Stark: PDF-keszito: edge", "Zeus: ugyfelek", "Athena: lancok: 2 lanc".
 
@@ -37,6 +37,13 @@ E. Hang - 10 perc
    [ ] Hangbol: "torold az 1. jegyzetet" -> NEM indul el. Beirt torles -> jovahagyas-kartya -> hangbol "igen" -> NEM hagyja jova.
    [ ] Telefonon (menu 5, HTTPS) a mikrofon engedelyt ker es mukodik. Mennyire pontos a felismeres? (1-5)
    [ ] Kontroller: a gomb (alapbol 3-as) nyomva tartva felvesz? Ha nem: melyik gombot hasznalnad?
+
+K. Offline tudasbazis (3.6) - kattintas + nehany ora letoltes (toltore teve)
+   [ ] Tudasbazisok -> Letoltheto tudasbazisok: kipipalva minden -> "Kijeloltek letoltese". Elobb a kicsik vegeznek (Wikiszotar, DevDocs).
+   [ ] Folyamatjelzo + MB/s + hatralevo ido latszik; "Szunet" / "Folytatas" mukodik.
+   [ ] Huzd ki a toltot: a sor "var - akkun"; visszadugva folytatodik. Jatek inditasakor ugyanigy szunetel.
+   [ ] Barmelyik sor "hiba - nem talalhato"? Ird meg, melyik.
+   [ ] Kesz utan: "Kiwix: fut"; kerdezd Rose-t valamirol, ami a Wikipedian van (internet nelkul is).
 
 S. Stabilitas (3.5) - nehany nap
    [ ] Hagyd futni a talcan 1-2 napig (alvas/ebredes, telefonrol is). Feladatkezelo: a pythonw.exe memoriaja nem no folyamatosan?

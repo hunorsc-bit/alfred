@@ -3,6 +3,12 @@
 Minden adatból származó szöveg textContent-tel (h()); külső link csak https, új lapon, noopener."""
 
 W3_CSS = r'''
+.kb-bar{height:6px;border-radius:4px;background:var(--soft);overflow:hidden;margin:6px 0 2px}.kb-bar>i{display:block;height:100%;width:0;background:var(--acc,#5b8cff);transition:width .6s}
+.kb-quota{margin:8px 0 4px}.kb-grp h4{margin:14px 0 4px;font-size:13px;color:var(--dim);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.kb-row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.kb-main{display:flex;gap:12px;align-items:flex-start;flex:1 1 320px;min-width:0;cursor:pointer}
+.kb-main input[type=checkbox]{width:20px;height:20px;flex:none;margin-top:2px}.kb-main .x-l{flex:1;min-width:0}.kb-acts{display:flex;gap:8px;align-items:center;flex:none;flex-wrap:wrap}
+.kb-go{display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap}.kb-go span{color:var(--dim);font-size:13px}
+@media(max-width:600px){.kb-acts{padding-left:32px}.kb-go{justify-content:space-between}}
 /* W3.5: jól látható fókusz (kontroller / billentyűzet) */
 body.pad-nav :focus{outline:3px solid #f59e0b!important;outline-offset:3px!important}
 body.kb-open .nav,body.kb-open #navs{display:none!important}
@@ -37,16 +43,48 @@ function kbRender(){const v=$('v-kb');if(!KB.d){v.replaceChildren(h('div',{class
  const inp=h('input',{class:'x-in',placeholder:'pl. E:\\zim\\wikipedia_hu_all_nopic_2026-10.zim',style:'flex:1;min-width:0'});
  const list=D.items.length?D.items.map(z=>h('div',{class:'x-row'},h('div',{class:'x-l'},z.name,h('small',{},z.mb.toLocaleString('hu-HU')+' MB')),
    xBtn('Eltávolítás',()=>{if(confirm('Eltávolítod a(z) '+z.name+' tudásbázist? A fájl törlődik a gépről.'))act('/api/knowledge/remove',{name:z.name,confirm:true})},'ghost'))):
-  [h('div',{class:'x-note'},'Még nincs tudásbázis. Adj hozzá egy ZIM-fájlt (lent), vagy tölts le egyet a javasoltak közül.')];
+  [h('div',{class:'x-note'},'Még nincs tudásbázis. Adj hozzá egy ZIM-fájlt (lent), vagy tölts le a lenti listából.')];
  v.replaceChildren(h('div',{class:'x-stack'},
   h('div',{class:'x-card'},h('h3',{},'Tudásbázisok (offline)'),h('div',{class:'x-note'},'A Rose ezekből internet nélkül is forrással válaszol. Hely: '+D.dir),
    h('div',{class:'x-row'},h('div',{class:'x-l'},'Kiwix-kiszolgáló',h('small',{},D.installed?'telepítve':'nincs telepítve – menu.cmd → K')),
     h('span',{class:'x-chip '+(D.running?'ok':'')},D.running?'fut':'nem fut'),D.installed&&!D.running?xBtn('Indítás',()=>act('/api/knowledge/start',{})):null),list,msg),
   h('div',{class:'x-card'},h('h3',{},'Hozzáadás fájlból vagy pendrive-ról'),h('div',{class:'x-note'},'Másolat készül a tudásbázis-mappába; csak valódi ZIM-fájl fogadható el.'),
    h('div',{style:'display:flex;gap:8px;margin-top:8px'},inp,xBtn('Hozzáadás',()=>{if(inp.value.trim())act('/api/knowledge/add',{path:inp.value.trim()})}))),
-  h('div',{class:'x-card'},h('h3',{},'Javasolt tudásbázisok'),D.suggested.map(s=>h('div',{class:'x-row'},h('div',{class:'x-l'},s.name,h('small',{},s.size+' · '+s.note)),
-   /^https:\/\//.test(s.url)?h('a',{class:'x-b ghost',href:s.url,target:'_blank',rel:'noopener noreferrer'},'Letöltőoldal ↗'):null)),
-   h('div',{class:'x-note'},'Letöltés után: „Hozzáadás fájlból” a letöltött .zim fájl útvonalával.'))))}
+  kbDlCard(D.download,act)))}
+const KBST={queued:'sorban',resolving:'keresés…',downloading:'letöltés',waiting:'vár',verifying:'ellenőrzés',paused:'szünetel',error:'hiba',consent:'elfogadásra vár',done:'kész'};
+const gbf=b=>(b/1073741824).toLocaleString('hu-HU',{maximumFractionDigits:b<1073741824?2:1})+' GB';
+function kbDlCard(dl,act){if(!dl)return null;if(!KB.sel){KB.sel=new Set(dl.catalog.filter(c=>!c.installed).map(c=>c.id))}
+ const quota=dl.quota_gb*1073741824,pct=Math.min(100,dl.used/quota*100);
+ const sumSel=()=>dl.catalog.filter(c=>KB.sel.has(c.id)&&!c.installed&&!(c.job&&KBA.has(c.job.state))).reduce((a,c)=>a+c.approx_gb,0);
+ const sumEl=h('span',{});const upd=()=>{sumEl.textContent='Kijelölve kb. '+sumSel().toLocaleString('hu-HU',{maximumFractionDigits:1})+' GB'};upd();
+ const groups=[...new Set(dl.catalog.map(c=>c.group))];
+ const row=c=>{const j=c.job,st=j?j.state:'';const busy=KBA.has(st);
+  const cb=h('input',{type:'checkbox','aria-label':c.name});cb.checked=KB.sel.has(c.id);cb.disabled=busy||!!c.installed;cb.onchange=()=>{cb.checked?KB.sel.add(c.id):KB.sel.delete(c.id);upd()};
+  const info=[c.desc+' · kb. '+c.approx_gb.toLocaleString('hu-HU')+' GB'];
+  if(c.installed)info.push('telepítve: '+c.installed);
+  const prog=h('div',{class:'kb-bar'},h('i',{'data-kb':c.id}));const meta=h('small',{'data-kbm':c.id});
+  const btns=[];if(j){if(busy)btns.push(xBtn('Szünet',()=>act('/api/knowledge/job',{id:c.id,action:'pause'}),'ghost'));
+   if(st==='paused'||st==='error')btns.push(xBtn('Folytatás',()=>act('/api/knowledge/job',{id:c.id,action:'resume'})));
+   if(st==='consent')btns.push(xBtn('Elfogadom',()=>{if(confirm('A Kiwix ehhez a fájlhoz nem közölt ellenőrzőösszeget. Ennek ellenére telepíted?'))act('/api/knowledge/job',{id:c.id,action:'accept'})}));
+   if(st!=='done')btns.push(xBtn('Mégse',()=>{if(confirm('Megszakítod? A félkész fájl törlődik.'))act('/api/knowledge/job',{id:c.id,action:'cancel'})},'ghost'))}
+  if(c.installed&&!busy&&st!=='consent')btns.push(xBtn('Frissítés keresése',()=>act('/api/knowledge/fetch',{ids:[c.id]}),'ghost'));
+  const el=h('div',{class:'x-row kb-row'},h('label',{class:'kb-main'},cb,h('div',{class:'x-l'},c.name,h('small',{},info.join(' · ')),j&&st!=='done'?prog:null,j&&st!=='done'?meta:null)),
+   h('div',{class:'kb-acts'},j?h('span',{class:'x-chip '+(st==='done'?'ok':st==='error'?'error':st==='consent'?'warn':'')},KBST[st]||st):null,...btns));kbProg(c);return el};
+ KB.sig=kbSig(dl);
+ return h('div',{class:'x-card',id:'kb-dl'},h('h3',{},'Letölthető tudásbázisok'),
+  h('div',{class:'x-note'},'Forrás: a Kiwix hivatalos tárhelye (download.kiwix.org), sha256-ellenőrzéssel. A letöltés a háttérben fut, játék közben és akkun szünetel. Régebbi változatot nem töröl magától.'),
+  h('div',{class:'kb-quota'},h('div',{class:'kb-bar'},h('i',{style:'width:'+pct.toFixed(1)+'%'})),
+   h('small',{},'Felhasználva '+gbf(dl.used)+' / '+dl.quota_gb+' GB'+(dl.free!=null?' · szabad a lemezen: '+gbf(dl.free):''))),
+  ...groups.map(g=>h('div',{class:'kb-grp'},h('h4',{},g),...dl.catalog.filter(c=>c.group===g).map(row))),
+  h('div',{class:'kb-go'},sumEl,xBtn('Kijelöltek letöltése',()=>{const ids=[...KB.sel].filter(i=>{const c=dl.catalog.find(x=>x.id===i);return c&&!c.installed});if(ids.length)act('/api/knowledge/fetch',{ids})})))}
+const KBA=new Set(['queued','resolving','downloading','waiting','verifying']);
+const kbSig=dl=>dl.catalog.map(c=>c.id+':'+(c.job?c.job.state+(c.job.reason||''):'')+':'+c.installed).join('|');
+function kbProg(c){setTimeout(()=>{const j=c.job;if(!j)return;const i=document.querySelector('[data-kb="'+c.id+'"]'),m=document.querySelector('[data-kbm="'+c.id+'"]');
+ const p=j.size?Math.min(100,j.done/j.size*100):0;if(i)i.style.width=p.toFixed(1)+'%';
+ if(m){let t=j.size?gbf(j.done)+' / '+gbf(j.size)+' ('+p.toFixed(0)+'%)':'';if(j.bps>0){t+=' · '+(j.bps/1048576).toFixed(1)+' MB/s';const r=(j.size-j.done)/j.bps;t+=' · még kb. '+(r>5400?(r/3600).toFixed(1)+' óra':Math.ceil(r/60)+' perc')}
+  if(j.reason)t+=(t?' · ':'')+j.reason;m.textContent=t}},0)}
+setInterval(async()=>{if(view!=='kb'||!KB.d||!KB.d.download||document.hidden)return;const dl=KB.d.download;if(!dl.active&&!dl.catalog.some(c=>c.job&&c.job.state==='verifying'))return;
+ try{const d=await xapi('/api/knowledge');if(d.download&&kbSig(d.download)===KB.sig){KB.d=d;d.download.catalog.forEach(kbProg)}else{KB.d=d;kbRender()}}catch(e){}},2000);
 RENDER.kb=kbRender;
 /* ===== W3.3 első indítási varázsló (valós állapotokkal) ===== */
 const WZ={step:0,data:{}};

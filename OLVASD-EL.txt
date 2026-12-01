@@ -1,3 +1,23 @@
+ALFRED 3.6 (win-3.60) - OFFLINE TUDASBAZIS LETOLTESE AZ ALKALMAZASBOL
+
+Tudasbazisok oldal -> "Letoltheto tudasbazisok": pipald ki, amit szeretnel, majd "Kijeloltek letoltese".
+- Forras: kizarolag a Kiwix hivatalos tarhelye (download.kiwix.org). A legujabb valtozatot valasztja.
+  Minden fajlt a Kiwix altal kozolt sha256 alapjan ellenoriz. Ha ellenorzoosszeg nincs, csak a te "Elfogadom" gombodra kerul be.
+- A letoltes a hatterben fut, az Alfred kozben hasznalhato. Jatek / teljes kepernyo alatt es akkun szunetel,
+  utana magatol folytatodik. Megszakadas utan onnan folytatja, ahol abbahagyta.
+  Ujrainditas utan a felbemaradt letoltes "szunetel": a Folytatas gomb viszi tovabb.
+- Keret: a tudasbazisok osszesen legfeljebb 60 GB-ot foglalhatnak (beallitas: knowledge.quota_gb), es a lemezen 2 GB tartalek marad.
+- Kinalat (kb. meretek, osszesen kb. 29 GB):
+  Magyar: Wikipedia (3,5 GB), Wikiszotar, Wikidezet, Wikikonyvek.
+  Angol altalanos: Wikipedia-kivonat (11 GB).
+  Gyakorlati: Orvosi Wikipedia, MDWiki, Wikivoyage, iFixit.
+  Programozas: Python / JavaScript / HTML / CSS dokumentacio, Super User, Ask Ubuntu.
+- Regebbi valtozatot NEM torol magatol. A "Frissites keresese" gomb tolti le az ujat; a regit te tavolitod el.
+- A Kiwix-kiszolgalo (menu.cmd -> K) a letoltes utan magatol ujraindul az uj tudasbazissal.
+
+NEM PROBALTAM (3.6): a valodi letoltest. A fejlesztokornyezetbol a download.kiwix.org nem erheto el.
+Ha egy csomag "nem talalhato" hibat ad, a Kiwix atnevezte; ird meg, es javitom a nevet.
+
 ALFRED 3.5 (win-3.50) - W8 STABILIZALAS (hosszu, napokig tarto futasra)
 
 - Kevesebb adatforgalom es CPU: a felulet 4 mp-enkenti frissitesere valtozatlan adatnal a gep "304 - valtozatlan" valaszt ad

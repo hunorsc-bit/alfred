@@ -29,6 +29,7 @@ class Knowledge:
     def __init__(self, zim_dir: str, kiwix=None, kiwix_dir: str = None, popen=subprocess.Popen):
         self.dir, self.kiwix, self.kiwix_dir, self.popen = zim_dir, kiwix, kiwix_dir, popen
         self.proc = None
+        self.dl = None                    # W3.4b: letöltő (kbdownload.Downloader), a tools köti be
 
     def list(self) -> list:
         out = []
@@ -121,5 +122,8 @@ class Knowledge:
             self.start()
 
     def status(self) -> dict:
-        return {"dir": self.dir, "items": self.list(), "running": self.running(), "installed": bool(self.server_exe()),
-                "suggested": SUGGESTED}
+        out = {"dir": self.dir, "items": self.list(), "running": self.running(), "installed": bool(self.server_exe()),
+               "suggested": SUGGESTED}
+        if self.dl is not None:
+            out["download"] = self.dl.status()
+        return out

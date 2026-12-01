@@ -641,6 +641,20 @@ def make_handler(app: WebApp):
                         kn.remove(str(body.get("name") or ""))
                         app.alfred.store.audit("kb_remove", {"name": str(body.get("name"))[:120]}, "user")
                         return self._send(200, {"text": "Eltávolítva."})
+                    if u.path in ("/api/knowledge/fetch", "/api/knowledge/job"):    # W3.4b: letöltés csak kattintásra
+                        from .kbdownload import DownloadError
+                        dl = kn.dl
+                        if dl is None:
+                            return self._send(400, {"error": "a letöltő nem elérhető"})
+                        try:
+                            if u.path == "/api/knowledge/fetch":
+                                ids = [str(i) for i in (body.get("ids") or [])][:40]
+                                added = dl.enqueue(ids)
+                                app.alfred.store.audit("kb_fetch", {"ids": added}, "user")
+                                return self._send(200, {"text": f"{len(added)} tudásbázis letöltése elindult a háttérben." if added else "Már folyamatban van."})
+                            return self._send(200, {"text": dl.action(str(body.get("id") or ""), str(body.get("action") or ""))})
+                        except DownloadError as e:
+                            return self._send(400, {"error": str(e)})
                     if u.path == "/api/knowledge/start":
                         return self._send(200, {"text": "Kiwix: " + kn.start()})
                 except (KnowledgeError, OSError) as e:
@@ -989,6 +1003,8 @@ def run(alfred, host="127.0.0.1", port=8787, quick=True, phone=False, serve=Fals
         print(f"✗ A(z) {host}:{port} nem nyitható meg: {e}")
         return 2
     kn = getattr(alfred.toolbox, "knowledge", None)
+    if kn is not None and getattr(kn, "dl", None) is not None:
+        _wire_kb_download(alfred, kn.dl)
     if kn is not None and not getattr(alfred, "safe_mode", False):
         try:
             print("Tudásbázis (Kiwix): " + kn.start())                     # W3.4: kiwix-serve külön folyamatként, csak 127.0.0.1
@@ -1037,3 +1053,21 @@ def run(alfred, host="127.0.0.1", port=8787, quick=True, phone=False, serve=Fals
         if msg:
             print(msg)
     return 0
+
+
+def _wire_kb_download(alfred, dl):
+    """W3.4b: a letöltés játék / teljes képernyő alatt és akkun szünetel; keret a beállításból; audit."""
+    def gate():
+        pm = getattr(alfred, "power", None)
+        if pm is None:
+            return None
+        if pm.port.user_state() in ("game", "fullscreen", "presentation"):
+            return "játék / teljes képernyő – utána folytatódik"
+        if pm.port.power().get("ac") is False:
+            return "akkun – töltőre téve folytatódik"
+        return None
+    dl.gate = gate
+    st = getattr(alfred, "settings", None)
+    if st is not None:
+        dl.quota_gb = lambda: int(st.get("knowledge.quota_gb"))
+    dl.audit = lambda ev, data: alfred.store.audit(ev, data, "system")

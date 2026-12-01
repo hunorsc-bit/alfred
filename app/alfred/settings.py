@@ -121,6 +121,7 @@ SCHEMA = {
     "power.keepalive.battery": ("2", _int(0, 60), "modell memóriában tartása akkun (perc)"),
     "power.low_battery": ("20", _int(5, 50), "alacsony akku küszöb %"),
     "power.allow_big_model": ("0", _bool, "nagy (8B) modell engedélyezése"),
+    "knowledge.quota_gb": ("60", _int(5, 500), "a letöltött tudásbázisok összmérete legfeljebb (GB)"),
     "mode.readonly": ("0", _bool, "csak olvasás mód: nem olvasó eszköz tiltva"),
     "telegram.mode": ("off", _choice("off", "notify", "command"), "Telegram: ki / csak értesítés / parancs-mód"),
     "telegram.allow": ("", _idlist, "engedélyezett numerikus Telegram-azonosítók"),

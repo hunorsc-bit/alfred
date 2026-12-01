@@ -109,7 +109,7 @@ class UiTests(unittest.TestCase):
         from alfred.uiinteg import INTEG_JS
         for js in (W3_JS, INTEG_JS):
             self.assertNotIn("innerHTML", js)
-        self.assertIn("rel:'noopener noreferrer'", W3_JS)                             # külső link csak https, noopener
+        self.assertNotIn("target:'_blank'", W3_JS)                                    # W3.4b: nincs külső link, a letöltő helyben dolgozik
         self.assertIn("navigator.getGamepads", W3_JS)
         self.assertIn("visualViewport", W3_JS)
         self.assertIn("ui.onboarded", W3_JS)

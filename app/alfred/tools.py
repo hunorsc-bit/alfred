@@ -800,6 +800,8 @@ def build_toolbox(store, clock=datetime.now, oracle=None, *, llm=None, bus=None,
     _integ_tools(tb, Integrations(store, None, clock, mail=getattr(tb, "mail", None) or mail))
     from .knowledge import Knowledge                          # W3.4 (K14): Tudásbázisok (ZIM) – a mappát az indítás állítja
     tb.knowledge = Knowledge(_os_path_join_tmp("alfred-zim"), kiwix=kiwix)
+    from .kbdownload import Downloader                       # W3.4b: ellenőrzött letöltés a Kiwix-tárhelyről
+    tb.knowledge.dl = Downloader(tb.knowledge)
     from .planner import Planner                              # 3.3 (A29): Tervező – időblokkok, követők, visszavonás
     tb.planner = Planner(store, clock, tb)
     import os as _os
