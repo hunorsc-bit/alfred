@@ -1,3 +1,14 @@
+ALFRED 3.6.1 (win-3.61) - KONTROLLER-JAVITAS
+
+- Hiba volt: a kijeloles magatol lepkedett a lapok kozott (mintha TAB lenne lenyomva), vegul a keresomezobe lepett,
+  es felhozta a kepernyo-billentyuzetet. Ok: a Legion Go egyik kontroller-eszkoze nyugalomban is kiterest jelez.
+  Javitas:
+  - csak szabvanyos kiosztasu kontrollert figyel;
+  - a karok nyugalmi helyzetet kalibralja;
+  - a 4 mp-nel tovabb tartott irany nem lepked tovabb;
+  - szovegmezot csak az A gomb aktival, tehat a billentyuzet nem ugrik fel magatol. B = kilepes a mezobol.
+- Uj: a jobb kar gorgeti az oldalt (igy a Tudasbazisok lista aljan levo "Kijeloltek letoltese" is elerheto).
+
 ALFRED 3.6 (win-3.60) - OFFLINE TUDASBAZIS LETOLTESE AZ ALKALMAZASBOL
 
 Tudasbazisok oldal -> "Letoltheto tudasbazisok": pipald ki, amit szeretnel, majd "Kijeloltek letoltese".

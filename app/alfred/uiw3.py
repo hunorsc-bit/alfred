@@ -10,7 +10,7 @@ W3_CSS = r'''
 .kb-go{display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap}.kb-go span{color:var(--dim);font-size:13px}
 @media(max-width:600px){.kb-acts{padding-left:32px}.kb-go{justify-content:space-between}}
 /* W3.5: jól látható fókusz (kontroller / billentyűzet) */
-body.pad-nav :focus{outline:3px solid #f59e0b!important;outline-offset:3px!important}
+body.pad-nav :focus,body.pad-nav .pad-cur{outline:3px solid #f59e0b!important;outline-offset:3px!important}
 body.kb-open .nav,body.kb-open #navs{display:none!important}
 /* varázsló */
 .w-bg{position:fixed;inset:0;z-index:95;background:rgba(10,10,10,.55);display:grid;place-items:center;padding:16px}
@@ -118,27 +118,41 @@ setTimeout(wzCheck,1200);
 if(window.visualViewport){const vv=visualViewport;const f=()=>{const open=vv.height<innerHeight*0.78;document.body.classList.toggle('kb-open',open);
   const a=document.activeElement;if(open&&a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))setTimeout(()=>a.scrollIntoView({block:'center',behavior:'smooth'}),60)};
  vv.addEventListener('resize',f);document.addEventListener('focusin',()=>setTimeout(f,250))}
-/* ===== W3.5 kontroller-navigáció (Gamepad API, szabványos kiosztás): D-pad/bal kar = fókusz, A = választ, B = vissza,
-   LB/RB = előző/következő nézet. (A Y gomb a push-to-talk, lásd a hang részt.) ===== */
-const PADN={prev:{},t:0};
+/* ===== W3.5 kontroller-navigáció (Gamepad API): D-pad/bal kar = kijelölés, jobb kar = görgetés, A = választ, B = vissza,
+   LB/RB = előző/következő nézet. (A Y gomb a push-to-talk, lásd a hang részt.)
+   3.61: csak SZABVÁNYOS kiosztású kontroller; a karok nyugalmi helyzete kalibrálva (a Legion Go egyes eszközei nyugalomban is
+   kitérést jeleznek); a tartósan „beragadt” irány nem lépked; szövegmezőt csak az A gomb aktivál (különben felugrana a billentyűzet). ===== */
+const PADN={prev:{},t:0,rest:{},cur:null,held:0};
+const isText=e=>e&&(e.tagName==='TEXTAREA'||e.tagName==='INPUT'&&!/^(checkbox|radio|button|submit|range|color|file)$/i.test(e.type||'text'));
 function padFocusables(){const m=document.querySelector('.w-bg,.x-modal-bg,.t-modal-bg,.t-pop');const root=m||document;
  return [...root.querySelectorAll('button,a[href],input,select,textarea,[tabindex="0"]')].filter(e=>!e.disabled&&e.offsetParent!==null&&e.getBoundingClientRect().width>0)}
-function padMove(dx,dy){const els=padFocusables();if(!els.length)return;const cur=document.activeElement&&els.includes(document.activeElement)?document.activeElement:null;
- if(!cur){els[0].focus();return}const r=cur.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let best=null,bd=1e9;
+function padMark(e){if(PADN.cur&&PADN.cur!==e)PADN.cur.classList.remove('pad-cur');PADN.cur=null;
+ if(isText(e)){const a=document.activeElement;if(a&&a!==document.body&&a.blur)a.blur();e.classList.add('pad-cur');PADN.cur=e}else e.focus({preventScroll:true});
+ e.scrollIntoView({block:'nearest',inline:'nearest'})}
+function padMove(dx,dy){const els=padFocusables();if(!els.length)return;const a=PADN.cur&&PADN.cur.isConnected?PADN.cur:document.activeElement;const cur=a&&els.includes(a)?a:null;
+ if(!cur){const main=els.find(e=>!e.closest('nav,#navs,header,.top')&&!isText(e))||els[0];padMark(main);return}
+ const r=cur.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let best=null,bd=1e9;
  for(const e of els){if(e===cur)continue;const q=e.getBoundingClientRect(),ex=q.left+q.width/2,ey=q.top+q.height/2,vx=ex-cx,vy=ey-cy;
   if(dx&&Math.sign(vx)!==dx||dy&&Math.sign(vy)!==dy)continue;const along=dx?Math.abs(vx):Math.abs(vy),side=dx?Math.abs(vy):Math.abs(vx),d=along+side*2.5;if(d<bd){bd=d;best=e}}
- if(best){best.focus();best.scrollIntoView({block:'nearest',inline:'nearest'})}}
+ if(best)padMark(best)}
 function padView(d){const ids=VIEWS.map(v=>v[0]);const i=ids.indexOf(view);go(ids[(i+d+ids.length)%ids.length])}
-setInterval(()=>{if(!navigator.getGamepads||document.hidden)return;const pads=[...navigator.getGamepads()].filter(Boolean);if(!pads.length)return;
- const g=pads[0],b=i=>!!(g.buttons[i]&&g.buttons[i].pressed),ax=g.axes||[];const now=performance.now();
+function padScroller(){let e=document.querySelector('.view.on');while(e&&e!==document.body){const cs=getComputedStyle(e);if(/(auto|scroll)/.test(cs.overflowY)&&e.scrollHeight>e.clientHeight+4)return e;e=e.parentElement}return document.scrollingElement}
+function padPick(){const pads=[...navigator.getGamepads()].filter(g=>g&&g.connected!==false&&g.mapping==='standard');return pads.find(g=>g.buttons.some(x=>x.pressed))||pads[0]||null}
+setInterval(()=>{if(!navigator.getGamepads||document.hidden)return;const g=padPick();if(!g)return;
+ const R=PADN.rest[g.index+g.id]||(PADN.rest[g.index+g.id]=[...(g.axes||[])].map(v=>Math.abs(v)>.3?v:0));   // nyugalmi helyzet (kalibrálás)
+ const ax=[...(g.axes||[])].map((v,i)=>v-(R[i]||0)),b=i=>!!(g.buttons[i]&&g.buttons[i].pressed);const now=performance.now();
  const st={up:b(12)||ax[1]<-.6,down:b(13)||ax[1]>.6,left:b(14)||ax[0]<-.6,right:b(15)||ax[0]>.6,a:b(0),bb:b(1),lb:b(4),rb:b(5)};
- const edge=k=>st[k]&&(!PADN.prev[k]||now-PADN.t>380);let acted=false;
+ const dir=st.up||st.down||st.left||st.right;if(dir&&!['up','down','left','right'].some(k=>st[k]&&!PADN.prev[k])){PADN.held+=90}else PADN.held=0;
+ const stuck=PADN.held>4000;                                                    // 4 mp-nél tovább tartott irány: beragadt, nem lépked
+ const edge=k=>st[k]&&(!PADN.prev[k]||(!stuck&&now-PADN.t>380));let acted=false;
  if(edge('up')){padMove(0,-1);acted=true}else if(edge('down')){padMove(0,1);acted=true}else if(edge('left')){padMove(-1,0);acted=true}else if(edge('right')){padMove(1,0);acted=true}
- if(st.a&&!PADN.prev.a){const a=document.activeElement;if(a&&a!==document.body)a.click();acted=true}
- if(st.bb&&!PADN.prev.bb){document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));const m=document.querySelector('.x-modal-bg,.t-modal-bg,.t-pop');if(m)m.remove();else if(view!=='home')go('home');acted=true}
+ const sy=ax[3]||0;if(Math.abs(sy)>.25){const sc=padScroller();if(sc)sc.scrollBy(0,sy*28)}                  // jobb kar: görgetés
+ if(st.a&&!PADN.prev.a){if(PADN.cur&&PADN.cur.isConnected){const t=PADN.cur;t.classList.remove('pad-cur');PADN.cur=null;t.focus()}
+  else{const a=document.activeElement;if(a&&a!==document.body)a.click()}acted=true}
+ if(st.bb&&!PADN.prev.bb){const a=document.activeElement;if(isText(a)){a.blur();acted=true}else{document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));const m=document.querySelector('.x-modal-bg,.t-modal-bg,.t-pop');if(m)m.remove();else if(view!=='home')go('home');acted=true}}
  if(st.lb&&!PADN.prev.lb){padView(-1);acted=true}if(st.rb&&!PADN.prev.rb){padView(1);acted=true}
  if(acted){PADN.t=now;document.body.classList.add('pad-nav')}PADN.prev=st},90);
-document.addEventListener('pointerdown',()=>document.body.classList.remove('pad-nav'));
+document.addEventListener('pointerdown',()=>{document.body.classList.remove('pad-nav');if(PADN.cur){PADN.cur.classList.remove('pad-cur');PADN.cur=null}});
 /* ===== W3.9 / A36 Sasfészek-munkafelület: gyorsparancsok + legfeljebb 5 kedvenc ügynökönként ===== */
 const QC={all:null,favs:null};
 async function qcLoad(){if(!QC.all){try{QC.all=(await xapi('/api/commands')).items}catch(e){QC.all=[]}}

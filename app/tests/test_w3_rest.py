@@ -111,6 +111,9 @@ class UiTests(unittest.TestCase):
             self.assertNotIn("innerHTML", js)
         self.assertNotIn("target:'_blank'", W3_JS)                                    # W3.4b: nincs külső link, a letöltő helyben dolgozik
         self.assertIn("navigator.getGamepads", W3_JS)
+        self.assertIn("mapping==='standard'", W3_JS)                                  # 3.61: csak szabványos kiosztás
+        self.assertIn("PADN.rest", W3_JS)                                             # nyugalmi helyzet kalibrálva
+        self.assertIn("pad-cur", W3_JS)                                               # szövegmező csak A-ra kap fókuszt
         self.assertIn("visualViewport", W3_JS)
         self.assertIn("ui.onboarded", W3_JS)
         self.assertFalse(re.search(r"https?://(?!download\.kiwix\.org)", W3_JS))

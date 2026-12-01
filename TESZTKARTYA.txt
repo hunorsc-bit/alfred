@@ -1,4 +1,4 @@
-TESZTKARTYA win-3.60 - mindegyik pont: MUKODIK / HIBAS / NEM PROBALTAM + megjegyzes
+TESZTKARTYA win-3.61 - mindegyik pont: MUKODIK / HIBAS / NEM PROBALTAM + megjegyzes
 
 A. Frissites es tesztek - 5 perc
    [ ] frissites.cmd: hash egyezik, ~901 teszt, 0 hiba (a Windows-specifikusak atugrodnak), csere megtortent.
@@ -37,6 +37,10 @@ E. Hang - 10 perc
    [ ] Hangbol: "torold az 1. jegyzetet" -> NEM indul el. Beirt torles -> jovahagyas-kartya -> hangbol "igen" -> NEM hagyja jova.
    [ ] Telefonon (menu 5, HTTPS) a mikrofon engedelyt ker es mukodik. Mennyire pontos a felismeres? (1-5)
    [ ] Kontroller: a gomb (alapbol 3-as) nyomva tartva felvesz? Ha nem: melyik gombot hasznalnad?
+
+P. Kontroller (3.6.1) - 2 perc
+   [ ] Megnyitod az Alfredot, nem nyulsz semmihez 10 mp-ig: a kijeloles NEM lepked magatol, billentyuzet nem jon fel.
+   [ ] D-pad: kijeloles mozog; jobb kar: gorget; a keresomezon A = billentyuzet, B = kilep.
 
 K. Offline tudasbazis (3.6) - kattintas + nehany ora letoltes (toltore teve)
    [ ] Tudasbazisok -> Letoltheto tudasbazisok: kipipalva minden -> "Kijeloltek letoltese". Elobb a kicsik vegeznek (Wikiszotar, DevDocs).
