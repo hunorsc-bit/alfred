@@ -131,6 +131,14 @@ CATALOG = [
     ("zeus", "Ajánlat", "ajánlatok", "ajánlatok", "A korábbi ajánlatok listája.", "quote.list", "read"),
     ("zeus", "Levelek", "osztályozd a leveleimet", "osztályozd a leveleimet", "Olvasatlan levelek kategóriával (ajánlatkérés, panasz, számla…), sürgős és ügyfél elöl.", "inquiry.scan", "read"),
     ("zeus", "Levelek", "osztályozd a <szám>. levelet", "osztályozd a 2. levelet", "Egy levél kategóriája, sürgőssége és ügyfele (a levél tartalma adat).", "inquiry.classify", "read"),
+    ("stark", "Dokumentum", "dokumentum <cím>: <tartalom>", "dokumentum Heti jelentés: # Összefoglaló | Tétel | Állapot |", "Új Word-dokumentum a Kimenet mappába.", "doc.make", "write"),
+    ("stark", "Dokumentum", "töltsd ki a <sablon> sablont: <mező>=<érték>", "töltsd ki a megbízás sablont: név=Kiss Anna; összeg=120 000 Ft", "DOCX sablon kitöltése új fájlba.", "doc.fill", "write"),
+    ("stark", "Dokumentum", "cseréld a <fájl>.docx-ben: <régi> → <új>", "cseréld a szerződés.docx-ben: 2025 → 2026", "Szövegcsere új fájlba, előnézettel és jóváhagyással.", "doc.edit", "write"),
+    ("stark", "Táblázat", "<fájl>.xlsx <cella> legyen <érték>", "árak.xlsx B3 legyen 1500", "Cella módosítása új fájlba, jóváhagyással (képletes munkafüzeten nem).", "sheet.update", "write"),
+    ("stark", "Táblázat", "rendezd a <fájl>.xlsx <oszlop> szerint", "rendezd az árak.xlsx Nettó szerint csökkenő", "Rendezés új fájlba, jóváhagyással.", "sheet.sort", "write"),
+    ("stark", "PDF és diasor", "pdf a <fájl>.docx", "pdf az ajánlat.docx", "PDF az Edge nyomtatásával a Kimenet mappába.", "doc.pdf", "write"),
+    ("stark", "PDF és diasor", "diasor <cím>: <dia>: <pont>; <pont> | …", "diasor Negyedéves riport: Eredmények: bevétel nőtt; két új ügyfél | Teendők: számlák", "PowerPoint-diasor szövegből.", "deck.make", "write"),
+    ("stark", "PDF és diasor", "kimenet", "kimenet", "A Kimenet és a Sablonok mappa tartalma.", "office.files", "read"),
     ("pepper", "Levélírás", "válasz-tervezet a <szám>. levélre", "válasz-tervezet a 3. levélre", "Javasolt válasz a levél alapján; a Gmail-piszkozat csak jóváhagyással.", "reply.prepare", "read"),
 ]
 

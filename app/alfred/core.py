@@ -375,6 +375,15 @@ class Alfred:
         return r
 
     def _describe(self, name: str, args: dict) -> str:
+        try:
+            pv = getattr(self.toolbox.get(name), "preview", None)
+        except Exception:
+            pv = None
+        if pv is not None:                       # W3B (A17): eszköz-saját előnézet a jóváhagyás előtt
+            try:
+                return pv(**args)
+            except Exception as e:
+                return f"{name}: az előnézet nem készült el ({str(e)[:120]})"
         i = args.get("id")
         if name in ("calendar.delete", "reminder.delete"):
             e = self.store.get_event(i)
@@ -543,7 +552,8 @@ class Alfred:
 
     def _intent(self, route, text: str) -> Reply:
         name, a = route.name, route.args
-        if name.split(".")[0] in ("client", "price", "quote", "inquiry", "reply"):
+        if name.split(".")[0] in ("client", "price", "quote", "inquiry", "reply", "sheet", "deck", "office") or \
+                name in ("doc.make", "doc.fill", "doc.edit", "doc.pdf"):
             return self._office(name, dict(a))
         if name in ("calendar.add", "reminder.add"):
             return self._add_timed(name, a)

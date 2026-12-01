@@ -27,6 +27,8 @@ class Tool:
     untrusted_output: bool = False  # külső tartalmat ad vissza (taint)
     prepare: Callable = None        # jóváhagyás ELŐTTI ellenőrzés/szűrés: args -> args
     sensitive: bool = False         # személyes adatot ad vissza (külső LLM-nek nem küldhető)
+    confirm: bool = False           # W3B (A17): írás előtt előnézet + jóváhagyás MINDIG (3. szint, szabállyal sem lazítható)
+    preview: Callable = None        # args -> szöveg: a jóváhagyás előtt megmutatott előnézet
 
     def validate(self, args: dict) -> dict:
         if not isinstance(args, dict):
@@ -779,4 +781,6 @@ def build_toolbox(store, clock=datetime.now, oracle=None, *, llm=None, bus=None,
     from .inquiry import Inquiry, add_tools as _inquiry_tools      # W3B.5: levélosztályozás (karantén-hívás)
     _inquiry_tools(tb, Inquiry(tb.mail, llm, tb.clients))
     tb.brief.client_mail = tb.inquiry.brief_items          # W3B.11: brief v2 – Zeus-blokk, modell nélkül
+    from .stark import Stark, add_tools as _stark_tools     # W3B.2–3: Iroda (Stark)
+    _stark_tools(tb, Stark(tb.office_out, docs=tb.docs))
     return tb

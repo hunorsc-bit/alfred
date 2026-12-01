@@ -42,7 +42,7 @@ def is_financial(tool) -> bool:
 
 
 def default_level(tool) -> int:
-    if tool.risk in ("destructive", "external") or is_financial(tool):
+    if tool.risk in ("destructive", "external") or is_financial(tool) or getattr(tool, "confirm", False):
         return 3
     if tool.risk == "write":
         return 2
@@ -51,7 +51,7 @@ def default_level(tool) -> int:
 
 def min_level(tool) -> int:
     """A felhasználói szabály ennél lejjebb nem viheti."""
-    return 3 if (tool.risk in ("destructive", "external") or is_financial(tool)) else 1
+    return 3 if (tool.risk in ("destructive", "external") or is_financial(tool) or getattr(tool, "confirm", False)) else 1
 
 
 class Permissions:

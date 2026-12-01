@@ -75,6 +75,12 @@ BUILTINS = [
                       "tétel nem egyértelmű, kérdezz vissza."),
               tools=["client.add", "client.list", "client.show", "client.note", "price.import", "price.list",
                      "quote.create", "quote.list", "inquiry.scan", "inquiry.classify"], builtin=True),
+    AgentSpec("stark", "iroda: Word, Excel, PowerPoint, PDF – új fájlba; szerkesztés előnézettel és jóváhagyással (W3B.2–3)",
+              ["stark", "iroda", "dokumentum", "tablazat", "diasor"],
+              system=("Te Stark vagy, az iroda ügynöke. Meglévő fájlt soha nem írsz felül: minden eredmény új fájl a Kimenet "
+                      "mappában. Szerkesztés előtt előnézet és jóváhagyás kell. Képletes táblázatot nem rendezel és nem írsz át."),
+              tools=["doc.make", "doc.fill", "doc.edit", "sheet.update", "sheet.sort", "doc.pdf", "deck.make", "office.files"],
+              builtin=True),
     AgentSpec("banner", "rendszerfelügyelet: CPU-hő, memória, modell-állapot, vészleállító",
               ["banner"],
               tools=["banner.status", "banner.stop", "banner.unload"], builtin=True),

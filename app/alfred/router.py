@@ -326,6 +326,31 @@ class Router:
         m = re.match(r"^\s*(?:keszits |irj |csinalj |kerek egy |egy )?(?:uj )?(?:ar)?ajanlat(?:ot|tervezetet)?\s+(.+?)\s*:\s*(.+)$", f)
         if m:
             return Route("intent", "quote.create", {"client": self._client_name(T(m, 1)), "items": T(m, 2)}, 1, 0.9)
+        # ---- Stark (Iroda): W3B.2–3
+        m = re.match(r"^\s*csereld\s+(?:le\s+)?(?:az?\s+)?(.+?\.docx)\S*\s*:\s*(.+?)\s*(?:=>|->|→)\s*(.+)$", f)
+        if m:
+            return Route("intent", "doc.edit", {"name": T(m, 1), "find": T(m, 2), "replace": T(m, 3)}, 1, 0.9)
+        m = re.match(r"^\s*(?:az?\s+)?(.+?\.xlsx)\S*\s+([a-z]{1,3}\d{1,6})\s*(?:cella\w*\s*)?(?:legyen|=|:)\s*(.+?)\s*$", f)
+        if m:
+            return Route("intent", "sheet.update", {"name": T(m, 1), "cell": T(m, 2).upper(), "value": T(m, 3)}, 1, 0.9)
+        m = re.match(r"^\s*rendezd\s+(?:az?\s+)?(.+?\.xlsx)\S*\s+(?:a\s+)?(.+?)\s+(?:oszlop\w*\s+)?szerint(?:\s+(csokkeno|novekvo)\w*)?\s*$", f)
+        if m:
+            return Route("intent", "sheet.sort", {"name": T(m, 1), "column": T(m, 2), "desc": 1 if m.group(3) == "csokkeno" else 0}, 1, 0.9)
+        m = re.match(r"^\s*(?:keszits |csinalj )?pdf\w*\s*(?:-t\s*|t\s*)?(?:az?\s+|ebbol\s*:?\s*)?(.+?\.(?:docx|xlsx))\S*\s*(?:-bol|bol|-bol)?\s*$", f) or \
+            re.match(r"^\s*(?:az?\s+)?(.+?\.(?:docx|xlsx))\S*\s+pdf-?be\w*\s*$", f)
+        if m:
+            return Route("intent", "doc.pdf", {"name": T(m, 1)}, 1, 0.9)
+        m = re.match(r"^\s*(?:toltsd ki|tolts ki)\s+(?:az?\s+)?(.+?)\s+sablon\w*\s*:\s*(.+)$", f)
+        if m:
+            return Route("intent", "doc.fill", {"template": T(m, 1), "fields": T(m, 2)}, 1, 0.9)
+        m = re.match(r"^\s*(?:keszits |csinalj )?(?:egy )?(?:diasor\w*|prezentaci\w*|powerpoint\w*)\s+(.+?)\s*:\s*(.+)$", f, re.S)
+        if m:
+            return Route("intent", "deck.make", {"title": T(m, 1), "slides": T(m, 2)}, 1, 0.9)
+        m = re.match(r"^\s*(?:keszits |irj |csinalj )?(?:egy )?(?:uj )?(?:word[- ]?)?dokumentum(?:ot)?\s+(.+?)\s*:\s*(.+)$", f, re.S)
+        if m:
+            return Route("intent", "doc.make", {"title": T(m, 1), "content": T(m, 2)}, 1, 0.9)
+        if re.match(r"^\s*(?:mi van a |mutasd a )?(?:kimenet\w*|sablonok)(?: mappa\w*)?\s*[?.!]*$", f):
+            return Route("intent", "office.files", {}, 1, 0.9)
         m = re.search(r"\bvalasz\s*-?\s*tervezet\w*\b.*?\b(\d+)\.?\s*level", f)
         if m:
             return Route("intent", "reply.prepare", {"ref": m.group(1)}, 1, 0.9)

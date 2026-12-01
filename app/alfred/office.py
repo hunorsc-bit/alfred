@@ -347,3 +347,173 @@ def write_docx(path: str, blocks: list) -> str:
 
 def stamp(clock=datetime.now) -> str:
     return clock().strftime("%Y-%m-%d")
+
+
+# ------------------------------------------------------------------ PPTX írás (W3B.3, deck.make)
+_P = "http://schemas.openxmlformats.org/presentationml/2006/main"
+_A = "http://schemas.openxmlformats.org/drawingml/2006/main"
+_R = NS["r"]
+_REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+_THEME = (
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    f'<a:theme xmlns:a="{_A}" name="Alfred"><a:themeElements>'
+    '<a:clrScheme name="Alfred"><a:dk1><a:srgbClr val="1F1F1F"/></a:dk1><a:lt1><a:srgbClr val="FFFFFF"/></a:lt1>'
+    '<a:dk2><a:srgbClr val="2B2B2B"/></a:dk2><a:lt2><a:srgbClr val="F2F2F2"/></a:lt2>'
+    '<a:accent1><a:srgbClr val="E8B923"/></a:accent1><a:accent2><a:srgbClr val="4472C4"/></a:accent2>'
+    '<a:accent3><a:srgbClr val="70AD47"/></a:accent3><a:accent4><a:srgbClr val="ED7D31"/></a:accent4>'
+    '<a:accent5><a:srgbClr val="5B9BD5"/></a:accent5><a:accent6><a:srgbClr val="A5A5A5"/></a:accent6>'
+    '<a:hlink><a:srgbClr val="0563C1"/></a:hlink><a:folHlink><a:srgbClr val="954F72"/></a:folHlink></a:clrScheme>'
+    '<a:fontScheme name="Alfred"><a:majorFont><a:latin typeface="Calibri"/><a:ea typeface=""/><a:cs typeface=""/></a:majorFont>'
+    '<a:minorFont><a:latin typeface="Calibri"/><a:ea typeface=""/><a:cs typeface=""/></a:minorFont></a:fontScheme>'
+    '<a:fmtScheme name="Alfred"><a:fillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill>'
+    '<a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:fillStyleLst>'
+    '<a:lnStyleLst><a:ln w="6350"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln>'
+    '<a:ln w="12700"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln>'
+    '<a:ln w="19050"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln></a:lnStyleLst>'
+    '<a:effectStyleLst><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle>'
+    '<a:effectStyle><a:effectLst/></a:effectStyle></a:effectStyleLst>'
+    '<a:bgFillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill>'
+    '<a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:bgFillStyleLst></a:fmtScheme></a:themeElements></a:theme>')
+
+
+def _sp(sid: int, name: str, ph: str, x, y, w, h, paras: list, size: int) -> str:
+    phx = f'<p:nvPr><p:ph type="{ph}"/></p:nvPr>' if ph else "<p:nvPr/>"
+    ps = "".join(f'<a:p><a:r><a:rPr lang="hu-HU" sz="{size}" dirty="0"/><a:t>{escape(str(t))}</a:t></a:r></a:p>'
+                 for t in paras) or '<a:p><a:endParaRPr lang="hu-HU"/></a:p>'
+    return (f'<p:sp><p:nvSpPr><p:cNvPr id="{sid}" name="{name}"/><p:cNvSpPr txBox="1"/>{phx}</p:nvSpPr>'
+            f'<p:spPr><a:xfrm><a:off x="{x}" y="{y}"/><a:ext cx="{w}" cy="{h}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>'
+            f'<p:txBody><a:bodyPr wrap="square"/><a:lstStyle/>{ps}</p:txBody></p:sp>')
+
+
+def _sld(inner: str, tag="p:sld", extra="") -> str:
+    return ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            f'<{tag} xmlns:a="{_A}" xmlns:r="{_R}" xmlns:p="{_P}"{extra}><p:cSld><p:spTree>'
+            '<p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>'
+            '<p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>'
+            f'{inner}</p:spTree></p:cSld>')
+
+
+def write_pptx(path: str, title: str, slides: list) -> str:
+    """slides: [(cím, [pont…])]; az első dia a címdia (title). 16:9, egyszerű szöveges diák. -> path"""
+    W, H = 12192000, 6858000
+    allslides = [(title, [])] + list(slides)
+    parts, ct, prel, sldids = {}, [], [], []
+    master = _sld("", "p:sldMaster") + ('<p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" '
+                                         'accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/>'
+                                         '<p:sldLayoutIdLst><p:sldLayoutId id="2147483649" r:id="rId1"/></p:sldLayoutIdLst></p:sldMaster>')
+    parts["ppt/slideMasters/slideMaster1.xml"] = master
+    parts["ppt/slideMasters/_rels/slideMaster1.xml.rels"] = (
+        f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="{NS["pr"]}">'
+        f'<Relationship Id="rId1" Type="{_REL}/slideLayout" Target="../slideLayouts/slideLayout1.xml"/>'
+        f'<Relationship Id="rId2" Type="{_REL}/theme" Target="../theme/theme1.xml"/></Relationships>')
+    parts["ppt/slideLayouts/slideLayout1.xml"] = _sld("", "p:sldLayout", ' type="blank" preserve="1"') + '<p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>'
+    parts["ppt/slideLayouts/_rels/slideLayout1.xml.rels"] = (
+        f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="{NS["pr"]}">'
+        f'<Relationship Id="rId1" Type="{_REL}/slideMaster" Target="../slideMasters/slideMaster1.xml"/></Relationships>')
+    parts["ppt/theme/theme1.xml"] = _THEME
+    for i, (st, points) in enumerate(allslides, start=1):
+        if i == 1:
+            inner = _sp(2, "Cím", "", 685800, 2286000, W - 1371600, 1371600, [st], 4400)
+        else:
+            inner = (_sp(2, "Cím", "", 685800, 457200, W - 1371600, 1143000, [st], 3600)
+                     + _sp(3, "Szöveg", "", 685800, 1828800, W - 1371600, H - 2514600, [f"• {p}" for p in points], 2400))
+        parts[f"ppt/slides/slide{i}.xml"] = _sld(inner) + '<p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>'
+        parts[f"ppt/slides/_rels/slide{i}.xml.rels"] = (
+            f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="{NS["pr"]}">'
+            f'<Relationship Id="rId1" Type="{_REL}/slideLayout" Target="../slideLayouts/slideLayout1.xml"/></Relationships>')
+        ct.append(f'<Override PartName="/ppt/slides/slide{i}.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>')
+        prel.append(f'<Relationship Id="rId{i + 2}" Type="{_REL}/slide" Target="slides/slide{i}.xml"/>')
+        sldids.append(f'<p:sldId id="{255 + i}" r:id="rId{i + 2}"/>')
+    parts["ppt/presentation.xml"] = (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        f'<p:presentation xmlns:a="{_A}" xmlns:r="{_R}" xmlns:p="{_P}">'
+        '<p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst>'
+        f'<p:sldIdLst>{"".join(sldids)}</p:sldIdLst><p:sldSz cx="{W}" cy="{H}"/><p:notesSz cx="6858000" cy="9144000"/>'
+        '</p:presentation>')
+    parts["ppt/_rels/presentation.xml.rels"] = (
+        f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="{NS["pr"]}">'
+        f'<Relationship Id="rId1" Type="{_REL}/slideMaster" Target="slideMasters/slideMaster1.xml"/>'
+        f'<Relationship Id="rId2" Type="{_REL}/theme" Target="theme/theme1.xml"/>{"".join(prel)}</Relationships>')
+    parts["_rels/.rels"] = (
+        f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="{NS["pr"]}">'
+        f'<Relationship Id="rId1" Type="{_REL}/officeDocument" Target="ppt/presentation.xml"/></Relationships>')
+    parts["[Content_Types].xml"] = (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+        '<Default Extension="xml" ContentType="application/xml"/>'
+        '<Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/>'
+        '<Override PartName="/ppt/slideMasters/slideMaster1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideMaster+xml"/>'
+        '<Override PartName="/ppt/slideLayouts/slideLayout1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml"/>'
+        '<Override PartName="/ppt/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/>'
+        + "".join(ct) + '</Types>')
+    _write_zip(path, parts)
+    return path
+
+
+# ------------------------------------------------------------------ HTML + PDF (W3B.3)
+def to_html(title: str, blocks: list) -> str:
+    out = [f'<!doctype html><html lang="hu"><head><meta charset="utf-8"><title>{escape(title)}</title>'
+           '<style>body{font-family:Calibri,Arial,sans-serif;margin:24mm;color:#111}h1{font-size:22pt}h2{font-size:16pt}'
+           'table{border-collapse:collapse;width:100%;margin:8pt 0}td,th{border:1px solid #888;padding:4pt 6pt;text-align:left}'
+           'th{background:#eee}</style></head><body>']
+    for kind, content in blocks:
+        if kind == "table":
+            rows = content
+            out.append("<table>" + "".join(
+                "<tr>" + "".join((f"<th>{escape(str(c))}</th>" if ri == 0 else f"<td>{escape(str(c))}</td>") for c in r) + "</tr>"
+                for ri, r in enumerate(rows)) + "</table>")
+        elif kind in ("h1", "h2"):
+            out.append(f"<{kind}>{escape(str(content))}</{kind}>")
+        elif kind == "b":
+            out.append(f"<p><b>{escape(str(content))}</b></p>")
+        else:
+            out.append("<p>" + escape(str(content)).replace("\n", "<br>") + "</p>")
+    out.append("</body></html>")
+    return "".join(out)
+
+
+def find_pdf_engine():
+    """Edge (Windows, A17) → Chrome/Chromium → LibreOffice. -> (fajta, futtatható) vagy (None, None)"""
+    import shutil
+    cands = []
+    for env in ("PROGRAMFILES(X86)", "PROGRAMFILES", "LOCALAPPDATA"):
+        base = os.environ.get(env)
+        if base:
+            cands += [("edge", os.path.join(base, "Microsoft", "Edge", "Application", "msedge.exe")),
+                      ("chrome", os.path.join(base, "Google", "Chrome", "Application", "chrome.exe"))]
+    for name in ("msedge", "google-chrome", "chromium", "chromium-browser", "chrome"):
+        p = shutil.which(name)
+        if p:
+            cands.append(("chrome", p))
+    cands.append(("chrome", "/opt/pw-browsers/chromium/chrome-linux/chrome"))
+    for kind, p in cands:
+        if p and os.path.isfile(p):
+            return kind, p
+    so = shutil.which("soffice") or shutil.which("libreoffice")
+    return ("soffice", so) if so else (None, None)
+
+
+def html_to_pdf(html_path: str, pdf_path: str, timeout: int = 90) -> str:
+    """Fix paranccsal, shell nélkül; a kimenet a megadott (előre lefoglalt) fájl. -> a használt motor neve"""
+    import subprocess
+    import tempfile
+    kind, exe = find_pdf_engine()
+    if not kind:
+        raise OfficeError("nincs PDF-készítő (Microsoft Edge, Chrome vagy LibreOffice) ezen a gépen")
+    if kind in ("edge", "chrome"):
+        prof = tempfile.mkdtemp(prefix="alfred-pdf-")
+        url = "file:///" + os.path.abspath(html_path).replace("\\", "/").lstrip("/")
+        cmd = [exe, "--headless", "--disable-gpu", "--no-sandbox", "--no-pdf-header-footer", f"--user-data-dir={prof}",
+               f"--print-to-pdf={os.path.abspath(pdf_path)}", url]
+        r = subprocess.run(cmd, capture_output=True, timeout=timeout)
+    else:
+        outdir = tempfile.mkdtemp(prefix="alfred-pdf-")
+        r = subprocess.run([exe, "--headless", "--convert-to", "pdf", "--outdir", outdir, html_path],
+                           capture_output=True, timeout=timeout, env=dict(os.environ, HOME=outdir))
+        made = os.path.join(outdir, os.path.splitext(os.path.basename(html_path))[0] + ".pdf")
+        if os.path.exists(made):
+            os.replace(made, pdf_path)
+    if not os.path.exists(pdf_path) or os.path.getsize(pdf_path) < 200:
+        raise OfficeError(f"a PDF nem készült el ({kind}; kód {r.returncode})")
+    return kind
