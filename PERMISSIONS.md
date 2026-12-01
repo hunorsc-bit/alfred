@@ -89,7 +89,7 @@ A pusztító, külső és pénzügyi eszköz mindig 3 (szabállyal csak tilthat�
 | `reminder.delete` | emlékeztető törlése | destructive | 3 jóváhagyás | – | **jóváhagyás** |
 | `reminder.list` | emlékeztetők a következő N napban vagy egy napon | read | 1 önálló | – | **önálló** |
 | `reply.prepare` | válasz-tervezet egy levélre (ref); a Gmail-piszkozat csak jóváhagyással készül | read | 1 önálló | – | **önálló** |
-| `report.weekly` | heti riport XLSX + DOCX a Kimenet mappába (teendők, ajánlatok, számlák, kiadások) – modell nélkül | write | 2 értesít | – | **értesít** |
+| `report.weekly` | heti riport XLSX + DOCX (pdf=1: PDF is) a Kimenet mappába (teendők, ajánlatok, számlák, kiadások) – modell nélkül | write | 2 értesít | – | **értesít** |
 | `rose.compare` | termékek/szolgáltatások összehasonlítása online (items: „A|B|C”, criteria?; Gemini, jóváhagyás kell) | external | 3 jóváhagyás | – | **jóváhagyás** |
 | `rose.deep` | mély kutatás offline: alkérdések tervezése, Kiwix + saját dokumentumok, egyesített jelentés lefedettséggel | read | 1 önálló | – | **önálló** |
 | `rose.research` | offline kutatás a Kiwix tudásbázisban, jelentés blokkokban | read | 1 önálló | – | **önálló** |

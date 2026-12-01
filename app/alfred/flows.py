@@ -30,8 +30,8 @@ class FlowError(Exception):
 
 def builtin_flows(invoice_dir: str) -> dict:
     return {
-        "heti-riport": {"name": "heti-riport", "title": "Heti riport (XLSX + DOCX)", "trigger": {"type": "manual"},
-                        "steps": [{"tool": "report.weekly", "args": {}}], "builtin": True},
+        "heti-riport": {"name": "heti-riport", "title": "Heti riport (XLSX + DOCX + PDF)", "trigger": {"type": "manual"},
+                        "steps": [{"tool": "report.weekly", "args": {"pdf": 1}}], "builtin": True},
         "szamla-feldolgozas": {"name": "szamla-feldolgozas", "title": "Számla-feldolgozás a Bejövő számlák mappából",
                                "trigger": {"type": "manual"},
                                "steps": [{"foreach_file": {"folder": invoice_dir, "pattern": "*", "tool": "invoice.register", "arg": "path"}}],
@@ -202,7 +202,7 @@ class Flows:
 
 
 # ------------------------------------------------------------------ heti riport (W3B.8)
-def weekly_report(store, out, clock=datetime.now, finance=None, clients=None) -> dict:
+def weekly_report(store, out, clock=datetime.now, finance=None, clients=None, pdf=False) -> dict:
     from . import office
     now = clock()
     since = (now - timedelta(days=7)).strftime("%Y-%m-%d")
@@ -219,15 +219,32 @@ def weekly_report(store, out, clock=datetime.now, finance=None, clients=None) ->
     stamp = now.strftime("%Y-%m-%d")
     x = office.write_xlsx(out.reserve(f"Heti riport {stamp}.xlsx"),
                           [("Teendők", rows_tasks), ("Ajánlatok", rows_q), ("Számlák", rows_i), ("Kiadások", rows_e)])
-    d = office.write_docx(out.reserve(f"Heti riport {stamp}.docx"), [
+    blocks = [
         ("h1", f"Heti riport – {stamp}"),
         ("p", f"Időszak: {since} – {stamp}. Elkészült: {len(done)} teendő, nyitott: {len(opened)}; ajánlat: {len(quotes)}; "
               f"nyitott számla: {len(inv)}; havi kiadás eddig: {int(exp['total']):,} Ft".replace(",", " ")),
         ("h2", "Elkészült teendők"), ("table", rows_tasks if done else [["Elkészült teendő"], ["nincs"]]),
         ("h2", "Ajánlatok"), ("table", [[str(c) for c in r] for r in rows_q] if quotes else [["Ajánlat"], ["nincs"]]),
         ("h2", "Nyitott számlák"), ("table", [[str(c) for c in r] for r in rows_i] if inv else [["Nyitott számla"], ["nincs"]]),
-        ("p", "Kódból összeállítva, modell nélkül.")])
-    return {"xlsx": x, "docx": d, "done": len(done), "quotes": len(quotes), "invoices": len(inv)}
+        ("p", "Kódból összeállítva, modell nélkül.")]
+    d = office.write_docx(out.reserve(f"Heti riport {stamp}.docx"), blocks)
+    res = {"xlsx": x, "docx": d, "pdf": None, "pdf_error": None, "done": len(done), "quotes": len(quotes), "invoices": len(inv)}
+    if pdf:                                              # W3B.8: PDF is, ha van PDF-készítő (Edge → Chrome → LibreOffice)
+        import tempfile
+        try:
+            h = os.path.join(tempfile.mkdtemp(prefix="alfred-riport-"), "riport.html")
+            open(h, "w", encoding="utf-8").write(office.to_html(f"Heti riport – {stamp}", blocks))
+            p = out.reserve(f"Heti riport {stamp}.pdf")
+            try:
+                office.html_to_pdf(h, p)
+                res["pdf"] = p
+            except Exception:
+                if os.path.exists(p) and os.path.getsize(p) == 0:
+                    os.remove(p)
+                raise
+        except Exception as e:
+            res["pdf_error"] = str(e)[:160]
+    return res
 
 
 # ------------------------------------------------------------------ jegyzőkönyv (W3B.9)
@@ -293,9 +310,14 @@ def add_tools(tb, flows: "Flows", alfred_ref, llm=None, store=None, clock=dateti
             lines.append("Legutóbbi futások: " + "; ".join(f"#{r['id']} {r['flow']} ({r['status']})" for r in runs))
         return {"text": "\n".join(lines)}
 
-    def r_weekly():
-        r = weekly_report(store, tb.office_out, clock, getattr(tb, "finance", None), getattr(tb, "clients", None))
-        return {"text": f"Heti riport kész ({r['done']} teendő, {r['quotes']} ajánlat, {r['invoices']} nyitott számla):\n{r['xlsx']}\n{r['docx']}"}
+    def r_weekly(pdf=0):
+        r = weekly_report(store, tb.office_out, clock, getattr(tb, "finance", None), getattr(tb, "clients", None), bool(pdf))
+        t = f"Heti riport kész ({r['done']} teendő, {r['quotes']} ajánlat, {r['invoices']} nyitott számla):\n{r['xlsx']}\n{r['docx']}"
+        if r["pdf"]:
+            t += "\n" + r["pdf"]
+        elif r["pdf_error"]:
+            t += "\nPDF nem készült: " + r["pdf_error"]
+        return {"text": t}
 
     pending = {}
 
@@ -345,8 +367,8 @@ def add_tools(tb, flows: "Flows", alfred_ref, llm=None, store=None, clock=dateti
 
     tb.add(Tool("flow.run", "lánc indítása név szerint (name); minden lépés a jóváhagyási kapun megy át, jóváhagyásnál megáll",
                 "read", {"name": (str, True)}, f_run))
-    tb.add(Tool("report.weekly", "heti riport XLSX + DOCX a Kimenet mappába (teendők, ajánlatok, számlák, kiadások) – modell nélkül",
-                "write", {}, guard(r_weekly), sensitive=True))
+    tb.add(Tool("report.weekly", "heti riport XLSX + DOCX (pdf=1: PDF is) a Kimenet mappába (teendők, ajánlatok, számlák, kiadások) – modell nélkül",
+                "write", {"pdf": (int, False)}, guard(r_weekly), sensitive=True))
     tb.add(Tool("meeting.minutes", "jegyzőkönyv megbeszélés-jegyzetből (text, title?): összefoglaló, döntések, teendő-javaslatok, DOCX",
                 "write", {"text": (str, True), "title": (str, False)}, guard(m_minutes), sensitive=True))
     tb.add(Tool("minutes.accept", "a jegyzőkönyv teendő-javaslatainak felvétele teendőnek (which? sorszámok, üres = mind)", "write",

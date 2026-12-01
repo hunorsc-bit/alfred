@@ -208,6 +208,43 @@ def _crypto(alfred) -> list:
     return out
 
 
+def _office(alfred) -> list:
+    """W3B.10: az iroda-csapat (Stark, Zeus, Athena) önellenőrzése – kódból, modell nélkül."""
+    out = []
+    tb = alfred.toolbox
+    oo = getattr(tb, "office_out", None)
+    if oo is not None:
+        try:
+            os.makedirs(oo.root, exist_ok=True)
+            probe = os.path.join(oo.root, ".alfred-irasproba")
+            open(probe, "w").close()
+            os.remove(probe)
+            out.append(Check("ok", "Stark: Kimenet mappa", oo.root))
+        except OSError as e:
+            out.append(Check("warn", "Stark: Kimenet mappa", f"nem írható ({e.strerror or e}) – az irodai fájlok nem menthetők"))
+        from .office import find_pdf_engine
+        kind, _ = find_pdf_engine()
+        out.append(Check("ok" if kind else "info", "Stark: PDF-készítő", kind or "nincs Edge/Chrome/LibreOffice – PDF nem készíthető"))
+    cl = getattr(tb, "clients", None)
+    if cl is not None:
+        n = alfred.store.db.execute("SELECT COUNT(*) FROM clients").fetchone()[0]
+        pr = alfred.store.db.execute("SELECT COUNT(*) FROM prices").fetchone()[0]
+        out.append(Check("ok", "Zeus: ügyfelek", f"{n} ügyfél, {pr} árlista-tétel"))
+    fi = getattr(tb, "finance", None)
+    if fi is not None:
+        due = fi.due_items()
+        late = sum(1 for d in due if d["late"])
+        out.append(Check("warn" if late else "ok", "Athena: számlák",
+                         f"{len(fi.invoices('nyitott'))} nyitott, ebből {late} késedelmes" if late else f"{len(fi.invoices('nyitott'))} nyitott számla"))
+    fl = getattr(tb, "flows", None)
+    if fl is not None:
+        allf = fl.all()
+        bad = [n for n, f in allf.items() if f.get("error")]
+        out.append(Check("warn" if bad else "ok", "Athena: láncok",
+                         f"{len(allf) - len(bad)} lánc" + (f"; hibás: {', '.join(bad)}" if bad else "")))
+    return out
+
+
 def _w1(alfred) -> list:
     out = []
     for e in getattr(alfred, "boot", []) or []:
@@ -255,7 +292,7 @@ def run_checks(alfred, deep: bool = True, optional: bool = True) -> list:
     except Exception as e:
         checks.append(Check("warn", "Modell (Ollama)", repr(e)))
     if optional:
-        for fn in (_w1, _oracle, _banner, _chronos, _rose, _pepper):
+        for fn in (_w1, _office, _oracle, _banner, _chronos, _rose, _pepper):
             try:
                 checks += fn(alfred)
             except Exception as e:

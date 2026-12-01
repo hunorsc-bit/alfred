@@ -179,6 +179,17 @@ class Team:
         f["model"] = (ms[0].get("name") if ms else None) if ms is not None else None
         f["backup"] = self._last_backup()
         f["unread"] = _safe(lambda: a.notifier.unread_count(), 0)
+        # W3B.10: az iroda-csapat valós adatai
+        f["clients"] = _safe(lambda: st.db.execute("SELECT COUNT(*) FROM clients").fetchone()[0], None)
+        f["prices"] = _safe(lambda: st.db.execute("SELECT COUNT(*) FROM prices").fetchone()[0], None)
+        f["quotes_open"] = _safe(lambda: st.db.execute("SELECT COUNT(*) FROM quotes WHERE status='tervezet'").fetchone()[0], None)
+        f["inv_open"] = _safe(lambda: len(tb.finance.invoices("nyitott")), None)
+        f["inv_due"] = _safe(lambda: tb.finance.due_items(), [])
+        f["sort_rules"] = _safe(lambda: len(tb.filesort.rules()), None)
+        f["exp_count"] = _safe(lambda: tb.finance.month()["count"], None)
+        f["flows"] = _safe(lambda: len([x for x in tb.flows.all().values() if not x.get("error")]), None)
+        f["office_ok"] = _safe(lambda: __import__("os").access(tb.office_out.root, __import__("os").W_OK)
+                               or not __import__("os").path.exists(tb.office_out.root), None)
         return f
 
     def _last_backup(self):
@@ -246,6 +257,39 @@ class Team:
         elif ag.id == "hulk":
             if f["backup"]:
                 line = f"Internet nélkül is itt vagyok. Utolsó mentés: {f['backup']}."
+        elif ag.id == "kassza":
+            if f.get("exp_count"):
+                line = f"Ebben a hónapban {f['exp_count']} kiadást rögzítettél. Összeg csak az alkalmazásban látszik."
+        elif ag.id == "stark":
+            if f.get("office_ok") is False:
+                state, reason = "limited", "a Kimenet mappa nem írható"
+            else:
+                from .office import find_pdf_engine
+                kind = _safe(lambda: find_pdf_engine()[0], None)
+                line = "Word, Excel, PowerPoint új fájlba; " + (f"PDF: {kind}." if kind else "PDF-készítő nincs a gépen.")
+                if not kind:
+                    state, reason = "limited", "PDF-készítő (Edge/Chrome/LibreOffice) nem található"
+        elif ag.id == "zeus":
+            if f.get("clients") is not None:
+                if f["clients"] == 0 and not f.get("prices"):
+                    line = "Még nincs ügyfél és árlista. Kezdd így: „új ügyfél: Kiss Anna, anna@pelda.hu”."
+                else:
+                    line = f"{f['clients']} ügyfél, {f.get('prices') or 0} árlista-tétel" + \
+                           (f", {f['quotes_open']} ajánlat-tervezet." if f.get("quotes_open") else ".")
+            if not f["mail"]:
+                state, reason = "limited", "a levelezés nincs bekötve – a levélosztályozás nem fut"
+        elif ag.id == "athena":
+            due = f.get("inv_due") or []
+            late = sum(1 for d in due if d.get("late"))
+            bits = []
+            if f.get("inv_open") is not None:
+                bits.append(f"{f['inv_open']} nyitott számla" + (f" ({late} késedelmes)" if late else ""))
+            if f.get("flows") is not None:
+                bits.append(f"{f['flows']} lánc")
+            if f.get("sort_rules"):
+                bits.append(f"{f['sort_rules']} fájlrendezési szabály")
+            if bits:
+                line = ", ".join(bits) + ". Pénzügyi lépés csak jóváhagyással."
         elif ag.id == "rose":
             kx = _safe(lambda: self.a.toolbox.rose.kiwix, None)
             if kx is None or _safe(lambda: kx.available(), False) is False:

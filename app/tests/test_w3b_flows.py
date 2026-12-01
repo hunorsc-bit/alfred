@@ -38,6 +38,9 @@ class FlowTests(unittest.TestCase):
         self.assertTrue(x)
         with zipfile.ZipFile(os.path.join(self.a.toolbox.office_out.root, x[0])) as z:
             self.assertIn("árajánlat Kovácsnak", "".join(z.read(n).decode("utf-8") for n in z.namelist() if n.endswith(".xml")))
+        from alfred.office import find_pdf_engine
+        if find_pdf_engine()[0]:                                            # a lánc PDF-et is kér (W3B.8)
+            self.assertTrue([p for p in os.listdir(self.a.toolbox.office_out.root) if p.endswith(".pdf")])
         runs = self.fl.runs()
         self.assertEqual(runs[0]["status"], "kész")
         acts = [r["kind"] for r in self.st.audit_tail(50)]
