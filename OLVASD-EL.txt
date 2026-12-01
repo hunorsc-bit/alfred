@@ -1,4 +1,4 @@
-ALFRED 3.0 (win-3.03) - jogosultsagok, adatmigracio, titkositas, Iroda (Zeus/Stark/Athena/Gecko), lancok, hang
+ALFRED 3.0 (win-3.04) - jogosultsagok, adatmigracio, titkositas, Iroda (Zeus/Stark/Athena/Gecko), lancok, hang
 
 FRISSITES (1 kattintas)
 1. A zip-et es a mellette levo .sha256 fajlt tedd a Letoltesek mappaba.
@@ -7,6 +7,10 @@ FRISSITES (1 kattintas)
 3. Az ELSO inditaskor az adatbazis 2-es semabol 7-esre all at. Elotte automatikus, ellenorzott mentes keszul
    (%LOCALAPPDATA%\Alfred\data\backup\alfred-migracio-v*-*.db). Hiba eseten magatol visszaall.
 4. TESZTKARTYA.txt: rovid probak. A jelentest (vagolap) kuldd el nekem.
+
+MI UJ (3.03 -> 3.04)
+- Csak tesztjavitas: a mappanev-teszt a Windows kis/nagybetu-fuggetlen fajlrendszeren tevesen bukott; most a
+  tenyleges mappanevet a konyvtarlistabol ellenorzi.
 
 MI UJ (3.02 -> 3.03)
 - Csak tesztjavitas: a 3.02 uj fajlrendezesi tesztje is az AppData\Temp alatt dolgozott. Most minden ilyen teszt

@@ -149,7 +149,8 @@ class CaseInsensitivePathTests(unittest.TestCase):
             self.assertTrue(r["target"].endswith("Szamlak"))
             open(os.path.join(dl, "a.pdf"), "w").write("x")
             res = fs.apply(dl)
-            self.assertTrue(os.path.isdir(os.path.join(dl, "Szamlak")))
-            self.assertFalse(os.path.isdir(os.path.join(dl, "szamlak")))
+            # a TÉNYLEGES mappanév a listából (Windowson az isdir("szamlak") a „Szamlak”-ra is igaz)
+            names = [n for n in os.listdir(dl) if os.path.isdir(os.path.join(dl, n))]
+            self.assertEqual(names, ["Szamlak"])
         finally:
             filesort._key = orig
