@@ -64,6 +64,7 @@ html.tal-on,body.tal-on,body.tal-on main,body.tal-on .main{background:var(--t-bg
 .t-blk .ic{width:calc(var(--bh) - 12px);height:calc(var(--bh) - 12px);border-radius:50%;display:grid;place-items:center;flex:none;
  background:color-mix(in srgb,currentColor 14%,transparent)}
 .t-blk .tx{min-width:0;overflow:hidden;text-overflow:ellipsis;line-height:1.2}.t-blk .tx small{display:block;font-size:11.5px;opacity:.72}
+.t-blk.ext,.t-ev.ext{background:transparent;color:var(--t-ink);border:1.5px dashed color-mix(in srgb,var(--t-ink) 45%,transparent);box-shadow:none;cursor:pointer}
 .t-blk.drag{cursor:grabbing;box-shadow:0 10px 26px rgba(0,0,0,.25);z-index:5}
 .t-blk.rem{width:var(--bh)!important;padding:0;justify-content:center}
 .t-arrows{position:absolute;inset:0;pointer-events:none;z-index:1}
@@ -171,6 +172,10 @@ function tToast(text,undo){const o=document.querySelector('.t-toast');if(o)o.rem
 function tReload(){TP.home=TP.week=TP.cal=null;if(view==='home')renderHome();else if(view==='planner')tPlanner();else if(view==='calendar')tCalendar()}
 async function tDo(path,body){try{const r=await tapi(path,body);tToast(r.text||'Kész',r.undo);tReload();return r}catch(e){tToast(e.status===409?'Csak olvasás mód: a módosítás tiltott':e.message);tReload()}}
 function tPop(it,x,y){const o=document.querySelector('.t-pop');if(o)o.remove();
+ if(it.movable===false){const p=h('div',{class:'t-pop'},h('div',{class:'ti'},it.title),h('div',{class:'tm'},tDate(it.day)+(it.allday?' · egész nap':' · '+it.start+'–'+it.end)+' · külső naptár ('+(it.ext||'')+')'),
+   h('div',{class:'tm'},'Csak olvasható: a saját naptáradban (Google, iCloud…) módosítható.'));document.body.appendChild(p);
+  const r=p.getBoundingClientRect();p.style.left=Math.max(8,Math.min(innerWidth-r.width-8,x))+'px';p.style.top=Math.max(8,Math.min(innerHeight-r.height-8,y))+'px';
+  setTimeout(()=>document.addEventListener('pointerdown',function c(e){if(!p.contains(e.target)){p.remove();document.removeEventListener('pointerdown',c)}}),0);return}
  const B=(t,f,cls)=>h('button',{class:cls||'',onclick:()=>{p.remove();f()}},t);
  const isB=it.ref.startsWith('b:');
  const p=h('div',{class:'t-pop'},h('div',{class:'ti'},it.title),h('div',{class:'tm'},tDate(it.day)+' · '+it.start+'–'+it.end+' · '+({booked:'foglalt',pencilled:'ceruzás',done:'kész'}[it.status]||'')),
@@ -215,7 +220,7 @@ function tTimeline(rows,items,o){o=o||{};const H0=o.from||8*60,H1=o.to||19*60+30
   const pos={};for(const it of items){const ri=rows.findIndex(r=>r.match(it));if(ri<0)continue;const s=Math.max(H0,tM(it.start)),e=Math.min(H1,tM(it.end));if(e<=H0||s>=H1)continue;
    const rem=it.kind==='reminder',x=X(s),w=Math.max(rem?BH:BH+10,X(e)-x-4),n=cnt[ri],k=slot[it.ref]||0;
    const y=n===1?top[ri]+(rh[ri]-BH)/2:top[ri]+GAP+k*(BH+GAP);
-   const b=h('div',{class:'t-blk '+it.status+(rem?' rem':''),style:'left:'+x+'px;width:'+w+'px;top:'+y+'px',title:it.title+' · '+it.start+'–'+it.end,tabindex:'0'},
+   const b=h('div',{class:'t-blk '+it.status+(rem?' rem':'')+(it.movable===false?' ext':''),style:'left:'+x+'px;width:'+w+'px;top:'+y+'px',title:it.title+' · '+it.start+'–'+it.end,tabindex:'0'},
     h('span',{class:'ic'},tIco(it.status==='done'?'done':it.kind,15)),rem?null:h('span',{class:'tx'},it.title,o.times&&w>150?h('small',{},it.start+'–'+it.end):null));
    body.appendChild(b);pos[it.ref]={x,w,y:y+BH/2};tDrag(b,it,ri,G)}
   arrows.replaceChildren();arrows.setAttribute('width',grid.clientWidth);arrows.setAttribute('height',acc);
@@ -224,7 +229,7 @@ function tTimeline(rows,items,o){o=o||{};const H0=o.from||8*60,H1=o.to||19*60+30
    const hd=document.createElementNS(NS,'path');hd.setAttribute('d','M'+(x2-7)+' '+(y2-4)+' L'+x2+' '+y2+' L'+(x2-7)+' '+(y2+4)+'z');hd.setAttribute('fill','currentColor');hd.setAttribute('opacity','.55');arrows.appendChild(hd)}}
  const wrap=h('div',{class:'t-tl'},grid);requestAnimationFrame(layout);new ResizeObserver(()=>layout()).observe(grid);return wrap}
 function tDrag(b,it,ri,G){let st=null;
- b.onpointerdown=e=>{if(e.button)return;st={x:e.clientX,y:e.clientY,moved:false,l:parseFloat(b.style.left),t:parseFloat(b.style.top)};b.setPointerCapture(e.pointerId)};
+ b.onpointerdown=e=>{if(e.button)return;if(it.movable===false){tPop(it,e.clientX,e.clientY);return}st={x:e.clientX,y:e.clientY,moved:false,l:parseFloat(b.style.left),t:parseFloat(b.style.top)};b.setPointerCapture(e.pointerId)};
  b.onpointermove=e=>{if(!st)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;if(!st.moved&&Math.abs(dx)+Math.abs(dy)<5)return;st.moved=true;b.classList.add('drag');
   b.style.left=(st.l+dx)+'px';if(G.o.rowsMove)b.style.top=(st.t+dy)+'px'};
  b.onpointerup=e=>{const s=st;st=null;b.classList.remove('drag');if(!s)return;
@@ -269,7 +274,7 @@ renderHome=function(){const v=$('v-home');tOn(true);if(!TP.home){tRC(v,h('div',{
   H.next.length>1?h('div',{class:'sub',style:'margin-bottom:6px'},'Utána'):null,
   H.next.slice(1).map(i=>h('div',{class:'t-after',onclick:()=>{TP.day=i.day;go('planner')}},h('b',{},i.start),h('div',{},i.title,h('small',{},(i.day!==H.today?tDate(i.day)+' · ':'')+(H.lanes[i.lane]||''))),tIco('right',18))));
  const L=(t,arr,f,empty)=>h('div',{class:'t-card'},h('div',{class:'t-ch'},h('h3',{},t)),arr.length?arr.map(f):h('div',{class:'t-li'},h('small',{},empty)));
- const bottom=h('div',{class:'t-row3'},L('Teendők',H.tasks,t=>h('div',{class:'t-li',style:'cursor:pointer',onclick:()=>go('tasks')},t.title,h('small',{},t.due?tDate(t.due):'')),'Nincs nyitott teendő.'),
+ const bottom=h('div',{class:'t-row3'},L('Teendők',H.tasks,t=>h('div',{class:'t-li',style:'cursor:pointer',onclick:()=>go('tasks')},h('span',{},t.title,t.src?h('span',{class:'t-chip',style:'margin-left:8px;height:22px'},t.src):null),h('small',{},t.due?tDate(t.due):'')),'Nincs nyitott teendő.'),
   L('Ügyfelek',H.clients,c=>h('div',{class:'t-li'},c.name,h('small',{},c.company)),'Még nincs ügyfél.'),
   h('div',{class:'t-card'},h('div',{class:'t-ch'},h('h3',{},'Legutóbbi fájl')),h('div',{class:'t-li'},H.recent_file||h('small',{},'Még nincs fájl a Kimenetben.'))));
  tRC(v,h('div',{class:'tal'},head,cards,h('div',{class:'t-row'},tl,nx),bottom))};
@@ -327,7 +332,7 @@ function tCalendar(){const v=$('v-calendar');tOn(true);if(!TP.cal){tRC(v,h('div'
    for(const it of di){if(tM(it.start)>=gEnd){gid++;gEnd=-1;g0=[]}let k=g0.findIndex(e=>e<=tM(it.start));if(k<0){k=g0.length;g0.push(0)}g0[k]=tM(it.end);colOf[it.ref]=k;grp[it.ref]=gid;gEnd=Math.max(gEnd,tM(it.end));
     for(const r of Object.keys(grp))if(grp[r]===gid)colOf[r+'#n']=g0.length}
    for(const it of di){const s=Math.max(H0*60,tM(it.start)),e=Math.min(H1*60,tM(it.end));if(e<=s)continue;const n=colOf[it.ref+'#n']||1,k=colOf[it.ref]||0;
-    const ev=h('div',{class:'t-ev '+it.status,style:'top:'+((s-H0*60)/60*PX)+'px;height:'+Math.max(22,(e-s)/60*PX-3)+'px;left:calc('+(k/n*100)+'% + 3px);right:auto;width:calc('+(100/n)+'% - 6px)',title:it.title},it.title,(e-s)>=45?h('small',{},it.start+'–'+it.end+' · '+((TP.home&&TP.home.lanes)||{naptar:'Naptár',munka:'Munka',ugyfel:'Ügyfelek',szemelyes:'Személyes',iroda:'Iroda'})[it.lane]):null);
+    const ev=h('div',{class:'t-ev '+it.status+(it.movable===false?' ext':''),style:'top:'+((s-H0*60)/60*PX)+'px;height:'+Math.max(22,(e-s)/60*PX-3)+'px;left:calc('+(k/n*100)+'% + 3px);right:auto;width:calc('+(100/n)+'% - 6px)',title:it.title},it.title,(e-s)>=45?h('small',{},it.start+'–'+it.end+' · '+((TP.home&&TP.home.lanes)||{naptar:'Naptár',munka:'Munka',ugyfel:'Ügyfelek',szemelyes:'Személyes',iroda:'Iroda'})[it.lane]):null);
     tCalDrag(ev,it,days,PX,H0);col.appendChild(ev)}
    if(d===C.today){const nm=tM(C.now);if(nm>=H0*60&&nm<=H1*60)col.appendChild(h('div',{class:'t-now',style:'left:0;right:0;width:auto;height:2px;top:'+((nm-H0*60)/60*PX)+'px;bottom:auto'}))}
    g.appendChild(col)}
@@ -337,7 +342,7 @@ function tCalendar(){const v=$('v-calendar');tOn(true);if(!TP.cal){tRC(v,h('div'
    h('b',{},String(+d.slice(8))),di.slice(0,3).map(i=>h('div',{class:'e '+i.status},i.start+' '+i.title)),di.length>3?h('div',{style:'font-size:12px;color:var(--t-mut);margin-top:4px'},'+'+(di.length-3)+' további'):null)})))}
  tRC(v,h('div',{class:'tal'},head,body))}
 function tCalDrag(ev,it,days,PX,H0){let st=null;
- ev.onpointerdown=e=>{if(e.button)return;st={x:e.clientX,y:e.clientY,moved:false,t:parseFloat(ev.style.top),cw:ev.parentElement.getBoundingClientRect().width};ev.setPointerCapture(e.pointerId)};
+ ev.onpointerdown=e=>{if(e.button)return;if(it.movable===false){tPop(it,e.clientX,e.clientY);return}st={x:e.clientX,y:e.clientY,moved:false,t:parseFloat(ev.style.top),cw:ev.parentElement.getBoundingClientRect().width};ev.setPointerCapture(e.pointerId)};
  ev.onpointermove=e=>{if(!st)return;const dy=e.clientY-st.y,dx=e.clientX-st.x;if(!st.moved&&Math.abs(dx)+Math.abs(dy)<5)return;st.moved=true;ev.style.top=(st.t+Math.round(dy/(PX/4))*(PX/4))+'px';ev.style.transform='translateX('+(Math.round(dx/st.cw)*st.cw)+'px)';ev.style.zIndex=5};
  ev.onpointerup=e=>{const s=st;st=null;if(!s)return;if(!s.moved){tPop(it,e.clientX,e.clientY);return}
   const dm=Math.round((e.clientY-s.y)/(PX/4))*15,dd=Math.round((e.clientX-s.x)/s.cw),di=days.indexOf(it.day),day=days[Math.max(0,Math.min(6,di+dd))];

@@ -84,6 +84,7 @@ class WebApp:
             self.alfred.banner_tick()
         self._sort_tick()
         self._flow_tick()
+        self._integ_tick()
         if self.lock.acquire(blocking=False):          # foglalt Alfrédnél a következő körben jön
             try:
                 msgs = self.alfred.poll_reminders()
@@ -135,6 +136,26 @@ class WebApp:
             pass
         finally:
             self.lock.release()
+
+    def _integ_tick(self):
+        """W5.9: a bekötött naptárak/feladatkezelők szinkronja 15 percenként, külön szálon (a felületet nem fogja)."""
+        import time as _t
+        ig = getattr(getattr(self.alfred, "toolbox", None), "integrations", None)
+        if ig is None or _t.monotonic() - getattr(self, "_last_integ", -10_000) < 900 or self.alfred.read_only():
+            return
+        self._last_integ = _t.monotonic()
+        if getattr(self, "_integ_busy", False):
+            return
+
+        def run():
+            self._integ_busy = True
+            try:
+                ig.sync_all()
+            except Exception:
+                pass
+            finally:
+                self._integ_busy = False
+        threading.Thread(target=run, daemon=True).start()
 
     def _flow_tick(self):
         """W3B.12: napi indítójú láncok (csak jóváhagyás nélküliek – ezt a betöltés garantálja), percenként ellenőrizve."""
@@ -367,6 +388,10 @@ def make_handler(app: WebApp):
                 if text is None:
                     return self._send(404, {"error": "nincs ilyen jelentés"})
                 return self._send(200, {"text": text})
+            if u.path == "/api/integrations":                  # W5.9: állapot + beállítás (titok SOHA nem jön vissza)
+                from .integrations import MAIL_PRESETS, OUTLOOK_NOTE
+                ig = app.alfred.toolbox.integrations
+                return self._send(200, {"status": ig.status(), "presets": MAIL_PRESETS, "outlook": OUTLOOK_NOTE, "queue": ig.queue(10)})
             if u.path in ("/api/plan/week", "/api/plan/home", "/api/plan/cal"):      # 3.3: Főoldal, Tervező, Naptár
                 from .planner import PlanError
                 pl = app.alfred.toolbox.planner
@@ -536,6 +561,33 @@ def make_handler(app: WebApp):
                 return self._send(200, {"text": app.alfred.emergency_stop("felület")})
             if u.path == "/api/say":
                 return self._say(str(body.get("text", "")), "voice" if body.get("voice") is True else "text")
+            if u.path.startswith("/api/integrations/"):      # W5.9: beállítás a felületről
+                if app.alfred.read_only():
+                    return self._send(409, {"error": "csak olvasás mód van bekapcsolva – a módosítás tiltott"})
+                from .integrations import IntegError
+                ig = app.alfred.toolbox.integrations
+                ad = str(body.get("adapter") or "")
+                try:
+                    if u.path == "/api/integrations/save":
+                        return self._send(200, ig.save(ad, body.get("config") or {}, body.get("secrets") or {}, body.get("enabled")))
+                    if u.path == "/api/integrations/test":
+                        return self._send(200, ig.test(ad))
+                    if u.path == "/api/integrations/sync":
+                        try:
+                            t = ig.sync(ad)
+                            ig._mark(ad, True, t)
+                            return self._send(200, {"ok": True, "text": t})
+                        except IntegError as e:
+                            ig._mark(ad, False, str(e))
+                            return self._send(200, {"ok": False, "text": str(e)})
+                    if u.path == "/api/integrations/remove":
+                        if body.get("confirm") is not True:
+                            return self._send(400, {"error": "megerősítés kell"})
+                        ig.remove(ad)
+                        return self._send(200, {"ok": True, "text": "Eltávolítva (a titkok és a letöltött adatok törölve)."})
+                except IntegError as e:
+                    return self._send(400, {"error": str(e)})
+                return self._send(404, {"error": "ismeretlen"})
             if u.path.startswith("/api/plan/"):              # 3.3: a felhasználó saját tervező-műveletei (naplózva, visszavonhatók)
                 if app.alfred.read_only():
                     return self._send(409, {"error": "csak olvasás mód van bekapcsolva – a módosítás tiltott"})

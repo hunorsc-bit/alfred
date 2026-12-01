@@ -13,7 +13,7 @@ from datetime import datetime
 
 from . import winport
 
-SCHEMA_VERSION = 8
+SCHEMA_VERSION = 9
 
 
 class MigrationError(Exception):
@@ -116,13 +116,19 @@ def _m8(db):
     ensure_schema(db)
 
 
+def _m9(db):
+    from .integrations import SCHEMA as IG
+    db.executescript(IG)
+
+
 MIGRATIONS = {2: ("postaláda és kimenő sor táblái", _m2),
               3: ("jogosultsági szabályok (W1.11, A40)", _m3),
               4: ("ügyfelek, árlista, ajánlatok (W3B.4)", _m4),
               5: ("kiadások és számlák (W3B.6)", _m5),
               6: ("fájlrendezési szabályok és napló (W3B.7)", _m6),
               7: ("láncfuttatások (W3B.12)", _m7),
-              8: ("tervező-blokkok és esemény-végpont (3.3, A29)", _m8)}
+              8: ("tervező-blokkok és esemény-végpont (3.3, A29)", _m8),
+              9: ("integrációk: beállítás, külső naptár és feladatok, kimenő sor (W5.9)", _m9)}
 
 
 def _table_counts(db) -> dict:

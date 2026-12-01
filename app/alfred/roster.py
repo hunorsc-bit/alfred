@@ -32,14 +32,15 @@ class Agent:
 
 ROSTER = [
     Agent("alfred", "Alfréd", "Alfréd", "#e8b923", "főszervező: útválasztás, beszélgetés, jóváhagyó kapu",
-          ["time.now", "trace.list", "metrics.show", "mode.set", "dev.add", "dev.list", "dev.done"], "", model="normal",
+          ["time.now", "trace.list", "metrics.show", "mode.set", "dev.add", "dev.list", "dev.done", "integ.status"], "", model="normal",
           memory=("general", "work", "finance"), intro_fallback="Én vagyok a házigazdád. Mondd, mire van szükséged – amihez kell, kérdezek."),
     Agent("friday", "Friday", "Teendők", "#4ade80", "teendők, listák, napirend, esti zárás",
-          ["task.add", "task.list", "task.done", "task.cancel", "brief.today", "brief.week", "brief.morning", "brief.evening"],
+          ["task.add", "task.list", "task.done", "task.cancel", "brief.today", "brief.week", "brief.morning", "brief.evening",
+           "ext.tasks", "ext.task_add"],
           "chronos", model="none", memory=("general", "work"), intro_fallback="Készen állok a napirendedre."),
     Agent("chronos", "Chronos", "Naptár", "#38bdf8", "naptár, emlékeztető, időzítő, ütközés",
           ["calendar.add", "calendar.list", "calendar.delete", "reminder.add", "reminder.list", "reminder.delete",
-           "digest.status", "digest.set"], "chronos", model="none", intro_fallback="Naptár és emlékeztetők készen."),
+           "digest.status", "digest.set", "ext.calendar", "ext.event_add"], "chronos", model="none", intro_fallback="Naptár és emlékeztetők készen."),
     Agent("kassza", "Gecko", "Pénz", "#f59e0b", "kiadás, havi összegzés – csak helyben, külső AI-nak soha; rögzítés jóváhagyással",
           ["kassza.add", "kassza.month"], "", memory=("finance",),
           intro_fallback="A kiadásaidat itt tartom, csak helyben. Mondd: „kiadás 4500 Ft étterem”."),

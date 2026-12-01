@@ -99,6 +99,12 @@ class Planner:
             "SELECT * FROM plan_blocks WHERE day>=? AND day<? ORDER BY day, start", (d0.isoformat(), d1.isoformat()))]
         out += [self._event(r) for r in self.db.execute(
             "SELECT * FROM events WHERE due>=? AND due<? ORDER BY due", (d0.isoformat(), d1.isoformat()))]
+        ig = getattr(self.tb, "integrations", None) if self.tb is not None else None
+        if ig is not None:                                     # W5.9: külső naptár – csak olvasható (a forrásban szerkeszthető)
+            for e in ig.events(d0, days):
+                out.append({"ref": f"x:{e['id']}", "title": e["title"], "day": e["day"], "start": e["start"], "end": e["end"],
+                            "lane": "naptar", "status": "booked", "kind": "meeting", "follows": None, "task": None,
+                            "note": e["source"], "movable": False, "allday": bool(e["allday"]), "ext": e["source"]})
         out.sort(key=lambda i: (i["day"], i["start"]))
         return out
 
@@ -211,6 +217,8 @@ class Planner:
 
     def _get(self, ref: str):
         kind, _, key = str(ref).partition(":")
+        if kind == "x":
+            raise PlanError("külső naptár eleme: a saját naptáradban (Google, iCloud…) módosítható")
         if kind == "b":
             r = self.db.execute("SELECT * FROM plan_blocks WHERE id=?", (int(key),)).fetchone()
             return ("b", self._block(r)) if r else (None, None)
@@ -405,7 +413,9 @@ class Planner:
                 "week_days": [d["hours"] for d in wk["days"]],
                 "tasks_open": len(tasks), "tasks_today": len(due_today), "tasks_late": len(late),
                 "tasks": [{"id": t["id"], "title": t["title"], "due": str(t.get("due") or "")[:10]} for t in
-                          sorted(tasks, key=lambda t: (str(t.get("due") or "9999"), t["id"]))[:6]],
+                          sorted(tasks, key=lambda t: (str(t.get("due") or "9999"), t["id"]))[:6]] +
+                         [{"id": None, "title": t["title"], "due": t["due"], "src": t["source"]} for t in
+                          (tb.integrations.tasks()[:4] if tb is not None and getattr(tb, "integrations", None) else [])],
                 "files_week": files, "files_mb": round(size / 1024 / 1024, 1),
                 "recent_file": recent_file[0] if recent_file else None,
                 "money": money, "clients": clients, "items": today_items, "next": nxt, "lanes": LANES}

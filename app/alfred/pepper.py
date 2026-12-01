@@ -437,6 +437,16 @@ def parse_addrs(s) -> list:
     return list(dict.fromkeys(out))
 
 
+def _smtp_connect(host, port):
+    """465: SSL; 587 (iCloud, sok szolgáltató): sima kapcsolat + STARTTLS (tanúsítvány-ellenőrzéssel)."""
+    import ssl
+    if int(port) == 587:
+        s = smtplib.SMTP(host, port, timeout=30)
+        s.starttls(context=ssl.create_default_context())
+        return s
+    return smtplib.SMTP_SSL(host, port, timeout=30, context=ssl.create_default_context())
+
+
 class Mail:
     """Gmail (vagy más IMAP/SMTP) kliens. A factory-k injektálhatók (teszt)."""
 
@@ -447,7 +457,7 @@ class Mail:
             self._load_key_file(key_file)
         self.docs, self.clock = docs, clock
         self.imap_factory = imap_factory or (lambda h, p: imaplib.IMAP4_SSL(h, p, timeout=25))
-        self.smtp_factory = smtp_factory or (lambda h, p: smtplib.SMTP_SSL(h, p, timeout=30))
+        self.smtp_factory = smtp_factory or _smtp_connect
         self.index = []              # utolsó listázás: [{uid, from, subject}] (sorszámmal hivatkozható)
 
     def _load_key_file(self, path):

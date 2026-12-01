@@ -115,7 +115,8 @@ SCHEMA = {
     "evening.enabled": ("1", _bool, "esti zárás"),
 }
 
-SECRET_NAMES = ("telegram.token", "ntfy.topic", "oracle.key", "mail.password", "google.token")
+SECRET_NAMES = ("telegram.token", "ntfy.topic", "oracle.key", "mail.password", "google.token",
+                "ical.urls", "caldav.password", "todoist.token", "trello.key", "trello.token")     # W5.9–10
 
 
 class Settings:

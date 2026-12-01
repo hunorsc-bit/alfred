@@ -170,7 +170,7 @@ class PlannerUiTests(unittest.TestCase):
 
     def test_migration_8(self):
         from alfred import bootcheck
-        self.assertEqual(bootcheck.SCHEMA_VERSION, 8)
+        self.assertGreaterEqual(bootcheck.SCHEMA_VERSION, 8)
         self.assertIn(8, bootcheck.MIGRATIONS)
 
 

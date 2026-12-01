@@ -790,6 +790,8 @@ def build_toolbox(store, clock=datetime.now, oracle=None, *, llm=None, bus=None,
     _fs_tools(tb, FileSorter(store, clock))
     from .flows import Flows, add_tools as _flow_tools        # W3B.8/12: láncok + heti riport; W3B.9: jegyzőkönyv
     _flow_tools(tb, Flows(store, tb, clock=clock), None, llm=llm, store=store, clock=clock)
+    from .integrations import Integrations, add_tools as _integ_tools   # W5.9–10: integrációk (a titoktárat az indítás köti be)
+    _integ_tools(tb, Integrations(store, None, clock, mail=getattr(tb, "mail", None) or mail))
     from .planner import Planner                              # 3.3 (A29): Tervező – időblokkok, követők, visszavonás
     tb.planner = Planner(store, clock, tb)
     import os as _os

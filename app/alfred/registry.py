@@ -31,7 +31,7 @@ BUILTINS = [
               tools=["calendar.add", "calendar.list", "calendar.delete",
                      "reminder.add", "reminder.list", "reminder.delete",
                      "task.add", "task.list", "task.done", "task.cancel",
-                     "brief.today", "brief.week", "brief.evening", "time.now"], builtin=True),
+                     "brief.today", "brief.week", "brief.evening", "time.now", "ext.calendar"], builtin=True),
     AgentSpec("jegyzet", "jegyzetek készítése és keresése",
               ["jegyzet", "jegyez"],
               tools=["note.add", "note.list", "note.search", "note.delete"], builtin=True),

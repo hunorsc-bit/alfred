@@ -360,6 +360,20 @@ class Router:
             if m:
                 st = {"nyitott ": "nyitott", "fizetett ": "fizetve"}.get(m.group(1) or "", "")
                 return Route("intent", "invoice.list", {"status": st} if st else {}, 1, 0.9)
+        # ---- integrációk: W5.9–10
+        if re.match(r"^\s*(?:mi az )?integraci\w*(?: allapota)?\s*[?.!]*$", f) or re.match(r"^\s*(?:milyen )?bekotott szolgaltatas\w*\s*[?.!]*$", f):
+            return Route("intent", "integ.status", {}, 1, 0.9)
+        if re.match(r"^\s*(?:mutasd a |listazd a )?kulso naptar\w*\s*[?.!]*$", f) or re.match(r"^\s*(?:google|icloud|outlook) naptar\w*\s*[?.!]*$", f):
+            return Route("intent", "ext.calendar", {}, 1, 0.9)
+        if re.match(r"^\s*(?:mutasd a |listazd a )?(?:todoist|trello|kulso) (?:feladat|teendo)\w*\s*[?.!]*$", f):
+            return Route("intent", "ext.tasks", {}, 1, 0.9)
+        m = re.match(r"^\s*(todoist|trello)\s*:\s*(.+)$", f)
+        if m:
+            return Route("intent", "ext.task_add", {"service": m.group(1), "title": T(m, 2)}, 1, 0.9)
+        m = re.match(r"^\s*kulso naptarba\s*:\s*(.+?),\s*(\d{4}-\d{2}-\d{2})\s+(\d{1,2}:\d{2})\s*[-–]\s*(\d{1,2}:\d{2})\s*$", f)
+        if m:
+            return Route("intent", "ext.event_add", {"title": T(m, 1), "day": m.group(2), "start": m.group(3).zfill(5),
+                                                     "end": m.group(4).zfill(5)}, 1, 0.9)
         # ---- hang (Herald): W6
         if re.match(r"^\s*(?:mi a |milyen a )?hang(?: allapota| allapot| beallitasa)?\s*[?.!]*$", f) or \
                 re.match(r"^\s*(?:mukodik a hang|hallasz|van hang)\s*[?.!]*$", f):

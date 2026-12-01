@@ -88,7 +88,12 @@ def build(db_path=None, llm=None, clock=datetime.now) -> Alfred:
     a.secrets = Secrets(home_dir(), port)
     a.notifier = Notifier(store, a.settings, port, clock, bus)
     from .cryptobox import CryptoBox
-    store.box = CryptoBox(home_dir(), port)          # W1.12 (A47): mezőszintű titkosítás (bekapcsolás a Gépházban)
+    store.box = CryptoBox(home_dir(), port)
+    toolbox.integrations.secrets = a.secrets                  # W5.9: a felületen megadott titkok (DPAPI)
+    try:
+        toolbox.integrations.apply_mail()                      # a Gépházban beállított fiók felülírja a mail.env-et
+    except Exception:
+        pass          # W1.12 (A47): mezőszintű titkosítás (bekapcsolás a Gépházban)
     toolbox.voice.base = os.path.join(home_dir(), "hang")                                      # W6: hang-összetevők
     toolbox.flows.dir = os.path.join(home_dir(), "flows.d")                                     # W3B.12: saját láncok
     toolbox.flows.invoice_dir = os.path.join(os.path.expanduser("~"), "Documents", "Alfred", "Bejövő számlák")

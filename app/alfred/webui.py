@@ -747,6 +747,7 @@ from .hudview import HUD_CSS, HUD_JS  # noqa: E402
 from .uiext import EXT_CSS, EXT_JS  # noqa: E402
 from .uiuniverse import UNI_CSS, UNI_JS  # noqa: E402
 from .uiplanner import PLAN_CSS, PLAN_JS  # noqa: E402
+from .uiinteg import INTEG_CSS, INTEG_JS  # noqa: E402
 
 INDEX_HTML = (INDEX_HTML.replace("/*@@HUD_CSS@@*/", HUD_CSS).replace("/*@@HUD_JS@@*/", HUD_JS)
-              .replace("/*@@EXT_CSS@@*/", EXT_CSS + UNI_CSS + PLAN_CSS).replace("/*@@EXT_JS@@*/", EXT_JS + PLAN_JS + UNI_JS))
+              .replace("/*@@EXT_CSS@@*/", EXT_CSS + UNI_CSS + PLAN_CSS + INTEG_CSS).replace("/*@@EXT_JS@@*/", EXT_JS + INTEG_JS + PLAN_JS + UNI_JS))
