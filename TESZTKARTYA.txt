@@ -1,7 +1,7 @@
-TESZTKARTYA win-3.10 - mindegyik pont: MUKODIK / HIBAS / NEM PROBALTAM + megjegyzes
+TESZTKARTYA win-3.20 - mindegyik pont: MUKODIK / HIBAS / NEM PROBALTAM + megjegyzes
 
 A. Frissites es tesztek - 5 perc
-   [ ] frissites.cmd: hash egyezik, ~839 teszt, 0 hiba (a Windows-specifikusak atugrodnak), csere megtortent.
+   [ ] frissites.cmd: hash egyezik, ~849 teszt, 0 hiba (a Windows-specifikusak atugrodnak), csere megtortent.
    [ ] Elso inditas (menu 4): "Adatbazis-sema: 7. verzio" (menu 3), a backup mappaban van alfred-migracio-v2-*.db.
    [ ] menu 3: "Titkositas: KI" sor, "Stark: PDF-keszito: edge", "Zeus: ugyfelek", "Athena: lancok: 2 lanc".
 
@@ -37,6 +37,15 @@ E. Hang - 10 perc
    [ ] Hangbol: "torold az 1. jegyzetet" -> NEM indul el. Beirt torles -> jovahagyas-kartya -> hangbol "igen" -> NEM hagyja jova.
    [ ] Telefonon (menu 5, HTTPS) a mikrofon engedelyt ker es mukodik. Mennyire pontos a felismeres? (1-5)
    [ ] Kontroller: a gomb (alapbol 3-as) nyomva tartva felvesz? Ha nem: melyik gombot hasznalnad?
+
+U. Univerzum (3.2) - 5 perc
+   [ ] Gephaz -> Megjelenes -> megszolitas: Hunor. Majd a "Tobb" -> Univerzum: "Szep ...-t, Hunor." es a te adataid.
+   [ ] A csillagok szama csoportonkent egyezik? (pl. Teendok = a teendoid szama). Folyamatos a mozgas? Hany fps (bal felul)?
+   [ ] Huzas: forog; gorgo/csippentes: nagyit; csoport feliratara kattintva odarepul, "<- Csoport" tablettaval vissza.
+   [ ] Csillagra kattintva jobb oldalt a reszletek; "Megnyitas" a megfelelo oldalra visz.
+   [ ] "Kezdolap" panel: szamok, grafikonok; egy csoportra kattintva odarepul.
+   [ ] Telefonon (Tailscale) is megnyilik, olvashato.
+   [ ] Jatek kozben / akkun nem lassitja a gepet (Banner: homerseklet)?
 
 W. Windows-hej (3.1) - 10 perc
    [ ] menu U: "Frissito: 1.03 -> 1.04".

@@ -5,7 +5,7 @@ cd /d "%~dp0"
 :menu
 cls
 echo ==============================================
-echo   Alfred 3.1 (win-3.10)
+echo   Alfred 3.2 (win-3.20)
 echo ==============================================
 echo   1  Tailscale telepitese + bejelentkezes (egyszer)
 echo   2  Tesztek futtatasa (Python + mag)

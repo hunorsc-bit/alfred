@@ -367,6 +367,31 @@ def make_handler(app: WebApp):
                 if text is None:
                     return self._send(404, {"error": "nincs ilyen jelentés"})
                 return self._send(200, {"text": text})
+            if u.path == "/api/universe":                       # Univerzum 3D (ex Agy, A32): csak olvasás, valós adat
+                from .universe import Universe
+                st = getattr(app.alfred, "settings", None)
+                last = ""
+                if st is not None:
+                    try:
+                        last = st.get("ui.last_seen") or ""
+                    except Exception:
+                        last = ""
+                with app.lock:
+                    data = Universe(app.alfred).build(last)
+                if st is not None and not app.alfred.read_only():
+                    try:
+                        st.set("ui.last_seen", app.alfred.clock().strftime("%Y-%m-%dT%H:%M:%S"))
+                    except Exception:
+                        pass
+                return self._send(200, data)
+            if u.path == "/api/universe/item":
+                from .universe import Universe
+                ref = (q.get("ref") or [""])[0][:300]
+                try:
+                    with app.lock:
+                        return self._send(200, Universe(app.alfred).item(ref))
+                except (KeyError, ValueError, StopIteration, AttributeError):
+                    return self._send(404, {"error": "nincs ilyen elem"})
             if u.path == "/api/shell/poll":                     # W4.1: a tálca – csak a gépről
                 if not self._loopback():
                     return self._send(403, {"error": "csak a gépről"})

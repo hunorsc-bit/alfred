@@ -1,3 +1,21 @@
+ALFRED 3.2 (win-3.20) - UNIVERZUM 3D (az "Agy" nezet, A32): fekete lyuk, csillagmezo, udvozles, Kezdolap-panel
+
+FRISSITES: zip + .sha256 a Letoltesekbe, majd C:\Alfred\frissites.cmd (az 1.04-es frissito a talcan futo Alfredot is
+leallitja es ujrainditja; ha meg nem futtattad: menu.cmd -> U).
+
+UNIVERZUM (bal oldali sav / "Tobb" -> Univerzum, vagy Sasfeszek -> Univerzum ful)
+- Kozepen fekete lyuk; korulotte MINDEN csillag egy valos elemed: teendo, jegyzet, dokumentum, naptari esemeny,
+  ugyfel es ajanlat, szamla, memoria, Kimenet-fajl - csoportonkent (felirat + darabszam). A halvany por es az ivek diszitesek.
+- Vonalak = valos kapcsolat: ugyfel-ajanlat, azonos adoszam, kozos ritka kulcsszo (elemenkent legfeljebb 3).
+- Bal felul: "Szep szombatot, <nev>." (a nevet a Gephaz -> Megjelenes -> megszolitas mezoben add meg), mikor jartal itt
+  utoljara, kodbol irt osszefoglalo (modell nelkul), "Kovetkezik" (esemenyek, hataridok, szamlak), linkek.
+- Huzassal forgatas, gorgovel/csippentessel nagyitas; csoport feliratara kattintva odarepul; csillagra kattintva jobb
+  oldalt az "Elemek" panel mutatja a reszleteit es a kapcsolodo elemeket; "/" = kereses; Esc = vissza.
+- "Kezdolap" tabletta: kereso, szamlalok (elemek, nyitott teendok, kapcsolatok, heti frissites), napi frissitesek 30 napra,
+  elemek csoportonkent, legtobb kapcsolat, legutobbi tevekenyseg, legujabb jegyzetek.
+- Also tabletta: tavolitas, kozelites, alaphelyzet, szunet, teljes kepernyo. Bal felul az "Alfred" feliratra kattintva vissza.
+- Takarekos: akkun (toltes nelkul) es "csokkentett mozgas" beallitasnal ~30 fps, nem forog magatol. Internet nem kell.
+
 ALFRED 3.1 (win-3.10) - Windows-hej (W4): talca, hatterben futas, automatikus inditas, Windows-ertesites,
 Ctrl+Alt+A, diagnosztikai csomag, biztonsagos mod, eltavolitas
 

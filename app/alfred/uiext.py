@@ -76,7 +76,7 @@ const XNS='http://www.w3.org/2000/svg';
 const EX={lang:'hu',at:{},inbox:null,unreadOnly:false,brief:{kind:'morning',data:null,err:''},team:null,tab:'eagle',names:'team',plan:null,
  world:null,wf:{type:'',sev:''},wsel:null,set:null,tg:null,mem:null,boot:null,power:null,busyW:false,tgTimer:null};
 const TXT={
-hu:{nav_inbox:'Postaláda',nav_brief:'Brief',nav_team:'Sasfészek',nav_world:'Világ',nav_settings:'Gépház',nav_more:'Több',
+hu:{nav_universe:'Univerzum',nav_inbox:'Postaláda',nav_brief:'Brief',nav_team:'Sasfészek',nav_world:'Világ',nav_settings:'Gépház',nav_more:'Több',
  loading:'Betöltés…',err:'Nem sikerült',saved:'Mentve',all:'Mind',unread:'Olvasatlan',markall:'Mind olvasott',read:'Olvasott',empty_inbox:'Nincs értesítés.',
  lv_info:'info',lv_normal:'normál',lv_important:'fontos',lv_critical:'kritikus',
  morning:'Reggeli',evening:'Esti zárás',regen:'Újragenerálás',promises:'Vállalás-javaslatok (jóváhagyás kell)',approve:'Jóváhagyom',dismiss:'Elvetem',
@@ -100,7 +100,7 @@ hu:{nav_inbox:'Postaláda',nav_brief:'Brief',nav_team:'Sasfészek',nav_world:'Vi
  mem_note:'A pénzügyi névtér külső AI-hoz és Telegramra soha nem megy. Törlés megerősítéssel.',ns_general:'általános',ns_work:'munka',ns_finance:'pénzügy',
  ro_warn:'Csak olvasás mód: a nem olvasó műveletek tiltva (próbafuttatás).',lang_note:'A nyelvváltás a menüt és az új nézeteket érinti; a régi oldalak egyelőre magyarok.',
  ok_toast:'Kész',nothing:'Nincs adat'},
-en:{nav_inbox:'Inbox',nav_brief:'Brief',nav_team:'Eagle’s nest',nav_world:'World',nav_settings:'Engine room',nav_more:'More',
+en:{nav_universe:'Universe',nav_inbox:'Inbox',nav_brief:'Brief',nav_team:'Eagle’s nest',nav_world:'World',nav_settings:'Engine room',nav_more:'More',
  loading:'Loading…',err:'Failed',saved:'Saved',all:'All',unread:'Unread',markall:'Mark all read',read:'Read',empty_inbox:'No notifications.',
  lv_info:'info',lv_normal:'normal',lv_important:'important',lv_critical:'critical',
  morning:'Morning',evening:'Evening wrap-up',regen:'Regenerate',promises:'Commitment proposals (approval needed)',approve:'Approve',dismiss:'Dismiss',
@@ -210,7 +210,7 @@ function xTileModal(a){const kids=[h('div',{class:'x-top',style:'display:flex;ga
  xModal(...kids)}
 function xTeam(){const v=$('v-team');if(xstale('team',20000)&&!EX.busyT){EX.busyT=true;xLoadTeam().finally(()=>{EX.busyT=false})}
  if(xfocusIn('v-team'))return;const T=EX.team;
- const tabs=h('div',{class:'x-tabs'},['eagle','universe'].map(k=>h('button',{class:'x-tab'+(EX.tab===k?' on':''),onclick:()=>{EX.tab=k;xTeam()}},xt(k))),h('span',{class:'x-sp'}),
+ const tabs=h('div',{class:'x-tabs'},['eagle','universe'].map(k=>h('button',{class:'x-tab'+(EX.tab===k?' on':''),onclick:()=>{if(k==='universe'){go('universe');return}EX.tab=k;xTeam()}},xt(k))),h('span',{class:'x-sp'}),
   xBtn(EX.names==='team'?xt('names_func'):xt('names_team'),()=>{EX.names=EX.names==='team'?'func':'team';xTeam()},'ghost'));
  if(!T){v.replaceChildren(tabs,h('div',{class:'x-card'},xt('loading')));return}
  if(T.err){v.replaceChildren(tabs,h('div',{class:'x-card'},xt('err')+': '+T.err));return}
@@ -276,7 +276,7 @@ function xSrc(W){return h('div',{class:'x-card'},h('h3',{},xt('w_src')),W.source
  h('span',{class:'x-chip '+(s.ok?'ok':s.ok===false?'error':'')},s.ok?(s.n+''):s.ok===false?(s.err||'hiba'):'—'))))}
 
 /* ---------- Gépház (beállítások, Telegram, titkok, közös memória) ---------- */
-const SETG=[['g_ui',[['ui.lang','choice',['hu','en']],['ui.view','choice',['team','brain','admin','world']]]],
+const SETG=[['g_ui',[['user.name','text'],['ui.lang','choice',['hu','en']],['ui.view','choice',['team','brain','admin','world']]]],
  ['g_notify',[['notify.quiet.enabled','bool'],['notify.quiet.from','time'],['notify.quiet.to','time'],['notify.dnd','bool'],['notify.game','bool'],['notify.windows','bool'],['notify.telegram','bool']]],
  ['g_power',[['power.keepalive.ac','int'],['power.keepalive.battery','int'],['power.low_battery','int'],['power.allow_big_model','bool']]],
  ['g_mode',[['mode.readonly','bool']]],

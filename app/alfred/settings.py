@@ -67,11 +67,27 @@ def _idlist(v):
     return ",".join(ids)
 
 
+def _name(v):
+    v = " ".join(str(v).split())
+    if len(v) > 40 or re.search(r"[<>{}\[\]\\/]", v):
+        raise SettingError("megszólítás: legfeljebb 40 karakter, jelek nélkül")
+    return v
+
+
+def _iso_ts(v):
+    v = str(v).strip()
+    if v and not re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}", v):
+        raise SettingError("időbélyeg: ÉÉÉÉ-HH-NNTÓÓ:PP:MM")
+    return v
+
+
 # kulcs: (alapérték, ellenőrző, leírás)
 SCHEMA = {
     "ui.lang": ("hu", _choice("hu", "en"), "felület nyelve"),
     "ui.scale": ("100", _int(85, 140), "szövegméret %"),
     "ui.view": ("team", _choice("team", "brain", "admin", "world"), "alapnézet induláskor"),
+    "user.name": ("", _name, "megszólítás (az Univerzum üdvözlésében)"),
+    "ui.last_seen": ("", _iso_ts, "az Univerzum utolsó megnyitása (belső)"),
     "notify.quiet.enabled": ("1", _bool, "csendes órák"),
     "notify.quiet.from": ("22:00", _hhmm, "csendes órák kezdete"),
     "notify.quiet.to": ("07:00", _hhmm, "csendes órák vége"),
