@@ -1,5 +1,5 @@
 ﻿<#
-  Alfréd frissítő (frissito-1.05) – egy kattintásos csomagcsere.
+  Alfréd frissítő (frissito-1.06) – egy kattintásos csomagcsere.
 
   Mappaszerkezet (C:\Alfred):
     aktualis\   a futó verzió (ebből indul a menu.cmd)
@@ -50,7 +50,7 @@ function Vege([int]$kod) {
     exit $kod
 }
 function AlfredLeallit {
-    # frissito-1.05 (W4.1): a háttérben (tálcáról) futó Alfrédot mentéssel leállítja, hogy a mappa cserélhető legyen.
+    # frissito-1.06 (W4.1): a háttérben (tálcáról) futó Alfrédot mentéssel leállítja, hogy a mappa cserélhető legyen.
     $tf = Join-Path $env:APPDATA "Alfred\web.token"
     if (-not (Test-Path $tf)) { return $false }
     $h = @{ Authorization = ("Bearer " + (Get-Content $tf -Raw).Trim()) }
@@ -59,10 +59,22 @@ function AlfredLeallit {
     try { Invoke-RestMethod -Uri "http://127.0.0.1:8787/api/shell/quit" -Headers $h -Method Post -Body "{}" -ContentType "application/json" -TimeoutSec 5 | Out-Null } catch {}
     for ($i = 0; $i -lt 40; $i++) {
         Start-Sleep -Milliseconds 500
-        try { Invoke-RestMethod -Uri "http://127.0.0.1:8787/api/state" -Headers $h -TimeoutSec 2 | Out-Null } catch { Start-Sleep -Seconds 2; return $true }
+        try { Invoke-RestMethod -Uri "http://127.0.0.1:8787/api/state" -Headers $h -TimeoutSec 2 | Out-Null } catch { break }
     }
-    L "Az Alfréd nem állt le 20 mp alatt: zárd be a tálcáról (Kilépés), majd futtasd újra." "Yellow"
+    # frissito-1.06: a webes rész leállása után a mag még ment (adatbázis-mentés): megvárjuk, hogy a FOLYAMAT is kilépjen
+    for ($i = 0; $i -lt 120; $i++) {
+        if (-not (MappaFolyamatok $Akt)) { L "Az Alfréd leállt (mentés kész)."; return $true }
+        Start-Sleep -Milliseconds 500
+    }
+    L "Az Alfréd 60 mp alatt sem lépett ki teljesen: zárd be a tálcáról (Kilépés), majd futtasd újra." "Yellow"
     return $true
+}
+function MappaFolyamatok([string]$mappa) {
+    # az ebből a mappából futó programok (pl. aktualis\py\pythonw.exe)
+    $m = (Resolve-Path -LiteralPath $mappa -ErrorAction SilentlyContinue)
+    if (-not $m) { return @() }
+    $pre = $m.Path.TrimEnd("\") + "\"
+    return @(Get-Process -ErrorAction SilentlyContinue | Where-Object { try { $_.Path -and $_.Path.StartsWith($pre, [StringComparison]::OrdinalIgnoreCase) } catch { $false } })
 }
 function AlfredUjraindit([bool]$futott) {
     $v = Join-Path $Akt "inditas-alfred.vbs"
@@ -72,12 +84,18 @@ function AlfredUjraindit([bool]$futott) {
     }
 }
 function Csere([string]$honnan, [string]$hova) {
-    # mappa-átnevezés; ha egy futó Alfréd fogja a mappát, érthető hibát ad
-    try { Rename-Item -LiteralPath $honnan -NewName (Split-Path $hova -Leaf) -ErrorAction Stop }
-    catch { throw ("Nem tudom átnevezni: " + $honnan + ". Fut még az Alfréd ebből a mappából? Zárd be az ablakát (Ctrl+C), majd futtasd újra.") }
+    # mappa-átnevezés; frissito-1.06: 20 mp-ig újrapróbálja (a Windows a kilépés után kicsit később engedi el a fájlokat)
+    for ($i = 0; $i -lt 10; $i++) {
+        try { Rename-Item -LiteralPath $honnan -NewName (Split-Path $hova -Leaf) -ErrorAction Stop; return }
+        catch { Start-Sleep -Seconds 2 }
+    }
+    $fut = @(MappaFolyamatok $honnan | ForEach-Object { $_.ProcessName + " (" + $_.Id + ")" })
+    $miert = ""
+    if ($fut.Count) { $miert = " Ebből a mappából fut: " + ($fut -join ", ") + "." }
+    throw ("Nem tudom átnevezni: " + $honnan + "." + $miert + " Zárd be a nyitott menu.cmd (parancssor) ablakokat és a tálcán az Alfrédot (Kilépés), majd futtasd újra.")
 }
 
-L ("Alfréd frissítő (frissito-1.05) – " + (Get-Date -Format "yyyy-MM-dd HH:mm"))
+L ("Alfréd frissítő (frissito-1.06) – " + (Get-Date -Format "yyyy-MM-dd HH:mm"))
 L ("Mappa: " + $Gyoker)
 L ("Jelenlegi verzió: " + (Verzio $Akt))
 
@@ -198,7 +216,7 @@ try {
     Csere $Uj $Akt
     AlfredUjraindit $futott
     try {
-        # frissito-1.05: ha az új csomag újabb frissítőt hoz, azt teszi a helyére (a mostani futást nem zavarja)
+        # frissito-1.06: ha az új csomag újabb frissítőt hoz, azt teszi a helyére (a mostani futást nem zavarja)
         $ujf = Join-Path $Akt "frissito\frissites.ps1"
         if (Test-Path $ujf) {
             $v = { param($f) $m = Select-String -Path $f -Pattern 'frissito-(\d+)\.(\d+)' | Select-Object -First 1; if ($m) { [int]$m.Matches[0].Groups[1].Value * 100 + [int]$m.Matches[0].Groups[2].Value } else { 0 } }

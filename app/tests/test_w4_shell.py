@@ -184,7 +184,8 @@ class WindowsFilesTests(unittest.TestCase):
         self.assertIn('"%v%"=="H"', m)
         self.assertIn("FrissitoFrissites", m)
         f = self.read(os.path.join("frissito", "frissites.ps1"))
-        self.assertIn("frissito-1.05", f)
+        self.assertIn("frissito-1.06", f)
+        self.assertIn("MappaFolyamatok", f)                                # 1.06: a folyamat kilépését is megvárja
         self.assertIn("A frissítő is frissült", f)                          # 1.05: önfrissítés a csomagból
         self.assertEqual(f.count("AlfredLeallit"), 3)                         # definíció + frissítés + visszaállás
         self.assertIn("/api/shell/quit", f)

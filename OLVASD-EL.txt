@@ -1,3 +1,7 @@
+ALFRED 3.2 (win-3.23) - frissito 1.06: megvarja, hogy az Alfred TELJESEN kilepjen (mentes), 20 mp-ig ujraprobalja a cseret,
+es ha megsem megy, kiirja, mi fogja a mappat. A menu.cmd ablaka mar nem az aktualis mappaban all (nem akadalyozza a cseret).
+EZT AZ EGYET meg igy: zard be a menu.cmd ablakokat es a talcan az Alfredot (Kilepes), varj 10 mp-et, majd "Alfred frissitese".
+
 ALFRED 3.2 (win-3.22) - UNIVERZUM: kinezet a videohoz igazitva, ures adatbazisnal is teli csillagmezo
 
 FRISSITES: "Alfred frissitese" ikon az asztalon (vagy talca jobb klikk -> Frissites).

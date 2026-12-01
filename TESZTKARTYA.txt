@@ -1,4 +1,4 @@
-TESZTKARTYA win-3.22 - mindegyik pont: MUKODIK / HIBAS / NEM PROBALTAM + megjegyzes
+TESZTKARTYA win-3.23 - mindegyik pont: MUKODIK / HIBAS / NEM PROBALTAM + megjegyzes
 
 A. Frissites es tesztek - 5 perc
    [ ] frissites.cmd: hash egyezik, ~851 teszt, 0 hiba (a Windows-specifikusak atugrodnak), csere megtortent.

@@ -1,11 +1,11 @@
 @echo off
 chcp 65001 >nul
 setlocal
-cd /d "%~dp0"
+cd /d "%TEMP%"
 :menu
 cls
 echo ==============================================
-echo   Alfred 3.2 (win-3.22)
+echo   Alfred 3.2 (win-3.23)
 echo ==============================================
 echo   1  Tailscale telepitese + bejelentkezes (egyszer)
 echo   2  Tesztek futtatasa (Python + mag)
