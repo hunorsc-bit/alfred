@@ -185,6 +185,29 @@ def _pepper(alfred) -> list:
     return out
 
 
+def _crypto(alfred) -> list:
+    """W1.12 (A47): a titkosítás állapota; használhatatlan kulcs = hiba (alap-ellenőrzés)."""
+    out = []
+    box = getattr(getattr(alfred, "store", None), "box", None)
+    if box is not None:                                    # W1.12 (A47)
+        from .cryptobox import counts as _ccounts
+        cs = box.status()
+        cnt = _ccounts(alfred.store)
+        enc = sum(v["encrypted"] for v in cnt.values())
+        if cs["key_file"] and not cs["usable"]:
+            out.append(Check("fail", "Titkosítás", cs.get("error", "a kulcs nem használható") +
+                             " – helyreállítás: python -m alfred --helyreallitas KÓD"))
+        elif not cs["key_file"] and enc:
+            out.append(Check("fail", "Titkosítás", f"{enc} titkosított mező van, de nincs kulcsfájl (data.key) – "
+                             "másold vissza a mentésből, majd: --helyreallitas KÓD"))
+        elif cs["key_file"]:
+            out.append(Check("ok", "Titkosítás", f"BE (AES-256-GCM, DPAPI-kulcs); titkosított mezők: {enc}"))
+        else:
+            out.append(Check("info", "Titkosítás", "KI – a Gépházban kapcsolható be (mentéssel indul)"
+                             + ("" if cs["available"] else "; a titkosító könyvtár nem érhető el")))
+    return out
+
+
 def _w1(alfred) -> list:
     out = []
     for e in getattr(alfred, "boot", []) or []:
@@ -222,7 +245,7 @@ def _optional() -> list:
 def run_checks(alfred, deep: bool = True, optional: bool = True) -> list:
     checks = [Check("ok" if sys.version_info >= (3, 11) else "fail", "Python",
                     ".".join(map(str, sys.version_info[:3])))]
-    for fn in (_db, _secret, _agents, _work, _disk):
+    for fn in (_db, _secret, _crypto, _agents, _work, _disk):
         try:
             checks += fn(alfred)
         except Exception as e:

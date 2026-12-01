@@ -91,6 +91,7 @@ hu:{nav_inbox:'Postaláda',nav_brief:'Brief',nav_team:'Sasfészek',nav_world:'Vi
  w_hours:'órája',w_cached:'gyorsítótárból',w_rel:'Megbízhatóság',w_link:'Forrás megnyitása',
  g_sys:'Rendszer',g_ui:'Megjelenés',g_notify:'Értesítések',g_power:'Energia',g_mode:'Mód',g_brief:'Brief',g_models:'Modellek',g_world:'Világ',g_tg:'Telegram',g_secrets:'Titkok',g_mem:'Közös memória',
  ready:'kész',lvl_ok:'rendben',lvl_warn:'figyelmeztetés',lvl_fail:'hiba',power_state:'Tápellátás',version:'Verzió',
+ g_sec:'Titkosítás',sec_on:'BE',sec_off:'KI',sec_broken:'A KULCS NEM HASZNÁLHATÓ',sec_note:'A közös memória és a napló mezőnként titkosítva (AES-256-GCM); a kulcsot a Windows-fiókod (DPAPI) védi. Bekapcsolás előtt mentés készül.',sec_enable:'Titkosítás bekapcsolása',sec_counts:'titkosított / nyílt mező',sec_code:'HELYREÁLLÍTÁSI KÓD – írd le most, többet nem jelenik meg! Új gépen vagy új Windows-profilon csak ezzel nyitható a titkosított adat.',sec_unavail:'A titkosító könyvtár nem érhető el ebben a telepítésben.',sec_done:'Leírtam',
  g_perm:'Jogosultságok',perm_note:'1 önálló · 2 értesít · 3 jóváhagyás. A pusztító, külső és pénzügyi eszköz mindig 3 (csak tiltható). Minden változás naplózva, visszavonható.',perm_default:'alap',perm_none:'— alap —',pa_allow:'engedélyez (1)',pa_notify:'értesít (2)',pa_approve:'jóváhagy (3)',pa_deny:'tilt',perm_filter:'Szűrés…',perm_md:'Mátrix (PERMISSIONS.md)',
  tg_mode:'Mód',tg_off:'Ki',tg_notify:'Csak értesítés',tg_command:'Parancs-mód',tg_token:'Bot-token',tg_set:'beállítva',tg_unset:'nincs beállítva',tg_pair:'Párosítás indítása',
  tg_code:'Írd be a botnak: /start és ez a kód',tg_pending:'Párosítást kér ez az azonosító',tg_allow:'Engedélyezett azonosítók',tg_test:'Teszt-értesítés',tg_remove:'Eltávolít',
@@ -114,6 +115,7 @@ en:{nav_inbox:'Inbox',nav_brief:'Brief',nav_team:'Eagle’s nest',nav_world:'Wor
  w_hours:'h ago',w_cached:'from cache',w_rel:'Reliability',w_link:'Open source',
  g_sys:'System',g_ui:'Appearance',g_notify:'Notifications',g_power:'Power',g_mode:'Mode',g_brief:'Brief',g_models:'Models',g_world:'World',g_tg:'Telegram',g_secrets:'Secrets',g_mem:'Shared memory',
  ready:'ready',lvl_ok:'ok',lvl_warn:'warning',lvl_fail:'failure',power_state:'Power',version:'Version',
+ g_sec:'Encryption',sec_on:'ON',sec_off:'OFF',sec_broken:'KEY NOT USABLE',sec_note:'Shared memory and the log are encrypted per field (AES-256-GCM); the key is protected by your Windows account (DPAPI). A backup is made before switching on.',sec_enable:'Turn on encryption',sec_counts:'encrypted / plain fields',sec_code:'RECOVERY CODE – write it down now, it will not be shown again! On a new PC or Windows profile only this code opens the encrypted data.',sec_unavail:'The encryption library is not available in this installation.',sec_done:'I wrote it down',
  g_perm:'Permissions',perm_note:'1 autonomous · 2 notify · 3 approval. Destructive, external and financial tools are always 3 (can only be blocked). Every change is logged and revocable.',perm_default:'default',perm_none:'— default —',pa_allow:'allow (1)',pa_notify:'notify (2)',pa_approve:'approve (3)',pa_deny:'block',perm_filter:'Filter…',perm_md:'Matrix (PERMISSIONS.md)',
  tg_mode:'Mode',tg_off:'Off',tg_notify:'Notifications only',tg_command:'Command mode',tg_token:'Bot token',tg_set:'set',tg_unset:'not set',tg_pair:'Start pairing',
  tg_code:'Send the bot: /start and this code',tg_pending:'This ID asks to pair',tg_allow:'Allowed IDs',tg_test:'Test notification',tg_remove:'Remove',
@@ -282,7 +284,7 @@ const SETG=[['g_ui',[['ui.lang','choice',['hu','en']],['ui.view','choice',['team
  ['g_models',[['model.quick','text'],['model.normal','text'],['model.big','text'],['model.online','bool']]],
  ['g_world',[['world.offline','bool'],['world.auto','bool']]]];
 async function xLoadSettings(){EX.at.settings=Date.now();try{const [s,b,p,tg,m]=await Promise.all([xapi('/api/settings'),xapi('/api/boot'),xapi('/api/power').catch(()=>({})),xapi('/api/telegram').catch(()=>null),xapi('/api/memory').catch(()=>null)]);
- EX.set=s;EX.boot=b;EX.power=p;EX.tg=tg;EX.mem=m;try{EX.perm=await xapi('/api/permissions')}catch(e){EX.perm=null}const l=s.settings['ui.lang'];if(l&&l.value!==EX.lang){EX.lang=l.value;xApplyLang()}}catch(e){EX.set={err:e.message}}
+ EX.set=s;EX.boot=b;EX.power=p;EX.tg=tg;EX.mem=m;try{EX.perm=await xapi('/api/permissions')}catch(e){EX.perm=null}try{EX.sec=await xapi('/api/security')}catch(e){EX.sec=null}const l=s.settings['ui.lang'];if(l&&l.value!==EX.lang){EX.lang=l.value;xApplyLang()}}catch(e){EX.set={err:e.message}}
  if(view==='settings')xSettings(true);xTgPoll()}
 function xTgPoll(){clearInterval(EX.tgTimer);EX.tgTimer=null;if(view==='settings'&&EX.tg&&EX.tg.pairing&&EX.tg.pairing.active){EX.tgTimer=setInterval(async()=>{if(view!=='settings'||document.hidden)return;try{EX.tg=await xapi('/api/telegram');if(!EX.tg.pairing.active){clearInterval(EX.tgTimer);EX.tgTimer=null}xSettings(true)}catch(e){}},3000)}}
 async function xSave(key,val){try{await xapi('/api/settings',{key,value:val});toast(xt('saved'),'')}catch(e){toast(e.message,'warn')}await xLoadSettings()}
@@ -319,6 +321,12 @@ function xMemCard(){const M=EX.mem;if(!M)return null;const ns=h('select',{class:
  return h('div',{class:'x-card'},h('h3',{},xt('g_mem')),h('div',{class:'x-note',style:'margin-bottom:8px'},xt('mem_note')),
   M.pending.length?h('div',{},h('b',{},xt('mem_pending')),M.pending.map(m=>row(m,true))):null,items.map(m=>row(m,false)),
   h('div',{class:'x-row'},ns,inp,xBtn(xt('mem_add'),add)))}
+function xSecCard(){const S=EX.sec;if(!S)return null;const st=S.status||{},c=S.counts||{},enc=Object.values(c).reduce((a,v)=>a+(v.encrypted||0),0),pl=Object.values(c).reduce((a,v)=>a+(v.plain||0),0);
+ const lab=st.key_file?(st.usable?xt('sec_on'):xt('sec_broken')):xt('sec_off'),cls=st.key_file?(st.usable?'ok':'error'):'';
+ const rows=[h('div',{class:'x-row'},h('div',{class:'x-l'},xt('g_sec'),h('small',{},xt('sec_counts')+': '+enc+' / '+pl)),h('span',{class:'x-chip '+cls},lab)),h('div',{class:'x-note'},st.error||xt('sec_note'))];
+ if(EX.secCode)rows.push(h('div',{class:'x-row',style:'display:block'},h('div',{class:'x-note',style:'color:var(--warn,#f5a524)'},xt('sec_code')),h('div',{class:'x-code',style:'font-size:19px;letter-spacing:1px;word-spacing:4px;line-height:1.6;font-family:ui-monospace,Consolas,monospace;user-select:all'},EX.secCode.split('-').join(' - ')),xBtn(xt('sec_done'),()=>{EX.secCode='';xSettings(true)},'ok')));
+ else if(!st.key_file)rows.push(st.available?h('div',{class:'x-row'},xSure(xt('sec_enable'),async()=>{try{const r=await xapi('/api/security/enable',{confirm:true});EX.secCode=r.code}catch(e){toast(e.message,'warn')}xLoadSettings()})):h('div',{class:'x-note'},xt('sec_unavail')));
+ return h('div',{class:'x-card'},h('h3',{},xt('g_sec')),rows)}
 function xPermCard(){const P=EX.perm;if(!P||!P.tools)return null;const flt=h('input',{class:'x-in w',id:'x-perm-f',placeholder:xt('perm_filter'),value:EX.permF||'',oninput:e=>{EX.permF=e.target.value;xSettings(true)}});
  const q=(EX.permF||'').toLowerCase(),list=P.tools.filter(t=>!q||t.tool.toLowerCase().includes(q)||String(t.description).toLowerCase().includes(q));
  const set=async(tool,act)=>{try{if(act)await xapi('/api/permissions/set',{tool,action:act});else await xapi('/api/permissions/revoke',{tool});toast(xt('saved'),'')}catch(e){toast(e.message,'warn')}xLoadSettings()};
@@ -339,7 +347,7 @@ function xSettings(force){const v=$('v-settings');if(xstale('settings',30000)&&!
   p.state?h('div',{class:'x-row'},h('div',{class:'x-l'},xt('power_state'),h('small',{},p.reason||'')),h('span',{class:'x-chip'},p.state)):null);
  const groups=SETG.map(([g,rows])=>h('div',{class:'x-card'},h('h3',{},xt(g)),rows.map(([k,kind,opts])=>xSetRow(k,kind,opts))));
  const other=Object.keys(S.secrets||{}).filter(n=>n!=='telegram.token');
- v.replaceChildren(h('div',{class:'x-stack'},sys,groups,xTgCard(),h('div',{class:'x-card'},h('h3',{},xt('g_secrets')),other.map(xSecretRow)),xPermCard(),xMemCard()))}
+ v.replaceChildren(h('div',{class:'x-stack'},sys,groups,xTgCard(),h('div',{class:'x-card'},h('h3',{},xt('g_secrets')),other.map(xSecretRow)),xSecCard(),xPermCard(),xMemCard()))}
 Object.assign(RENDER,{inbox:xInbox,brief:xBrief,team:xTeam,world:xWorld,settings:xSettings});
 setInterval(()=>{if(!document.hidden&&xstale('inbox',20000))xLoadInbox()},10000);xLoadInbox();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const m=document.querySelector('.x-modal-bg');if(m)m.remove();const s=document.querySelector('.x-sheet-bg');if(s)xSheet()}});

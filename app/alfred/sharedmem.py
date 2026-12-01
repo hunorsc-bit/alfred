@@ -37,12 +37,47 @@ class MemoryError_(PermissionError):
 
 class SharedMemory:
     def __init__(self, store, clock=datetime.now):
-        self.db, self.clock = store.db, clock
+        self.store, self.db, self.clock = store, store.db, clock
         self.db.executescript(SCHEMA)
         self.db.commit()
 
     def _now(self):
         return self.clock().strftime("%Y-%m-%dT%H:%M:%S")
+
+    # ---- W1.12 (A47): mezőszintű titkosítás
+    def _box(self):
+        b = getattr(self.store, "box", None)
+        return b if (b is not None and b.enabled()) else None
+
+    def _enc(self, text: str) -> str:
+        b = self._box()
+        return b.encrypt(text, "shared_memory.text") if b else text
+
+    def _dec_rows(self, rows: list) -> list:
+        b = getattr(self.store, "box", None)
+        if b is None:
+            return rows
+        for r in rows:
+            try:
+                r["text"] = b.decrypt(r["text"], "shared_memory.text")
+            except Exception:
+                r["text"] = "[titkosítva – a kulcs nem érhető el]"
+        return rows
+
+    def encrypt_existing(self) -> int:
+        """A titkosítatlan sorok átalakítása (a bekapcsoláskor, mentés UTÁN). -> átalakított sorok száma"""
+        b = self._box()
+        if not b:
+            return 0
+        from .cryptobox import is_encrypted
+        n = 0
+        with self.db.lock:
+            for r in list(self.db.execute("SELECT id, text FROM shared_memory")):
+                if not is_encrypted(r["text"]):
+                    self.db.execute("UPDATE shared_memory SET text=? WHERE id=?", (b.encrypt(r["text"], "shared_memory.text"), r["id"]))
+                    n += 1
+            self.db.commit()
+        return n
 
     # ---- írás
     def remember(self, agent: str, ns: str, text: str, origin: str = "agent") -> dict:
@@ -59,7 +94,7 @@ class SharedMemory:
             raise MemoryError_(f"{agent} nem írhat a(z) {ns} névtérbe")
         status = "pending" if origin == "external" else "approved"     # idegen tartalom csak jóváhagyással
         cur = self.db.execute("INSERT INTO shared_memory(ts,ns,agent,origin,text,status) VALUES(?,?,?,?,?,?)",
-                              (self._now(), ns, agent, origin, text, status))
+                              (self._now(), ns, agent, origin, self._enc(text), status))
         self.db.commit()
         return {"id": cur.lastrowid, "status": status}
 
@@ -71,6 +106,14 @@ class SharedMemory:
             if s not in NAMESPACES or agent not in ACL["read"][s]:
                 continue
             q, a = "SELECT * FROM shared_memory WHERE ns=? AND status='approved'", [s]
+            if getattr(self.store, "box", None) is not None:
+                # titkosított szövegen SQL-ben nem lehet keresni: visszafejtés után, Pythonban szűrünk
+                rows = self._dec_rows([dict(r) for r in self.db.execute(q + " ORDER BY id DESC LIMIT 2000", a)])
+                if query:
+                    ql = query.casefold()
+                    rows = [r for r in rows if ql in r["text"].casefold()]
+                out += rows[:int(limit)]
+                continue
             if query:
                 q += " AND text LIKE ?"
                 a.append(f"%{query}%")
@@ -85,7 +128,7 @@ class SharedMemory:
             q += " AND ns=?"; a.append(ns)
         if status:
             q += " AND status=?"; a.append(status)
-        return [dict(r) for r in self.db.execute(q + " ORDER BY id DESC LIMIT 200", a)]
+        return self._dec_rows([dict(r) for r in self.db.execute(q + " ORDER BY id DESC LIMIT 200", a)])
 
     def pending(self) -> list:
         return self.listing(status="pending")
@@ -100,7 +143,7 @@ class SharedMemory:
         text = " ".join(str(text or "").split())[:MAX_TEXT]
         if not text:
             raise ValueError("üres szöveg")
-        cur = self.db.execute("UPDATE shared_memory SET text=? WHERE id=?", (text, int(mid)))
+        cur = self.db.execute("UPDATE shared_memory SET text=? WHERE id=?", (self._enc(text), int(mid)))
         self.db.commit()
         return cur.rowcount > 0
 

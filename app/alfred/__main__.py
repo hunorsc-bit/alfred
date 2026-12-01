@@ -24,6 +24,8 @@ def main(argv=None) -> int:
     ap.add_argument("--winport-teszt", action="store_true", help="a platform-réteg (DPAPI, energia, memória) önellenőrzése és kilépés")
     ap.add_argument("--jogosultsagok", nargs="?", const="-", metavar="FÁJL",
                     help="a jogosultság-mátrix (PERMISSIONS.md) kiírása; FÁJL megadásával fájlba (W1.11)")
+    ap.add_argument("--helyreallitas", metavar="KÓD",
+                    help="a titkosítás kulcsának visszaállítása a helyreállítási kóddal (új gép / új Windows-profil, W1.12)")
     ap.add_argument("--version", action="version", version=f"Alfréd {__version__} ({__build__})")
     args = ap.parse_args(argv)
     if args.winport_teszt:
@@ -39,6 +41,17 @@ def main(argv=None) -> int:
     except Exception as e:
         print(f"✗ Az indítás nem sikerült: {e}")
         return 2
+    if args.helyreallitas:
+        from .cryptobox import CryptoError
+        try:
+            alfred.store.box.recover(args.helyreallitas)
+            print("✓ A titkosítás kulcsa visszaállítva ehhez a Windows-fiókhoz.")
+            code = 0
+        except (CryptoError, AttributeError) as e:
+            print(f"✗ A helyreállítás nem sikerült: {e}")
+            code = 2
+        alfred.shutdown()
+        return code
     if args.jogosultsagok is not None:
         md = alfred.perms.markdown()
         if args.jogosultsagok == "-":

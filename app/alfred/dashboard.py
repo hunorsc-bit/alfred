@@ -76,9 +76,17 @@ class _Db:
             self.con = sqlite3.connect(uri, uri=True, timeout=1.5)
             self.con.row_factory = sqlite3.Row
 
-    def rows(self, sql, args=()):
+    def rows(self, sql, args=(), raw=False):
         cur = (self.con or self.store.db).execute(sql, args)
-        return [dict(r) for r in cur]
+        out = [dict(r) for r in cur]
+        box = getattr(self.store, "box", None)
+        if not raw and box is not None and out and "detail" in out[0] and "FROM audit" in sql:      # W1.12: titkosított napló
+            for r in out:
+                try:
+                    r["detail"] = box.decrypt(r["detail"], "audit.detail")
+                except Exception:
+                    r["detail"] = "{}"
+        return out
 
     def close(self):
         if self.con:
@@ -262,7 +270,7 @@ class Dashboard:
             try:
                 prev = GENESIS
                 import hashlib
-                for r in d2.rows("SELECT id,ts,actor,kind,detail,prev,hash FROM audit ORDER BY id"):
+                for r in d2.rows("SELECT id,ts,actor,kind,detail,prev,hash FROM audit ORDER BY id", raw=True):      # W1.12: a tárolt értéken
                     h = hashlib.sha256("|".join([prev, r["ts"], r["actor"], r["kind"], r["detail"]]).encode()).hexdigest()
                     if r["prev"] != prev or r["hash"] != h:
                         return {"ok": False, "bad": r["id"]}

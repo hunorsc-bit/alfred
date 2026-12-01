@@ -171,6 +171,7 @@ class Store:
     def __init__(self, path: str = ":memory:", clock=datetime.now):
         self.clock = clock
         self.path = path
+        self.box = None          # W1.12: CryptoBox (bekapcsolt titkosításnál a napló részletei titkosítva)
         self.db = LockedConnection(sqlite3.connect(path, check_same_thread=False))      # win-2.04: szálbiztos
         self.db.row_factory = sqlite3.Row
         if path != ":memory:":                       # W1.9/S2: SQLite-beállítások éles használathoz
@@ -367,6 +368,9 @@ class Store:
             prev = row["hash"] if row else GENESIS
             ts = self._now()
             det = json.dumps(detail, ensure_ascii=False, sort_keys=True, default=str)
+            box = self.box
+            if box is not None and box.enabled():              # W1.12 (A47): a hash-lánc a TÁROLT értéken számol
+                det = box.encrypt(det, "audit.detail")
             h = hashlib.sha256("|".join([prev, ts, actor, kind, det]).encode()).hexdigest()
             cur = self.db.execute(
                 "INSERT INTO audit(ts,actor,kind,detail,prev,hash) VALUES(?,?,?,?,?,?)",
@@ -375,8 +379,14 @@ class Store:
             return cur.lastrowid
 
     def audit_tail(self, n: int = 10) -> list:
-        rows = self.db.execute("SELECT * FROM audit ORDER BY id DESC LIMIT ?", (n,))
-        return [dict(r) for r in rows][::-1]
+        rows = [dict(r) for r in self.db.execute("SELECT * FROM audit ORDER BY id DESC LIMIT ?", (n,))][::-1]
+        if self.box is not None:
+            for r in rows:
+                try:
+                    r["detail"] = self.box.decrypt(r["detail"], "audit.detail")
+                except Exception:
+                    r["detail"] = "[titkosítva – a kulcs nem érhető el]"
+        return rows
 
     def audit_verify(self) -> tuple:
         """(rendben, hibás_id vagy None)"""

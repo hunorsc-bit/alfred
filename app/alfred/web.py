@@ -314,6 +314,11 @@ def make_handler(app: WebApp):
                     return self._send(404, {"error": "nincs postaláda"})
                 return self._send(200, {"unread": nt.unread_count(),
                                         "items": nt.inbox(unread_only=(q.get("unread") or ["0"])[0] == "1")})
+            if u.path == "/api/security":                     # W1.12 (A47): titkosítás állapota (kulcs és kód soha)
+                box = getattr(app.alfred.store, "box", None)
+                from .cryptobox import counts as _ccounts, available as _cavail
+                st = box.status() if box else {"available": _cavail(), "key_file": False, "usable": False}
+                return self._send(200, {"status": st, "counts": _ccounts(app.alfred.store)})
             if u.path == "/api/permissions":                  # W1.11 (A40): jogosultság-mátrix
                 pm = getattr(app.alfred, "perms", None)
                 if not pm:
@@ -415,8 +420,18 @@ def make_handler(app: WebApp):
                 return self._say(str(body.get("text", "")))
             if u.path == "/api/world/refresh":                  # a felhasználó kifejezett kérése (nyilvános, kulcs nélküli források)
                 return self._send(200, app.world().refresh())
-            if u.path.startswith(("/api/memory/", "/api/brief/", "/api/telegram/", "/api/permissions/")) and app.alfred.read_only():
+            if u.path.startswith(("/api/memory/", "/api/brief/", "/api/telegram/", "/api/permissions/", "/api/security/")) and app.alfred.read_only():
                 return self._send(409, {"error": "csak olvasás mód van bekapcsolva – a módosítás tiltott"})
+            if u.path == "/api/security/enable":              # W1.12: csak kifejezett megerősítéssel; a kód EGYSZER jön vissza
+                from .cryptobox import enable_for, CryptoError
+                if body.get("confirm") is not True:
+                    return self._send(400, {"error": "megerősítés kell (confirm: true)"})
+                try:
+                    with app.lock:
+                        r = enable_for(app.alfred)
+                    return self._send(200, r)
+                except CryptoError as e:
+                    return self._send(400, {"error": str(e)})
             if u.path in ("/api/permissions/set", "/api/permissions/revoke"):     # W1.11: csak a helyi felületről, naplózva
                 from .permissions import PermissionError_
                 pm = getattr(app.alfred, "perms", None)
