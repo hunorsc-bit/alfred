@@ -1,7 +1,7 @@
-TESZTKARTYA win-3.00 - mindegyik pont: MUKODIK / HIBAS / NEM PROBALTAM + megjegyzes
+TESZTKARTYA win-3.01 - mindegyik pont: MUKODIK / HIBAS / NEM PROBALTAM + megjegyzes
 
 A. Frissites es tesztek - 5 perc
-   [ ] frissites.cmd: hash egyezik, ~823 teszt, 0 hiba (a Windows-specifikusak atugrodnak), csere megtortent.
+   [ ] frissites.cmd: hash egyezik, ~824 teszt, 0 hiba (a Windows-specifikusak atugrodnak), csere megtortent.
    [ ] Elso inditas (menu 4): "Adatbazis-sema: 7. verzio" (menu 3), a backup mappaban van alfred-migracio-v2-*.db.
    [ ] menu 3: "Titkositas: KI" sor, "Stark: PDF-keszito: edge", "Zeus: ugyfelek", "Athena: lancok: 2 lanc".
 

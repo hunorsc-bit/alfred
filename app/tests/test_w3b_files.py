@@ -1,5 +1,6 @@
 """W3B.7 (A18): fájlrendezés – engedélyezett mappák, törlés/felülírás nélkül, ≤ 50/futás, visszavonható, önműködő."""
 import os
+import shutil
 import tempfile
 import unittest
 
@@ -11,7 +12,9 @@ class SortTests(unittest.TestCase):
     def setUp(self):
         self.a, self.llm, self.st, _ = make()
         self.fs = self.a.toolbox.filesort
-        self.root = tempfile.mkdtemp()
+        # Windowson a %TEMP% az AppData alatt van, amit a fájlrendező (helyesen) tilt: a tesztmappa a munkakönyvtárba kerül
+        self.root = tempfile.mkdtemp(prefix="alfred-fs-teszt-", dir=os.getcwd() if os.name == "nt" else None)
+        self.addCleanup(shutil.rmtree, self.root, True)
         self.dl = os.path.join(self.root, "Letoltesek")
         os.makedirs(self.dl)
 
@@ -110,3 +113,12 @@ class SortTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class WindowsPathRuleTests(unittest.TestCase):
+    def test_appdata_like_folder_refused(self):
+        a, _, _, _ = make()
+        d = os.path.join(tempfile.mkdtemp(), "AppData", "Local", "x")
+        os.makedirs(d)
+        with self.assertRaises(SortError):
+            a.toolbox.filesort.allow(d)
