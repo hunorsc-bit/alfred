@@ -414,7 +414,7 @@ class Router:
         m = re.match(r"^\s*rendezd\s+(?:az?\s+)?(.+?\.xlsx)\S*\s+(?:a\s+)?(.+?)\s+(?:oszlop\w*\s+)?szerint(?:\s+(csokkeno|novekvo)\w*)?\s*$", f)
         if m:
             return Route("intent", "sheet.sort", {"name": T(m, 1), "column": T(m, 2), "desc": 1 if m.group(3) == "csokkeno" else 0}, 1, 0.9)
-        m = re.match(r"^\s*(?:keszits |csinalj )?pdf\w*\s*(?:-t\s*|t\s*)?(?:az?\s+|ebbol\s*:?\s*)?(.+?\.(?:docx|xlsx))\S*\s*(?:-bol|bol|-bol)?\s*$", f) or \
+        m = re.match(r"^\s*(?:keszits |csinalj )?pdf\w*\s*(?:-t\s*|t\s*)?:?\s*(?:az?\s+|ebbol\s*:?\s*)?(.+?\.(?:docx|xlsx))\S*\s*(?:-bol|bol|-bol)?\s*$", f) or \
             re.match(r"^\s*(?:az?\s+)?(.+?\.(?:docx|xlsx))\S*\s+pdf-?be\w*\s*$", f)
         if m:
             return Route("intent", "doc.pdf", {"name": T(m, 1)}, 1, 0.9)

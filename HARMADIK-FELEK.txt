@@ -1,0 +1,12 @@
+Harmadik feles osszetevok az Alfred 3.0 csomagban
+
+Beepitve (app\_vendor, a rogzitett SHA-256-u Windows wheel-ekbol kibontva; a teljes licencszoveg a *.dist-info\licenses mappakban):
+- cryptography 46.0.3   Apache-2.0 VAGY BSD-3-Clause   wheel SHA-256 a9a3008438615669153eb86b26b61e09993921ebdd75385ddd748702c5adfddb
+- cffi 2.1.1            MIT                             wheel SHA-256 1aa5645c30469b09530c4ebca77ebf8f17618293c58f8549cb1a543a50236e7d
+- pycparser 3.12        BSD-3-Clause                    wheel SHA-256 a076f3f489b39b43ed13563a1dafe42447445bec2e294154ec5c57fcdda4c85e
+
+Telepiteskor letoltve (nem resze a zip-nek; csak a kiado altal kozzetett ellenorzoosszeggel egyezo fajl kerul fel):
+- Python 3.13.17 embeddable (PSF-licenc), rogzitett SHA-256
+- whisper.cpp (MIT) + ggml-small-q5_1 modell (MIT, OpenAI Whisper)   menu 9
+- Piper (GPL-3.0-or-later; KULON FOLYAMATKENT fut, nincs linkelve; forras: github.com/rhasspy/piper)   menu 9
+- magyar Piper-hang hu_HU-anna-medium (CC0 adathalmaz)   menu 9

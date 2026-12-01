@@ -619,9 +619,18 @@ def make_handler(app: WebApp):
             from .voice import MAX_WAV, VoiceError
             v = self._voice()
             try:
-                n = self._clen(MAX_WAV)
+                n = self._clen(4 * MAX_WAV)
             except ValueError as e:
-                return self._reject(413, {"error": str(e)}, MAX_WAV)
+                self.close_connection = True                  # nagyon nagy / hibás: nem olvassuk végig
+                return self._send(413, {"error": str(e)})
+            if n > MAX_WAV:                                  # kicsit nagyobb: beolvassuk (Windowson ne legyen RST), aztán 413
+                left = n
+                while left > 0:
+                    chunk = self.rfile.read(min(65536, left))
+                    if not chunk:
+                        break
+                    left -= len(chunk)
+                return self._send(413, {"error": "legfeljebb 60 mp-es felvétel küldhető"})
             data = self.rfile.read(n) if n else b""
             if v is None:
                 return self._send(503, {"error": "a hang ebben a telepítésben nincs bekötve"})

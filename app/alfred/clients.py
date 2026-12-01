@@ -218,14 +218,21 @@ class Clients:
     def parse_items(items) -> list:
         """'TERV-01 x2, telepítés 3' vagy [{"code":..,"qty":..}] -> [(ref, qty)]"""
         if isinstance(items, list):
-            return [(str(i.get("code") or i.get("name")), money(i.get("qty", 1))) for i in items]
+            return [(str(i.get("code") or i.get("name")), money(i.get("qty", 1)), money(i["net"]) if i.get("net") is not None else None)
+                    for i in items]
         out = []
-        for part in re.split(r"[;,|\n]+", str(items or "")):
+        for part in re.split(r"[;|\n]+|,(?!\d)", str(items or "")):
             part = part.strip()
             if not part:
                 continue
+            # 3.0: árlistán kívüli tétel kifejezett nettó egységárral: „2 db telepítés 10 000 Ft”
+            m = re.match(r"^(?:(\d+(?:[.,]\d+)?)\s*(?:db|óra|ora|alkalom|m2|m|kg)?\.?\s+)?(.+?)\s+(\d{1,3}(?:[ .\u00a0]?\d{3})*(?:,\d{1,2})?)\s*(?:ft|huf|forint)\b\.?$",
+                         part, re.I)
+            if m and m.group(2).strip():
+                out.append((m.group(2).strip(), money(m.group(1) or 1), money(re.sub(r"[ .\u00a0]", "", m.group(3)))))
+                continue
             m = re.match(r"^(.*?)\s*(?:[x×*]\s*|:\s*|\s)(\d+(?:[.,]\d+)?)\s*(?:db|óra|ora|alkalom|m2|m|kg)?\.?$", part, re.I)
-            out.append((m.group(1).strip(), money(m.group(2))) if m and m.group(1).strip() else (part, Decimal(1)))
+            out.append((m.group(1).strip(), money(m.group(2)), None) if m and m.group(1).strip() else (part, Decimal(1), None))
         if not out:
             raise ClientError("nincs tétel az ajánlatban")
         return out
@@ -237,10 +244,15 @@ class Clients:
 
     def compute(self, items) -> dict:
         lines, tn, tv, tg = [], Decimal(0), Decimal(0), Decimal(0)
-        for ref, qty in self.parse_items(items):
+        for ref, qty, unit in self.parse_items(items):
             if qty <= 0:
                 raise ClientError(f"a mennyiség pozitív kell legyen ({ref})")
-            p = self.price(ref)
+            if unit is not None:                              # kifejezett egységár: nettó, 27% ÁFA (az ajánlatban látszik)
+                if unit <= 0:
+                    raise ClientError(f"az egységár pozitív kell legyen ({ref})")
+                p = {"code": "", "name": ref[:120], "unit": "db", "net": str(unit), "vat": 27}
+            else:
+                p = self.price(ref)
             net, vat, gross = line_amounts(qty, Decimal(p["net"]), int(p["vat"]))
             lines.append({"code": p["code"], "name": p["name"], "unit": p["unit"], "qty": str(qty.normalize()),
                           "unit_net": p["net"], "vat_pct": int(p["vat"]), "net": str(net), "vat": str(vat), "gross": str(gross)})

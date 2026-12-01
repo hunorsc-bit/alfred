@@ -277,7 +277,8 @@ def validate_minutes(raw: str):
 
 
 def rule_minutes(text: str) -> dict:
-    lines = [l.strip(" -•*\t") for l in str(text).splitlines() if l.strip()]
+    raw = re.sub(r"(?<=[.!?])\s+(?=(?:d[öo]nt[ée]s|teend[őo]|todo|feladat)\s*:)", "\n", str(text), flags=re.I)
+    lines = [l.strip(" -•*\t") for l in raw.splitlines() if l.strip()]
     todos = [{"mit": re.sub(r"^(teend[oő]|todo|feladat)\s*:\s*", "", l, flags=re.I), "ki": "", "hatarido": ""}
              for l in lines if re.match(r"^(teend[oő]|todo|feladat)\s*:", l, re.I)]
     dec = [re.sub(r"^d[oö]nt[eé]s\s*:\s*", "", l, flags=re.I) for l in lines if re.match(r"^d[oö]nt[eé]s\s*:", l, re.I)]
