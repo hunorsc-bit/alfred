@@ -1,3 +1,13 @@
+ALFRED 3.2 (win-3.22) - UNIVERZUM: kinezet a videohoz igazitva, ures adatbazisnal is teli csillagmezo
+
+FRISSITES: "Alfred frissitese" ikon az asztalon (vagy talca jobb klikk -> Frissites).
+- Univerzum: a csoportok a fekete lyuk koruli gombhej szeleteiben, korben; feliratok a szelet kulso szelen (nem takarjak
+  a lyukat); a hosszu vonalak halvanyak, a rovid "csillagkep" vonalak erosebbek; vekonyabb, melegebb korong, nagyobb lagy
+  feny, a fenygyuru teteje erosebb.
+- Uj, VALOS csoportok (akkor is latszanak, ha meg nincs teendod/jegyzeted): Ugynokok (23), Kepessegek (minden eszkoz,
+  a gazda-ugynokhoz kotve), Beszelgetesek (a kereseid naploja, a hasznalt kepesseghez kotve), Hirek, Vilag.
+  Ezekre kattintva is reszleteket kapsz (pl. kepesseg: kockazat, alap jovahagyasi szint).
+
 ALFRED 3.2 (win-3.21) - EGYSZERUBB ELERES: ikonok az asztalon, frissites a talcarol
 
 UTOLJARA meg igy (a regi 1.03-as frissito miatt): talcaikon jobb klikk -> Kilepes, majd C:\Alfred\frissites.cmd.

@@ -2,7 +2,7 @@
 
 # Verziózás: nagy frissítés -> az első szám nő (2.0), kisebb -> a második (1.2).
 __version__ = "3.2"
-__build__ = "win-3.21"      # A54: a Windows-előzetes csomag verziója (1.xx)
+__build__ = "win-3.22"      # A54: a Windows-előzetes csomag verziója (1.xx)
 
 # Windows-előzetes (win-1.00): ami POSIX-specifikus, de nem kritikus, ne dobjon hibát.
 import os as _os

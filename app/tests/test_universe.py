@@ -40,7 +40,9 @@ class UniverseDataTests(unittest.TestCase):
         self.assertEqual(g["clients"], 2)                    # ügyfél + ajánlat
         self.assertNotIn("invoices", g)                      # üres csoport nem jelenik meg
         self.assertEqual(len(d["nodes"]), sum(g.values()))
+        self.assertIn("skills", g)
         self.assertTrue(all(set(n) == {"ref", "g", "kind", "title", "upd"} for n in d["nodes"]))
+        self.assertEqual(g["talks"], len([t for t in st.traces(200) if t["text"].strip()]))
 
     def test_links_only_real_relations(self):
         a, st = world()
@@ -53,8 +55,9 @@ class UniverseDataTests(unittest.TestCase):
         self.assertTrue(any("task:1" in e and "note:1" in e for e in refs))      # közös ritka kulcsszó: „kovacs”
         self.assertFalse(any("task:2" in e for e in refs))                       # a „tej”-nek nincs kapcsolata
         from collections import Counter
-        deg = Counter(x for e in edges for x in e)
-        self.assertLessEqual(max(deg.values()), 3)
+        own = {"agent", "skill", "talk"}                                  # szerkezeti élek: ügynök–képesség, beszélgetés–képesség
+        deg = Counter(x for i, j in edges if items[i]["kind"] not in own and items[j]["kind"] not in own for x in (i, j))
+        self.assertLessEqual(max(deg.values()), 3)                         # kulcsszavas/üzleti élek: elemenként ≤ 3
 
     def test_greeting_and_coming(self):
         a, st = world()
@@ -76,6 +79,7 @@ class UniverseDataTests(unittest.TestCase):
         self.assertEqual(S["open_tasks"], 2)
         self.assertEqual(S["late_tasks"], 1)
         self.assertEqual(S["items"], len(Universe(a).items()))
+        self.assertTrue(all(x["upd"] for x in S["recent"]))                 # dátum nélküli (ügynök, képesség) nem „tevékenység”
 
     def test_item_details(self):
         a, st = world()
@@ -87,10 +91,22 @@ class UniverseDataTests(unittest.TestCase):
         with self.assertRaises(KeyError):
             u.item("note:999")
 
-    def test_empty(self):
+    def test_empty_user_data_still_shows_alfred(self):
         a, st, *_ = make()
         d = Universe(a).build()
-        self.assertEqual((d["groups"], d["nodes"], d["links"]), ([], [], []))
+        g = {x["id"]: x["n"] for x in d["groups"]}
+        self.assertEqual(set(g), {"agents", "skills"})                       # üresen is van valós szerkezet
+        self.assertEqual(g["agents"], 23)
+        self.assertEqual(g["skills"], len(a.toolbox.tools))
+        self.assertEqual(len(d["links"]), sum(1 for n in d["nodes"] if n["kind"] == "skill"))   # képesség–ügynök élek
+
+    def test_talks_link_to_skills(self):
+        a, st, *_ = make()
+        a.handle("jegyezd fel: tej")
+        u = Universe(a)
+        items = u.items()
+        refs = {(items[i]["ref"], items[j]["ref"]) for i, j in u.links(items)}
+        self.assertTrue(any("talk:1" in e and "skill:note.add" in e for e in refs))
 
     def test_name_setting_validated(self):
         a, st = world()

@@ -15,11 +15,16 @@ from datetime import datetime, timedelta
 GROUPS = [  # azonosító, felirat, ügynök (szín a rosterből)
     ("tasks", "Teendők", "friday"), ("notes", "Jegyzetek", "jegyzet"), ("docs", "Dokumentumok", "pepper"),
     ("events", "Naptár", "chronos"), ("clients", "Ügyfelek", "zeus"), ("invoices", "Számlák", "athena"),
-    ("memory", "Memória", "alfred"), ("outputs", "Kimenet", "stark")]
+    ("memory", "Memória", "alfred"), ("outputs", "Kimenet", "stark"),
+    # 3.22: az Alfréd saját, VALÓS szerkezete és előzményei – üres adatbázisnál is van mit mutatni
+    ("talks", "Beszélgetések", "alfred"), ("agents", "Ügynökök", "alfred"), ("skills", "Képességek", "alfred"),
+    ("news", "Hírek", "sherlock"), ("world", "Világ", "sherlock")]
 KIND_LABEL = {"task": "Teendő", "note": "Jegyzet", "doc": "Dokumentum", "event": "Esemény", "reminder": "Emlékeztető",
-              "client": "Ügyfél", "quote": "Ajánlat", "invoice": "Számla", "memory": "Memória", "output": "Kimeneti fájl"}
+              "client": "Ügyfél", "quote": "Ajánlat", "invoice": "Számla", "memory": "Memória", "output": "Kimeneti fájl",
+              "talk": "Beszélgetés", "agent": "Ügynök", "skill": "Képesség", "news": "Hír", "world": "Világesemény"}
 OPEN_VIEW = {"task": "tasks", "note": "notes", "doc": "notes", "event": "tasks", "reminder": "tasks", "client": "agents",
-             "quote": "agents", "invoice": "agents", "memory": "settings", "output": "agents"}
+             "quote": "agents", "invoice": "agents", "memory": "settings", "output": "agents", "talk": "chat",
+             "agent": "team", "skill": "agents", "news": "news", "world": "world"}
 ST_HU = {"open": "nyitott", "done": "kész", "cancelled": "elvetve", "failed": "sikertelen", "running": "folyamatban",
          "waiting": "vár"}
 DAY_ACC = ["hétfőt", "keddet", "szerdát", "csütörtököt", "pénteket", "szombatot", "vasárnapot"]
@@ -107,7 +112,30 @@ class Universe:
                 if os.path.isfile(p) and not n.startswith("."):
                     out.append({"ref": f"output:{n}", "g": "outputs", "kind": "output", "title": n,
                                 "upd": datetime.fromtimestamp(os.path.getmtime(p)).strftime("%Y-%m-%dT%H:%M:%S")})
-        return out[:MAX_ITEMS]
+        out = out[:MAX_ITEMS - 500]
+        # ---- az Alfréd saját szerkezete és előzményei (valós adat, a csoport neve megmondja, mi az)
+        for t in self._safe(lambda: st.traces(200), []):
+            if str(t.get("text", "")).strip():
+                out.append({"ref": f"talk:{t['id']}", "g": "talks", "kind": "talk", "title": str(t["text"])[:90],
+                            "upd": _d(t["ts"]), "tools": [x.get("tool") for x in self._safe(lambda: __import__("json").loads(t["tools"]), [])
+                                                          if isinstance(x, dict)], "name": t.get("name") or ""})
+        from .roster import ROSTER, TOOL_OWNER
+        for ag in ROSTER:
+            out.append({"ref": f"agent:{ag.id}", "g": "agents", "kind": "agent", "title": f"{ag.team} – {ag.func}",
+                        "upd": "", "role": ag.role, "active": ag.active})
+        for name in sorted(getattr(tb, "tools", {})):
+            tool = tb.tools[name]
+            out.append({"ref": f"skill:{name}", "g": "skills", "kind": "skill", "title": f"{name} – {tool.description}"[:90],
+                        "upd": "", "owner": TOOL_OWNER.get(name, "alfred")})
+        news = getattr(tb, "news", None)
+        for i, n in enumerate(self._safe(lambda: news.top(60), []) if news else []):
+            out.append({"ref": f"news:{i}", "g": "news", "kind": "news", "title": str(n.get("title", ""))[:90],
+                        "upd": _d(n.get("ts")), "text": n.get("summary", "") or "", "src": n.get("portal", "")})
+        wd = getattr(a, "world", None)
+        for i, w in enumerate(list(getattr(wd, "items", []) or [])[:80]):
+            out.append({"ref": f"world:{i}", "g": "world", "kind": "world", "title": str(w.get("title", ""))[:90],
+                        "upd": _d(w.get("time") or w.get("ts")), "text": f"{w.get('type', '')} · {w.get('sev', '')}"})
+        return out
 
     def _memory(self):
         m = getattr(self.a, "sharedmem", None)
@@ -135,7 +163,19 @@ class Universe:
         for grp in by_tax.values():
             for j in grp[1:]:
                 edges.add(tuple(sorted((grp[0], j))))
-        words = [_words(it["title"] + " " + str(it.get("text") or "")[:400]) for it in items]
+        agent_ix = {it["ref"].split(":", 1)[1]: i for i, it in enumerate(items) if it["kind"] == "agent"}
+        skill_ix = {it["ref"].split(":", 1)[1]: i for i, it in enumerate(items) if it["kind"] == "skill"}
+        for i, it in enumerate(items):
+            if it["kind"] == "skill" and it.get("owner") in agent_ix:
+                edges.add(tuple(sorted((i, agent_ix[it["owner"]]))))
+            elif it["kind"] == "talk":
+                for tname in (it.get("tools") or [])[:4]:
+                    if tname in skill_ix:
+                        edges.add(tuple(sorted((i, skill_ix[tname]))))
+                if it.get("name") in skill_ix:
+                    edges.add(tuple(sorted((i, skill_ix[it["name"]]))))
+        own = {"agent", "skill"}                              # a szerkezeti elemek csak a fenti, valós éleket kapják
+        words = [set() if it["kind"] in own else _words(it["title"] + " " + str(it.get("text") or "")[:400]) for it in items]
         df = Counter(w for ws in words for w in ws)
         post = defaultdict(list)
         for i, ws in enumerate(words):
@@ -214,7 +254,7 @@ class Universe:
     def stats(self, items: list, edges: list) -> dict:
         now = self.clock()
         days = [(now.date() - timedelta(days=29 - k)).isoformat() for k in range(30)]
-        per_day = Counter(i["upd"][:10] for i in items)
+        per_day = Counter(i["upd"][:10] for i in items if i["upd"])
         deg = Counter()
         for i, j in edges:
             deg[i] += 1
@@ -222,7 +262,7 @@ class Universe:
         week = (now - timedelta(days=7)).isoformat()[:19]
         prev = (now - timedelta(days=14)).isoformat()[:19]
         by_g = Counter(i["g"] for i in items)
-        recent = sorted(items, key=lambda i: i["upd"], reverse=True)[:6]
+        recent = sorted((i for i in items if i["upd"]), key=lambda i: i["upd"], reverse=True)[:6]
         return {
             "items": len(items), "groups": len(by_g), "links": len(edges),
             "open_tasks": len([i for i in items if i["kind"] == "task" and not i["done"]]),
@@ -284,5 +324,22 @@ class Universe:
             body = it.get("text", "")
         elif kind in ("doc", "output"):
             meta = [f"Fájl: {key}"]
+        elif kind == "talk":
+            t = next((x for x in st.traces(200) if str(x["id"]) == key), {})
+            meta = [f"Időpont: {str(t.get('ts', ''))[:16].replace('T', ' ')}", f"Típus: {t.get('kind', '')}"] + \
+                   ([f"Képességek: {', '.join(it.get('tools') or [])}"] if it.get("tools") else [])
+            body = str(t.get("text", ""))
+        elif kind == "agent":
+            meta = ["aktív" if it.get("active") else "alvó"]
+            body = it.get("role", "")
+        elif kind == "skill":
+            tool = tb.tools[key]
+            from .permissions import default_level, LEVEL_NAMES
+            meta = [f"Kockázat: {tool.risk}", f"Alap jóváhagyási szint: {LEVEL_NAMES[default_level(tool)]}", f"Ügynök: {it.get('owner')}"]
+            body = tool.description
+        elif kind in ("news", "world"):
+            body = it.get("text", "")
+            if it.get("src"):
+                meta = [f"Forrás: {it['src']}"]
         return {"ref": ref, "kind": KIND_LABEL.get(kind, kind), "title": it["title"], "upd": it["upd"][:10],
                 "meta": meta, "body": body[:6000], "view": OPEN_VIEW.get(kind, "home")}
