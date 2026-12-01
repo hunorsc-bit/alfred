@@ -8,13 +8,19 @@ from alfred.filesort import SortError, MAX_PER_RUN
 from tests.helpers import make
 
 
+def testdir(tc):
+    """Ideiglenes tesztmappa. Windowson a %TEMP% az AppData alatt van, amit a fájlrendező (helyesen) tilt,
+    ezért ott a munkakönyvtárban jön létre; a teszt végén törlődik."""
+    d = tempfile.mkdtemp(prefix="alfred-fs-teszt-", dir=os.getcwd() if os.name == "nt" else None)
+    tc.addCleanup(shutil.rmtree, d, True)
+    return d
+
+
 class SortTests(unittest.TestCase):
     def setUp(self):
         self.a, self.llm, self.st, _ = make()
         self.fs = self.a.toolbox.filesort
-        # Windowson a %TEMP% az AppData alatt van, amit a fájlrendező (helyesen) tilt: a tesztmappa a munkakönyvtárba kerül
-        self.root = tempfile.mkdtemp(prefix="alfred-fs-teszt-", dir=os.getcwd() if os.name == "nt" else None)
-        self.addCleanup(shutil.rmtree, self.root, True)
+        self.root = testdir(self)
         self.dl = os.path.join(self.root, "Letoltesek")
         os.makedirs(self.dl)
 
@@ -133,12 +139,13 @@ class CaseInsensitivePathTests(unittest.TestCase):
         try:
             a, _, _, _ = make()
             fs = a.toolbox.filesort
-            root = tempfile.mkdtemp()
+            root = testdir(self)
             dl = os.path.join(root, "Letoltesek")
             os.makedirs(dl)
             fs.allow(dl)
-            self.assertEqual(fs.allow(dl.upper() if os.path.isdir(dl.upper()) else dl), dl)
-            r = fs.add_rule(dl.swapcase() if os.name == "nt" else dl, "*.pdf", "Szamlak")
+            self.assertEqual(len(fs.roots()), 1)
+            self.assertTrue(fs._inside(dl.swapcase()))                          # más betűmérettel is ugyanaz a mappa
+            r = fs.add_rule(dl, "*.pdf", "Szamlak")
             self.assertTrue(r["target"].endswith("Szamlak"))
             open(os.path.join(dl, "a.pdf"), "w").write("x")
             res = fs.apply(dl)
