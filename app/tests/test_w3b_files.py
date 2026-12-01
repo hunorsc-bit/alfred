@@ -30,7 +30,7 @@ class SortTests(unittest.TestCase):
             self.fs.allow(os.path.expanduser("~"))
         self.fs.allow(self.dl)
         r = self.fs.add_rule(self.dl, "*.pdf", "Szamlak")
-        self.assertTrue(r["target"].endswith("Szamlak"))
+        self.assertTrue(r["target"].endswith("Szamlak"), r["target"])        # az eredeti írásmód marad (Windowson is)
         with self.assertRaises(SortError):
             self.fs.add_rule(self.dl, "*.pdf", "/etc")               # cél csak engedélyezett mappán belül
 
@@ -122,3 +122,27 @@ class WindowsPathRuleTests(unittest.TestCase):
         os.makedirs(d)
         with self.assertRaises(SortError):
             a.toolbox.filesort.allow(d)
+
+
+class CaseInsensitivePathTests(unittest.TestCase):
+    """Windows-viselkedés szimulálva: az összehasonlítás kis/nagybetű-független, a tárolt útvonal eredeti írásmódú."""
+    def test_windows_like_case_rules(self):
+        from alfred import filesort
+        orig = filesort._key
+        filesort._key = lambda p: p.lower()
+        try:
+            a, _, _, _ = make()
+            fs = a.toolbox.filesort
+            root = tempfile.mkdtemp()
+            dl = os.path.join(root, "Letoltesek")
+            os.makedirs(dl)
+            fs.allow(dl)
+            self.assertEqual(fs.allow(dl.upper() if os.path.isdir(dl.upper()) else dl), dl)
+            r = fs.add_rule(dl.swapcase() if os.name == "nt" else dl, "*.pdf", "Szamlak")
+            self.assertTrue(r["target"].endswith("Szamlak"))
+            open(os.path.join(dl, "a.pdf"), "w").write("x")
+            res = fs.apply(dl)
+            self.assertTrue(os.path.isdir(os.path.join(dl, "Szamlak")))
+            self.assertFalse(os.path.isdir(os.path.join(dl, "szamlak")))
+        finally:
+            filesort._key = orig

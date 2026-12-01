@@ -31,7 +31,13 @@ class SortError(Exception):
 
 
 def _norm(p: str) -> str:
-    return os.path.normcase(os.path.realpath(os.path.expanduser((p or "").strip().strip("„”\"'"))))
+    """Teljes, valódi útvonal az EREDETI írásmóddal (win-3.02: Windowson a „Szamlak” mappa ne „szamlak” néven jöjjön létre)."""
+    return os.path.realpath(os.path.expanduser((p or "").strip().strip("„”\"'")))
+
+
+def _key(p: str) -> str:
+    """Összehasonlításhoz: Windowson kis/nagybetű-független (normcase)."""
+    return os.path.normcase(p)
 
 
 class FileSorter:
@@ -52,11 +58,14 @@ class FileSorter:
         if not os.path.isdir(p):
             raise SortError("nincs ilyen mappa")
         home = _norm("~")
-        if p in (home, _norm("/"), os.path.splitdrive(p)[0] + os.sep) or len(p) < 4:
+        if _key(p) in (_key(home), _key(_norm("/")), _key(os.path.splitdrive(p)[0] + os.sep)) or len(p) < 4:
             raise SortError("a teljes felhasználói mappa vagy meghajtó nem engedélyezhető – adj meg egy konkrét mappát")
         low = p.lower()
         if any(seg in low for seg in (os.sep + "appdata", os.sep + ".ssh", os.sep + "windows", "program files")):
             raise SortError("rendszer- vagy beállítás-mappa nem engedélyezhető")
+        same = [r for r in self.roots() if _key(r) == _key(p)]
+        if same:
+            return same[0]                                    # már engedélyezve (Windowson más kis/nagybetűvel is)
         self.store.db.execute("INSERT OR IGNORE INTO file_roots(path, created) VALUES(?,?)", (p, self._now()))
         self.store.db.commit()
         self.store.audit("files_root_allowed", {"path": p}, "user")
@@ -64,7 +73,8 @@ class FileSorter:
 
     def _inside(self, p: str) -> bool:
         p = _norm(p)
-        return any(p == r or p.startswith(r.rstrip(os.sep) + os.sep) for r in self.roots())
+        k = _key(p)
+        return any(k == _key(r) or k.startswith(_key(r).rstrip(os.sep) + os.sep) for r in self.roots())
 
     # ---- szabályok
     def add_rule(self, folder: str, pattern: str, target: str, auto: bool = False) -> dict:
@@ -78,7 +88,7 @@ class FileSorter:
         dst = _norm(t if os.path.isabs(t) else os.path.join(f, t))
         if not self._inside(dst):
             raise SortError("a cél csak engedélyezett mappán belül lehet")
-        if dst == f:
+        if _key(dst) == _key(f):
             raise SortError("a cél nem lehet maga a forrásmappa")
         cur = self.store.db.execute("INSERT INTO file_rules(folder,pattern,target,auto,created) VALUES(?,?,?,?,?)",
                                     (f, pattern, dst, int(bool(auto)), self._now()))
@@ -113,7 +123,7 @@ class FileSorter:
         raise SortError("nincs szabad célnév")
 
     def plan(self, folder: str = None, auto_only: bool = False) -> dict:
-        rules = [r for r in self.rules() if (not folder or r["folder"] == _norm(folder)) and (r["auto"] or not auto_only)]
+        rules = [r for r in self.rules() if (not folder or _key(r["folder"]) == _key(_norm(folder))) and (r["auto"] or not auto_only)]
         if folder and not self._inside(folder):
             raise SortError("a mappa nincs az engedélyezett mappák között")
         moves, taken, seen = [], set(), set()
