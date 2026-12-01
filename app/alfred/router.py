@@ -272,6 +272,65 @@ class Router:
             return self._llm_route(text)
         return Route("chat", tier=1, confidence=0.5)
 
+    # ---- W3B: iroda (Zeus – ügyfelek, árlista, ajánlat)
+    @staticmethod
+    def _client_name(raw: str) -> str:
+        n = raw.strip(" .:,;\"„”'")
+        m = re.match(r"^(.*?)(?:-?n[ae]k|-?r[eé]sz[eé]re|-?sz[aá]m[aá]ra)$", n, re.I)
+        if m and m.group(1):
+            n = m.group(1)
+            if n and n[-1] in "áé":                       # „Annának” -> „Anná” -> „Anna”
+                n = n[:-1] + {"á": "a", "é": "e"}[n[-1]]
+        return n.strip()
+
+    def _office_rules(self, text: str, f: str):
+        T = lambda m, g: text[m.start(g):m.end(g)].strip() if m.group(g) else ""
+        m = re.match(r"^\s*(?:uj ugyfel|vedd fel ugyfelnek|ugyfel felvetele|vegyel fel egy ugyfelet)\s*[:,-]?\s*(.*)$", f)
+        if m:
+            rest = T(m, 1)
+            a = {}
+            em = re.search(r"[^\s,;<>]+@[^\s,;<>]+\.[a-z]{2,}", rest, re.I)
+            if em:
+                a["email"] = em.group(0)
+                rest = rest.replace(em.group(0), " ")
+            tx = re.search(r"\b\d{8}-\d-\d{2}\b", rest)
+            if tx:
+                a["tax_id"] = tx.group(0)
+                rest = rest.replace(tx.group(0), " ")
+            ph = re.search(r"(?:\+36|06)[\s/-]?\d{1,2}[\s/-]?\d{3}[\s-]?\d{3,4}", rest)
+            if ph:
+                a["phone"] = ph.group(0)
+                rest = rest.replace(ph.group(0), " ")
+            parts = [p.strip() for p in re.split(r"[,;]", rest) if p.strip()]
+            if parts:
+                a["name"] = parts[0]
+            if len(parts) > 1:
+                a["company"] = parts[1]
+            return Route("intent", "client.add", a, 1, 0.9)
+        m = re.match(r"^\s*(?:ugyfelek|ugyfeleim|ugyfellista|mutasd az ugyfeleket|listazd az ugyfeleket|kik az ugyfeleim)\b\s*[:-]?\s*(.*?)[?.!]*$", f)
+        if m:
+            return Route("intent", "client.list", {"query": T(m, 1)} if T(m, 1) else {}, 1, 0.9)
+        m = re.match(r"^\s*ugyfel\s*(?:[:#]|adatai?\s*:?)\s*(.+?)[?.!]*$", f)
+        if m:
+            return Route("intent", "client.show", {"ref": T(m, 1)}, 1, 0.9)
+        m = re.match(r"^\s*ugyfel\s*megjegyzes\w*\s+(.+?)\s*:\s*(.+)$", f) or re.match(r"^\s*ugyfelmegjegyzes\w*\s+(.+?)\s*:\s*(.+)$", f)
+        if m:
+            return Route("intent", "client.note", {"ref": T(m, 1), "text": T(m, 2)}, 1, 0.9)
+        if re.search(r"\barlist\w*", f):
+            pm = PATH_RE.search(text)
+            if pm and re.search(r"\b(toltsd|tolts|importal\w*|olvasd be|vedd fel|frissitsd)\b", f):
+                return Route("intent", "price.import", {"path": (pm.group(1) or pm.group(2)).strip()}, 1, 0.9)
+            m = re.match(r"^\s*(?:mutasd az |mi van az |listazd az )?arlist\w*\s*[:-]?\s*(.*?)[?.!]*$", f)
+            if m:
+                return Route("intent", "price.list", {"query": T(m, 1)} if T(m, 1) else {}, 1, 0.9)
+        m = re.match(r"^\s*(?:keszits |irj |csinalj |kerek egy |egy )?(?:uj )?(?:ar)?ajanlat(?:ot|tervezetet)?\s+(.+?)\s*:\s*(.+)$", f)
+        if m:
+            return Route("intent", "quote.create", {"client": self._client_name(T(m, 1)), "items": T(m, 2)}, 1, 0.9)
+        m = re.match(r"^\s*(?:mutasd az |listazd az )?(?:ar)?ajanlatok\w*\b\s*[:-]?\s*(.*?)[?.!]*$", f)
+        if m:
+            return Route("intent", "quote.list", {"client": T(m, 1)} if T(m, 1) else {}, 1, 0.9)
+        return None
+
     # ---- 1. szabályok
     def _rules(self, text: str):
         f = fold(text)
@@ -282,7 +341,7 @@ class Router:
             q = text[m.start(g):m.end(g)].strip(" .!?")
             if q:
                 return Route("intent", "note.search", {"query": q}, 1, 0.9)
-        r = self._oracle_rules(text, f) or self._service_rules(text, f)
+        r = self._oracle_rules(text, f) or self._office_rules(text, f) or self._service_rules(text, f)
         if r:
             return r
         if AGENT_RE.search(f):

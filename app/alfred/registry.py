@@ -68,6 +68,13 @@ BUILTINS = [
                       "vagy töltesz le; semmit nem nyitsz meg és nem futtatsz."),
               tools=["doc.list", "doc.read", "doc.check", "doc.download", "doc.import", "doc.delete",
                      "mail.list", "mail.read", "mail.draft", "mail.send"], builtin=True),
+    AgentSpec("zeus", "ügyfelek: nyilvántartás, árlista, árajánlat (összegek és ÁFA kódból) – helyben (W3B.4)",
+              ["zeus", "ugyfel", "arlista", "ajanlat"],
+              system=("Te Zeus vagy, az ügyfelek ügynöke. Ügyféladatot és árat csak helyben kezelsz, külső AI-nak soha. "
+                      "Számot nem számolsz fejben: az ajánlat összegeit és az ÁFA-t az eszköz számolja. Ha egy ügyfél vagy "
+                      "tétel nem egyértelmű, kérdezz vissza."),
+              tools=["client.add", "client.list", "client.show", "client.note", "price.import", "price.list",
+                     "quote.create", "quote.list"], builtin=True),
     AgentSpec("banner", "rendszerfelügyelet: CPU-hő, memória, modell-állapot, vészleállító",
               ["banner"],
               tools=["banner.status", "banner.stop", "banner.unload"], builtin=True),

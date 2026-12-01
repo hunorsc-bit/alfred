@@ -13,7 +13,7 @@ from datetime import datetime
 
 from . import winport
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 
 
 class MigrationError(Exception):
@@ -91,8 +91,14 @@ def _m3(db):
     db.executescript(PR)
 
 
+def _m4(db):
+    from .clients import SCHEMA as CL
+    db.executescript(CL)
+
+
 MIGRATIONS = {2: ("postaláda és kimenő sor táblái", _m2),
-              3: ("jogosultsági szabályok (W1.11, A40)", _m3)}
+              3: ("jogosultsági szabályok (W1.11, A40)", _m3),
+              4: ("ügyfelek, árlista, ajánlatok (W3B.4)", _m4)}
 
 
 def _table_counts(db) -> dict:

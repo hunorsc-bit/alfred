@@ -121,6 +121,14 @@ CATALOG = [
     ("banner", "Rendszer", "rendszerállapot", "rendszerállapot", "CPU-hő, memória, modell, szint (ok / figyelmeztetés / kritikus).", "banner.status", "read"),
     ("banner", "Rendszer", "ürítsd ki a modellt", "ürítsd ki a modellt", "A modell kiürül a memóriából.", "banner.unload", "write"),
     ("banner", "Vészhelyzet", "vészleállítás", "vészleállítás", "Azonnal megállítja a futó generálást és kiüríti a modellt.", "banner.stop", "write"),
+    ("zeus", "Ügyfelek", "új ügyfél: <név>, <e-mail>", "új ügyfél: Kiss Anna, anna@pelda.hu", "Felveszi az ügyfelet a helyi nyilvántartásba.", "client.add", "write"),
+    ("zeus", "Ügyfelek", "ügyfelek", "ügyfelek", "Az ügyfelek listája.", "client.list", "read"),
+    ("zeus", "Ügyfelek", "ügyfél: <név>", "ügyfél: Kiss Anna", "Egy ügyfél adatai, megjegyzései és ajánlatai.", "client.show", "read"),
+    ("zeus", "Ügyfelek", "ügyfélmegjegyzés <név>: <szöveg>", "ügyfélmegjegyzés Kiss Anna: jövő héten hívjam", "Dátummal ellátott megjegyzés az ügyfélhez.", "client.note", "write"),
+    ("zeus", "Árlista", "töltsd be az árlistát: <útvonal>", "töltsd be az árlistát: C:\\Users\\x\\arlista.xlsx", "XLSX vagy CSV árlista betöltése (hibás sor kimarad, jelentéssel).", "price.import", "write"),
+    ("zeus", "Árlista", "árlista", "árlista", "Az árlista tételei nettó árral és ÁFA-kulccsal.", "price.list", "read"),
+    ("zeus", "Ajánlat", "árajánlat <ügyfél>: <tételek>", "árajánlat Kiss Annának: TERV-01 x2, telepítés 3", "Ajánlat-tervezet: összegek és ÁFA kódból, DOCX a Kimenet mappába.", "quote.create", "write"),
+    ("zeus", "Ajánlat", "ajánlatok", "ajánlatok", "A korábbi ajánlatok listája.", "quote.list", "read"),
 ]
 
 

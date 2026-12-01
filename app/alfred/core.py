@@ -512,8 +512,32 @@ class Alfred:
             return Reply(f"Nem sikerült: {e}")
 
     # ================================================================ szándékok
+    OFFICE_ASK = {"client.add": ("name", "Hogy hívják az új ügyfelet? (név, és ha van: e-mail, telefon)"),
+                  "client.show": ("ref", "Melyik ügyfél? (név vagy #szám)"),
+                  "client.note": ("text", "Mit jegyezzek fel az ügyfélhez?"),
+                  "price.import": ("path", "Melyik fájl az árlista? (teljes útvonal, xlsx vagy csv)"),
+                  "quote.create": ("items", "Milyen tételek legyenek az ajánlatban? (pl. TERV-01 x2, telepítés 3)")}
+
+    def _office(self, name: str, a: dict) -> Reply:
+        """W3B (Zeus): általános irodai szándék – hiányzó kötelező adatnál visszakérdez, a kapun át fut."""
+        if name not in self.toolbox.tools:
+            return Reply("Ez az irodai funkció ebben a telepítésben nincs bekötve.")
+        ask = self.OFFICE_ASK.get(name)
+        params = self.toolbox.get(name).params
+        for k, (typ, req) in params.items():
+            if req and not a.get(k):
+                if name == "quote.create" and k == "client":
+                    self.slot = {"intent": name, "args": a, "missing": "client"}
+                    return Reply("Melyik ügyfélnek szól az ajánlat?", "question")
+                self.slot = {"intent": name, "args": a, "missing": k}
+                return Reply(ask[1] if ask and ask[0] == k else f"Hiányzik: {k}", "question")
+        r = self._gated(name, {k: v for k, v in a.items() if k in params})
+        return Reply(r["text"])
+
     def _intent(self, route, text: str) -> Reply:
         name, a = route.name, route.args
+        if name.split(".")[0] in ("client", "price", "quote"):
+            return self._office(name, dict(a))
         if name in ("calendar.add", "reminder.add"):
             return self._add_timed(name, a)
         if name in ("calendar.list", "reminder.list", "note.list", "task.list"):

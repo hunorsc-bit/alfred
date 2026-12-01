@@ -87,7 +87,8 @@ def _parse_iso(s: str) -> datetime:
 
 
 def build_toolbox(store, clock=datetime.now, oracle=None, *, llm=None, bus=None, sysmon=None,
-                  kiwix=None, mcp=None, reports_dir=None, webreader=None, news=None, docs=None, mail=None) -> ToolBox:
+                  kiwix=None, mcp=None, reports_dir=None, webreader=None, news=None, docs=None, mail=None,
+                  office_dir=None) -> ToolBox:
     from .oracle import OracleToolkit, OracleError, OracleOffline, ROLES
     from .rose import Rose
     from .llm import EmergencyStop
@@ -770,4 +771,9 @@ def build_toolbox(store, clock=datetime.now, oracle=None, *, llm=None, bus=None,
     tb.add(Tool("digest.set", "a reggeli összefoglaló be/kikapcsolása (enabled=1/0) és időpontja (at=ÓÓ:PP)",
                 "write", {"enabled": (int, False), "at": (str, False)}, d_set))
     tb.add(Tool("time.now", "aktuális dátum és idő", "read", {}, now_tool))
+    # W3B: irodai fájlmotor (Kimenet mappa) + Zeus (Ügyfelek)
+    from .office import Output
+    from .clients import Clients, add_tools as _client_tools
+    tb.office_out = Output(office_dir or tempfile.mkdtemp(prefix="alfred-kimenet-"))
+    _client_tools(tb, Clients(store, tb.office_out, clock))
     return tb

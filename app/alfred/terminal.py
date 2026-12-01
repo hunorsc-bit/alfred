@@ -64,7 +64,8 @@ def build(db_path=None, llm=None, clock=datetime.now) -> Alfred:
     docs = DocStore(os.path.join(data_dir(), "docs"), clock=clock)
     mail = Mail(key_file=os.path.join(home_dir(), "mail.env"), docs=docs, clock=clock)
     toolbox = build_toolbox(store, clock, oracle, llm=llm, bus=bus, sysmon=sysmon, kiwix=kiwix, mcp=mcp,
-                            reports_dir=os.path.join(data_dir(), "reports"), news=news, docs=docs, mail=mail)
+                            reports_dir=os.path.join(data_dir(), "reports"), news=news, docs=docs, mail=mail,
+                            office_dir=os.path.join(os.path.expanduser("~"), "Documents", "Alfred", "Kimenet"))      # W3B
     if docs.web is None:
         docs.web = toolbox.web          # ugyanaz az SSRF-védett letöltő, mint a Rose webolvasója
     try:

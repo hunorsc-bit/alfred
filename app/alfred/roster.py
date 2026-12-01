@@ -67,8 +67,9 @@ ROSTER = [
           ["backup.now", "backup.list", "doctor.run"], "", intro_fallback="Még nincs mentés – most készítsek egyet?"),
     Agent("stark", "Stark", "Iroda", "#f97316", "Word, Excel, PowerPoint, PDF sablonból – W3B-ben ébred",
           [], "", wired=False, wave="W3B", memory=("general", "work"), intro_fallback="Sablonokat itt találsz, még üres. (Még nincs bekötve.)"),
-    Agent("zeus", "Zeus", "Ügyfelek", "#a3e635", "ügyfelek, árlista, ajánlat – helyben, W3B-ben ébred",
-          [], "", wired=False, wave="W3B", memory=("general", "work"), intro_fallback="Az ügyfeleid és az árlistád helye. Egyelőre üres. (Még nincs bekötve.)"),
+    Agent("zeus", "Zeus", "Ügyfelek", "#a3e635", "ügyfelek, árlista, ajánlat (összegek és ÁFA kódból) – helyben",
+          ["client.add", "client.list", "client.show", "client.note", "price.import", "price.list", "quote.create", "quote.list"],
+          "", memory=("general", "work"), intro_fallback="Az ügyfeleid és az árlistád helye. Mondd: „új ügyfél: …” vagy „árajánlat X-nek: …”."),
     Agent("athena", "Athena", "Folyamatok", "#6366f1", "számla, fájlrendezés, riport, láncok – W3B-ben ébred",
           [], "", wired=False, wave="W3B", memory=("general", "work"), intro_fallback="A folyamataid itt futnak, minden külső lépés előtt rákérdezek. (Még nincs bekötve.)"),
     # ---- alvók (8): nincs eszközük, nem használnak modellt/hálózatot/memóriát
