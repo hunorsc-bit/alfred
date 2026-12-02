@@ -547,10 +547,50 @@ class Alfred:
                   "client.show": ("ref", "Melyik ügyfél? (név vagy #szám)"),
                   "client.note": ("text", "Mit jegyezzek fel az ügyfélhez?"),
                   "price.import": ("path", "Melyik fájl az árlista? (teljes útvonal, xlsx vagy csv)"),
-                  "quote.create": ("items", "Milyen tételek legyenek az ajánlatban? (pl. TERV-01 x2, telepítés 3)")}
+                  "quote.create": ("items", "Milyen tételek legyenek az ajánlatban? (pl. TERV-01 x2, telepítés 3)"),
+                  # W11
+                  "supplier.add": ("name", "Mi a beszállító neve? (és ha van: e-mail, szállítási idő munkanapban)"),
+                  "order.add": ("items", "Milyen tételek? (pl. „M8 csavar 500 db 12 Ft; anya 500 db 4 Ft”)"),
+                  "order.update": ("order", "Melyik rendelés? (szám)"),
+                  "order.import": ("path", "Melyik fájl a rendeléslista? (teljes útvonal, xlsx vagy csv)"),
+                  "order.remind": ("order", "Melyik rendelés érkezése előtt emlékeztessek?"),
+                  "rfq.draft": ("suppliers", "Kiktől kérjek ajánlatot? (beszállítók vesszővel)"),
+                  "offer.add": ("text", "Mi áll az ajánlatban? (ár, határidő, fizetés – vagy a fájl útvonala)"),
+                  "po.create": ("items", "Milyen tételek legyenek a megrendelésen? (vagy: „az ajánlat alapján”)"),
+                  "po.confirm_check": ("order", "Melyik megrendelés visszaigazolását nézzem? (szám)"),
+                  "shipdoc.fill": ("order", "Melyik rendelés alapján? (szám)"),
+                  "fx.convert": ("amount", "Mekkora összeget váltsak át?"),
+                  "doc.convert": ("path", "Melyik fájlt alakítsam át? (teljes útvonal)"),
+                  "pdf.table": ("path", "Melyik fájlból nyerjem ki a táblázatot? (teljes útvonal)"),
+                  "excel.merge": ("paths", "Melyik fájlokat vagy mappát fűzzem össze?")}
+    W11_PREFIXES = ("supplier", "order", "rfq", "offer", "po", "letter", "status", "shipdoc", "fx", "vat", "unit", "workday",
+                    "taxid", "iban", "incoterms", "pdf", "pricelist", "excel", "spend", "abc", "savings", "phrase", "english",
+                    "vocab", "quiz", "code", "app", "file", "sys", "screen", "memory", "decision", "trend", "asf", "nb",
+                    "report", "agents", "focus", "polish", "activity", "outbox")
+    W11_NAMES = ("doc.convert", "price.history", "text.polish", "mail.themes")
+
+    def _send_next(self) -> Reply:
+        """W11: a sorban álló beszállítói levelek közül a következő – a mail.send kapuján (jóváhagyás + teljes szöveg)."""
+        q = getattr(self, "outbox_letters", None) or []
+        if not q:
+            return Reply("Nincs elküldésre váró levél. (Előbb kérj ajánlatot, készíts megrendelést vagy levelet.)")
+        m = q.pop(0)
+        args = {k: v for k, v in m.items() if v}
+        try:
+            st, r = self._run_gated("mail.send", args, origin="user",
+                                    summary=f"Levél küldése: {m['to']} – {m['subject']}" + (f" (melléklet: {m['attach']})" if m.get("attach") else "") +
+                                            f"\n\n{m['body']}" + (f"\n\nUtána még {len(q)} levél vár." if q else ""))
+        except ToolError as e:
+            q.insert(0, m)
+            return Reply(f"Nem küldhető: {e}")
+        if st == "approval":
+            return r
+        return Reply(r["text"] + (f" Még {len(q)} levél vár: „küldd el”." if q else ""))
 
     def _office(self, name: str, a: dict) -> Reply:
         """W3B (Zeus): általános irodai szándék – hiányzó kötelező adatnál visszakérdez, a kapun át fut."""
+        if name == "outbox.send":
+            return self._send_next()
         if name not in self.toolbox.tools:
             return Reply("Ez az irodai funkció ebben a telepítésben nincs bekötve.")
         if name == "flow.run":
@@ -565,6 +605,10 @@ class Alfred:
                 self.slot = {"intent": name, "args": a, "missing": k}
                 return Reply(ask[1] if ask and ask[0] == k else f"Hiányzik: {k}", "question")
         r = self._gated(name, {k: v for k, v in a.items() if k in params})
+        if isinstance(r, dict) and r.get("send") is not None and name.split(".")[0] in self.W11_PREFIXES:
+            self.outbox_letters = list(r["send"])               # W11: a levelet csak a „küldd el” + jóváhagyás küldi el
+            if r["send"]:
+                return Reply(r["text"] + f"\n\nKüldés: mondd „küldd el” – {len(r['send'])} levél, mindegyik külön jóváhagyással (Pepper).")
         if name == "reply.prepare" and r.get("draft"):
             # A21/CaMeL: a modell csak szöveget írt; a piszkozatot a KÓD állítja össze, és jóváhagyás kell hozzá
             st, ap = self._run_gated("mail.draft", dict(r["draft"]), origin="user",
@@ -594,7 +638,7 @@ class Alfred:
         name, a = route.name, route.args
         if name.split(".")[0] in ("client", "price", "quote", "inquiry", "reply", "sheet", "deck", "office", "kassza", "invoice",
                                   "files", "flow", "report", "meeting", "minutes", "voice", "integ", "ext") or \
-                name in ("doc.make", "doc.fill", "doc.edit", "doc.pdf"):
+                name in ("doc.make", "doc.fill", "doc.edit", "doc.pdf") or name.split(".")[0] in self.W11_PREFIXES or name in self.W11_NAMES:
             return self._office(name, dict(a))
         if name in ("calendar.add", "reminder.add"):
             return self._add_timed(name, a)
@@ -828,6 +872,8 @@ class Alfred:
         if name == "mail.drop_draft":
             self.mail_draft = None
             return Reply("A piszkozatot eldobtam." if d else "Nincs nyitott piszkozat.")
+        if not d and name == "mail.send" and getattr(self, "outbox_letters", None):
+            return self._send_next()                                # W11: beszállítói levél a sorból (jóváhagyással)
         if not d:
             return Reply("Nincs nyitott levél-piszkozat. Kezdd így: „fogalmazz levelet valaki@példa.hu címre: …”")
         if name in ("mail.send", "mail.draft"):

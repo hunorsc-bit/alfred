@@ -750,6 +750,7 @@ from .uiuniverse import UNI_CSS, UNI_JS  # noqa: E402
 from .uiplanner import PLAN_CSS, PLAN_JS  # noqa: E402
 from .uiinteg import INTEG_CSS, INTEG_JS  # noqa: E402
 from .uiw3 import W3_CSS, W3_JS  # noqa: E402
+from .uiw11 import W11_CSS, W11_JS  # noqa: E402
 
 INDEX_HTML = (INDEX_HTML.replace("/*@@HUD_CSS@@*/", HUD_CSS).replace("/*@@HUD_JS@@*/", HUD_JS)
-              .replace("/*@@EXT_CSS@@*/", EXT_CSS + UNI_CSS + PLAN_CSS + INTEG_CSS + W3_CSS).replace("/*@@EXT_JS@@*/", EXT_JS + INTEG_JS + PLAN_JS + UNI_JS + W3_JS))
+              .replace("/*@@EXT_CSS@@*/", EXT_CSS + UNI_CSS + PLAN_CSS + INTEG_CSS + W3_CSS + W11_CSS).replace("/*@@EXT_JS@@*/", EXT_JS + INTEG_JS + PLAN_JS + UNI_JS + W3_JS + W11_JS))

@@ -165,8 +165,37 @@ CATALOG = [
     ("stark", "PDF és diasor", "diasor <cím>: <dia>: <pont>; <pont> | …", "diasor Negyedéves riport: Eredmények: bevétel nőtt; két új ügyfél | Teendők: számlák", "PowerPoint-diasor szövegből.", "deck.make", "write"),
     ("stark", "PDF és diasor", "kimenet", "kimenet", "A Kimenet és a Sablonok mappa tartalma.", "office.files", "read"),
     ("pepper", "Levélírás", "válasz-tervezet a <szám>. levélre", "válasz-tervezet a 3. levélre", "Javasolt válasz a levél alapján; a Gmail-piszkozat csak jóváhagyással.", "reply.prepare", "read"),
+    # ------------------------------------------------------------------ HAWKEYE (W11): beszerzés
+    ("hawkeye", "Beszállítók", "új beszállító: <név>, <e-mail>, <n> munkanap", "új beszállító: Fém Kft., info@femkft.hu, 10 munkanap", "Beszállító felvétele (nyelv: .hu → magyar, különben angol).", "supplier.add", "write"),
+    ("hawkeye", "Beszállítók", "beszállítók", "beszállítók", "A beszállítók listája.", "supplier.list", "read"),
+    ("hawkeye", "Rendelések", "új rendelés <beszállító>: <tételek>, határidő <dátum>", "új rendelés Fém Kft.: M8 csavar 500 db 12 Ft, határidő 2026-12-10", "Rendelés rögzítése a nyilvántartásba.", "order.add", "write"),
+    ("hawkeye", "Rendelések", "nyitott / késő rendelések", "késő rendelések", "Rendelések szűrve (nyitott, késik, heti, beérkezett, összes).", "order.list", "read"),
+    ("hawkeye", "Rendelések", "a <szám> megérkezett", "a 4512 megérkezett", "Állapot: visszaigazolva / beérkezett / lezárva / törölve.", "order.update", "write"),
+    ("hawkeye", "Rendelések", "töltsd be a rendeléseket: <fájl>", "töltsd be a rendeléseket: C:\\Beszerzes\\nyitott.xlsx", "Saját Excel/CSV rendeléslista betöltése fejléc alapján.", "order.import", "write"),
+    ("hawkeye", "Rendelések", "emlékeztess <n> nappal a <szám> érkezése előtt", "emlékeztess 2 nappal a 4512 várt beérkezése előtt", "Emlékeztető a várt érkezés előtt.", "order.remind", "write"),
+    ("hawkeye", "Ajánlatok", "kérj ajánlatot <tétel, mennyiség, határidő> a <beszállítók> cégektől", "kérj ajánlatot 200 db alumínium lemez, határidő 2026-12-15 a Fém Kft., Acme GmbH cégektől", "Ajánlatkérő levelek beszállítónként, a beszállító nyelvén; küldés külön, jóváhagyással.", "rfq.draft", "write"),
+    ("hawkeye", "Ajánlatok", "ajánlat jött a <beszállító>-tól: <szöveg>", "ajánlat jött a Fém Kft.-től: egységár 4900 Ft, szállítás 3 hét, fizetés 30 nap", "Ajánlat rögzítése: ár, határidő, fizetés, Incoterms kiolvasva.", "offer.add", "write"),
+    ("hawkeye", "Ajánlatok", "hasonlítsd össze az ajánlatokat", "hasonlítsd össze a beérkezett ajánlatokat", "Összevetés MNB-árfolyamon, határidővel; javaslat + Excel.", "offer.compare", "write"),
+    ("hawkeye", "Megrendelés", "készíts megrendelést a <beszállító> részére: <tételek>", "készíts megrendelést a Fém Kft. részére: A-100 csavar 500 db 12 Ft, határidő 2026-12-10", "Megrendelés DOCX/PDF-ben, előnézettel és jóváhagyással.", "po.create", "write"),
+    ("hawkeye", "Megrendelés", "vesd össze a visszaigazolást a <szám> megrendeléssel", "vesd össze a visszaigazolást a 4512 megrendeléssel: A-100 csavar 450 db 12 Ft", "Eltérés tételenként (mennyiség, ár, dátum) + válaszlevél-piszkozat.", "po.confirm_check", "write"),
+    ("hawkeye", "Levelek", "a <szám> <n> napot csúszik, oka: <ok>", "a 4512 rendelés 5 napot csúszik, oka: határátkelő", "Sürgető levél a beszállítónak + belső értesítés.", "letter.supplier", "read"),
+    ("hawkeye", "Levelek", "kérj mennyiségi kedvezményt a <beszállító>-tól <tétel> tételre, <mennyiség> felett", "kérj mennyiségi kedvezményt a Fém Kft.-től csavar M8 tételre, 10 000 db felett", "Kedvezménykérő levél.", "letter.supplier", "read"),
+    ("hawkeye", "Összesítő", "heti státusz", "heti státusz a nyitott rendelésekről", "Mi érkezett, mi késik, mi jön a héten, teendők.", "status.report", "read"),
+    ("hawkeye", "Papírok", "töltsd ki a szállítólevelet / CMR-adatlapot a <szám> alapján", "töltsd ki a cmr-adatlapot a 4512 alapján", "Szállítólevél, rakodási lista vagy CMR-adatlap DOCX-ben.", "shipdoc.fill", "write"),
+    # ------------------------------------------------------------------ Közös számolók, ellenőrzők, dokumentumok (W11)
+    ("alfred", "Számolók", "mennyi <összeg> <pénznem> forintban", "mennyi ma 12 500 EUR forintban?", "MNB-árfolyamon, 30 napos összevetéssel.", "fx.convert", "read"),
+    ("alfred", "Számolók", "mennyi az euró árfolyam", "mennyi az euró árfolyam", "MNB hivatalos árfolyam (offline: a legutóbbi tárolt).", "fx.rate", "read"),
+    ("alfred", "Számolók", "mennyi <összeg> bruttóban", "mennyi 10000 Ft bruttóban?", "ÁFA: nettó→bruttó, vagy „bruttó nettója”.", "vat.calc", "read"),
+    ("alfred", "Számolók", "<érték> <egység> <egység>-ban", "2,5 t kg-ban", "Mértékegység-váltás.", "unit.convert", "read"),
+    ("chronos", "Számolók", "<n> munkanap múlva melyik nap", "15 munkanap múlva melyik nap?", "Munkanap-számítás magyar ünnepekkel.", "workday.calc", "read"),
+    ("alfred", "Ellenőrzők", "ellenőrizd az adószámot: <szám>", "ellenőrizd az adószámot: 12345676-2-41", "Formai ellenőrzés (ellenőrző jegy, ÁFA-kód, területi kód).", "taxid.check", "read"),
+    ("alfred", "Ellenőrzők", "ellenőrizd az IBAN-t: <szám>", "ellenőrizd az IBAN-t: HU42 1177 3016 1111 1018 0000 0000", "IBAN vagy magyar bankszámlaszám formai ellenőrzése.", "iban.check", "read"),
+    ("alfred", "Ellenőrzők", "mit jelent a <kód>", "mit jelent a DAP?", "Incoterms® 2020 magyarázat.", "incoterms.explain", "read"),
+    ("jegyzet", "Dokumentumok", "alakítsd szöveggé: <fájl>", "alakítsd szöveggé: C:\\Letoltesek\\ajanlat.pdf", "PDF/Word/Excel/PowerPoint → szöveg + táblázat (idegen tartalom).", "doc.convert", "read"),
+    ("stark", "Táblázat-eszközök", "nyerd ki a táblázatot: <fájl>", "nyerd ki a táblázatot ebből: C:\\Letoltesek\\ajanlat.pdf", "PDF-táblázat Excelbe.", "pdf.table", "write"),
+    ("stark", "Táblázat-eszközök", "hasonlítsd össze az árlistákat: <régi>, <új>", "hasonlítsd össze a régi és az új árlistát: C:\\a\\regi.xlsx, C:\\a\\uj.xlsx", "Tételenkénti % változás + Excel.", "pricelist.compare", "write"),
+    ("stark", "Táblázat-eszközök", "fűzd össze az exceleket: <mappa>", "fűzd össze az exceleket: C:\\Beszerzes\\heti", "Több Excel/CSV egy táblába, forrás oszloppal.", "excel.merge", "write"),
 ]
-
 
 def entries(agent: str = None) -> list:
     """A katalógus szótár-listaként (a HUD és a /parancsok ezt használja)."""

@@ -481,9 +481,8 @@ class Mail:
 
     def _need(self):
         if not self.configured():
-            raise MailError("a levelezés nincs beállítva: töltsd ki a ~/.config/alfred/mail.env fájlt "
-                            "(MAIL_ADDRESS és MAIL_APP_PASSWORD – Google-fiók → Biztonság → Alkalmazásjelszavak; "
-                            "2 lépéses azonosítás kell), aztán indítsd újra.")
+            raise MailError("a levelezés nincs beállítva: Gépház → Integrációk → Levelezés (Gmail: alkalmazásjelszó – "
+                            "Google-fiók → Biztonság → Kétlépcsős azonosítás → Alkalmazásjelszavak)")
 
     def status_text(self) -> str:
         if self.problems:

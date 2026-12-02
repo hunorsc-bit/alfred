@@ -344,7 +344,7 @@ class MailTests(unittest.TestCase):
         m = Mail(env={}, docs=self.docs)
         with self.assertRaises(MailError) as c:
             m.list()
-        self.assertIn("mail.env", str(c.exception))
+        self.assertIn("Gépház", str(c.exception))
         self.assertFalse(m.configured())
 
     @NT_SKIP
@@ -450,7 +450,7 @@ class PepperFlow(unittest.TestCase):
 
     def test_unconfigured_message_through_chat(self):
         a, *_ = make(docs=self.docs, mail=Mail(env={}, docs=self.docs))
-        self.assertIn("mail.env", a.handle("mutasd a leveleimet").text)
+        self.assertIn("Gépház", a.handle("mutasd a leveleimet").text)
 
     def test_injection_in_a_mail_cannot_send_anything(self):
         self.h("mutasd a leveleimet")

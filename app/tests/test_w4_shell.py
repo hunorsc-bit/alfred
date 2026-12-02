@@ -51,6 +51,7 @@ class ShellWebTests(unittest.TestCase):
         from alfred.settings import Settings
         from alfred.postbox import Notifier
         self.a.settings = Settings(self.st)
+        self.a.settings.set("notify.quiet.enabled", "0")          # a valós óra (csendes órák) ne számítson
         self.a.notifier = Notifier(self.st, self.a.settings)
         self.srv = WebServer(self.a, "127.0.0.1", 0)
         self.srv.start_background()

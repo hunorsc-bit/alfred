@@ -24,13 +24,16 @@ REPORT_RE = re.compile(r"^[0-9]{8}-[0-9]{4}-[a-z0-9-]{0,40}\.md$")
 MAX_REPORT_BYTES = 200_000
 
 AGENT_LABELS = {"alfred": "Alfréd", "chronos": "Chronos", "jegyzet": "Jegyzet", "oracle": "Oracle", "rose": "Rose",
-                "szerkeszto": "Szerkesztő", "sherlock": "Sherlock", "pepper": "Pepper", "banner": "Banner"}
+                "szerkeszto": "Szerkesztő", "sherlock": "Sherlock", "pepper": "Pepper", "banner": "Banner",
+                "hawkeye": "Hawkeye"}
 # Mit írjon a beviteli mezőbe, ha az ügynökre kattintanak (a router ezekre a nyitószavakra figyel).
 AGENT_PREFIX = {"alfred": "", "chronos": "", "jegyzet": "jegyezd meg: ", "oracle": "Oracle, ", "rose": "Rose, nézz utána: ",
-                "szerkeszto": "humanizáld: ", "sherlock": "keress a hírek között: ", "pepper": "mutasd a leveleimet", "banner": "rendszerállapot"}
+                "szerkeszto": "humanizáld: ", "sherlock": "keress a hírek között: ", "pepper": "mutasd a leveleimet", "banner": "rendszerállapot",
+                "hawkeye": "rendelések"}
 AGENT_HINT = {"alfred": "pl. napi lista, vagy bármi, amit kérdeznél", "chronos": "pl. holnap 9-kor emlékeztess, hogy hívjam Pétert", "jegyzet": "pl. a wifi jelszó a hűtőn van",
               "oracle": "pl. fejleszd le ezt a szkriptet…", "rose": "pl. a Duna hossza",
-              "szerkeszto": "illeszd be a szöveget", "sherlock": "pl. benzinár", "pepper": "pl. olvasatlan levelek · töltsd le ezt a dokumentumot: https://…", "banner": ""}
+              "szerkeszto": "illeszd be a szöveget", "sherlock": "pl. benzinár", "pepper": "pl. olvasatlan levelek · töltsd le ezt a dokumentumot: https://…", "banner": "",
+              "hawkeye": "pl. kérj ajánlatot 200 db lemez a Fém Kft., Acme GmbH cégektől"}
 
 
 STATE_RUN, STATE_WAIT, STATE_WATCH = "running", "waiting", "watching"

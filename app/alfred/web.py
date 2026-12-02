@@ -417,6 +417,14 @@ def make_handler(app: WebApp):
                 from .commands import entries
                 ag = (q.get("agent") or [""])[0]
                 return self._send(200, {"items": entries(ag or None)})
+            if u.path == "/api/templates":                     # W11-B: előre megírt feladatminták (mezős űrlap)
+                from .templates import available
+                return self._send(200, {"items": available(app.alfred.toolbox)})
+            if u.path == "/api/procurement":                   # W11: Hawkeye – beszerzési áttekintés (helyben)
+                pr = getattr(app.alfred.toolbox, "procurement", None)
+                if pr is None:
+                    return self._send(404, {"error": "nincs"})
+                return self._send(200, _proc_overview(pr))
             if u.path == "/api/knowledge":                       # W3.4 (K14)
                 return self._send(200, app.alfred.toolbox.knowledge.status())
             if u.path == "/api/integrations":                  # W5.9: állapot + beállítás (titok SOHA nem jön vissza)
@@ -1071,3 +1079,23 @@ def _wire_kb_download(alfred, dl):
     if st is not None:
         dl.quota_gb = lambda: int(st.get("knowledge.quota_gb"))
     dl.audit = lambda ev, data: alfred.store.audit(ev, data, "system")
+
+
+def _proc_overview(pr) -> dict:
+    """W11: a Beszerzés oldal adatai – számok kódból, a beszállítói szöveg nem kerül HTML-be (textContent)."""
+    from decimal import Decimal
+    orders = pr.orders("mind")
+    st = pr.status_summary(7)
+    rfqs = []
+    for r in pr.db.execute("SELECT * FROM rfqs ORDER BY id DESC LIMIT 10").fetchall():
+        n = pr.db.execute("SELECT COUNT(*) FROM offers WHERE rfq_id=?", (r["id"],)).fetchone()[0]
+        rfqs.append({"number": r["number"], "item": r["item"], "qty": r["qty"], "due": r["due"], "offers": n, "created": r["created"][:10]})
+    pick = lambda o: {"number": o["number"], "supplier": o["supplier"], "due": o["due"], "status": o["status"], "late": o["late"],
+                      "late_days": o["late_days"], "total": str(Decimal(o["total"]).quantize(Decimal("1"))), "currency": o["currency"],
+                      "items": len(o["items"]), "first": (o["items"][0]["name"] if o["items"] else ""), "file": bool(o.get("file"))}
+    return {"orders": [pick(o) for o in orders[:200]],
+            "suppliers": [{"id": s["id"], "name": s["name"], "email": s["email"], "lang": s["lang"], "currency": s["currency"],
+                           "lead_days": s["lead_days"]} for s in pr.suppliers()[:200]],
+            "rfqs": rfqs,
+            "stats": {"open": len(st["open"]), "late": len(st["late"]), "coming": len(st["coming"]), "arrived": len(st["arrived"]),
+                      "spend": str(st["spend"].quantize(Decimal("1")))}}

@@ -53,6 +53,24 @@ def _choice(*opts):
     return f
 
 
+def _upchoice(*opts):
+    def f(v):
+        v = str(v).strip().upper()
+        if v not in opts:
+            raise SettingError("ezek egyike: " + ", ".join(o or "(üres)" for o in opts))
+        return v
+    return f
+
+
+def _text(n):
+    def f(v):
+        v = " ".join(str(v).split())
+        if len(v) > n or re.search(r"[<>{}\\]", v):
+            raise SettingError(f"legfeljebb {n} karakter, jelek nélkül")
+        return v
+    return f
+
+
 def _model(v):
     v = str(v).strip()
     if not re.fullmatch(r"[A-Za-z0-9._:/-]{1,60}", v):
@@ -121,6 +139,14 @@ SCHEMA = {
     "power.keepalive.battery": ("2", _int(0, 60), "modell memóriában tartása akkun (perc)"),
     "power.low_battery": ("20", _int(5, 50), "alacsony akku küszöb %"),
     "power.allow_big_model": ("0", _bool, "nagy (8B) modell engedélyezése"),
+    "company.name": ("", _text(80), "cégnév (megrendelésen, levélben)"),
+    "company.currency": ("HUF", _upchoice("HUF", "EUR", "USD"), "alap pénznem a beszerzésben"),
+    "company.incoterm": ("", _upchoice("", "EXW", "FCA", "CPT", "CIP", "DAP", "DPU", "DDP", "FAS", "FOB", "CFR", "CIF"), "alapértelmezett Incoterms"),
+    "company.payment_days": ("", _text(10), "alap fizetési határidő (nap) a megrendelésen"),
+    "company.lead_days": ("", _text(10), "szokásos szállítási idő (munkanap)"),
+    "company.unit": ("db", _text(20), "leggyakoribb mértékegység"),
+    "procurement.reply_days": ("5", _int(1, 30), "ajánlatkérésre várt válaszidő (nap)"),
+    "calendar.workday_swaps": ("", _text(400), "áthelyezett munkanapok: +ÉÉÉÉ-HH-NN munkanap, -ÉÉÉÉ-HH-NN pihenőnap"),
     "knowledge.quota_gb": ("60", _int(5, 500), "a letöltött tudásbázisok összmérete legfeljebb (GB)"),
     "mode.readonly": ("0", _bool, "csak olvasás mód: nem olvasó eszköz tiltva"),
     "telegram.mode": ("off", _choice("off", "notify", "command"), "Telegram: ki / csak értesítés / parancs-mód"),

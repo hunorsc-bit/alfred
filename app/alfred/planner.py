@@ -105,6 +105,12 @@ class Planner:
                 out.append({"ref": f"x:{e['id']}", "title": e["title"], "day": e["day"], "start": e["start"], "end": e["end"],
                             "lane": "naptar", "status": "booked", "kind": "meeting", "follows": None, "task": None,
                             "note": e["source"], "movable": False, "allday": bool(e["allday"]), "ext": e["source"]})
+        pr = getattr(self.tb, "procurement", None) if self.tb is not None else None
+        if pr is not None:                                     # W11: Hawkeye – várt beérkezések (csak olvasható)
+            for o in pr.arrivals(d0, days):
+                out.append({"ref": f"o:{o['id']}", "title": f"Beérkezés: {o['number']} ({o['supplier']})", "day": o["due"],
+                            "start": "08:00", "end": "08:30", "lane": "naptar", "status": "booked", "kind": "meeting",
+                            "follows": None, "task": None, "note": "Hawkeye", "movable": False, "allday": True, "ext": "Hawkeye"})
         out.sort(key=lambda i: (i["day"], i["start"]))
         return out
 

@@ -32,11 +32,12 @@ class Agent:
 
 ROSTER = [
     Agent("alfred", "Alfréd", "Alfréd", "#e8b923", "főszervező: útválasztás, beszélgetés, jóváhagyó kapu",
-          ["time.now", "trace.list", "metrics.show", "mode.set", "dev.add", "dev.list", "dev.done", "integ.status"], "", model="normal",
+          ["time.now", "trace.list", "metrics.show", "mode.set", "dev.add", "dev.list", "dev.done", "integ.status",
+           "taxid.check", "iban.check", "incoterms.explain", "fx.rate", "fx.convert", "vat.calc", "unit.convert"], "", model="normal",
           memory=("general", "work", "finance"), intro_fallback="Én vagyok a házigazdád. Mondd, mire van szükséged – amihez kell, kérdezek."),
     Agent("friday", "Friday", "Teendők", "#4ade80", "teendők, listák, napirend, esti zárás",
           ["task.add", "task.list", "task.done", "task.cancel", "brief.today", "brief.week", "brief.morning", "brief.evening",
-           "ext.tasks", "ext.task_add"],
+           "ext.tasks", "ext.task_add", "workday.calc"],
           "chronos", model="none", memory=("general", "work"), intro_fallback="Készen állok a napirendedre."),
     Agent("chronos", "Chronos", "Naptár", "#38bdf8", "naptár, emlékeztető, időzítő, ütközés",
           ["calendar.add", "calendar.list", "calendar.delete", "reminder.add", "reminder.list", "reminder.delete",
@@ -49,7 +50,7 @@ ROSTER = [
           intro_fallback="A levelezésed bekötése után segítek, küldés csak jóváhagyással."),
     Agent("archivum", "Dr. Strange", "Tudástár", "#d946ef", "jegyzet, dokumentum, emlékezet, egységes keresés",
           ["note.add", "note.list", "note.search", "note.delete", "doc.list", "doc.read", "doc.check", "doc.import",
-           "doc.download", "doc.delete"], "jegyzet", memory=("general", "work"),
+           "doc.download", "doc.delete", "doc.convert"], "jegyzet", memory=("general", "work"),
           intro_fallback="Jegyzeteid és dokumentumaid helye. Egyelőre üres."),
     Agent("rose", "Rose", "Kutatás", "#fb7185", "offline (Kiwix) és online kutatás, jelentés forráslistával",
           ["rose.research", "rose.research_online", "rose.deep", "rose.compare", "rose.trend", "web.read"], "rose",
@@ -68,7 +69,7 @@ ROSTER = [
           ["backup.now", "backup.list", "doctor.run"], "", intro_fallback="Még nincs mentés – most készítsek egyet?"),
     Agent("stark", "Stark", "Iroda", "#f97316", "Word, Excel, PowerPoint, PDF – új fájlba, szerkesztés előnézettel és jóváhagyással",
           ["doc.make", "doc.fill", "doc.edit", "sheet.update", "sheet.sort", "doc.pdf", "deck.make", "office.files",
-           "meeting.minutes", "minutes.accept"],
+           "meeting.minutes", "minutes.accept", "pdf.table", "pricelist.compare", "excel.merge"],
           "", memory=("general", "work"), intro_fallback="Dokumentumot, táblázatot, diasort készítek – az eredetit sosem írom felül."),
     Agent("zeus", "Zeus", "Ügyfelek", "#a3e635", "ügyfelek, árlista, ajánlat (összegek és ÁFA kódból) – helyben",
           ["client.add", "client.list", "client.show", "client.note", "price.import", "price.list", "quote.create", "quote.list",
@@ -79,6 +80,11 @@ ROSTER = [
            "files.allow", "files.rules", "files.rule_add", "files.plan", "files.apply", "files.undo", "files.log",
            "flow.list", "flow.run", "report.weekly"], "", memory=("general", "work"),
           intro_fallback="A számláidat ellenőrzöm és figyelem az esedékességet; minden pénzügyi lépés előtt rákérdezek."),
+    Agent("hawkeye", "Hawkeye", "Beszerzés", "#0ea5e9", "beszállítók, ajánlatkérés és -összevetés, megrendelés, visszaigazolás, beérkezések – helyben",
+          ["supplier.add", "supplier.list", "order.add", "order.list", "order.update", "order.import", "order.remind",
+           "rfq.draft", "offer.add", "offer.compare", "po.create", "po.confirm_check", "letter.supplier", "status.report",
+           "shipdoc.fill"], "", memory=("general", "work"),
+          intro_fallback="A beszerzésed helye: beszállítók, rendelések, ajánlatok. Mondd: „új beszállító: …” vagy „kérj ajánlatot …”."),
     # ---- alvók (8): nincs eszközük, nem használnak modellt/hálózatot/memóriát
     Agent("steve", "Steve", "Kódolás", "#2dd4bf", "kódépítés – helyi kódmodell kell hozzá", [], active=False,
           sleep_reason="kódírásra az Oracle delegál külső AI-nak", wake_when="helyi kód-modell + jóváhagyott fájlírás"),
@@ -120,8 +126,10 @@ def validate_roster(roster=ROSTER, tool_names=None) -> list:
             for t in a.tools:
                 if t not in tool_names:
                     errs.append(f"{a.id}: nincs ilyen eszköz: {t}")
-    if sum(1 for a in roster if a.active) != 16 or sum(1 for a in roster if not a.active) != 7:
-        errs.append("16 aktív + 7 alvó kell")
+        if len(a.tools) > 15:
+            errs.append(f"{a.id}: legfeljebb 15 eszköz (most {len(a.tools)})")
+        if len(set(a.tools)) != len(a.tools):
+            errs.append(f"{a.id}: ismétlődő eszköz")
     return errs
 
 

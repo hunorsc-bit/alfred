@@ -467,7 +467,8 @@ class Router:
             q = text[m.start(g):m.end(g)].strip(" .!?")
             if q:
                 return Route("intent", "note.search", {"query": q}, 1, 0.9)
-        r = self._oracle_rules(text, f) or self._office_rules(text, f) or self._service_rules(text, f)
+        from .router_w11 import w11_rules                       # W11: számolók, dokumentumok, Hawkeye
+        r = self._oracle_rules(text, f) or w11_rules(text, f) or self._office_rules(text, f) or self._service_rules(text, f)
         if r:
             return r
         if AGENT_RE.search(f):

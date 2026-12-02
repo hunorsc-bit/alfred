@@ -804,6 +804,19 @@ def build_toolbox(store, clock=datetime.now, oracle=None, *, llm=None, bus=None,
     tb.knowledge.dl = Downloader(tb.knowledge)
     from .planner import Planner                              # 3.3 (A29): Tervező – időblokkok, követők, visszavonás
     tb.planner = Planner(store, clock, tb)
+    def _sget(k):                                               # W11: beállítás olvasása a toolboxból (alapértékkel)
+        from .settings import SCHEMA as _SCH
+        try:
+            return store.get_setting(k, _SCH[k][0] if k in _SCH else "")
+        except Exception:
+            return ""
+    tb.sget = _sget
+    from .calc import FX, add_tools as _calc_tools            # W11: számolók, ellenőrzők (MNB, ÁFA, munkanap …)
+    _calc_tools(tb, FX(store, clock), _sget)
+    from .docconv import add_tools as _doc_tools              # W11: dokumentum-átalakító + táblázat-eszközök
+    _doc_tools(tb, tb.office_out)
+    from .procurement import Procurement, add_tools as _proc_tools   # W11: Hawkeye – Beszerzés
+    _proc_tools(tb, Procurement(store, tb.office_out, tb.fx, clock, _sget))
     import os as _os
     from .voice import Voice, add_tools as _voice_tools        # W6: Herald (whisper.cpp + Piper, helyben)
     _voice_tools(tb, Voice(voice_dir or _os.path.join(tempfile.gettempdir(), "alfred-nincs-hang")))
