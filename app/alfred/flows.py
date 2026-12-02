@@ -79,6 +79,9 @@ class Flows:
                 raise FlowError("napi indításhoz időpont kell (at: ÓÓ:PP)")
             if needs_approval:
                 raise FlowError("jóváhagyást igénylő lépéses lánc nem indulhat magától (napi indító) – csak kézzel")
+            wds = trig.get("weekdays")
+            if wds is not None and (not isinstance(wds, list) or not wds or not all(isinstance(d, int) and 0 <= d <= 6 for d in wds)):
+                raise FlowError("weekdays: 0 (hétfő) … 6 (vasárnap) számok listája")
         elif trig.get("type") != "manual":
             raise FlowError("indító: manual vagy daily")
         out = dict(spec)
@@ -193,6 +196,8 @@ class Flows:
             if t.get("type") != "daily" or fl.get("needs_approval") or fl.get("error"):
                 continue
             if now.strftime("%H:%M") < t["at"]:
+                continue
+            if t.get("weekdays") is not None and now.weekday() not in t["weekdays"]:      # W11: hét napjai
                 continue
             ran = self.store.db.execute("SELECT 1 FROM flow_runs WHERE flow=? AND substr(started,1,10)=?",
                                         (name, now.date().isoformat())).fetchone()

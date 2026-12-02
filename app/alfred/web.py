@@ -87,6 +87,7 @@ class WebApp:
         self._flow_tick()
         self._integ_tick()
         self._maint_tick()
+        self._report_tick()
         if self.lock.acquire(blocking=False):          # foglalt Alfrédnél a következő körben jön
             try:
                 msgs = self.alfred.poll_reminders()
@@ -138,6 +139,28 @@ class WebApp:
             pass
         finally:
             self.lock.release()
+
+    def _report_tick(self):
+        """W11: napi beszámoló a beállított időpontban (report.daily_at) – a Postaládába; magától nem szólal meg."""
+        st = getattr(self.alfred, "settings", None)
+        ins = getattr(getattr(self.alfred, "toolbox", None), "insights", None)
+        if st is None or ins is None:
+            return
+        try:
+            at = st.get("report.daily_at")
+        except Exception:
+            return
+        now = self.alfred.clock()
+        if not at or now.strftime("%H:%M") < at or self.alfred.store.get_setting("report.daily_last", "") == now.date().isoformat():
+            return
+        self.alfred.store.set_setting("report.daily_last", now.date().isoformat())
+        try:
+            r = ins.daily(st.get("user.address") or st.get("user.name"))
+            nt = getattr(self.alfred, "notifier", None)
+            if nt is not None:
+                nt.notify("normal", "alfred", "A napi beszámoló kész – Főoldal: Felolvasás", r["text"][:4000], dedupe_key="daily:" + now.date().isoformat())
+        except Exception:
+            pass
 
     def _maint_tick(self):
         """W8: napi karbantartás (megtartás + PRAGMA optimize; vasárnap VACUUM), csak ha az Alfréd szabad."""
@@ -223,8 +246,12 @@ class WebApp:
     def memory(self):
         a = self.alfred
         if getattr(a, "sharedmem", None) is None:
-            from .sharedmem import SharedMemory
-            a.sharedmem = SharedMemory(a.store, a.clock)
+            tm = getattr(getattr(a, "toolbox", None), "memory", None)          # W11: ugyanaz a példány, mint az eszközöké
+            if tm is not None:
+                a.sharedmem = tm
+            else:
+                from .sharedmem import SharedMemory
+                a.sharedmem = SharedMemory(a.store, a.clock)
         return a.sharedmem
 
     def world(self):
@@ -417,6 +444,19 @@ def make_handler(app: WebApp):
                 from .commands import entries
                 ag = (q.get("agent") or [""])[0]
                 return self._send(200, {"items": entries(ag or None)})
+            if u.path == "/api/agents/cfg":                    # W11: Eszköztár (kiosztás + leírás)
+                return self._send(200, {"agents": app.alfred.toolbox.agentcfg.assignment(), "max": 15})
+            if u.path == "/api/insights/daily":               # W11: napi beszámoló (kérésre)
+                ins = app.alfred.toolbox.insights
+                st = getattr(app.alfred, "settings", None)
+                addr = (st.get("user.address") or st.get("user.name")) if st else ""
+                r = ins.daily(addr)
+                return self._send(200, {"text": r["text"], "speech": r["speech"], "sections": r["sections"],
+                                        "activity": ins.activity(24)["agents"]})
+            if u.path == "/api/flows/suggest":
+                ins = app.alfred.toolbox.insights
+                ins.scan_suggestions()
+                return self._send(200, {"items": ins.suggestions()})
             if u.path == "/api/templates":                     # W11-B: előre megírt feladatminták (mezős űrlap)
                 from .templates import available
                 return self._send(200, {"items": available(app.alfred.toolbox)})
@@ -644,6 +684,38 @@ def make_handler(app: WebApp):
                 return self._send(200, {"text": app.alfred.emergency_stop("felület")})
             if u.path == "/api/say":
                 return self._say(str(body.get("text", "")), "voice" if body.get("voice") is True else "text")
+            if u.path.startswith(("/api/agents/", "/api/flows/suggest/")):     # W11: Eszköztár, láncjavaslat
+                if app.alfred.read_only():
+                    return self._send(409, {"error": "csak olvasás mód van bekapcsolva – a módosítás tiltott"})
+                from .agentcfg import CfgError
+                tb = app.alfred.toolbox
+                try:
+                    if u.path == "/api/agents/move":
+                        r = tb.agentcfg.move(str(body.get("tool") or ""), str(body.get("to") or ""))
+                        app.alfred.store.audit("agent_tool_move", r, "user")
+                        return self._send(200, r)
+                    if u.path == "/api/agents/describe":
+                        r = tb.agentcfg.describe(str(body.get("agent") or ""), body.get("role"), body.get("style"), body.get("intro"))
+                        app.alfred.store.audit("agent_describe", {"agent": r["agent"]}, "user")
+                        return self._send(200, r)
+                    if u.path == "/api/agents/reset":
+                        return self._send(200, {"reset": tb.agentcfg.reset(str(body.get("agent") or ""))})
+                    if u.path == "/api/flows/suggest/accept":
+                        from .terminal import home_dir
+                        fdir = getattr(tb.flows, "dir", None) or os.path.join(home_dir(), "flows.d")
+                        r = tb.insights.accept(int(body.get("id") or 0), fdir)
+                        app.alfred.store.audit("flow_suggest_accept", r, "user")
+                        return self._send(200, dict(r, text=f"Lánc létrehozva: {r['name']} ({r['at']})"))
+                    if u.path == "/api/flows/suggest/dismiss":
+                        return self._send(200, {"dismissed": tb.insights.dismiss(int(body.get("id") or 0))})
+                except (CfgError, ValueError) as e:
+                    return self._send(400, {"error": str(e)})
+                except Exception as e:
+                    from .flows import FlowError
+                    if isinstance(e, FlowError):
+                        return self._send(400, {"error": str(e)})
+                    raise
+                return self._send(404, {"error": "ismeretlen"})
             if u.path.startswith("/api/knowledge/"):          # W3.4: hozzáadás / eltávolítás / indítás
                 if app.alfred.read_only():
                     return self._send(409, {"error": "csak olvasás mód van bekapcsolva – a módosítás tiltott"})

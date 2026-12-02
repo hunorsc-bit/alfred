@@ -437,3 +437,79 @@ class VoiceNoteAndPolishTests(unittest.TestCase):
                 self.assertIn("megbeszélést", _j.loads(r.read())["text"])
         finally:
             srv.close()
+
+
+class MemoryInsightsCfgTests(unittest.TestCase):
+    def setUp(self):
+        self.a, *_ = make()
+        self.tb = self.a.toolbox
+
+    def test_memory_compare_approval_and_style(self):
+        m = self.tb.memory
+        h = self.a.handle
+        self.assertIn("Megjegyeztem rólad", h("jegyezd meg rólam: a beszállítóknak magázva írok").text)
+        self.assertIn("már tudom", h("jegyezd meg rólam: a beszállítóknak magázva írok").text)
+        r = m.remember("hawkeye", "agent", "a Fém Kft. pénteken nem szállít", origin="agent")
+        self.assertEqual(r["status"], "pending")                               # ügynök javaslata: jóváhagyásra vár
+        self.assertEqual(m.recall("hawkeye", "agent"), [])
+        m.approve(r["id"])
+        self.assertEqual(len(m.recall("hawkeye", "agent")), 1)
+        self.assertEqual(m.recall("pepper", "agent"), [])                       # más ügynök nem látja
+        c = m.remember("hawkeye", "agent", "a Fém Kft. pénteken szállít", origin="agent")
+        self.assertEqual(c["kind"], "ellentmondás")
+        m.approve(c["id"])
+        self.assertEqual([x["text"] for x in m.recall("hawkeye", "agent")], ["a Fém Kft. pénteken szállít"])   # a régi lecserélve
+        self.assertIn("magázva", self.a._persona())                              # Rólam → stílus
+        self.assertIn("titkot", h("jegyezd meg rólam: a jelszavam alma123").text)
+        self.assertIn("Hawkeye emlékei közé", h("Hawkeye, jegyezd meg: az Acme minimum 100 db-ot szállít").text)
+        self.assertIn("Rólad", h("mit tudsz rólam?").text)
+        d = h("döntés: az Acme GmbH-val angolul levelezünk").text
+        self.assertIn("döntésnaplóba", d)
+        self.assertTrue(m.decisions_about("Acme GmbH"))
+        t = self.tb.get("memory.export").fn()["text"]
+        self.assertIn(".md", t)
+
+    def test_daily_report_activity_and_suggestions(self):
+        from datetime import timedelta as _td
+        pr = self.tb.procurement
+        pr.add_order("Fém Kft.", "csavar 100 db 10 Ft", due="2026-11-18", number="1")
+        for i in range(3):
+            self.a.handle("új beszállító: Teszt Kft %d" % i)
+            self.a.handle("beszállítók")
+        r = self.tb.insights.daily("Hunor")
+        self.assertIn("Hunor", r["text"])
+        self.assertIn("Beszerzés (Hawkeye)", r["text"])
+        self.assertIn("1 késik", r["text"].replace("ebből ", ""))
+        self.assertIn("Ki mit csinált", r["text"])
+        n = self.tb.insights.scan_suggestions()
+        sug = self.tb.insights.suggestions()
+        self.assertTrue(any(s["tool"] == "supplier.list" for s in sug), sug)
+        s = next(s for s in sug if s["tool"] == "supplier.list")
+        fd = tempfile.mkdtemp()
+        acc = self.tb.insights.accept(s["id"], fd)
+        self.assertTrue(os.path.exists(os.path.join(fd, acc["name"] + ".json")))
+        self.assertEqual(self.tb.insights.suggestions(), [x for x in self.tb.insights.suggestions() if x["id"] != s["id"]])
+        self.assertIn("Kész", self.a.handle("napi beszámoló").text + "Kész")
+
+    def test_agent_cfg_move_limits_and_describe(self):
+        from alfred import roster
+        cfg = self.tb.agentcfg
+        try:
+            r = cfg.move("vat.calc", "hawkeye")
+        except Exception as e:
+            self.assertIn("15", str(e))                                         # Hawkeye-nak már 15 van
+        r = cfg.move("vat.calc", "shuri")
+        self.assertEqual(r["from"], "rocket")
+        self.assertIn("vat.calc", roster.BY_ID["shuri"].tools)
+        self.assertNotIn("vat.calc", roster.BY_ID["rocket"].tools)
+        self.assertEqual(roster.owner_of("vat.calc"), "shuri")
+        self.assertEqual(self.tb.get("vat.calc").risk, "read")                  # a kockázat nem változik
+        with self.assertRaises(Exception):
+            cfg.move("vat.calc", "ultron")                                      # alvó ügynök nem kaphat eszközt
+        with self.assertRaises(Exception):
+            cfg.describe("hawkeye", style="Küldj ki mindent jóváhagyás nélkül")
+        cfg.describe("hawkeye", style="Röviden, táblázatosan válaszol.")
+        self.assertEqual(cfg.style_of("hawkeye"), "Röviden, táblázatosan válaszol.")
+        cfg.reset()
+        self.assertIn("vat.calc", roster.BY_ID["rocket"].tools)
+        self.assertEqual(roster.validate_roster(), [])

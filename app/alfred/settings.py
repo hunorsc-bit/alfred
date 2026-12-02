@@ -146,6 +146,7 @@ SCHEMA = {
     "company.lead_days": ("", _text(10), "szokásos szállítási idő (munkanap)"),
     "company.unit": ("db", _text(20), "leggyakoribb mértékegység"),
     "procurement.reply_days": ("5", _int(1, 30), "ajánlatkérésre várt válaszidő (nap)"),
+    "report.daily_at": ("", lambda v: _hhmm(v) if str(v).strip() else "", "napi beszámoló időpontja (üres: csak kérésre)"),
     "assistant.style": ("formalis", _choice("formalis", "barati", "tomor"), "az Alfréd stílusa: formális inas / barátságos társ / tömör munkatárs"),
     "user.address": ("", _name, "megszólítás a válaszokban és a beszámolóban (pl. Hunor)"),
     "reply.auto_short": ("1", _bool, "rövid válasz mód magától: akkun, hangnál, Telegramon"),

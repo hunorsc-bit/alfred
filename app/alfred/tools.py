@@ -832,6 +832,14 @@ def build_toolbox(store, clock=datetime.now, oracle=None, *, llm=None, bus=None,
         return OllamaLLM(model=_sget("steve.model"), host=llm.host, clock=clock)
     from .polish import add_tools as _polish_tools            # W11: magyar szövegcsiszoló (Veronica) + mérés
     _polish_tools(tb, llm, tb.office_out, _sget)
+    from .sharedmem import SharedMemory                       # W11: emlékezet (Rólam, ügynökök, döntések) + eszközök
+    from .memtools import add_tools as _mem_tools
+    from .roster import BY_ID as _RB
+    _mem_tools(tb, SharedMemory(store, clock), tb.office_out, {k: v.team for k, v in _RB.items()})
+    from .insights import Insights, add_tools as _ins_tools   # W11: napi beszámoló, levéltémák, ki mit csinált, láncjavaslat
+    _ins_tools(tb, Insights(store, tb, clock), _sget)
+    from .agentcfg import AgentConfig                         # W11: Eszköztár + szerkeszthető ügynökleírás
+    tb.agentcfg = AgentConfig(store, tb, clock=clock)
     from .coder import Coder, add_tools as _code_tools        # W11: Steve – Kódolás (futtatás csak jóváhagyással)
     _code_tools(tb, Coder(store, _os_path_join_tmp("alfred-steve"), _steve_llm, clock=clock))
     from .trends import Trends, add_tools as _trend_tools     # W11: Atlas – Trendek (a hírekből)

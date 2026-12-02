@@ -222,6 +222,16 @@ CATALOG = [
     ("spectre", "ÁSZF", "nézd át az ÁSZF-et: <fájl>", "nézd át az ÁSZF-et: C:\\Letoltesek\\aszf.pdf", "12 pontos ellenőrzőlista, figyelmeztető jelek, kérdések – nem jogi tanács.", "asf.check", "read"),
     ("szerkeszto", "Csiszoló", "csiszold udvarias üzleti hangra: <szöveg>", "csiszold udvarias magyar üzleti hangra: küldjétek már a visszaigazolást mert nem jött semmi", "Magázó üzleti hang, angolos fordulatok és tipográfia javítása; a számok nem változnak.", "text.polish", "read"),
     ("szerkeszto", "Csiszoló", "magyar szövegmérés", "magyar szövegmérés", "10 feladat a helyi modellel, nyersen és csiszolva – hibaszám + Excel.", "polish.measure", "write"),
+    ("jegyzet", "Emlékek", "jegyezd meg rólam: <tény>", "jegyezd meg rólam: a levelekben magázva írok a beszállítóknak", "Rólam-emlék (minden ügynök látja); összeveti a régiekkel.", "memory.remember", "write"),
+    ("jegyzet", "Emlékek", "<ügynök>, jegyezd meg: <tény>", "Hawkeye, jegyezd meg: a Fém Kft. pénteken nem szállít", "Az adott ügynök saját emléke.", "memory.remember", "write"),
+    ("jegyzet", "Emlékek", "mit tudsz rólam?", "mit tudsz rólam?", "Rólam-adatok, ügynökök emlékei, jóváhagyásra várók.", "memory.review", "read"),
+    ("jegyzet", "Emlékek", "exportáld az emlékeket", "exportáld az emlékeket", "Markdown-fájl a Kimenet mappába (Obsidianban is nyitható), pénzügyi rész nélkül.", "memory.export", "write"),
+    ("alfred", "Döntésnapló", "döntés: <mit döntöttél>", "döntés: az Acme GmbH-val angolul levelezünk", "Nem kérdezem újra; jogot nem ad (küldés, törlés továbbra is jóváhagyással).", "decision.add", "write"),
+    ("alfred", "Döntésnapló", "döntésnapló", "döntésnapló", "A rögzített döntések.", "decision.list", "read"),
+    ("alfred", "Beszámoló", "napi beszámoló", "napi beszámoló", "Beszerzés, levéltémák, ki mit csinált, döntésre vár – a Főoldalon fel is olvasható.", "report.daily", "read"),
+    ("alfred", "Beszámoló", "ki mit csinált?", "ki mit csinált?", "Ügynökönkénti műveletek az elmúlt 24 órában.", "activity.today", "read"),
+    ("pepper", "Levéltémák", "visszatérő levéltémák", "visszatérő levéltémák", "Határidő-módosítás, áremelés, visszaigazolás … témánként.", "mail.themes", "read"),
+    ("athena", "Láncok", "láncjavaslatok", "láncjavaslatok", "Ismétlődő kéréseidből javasolt láncok – csak a kattintásodra lesz belőlük lánc.", "flow.suggest", "read"),
 ]
 
 

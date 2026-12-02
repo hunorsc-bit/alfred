@@ -277,7 +277,42 @@ APP_WORDS = r"(excel[\w-]*|word[\w-]*|outlook[\w-]*|powerpoint[\w-]*|edge[\w-]*|
             r"intezo[\w-]*|beallitasok[\w-]*|teams[\w-]*|paint[\w-]*|terminal[\w-]*|feladatkezelo[\w-]*|spotify[\w-]*|steam[\w-]*|legion space)"
 
 
+AGENT_RE = r"(hawkeye|rocket|shuri|jarvis|steve|atlas|spectre|pepper|chronos|friday|zeus|stark|athena|rose|vision|veronica|gecko|herald|banner|hulk)"
+
+
 def _agents_rules(text, f, T, paths):
+    # ---------------------------------------------------------------- emlékezet, döntésnapló
+    m = re.match(r"^\s*(?:jegyezd meg|ird fel|tartsd szamon|ne felejtsd el)\s+rolam\s*[:,]?\s*(.+)$", f, re.S) or \
+        re.match(r"^\s*rolam\s*:\s*(.+)$", f, re.S)
+    if m:
+        return Route("intent", "memory.remember", {"text": text[m.start(1):].strip()}, 1, 0.9)
+    m = re.match(r"^\s*" + AGENT_RE + r"\s*,?\s*(?:jegyezd meg|tartsd szamon|ne felejtsd el)\s*[:,]?\s*(.+)$", f, re.S)
+    if m:
+        return Route("intent", "memory.remember", {"agent": m.group(1), "text": text[m.start(2):].strip()}, 1, 0.9)
+    m = re.match(r"^\s*(?:dontes|rogzitsd dontes(?:kent|nek)|dontottem)\s*:\s*(.+)$", f, re.S)
+    if m:
+        a = {"text": text[m.start(1):].strip()}
+        am = re.search(r"\b" + AGENT_RE + r"\b", f[:m.start(1)])
+        if am:
+            a["agent"] = am.group(1)
+        return Route("intent", "decision.add", a, 1, 0.9)
+    if re.fullmatch(r"\s*(dontesnaplo|dontesek|milyen donteseim vannak)\s*[?.!]*\s*", f):
+        return Route("intent", "decision.list", {}, 1, 0.9)
+    if re.search(r"\bmit tudsz rolam\b|\bmit jegyeztel meg\b|\bemlekeim\b|\bmutasd az emlekeket\b", f):
+        am = re.search(r"\b" + AGENT_RE + r"\b", f)
+        return Route("intent", "memory.review", {"agent": am.group(1)} if am else {}, 1, 0.9)
+    if re.search(r"\b(exportald|mentsd ki|exportalas)\b.*\bemlek\w*", f):
+        return Route("intent", "memory.export", {}, 1, 0.9)
+    # ---------------------------------------------------------------- beszámoló, ki mit csinált, levéltémák, láncjavaslat
+    if re.search(r"\b(napi beszamolo\w*|esti beszamolo\w*|beszamolo\w* (?:most|kerem)|mi tortent ma)\b", f) or re.fullmatch(r"\s*beszamolo\s*[!?.]*\s*", f):
+        return Route("intent", "report.daily", {}, 1, 0.9)
+    if re.search(r"\bki mit csinalt\b|\bmit csinaltak az ugynokok\b", f):
+        return Route("intent", "activity.today", {}, 1, 0.9)
+    if re.search(r"\b(levelt[eé]m\w*|visszatero tem\w*.*level\w*|milyen temak\w*.*level\w*)", f):
+        return Route("intent", "mail.themes", {}, 1, 0.9)
+    if re.search(r"\blancjavaslat\w*|\bjavasolj lanc\w*", f):
+        return Route("intent", "flow.suggest", {}, 1, 0.9)
+
     # ---------------------------------------------------------------- Rocket: elemzések
     if re.search(r"\b(mennyit koltottunk|koltesek? (?:beszallitonkent|kategoriankent|elemzes\w*)|koltseg\w* (?:elemzes|kimutatas)|beszerzesi koltes\w*)\b", f) and \
             not re.search(r"\b(kiadas|koltottem \d|fizettem)\b", f[:20]) and not re.search(r"\d+\s*(ft|forint)", f):
