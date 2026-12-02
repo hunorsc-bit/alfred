@@ -88,6 +88,7 @@ class WebApp:
         self._integ_tick()
         self._maint_tick()
         self._report_tick()
+        self._focus_tick()
         if self.lock.acquire(blocking=False):          # foglalt Alfrédnél a következő körben jön
             try:
                 msgs = self.alfred.poll_reminders()
@@ -139,6 +140,23 @@ class WebApp:
             pass
         finally:
             self.lock.release()
+
+    def _focus_tick(self):
+        """W11: fókuszőr – percenként egyszer, csak ha be van kapcsolva és fókuszblokk fut."""
+        import time as _t
+        if _t.monotonic() - getattr(self, "_last_focus", 0) < 60:
+            return
+        self._last_focus = _t.monotonic()
+        st = getattr(self.alfred, "settings", None)
+        if st is None:
+            return
+        try:
+            from .focus import check
+            if not hasattr(self, "_focus_seen"):
+                self._focus_seen = set()
+            check(self.alfred.toolbox, st.get, getattr(self.alfred, "notifier", None), self.alfred.clock(), self._focus_seen)
+        except Exception:
+            pass
 
     def _report_tick(self):
         """W11: napi beszámoló a beállított időpontban (report.daily_at) – a Postaládába; magától nem szólal meg."""
@@ -420,6 +438,14 @@ def make_handler(app: WebApp):
             if u.path == "/api/events":
                 return self._events()
             if u.path == "/api/overview":
+                if not self._loopback():                        # W11: a bekapcsolási útvonalhoz – járt-e már telefonról
+                    import time as _tm
+                    if _tm.monotonic() - getattr(app, "_phone_mark", -1e9) > 3600:
+                        app._phone_mark = _tm.monotonic()
+                        try:
+                            app.alfred.store.set_setting("phone.last_seen", app.alfred.clock().date().isoformat())
+                        except Exception:
+                            pass
                 try:
                     # W8: ETag – a 4 mp-enkénti frissítésnél változatlan adatra 304 (nincs törzs, nincs újrarajzolás)
                     import hashlib
@@ -444,6 +470,8 @@ def make_handler(app: WebApp):
                 from .commands import entries
                 ag = (q.get("agent") or [""])[0]
                 return self._send(200, {"items": entries(ag or None)})
+            if u.path == "/api/path":                          # W11: bekapcsolási útvonal (valós állapotból)
+                return self._send(200, {"levels": _onboarding_path(app.alfred)})
             if u.path == "/api/agents/cfg":                    # W11: Eszköztár (kiosztás + leírás)
                 return self._send(200, {"agents": app.alfred.toolbox.agentcfg.assignment(), "max": 15})
             if u.path == "/api/insights/daily":               # W11: napi beszámoló (kérésre)
@@ -517,7 +545,8 @@ def make_handler(app: WebApp):
             if u.path == "/api/voice":                          # W6: állapot (útvonalak nélkül)
                 v = getattr(app.alfred.toolbox, "voice", None)
                 st = v.status() if v else {"stt": False, "tts": False}
-                return self._send(200, {"stt": st["stt"], "tts": st["tts"], "model": st.get("model"), "voice": st.get("voice")})
+                return self._send(200, {"stt": st["stt"], "tts": st["tts"], "model": st.get("model"), "voice": st.get("voice"),
+                                        "voices": v.voices() if v and hasattr(v, "voices") else []})
             if u.path == "/api/boot":
                 return self._send(200, app.boot_info())
             if u.path == "/api/inbox":
@@ -992,6 +1021,9 @@ def make_handler(app: WebApp):
             if not app.lock.acquire(blocking=False):
                 return self._send(409, {"error": "az Alfréd éppen dolgozik"})
             try:
+                stg = getattr(app.alfred, "settings", None)
+                if stg is not None and hasattr(v, "preferred"):
+                    v.preferred = stg.get("voice.piper_voice")           # W11: a Gépházban választott hang
                 wav = v.speak(text)
             except VoiceError as e:
                 return self._send(422, {"error": str(e)})
@@ -1182,3 +1214,57 @@ def _proc_overview(pr) -> dict:
             "rfqs": rfqs,
             "stats": {"open": len(st["open"]), "late": len(st["late"]), "coming": len(st["coming"]), "arrived": len(st["arrived"]),
                       "spend": str(st["spend"].quantize(Decimal("1")))}}
+
+
+def _onboarding_path(a) -> list:
+    """W11 (Jarvis-videó: rétegenként épülő asszisztens) – szintenként: kész-e, mi a részlet, mi a következő lépés."""
+    tb = a.toolbox
+    st = getattr(a, "settings", None)
+    g = (lambda k: st.get(k)) if st is not None else (lambda k: tb.sget(k))
+    out = []
+    try:
+        model_ok = bool(a.llm is not None and a.llm.available())
+    except Exception:
+        model_ok = False
+    name = g("user.name")
+    out.append({"id": "alap", "title": "Alap", "ok": model_ok and bool(name),
+                "detail": ("modell elérhető" if model_ok else "a helyi modell nem érhető el") + (f" · megszólítás: {name}" if name else " · nincs megszólítás"),
+                "next": "" if model_ok and name else ("Ollama indítása (menu 7: iGPU)" if not model_ok else "Varázsló: név megadása"),
+                "action": "wizard" if not name else ""})
+    ig = getattr(tb, "integrations", None)
+    sts = {x["adapter"]: x for x in (ig.status() if ig else [])}
+    mail_ok = bool(sts.get("mail", {}).get("enabled"))
+    cal_ok = bool(sts.get("ical", {}).get("enabled") or sts.get("caldav", {}).get("enabled"))
+    out.append({"id": "levél", "title": "Levél és naptár", "ok": mail_ok and cal_ok,
+                "detail": f"levelezés: {'be' if mail_ok else 'nincs'} · naptár: {'be' if cal_ok else 'nincs'}",
+                "next": "" if mail_ok and cal_ok else "Gépház → Integrációk", "action": "settings"})
+    pr = getattr(tb, "procurement", None)
+    ns = len(pr.suppliers()) if pr else 0
+    no = len(pr.orders("mind")) if pr else 0
+    comp = g("company.name")
+    out.append({"id": "beszerzés", "title": "Beszerzés", "ok": bool(ns and no and comp),
+                "detail": f"{ns} beszállító · {no} rendelés · cégnév: {comp or 'nincs'}",
+                "next": "" if ns and no and comp else ("Varázsló: beszállítói interjú" if not comp or not ns else "Rendelések betöltése Excelből (Beszerzés oldal)"),
+                "action": "wizard" if not comp or not ns else "buy"})
+    v = getattr(tb, "voice", None)
+    vs = v.status() if v else {"stt": False, "tts": False}
+    out.append({"id": "hang", "title": "Hang", "ok": bool(vs.get("stt") and vs.get("tts")),
+                "detail": f"beszédfelismerés: {'kész' if vs.get('stt') else 'nincs'} · felolvasás: {'kész' if vs.get('tts') else 'nincs'}",
+                "next": "" if vs.get("stt") and vs.get("tts") else "menu.cmd → 9 (Hang telepítése)", "action": ""})
+    seen = a.store.get_setting("phone.last_seen", "")
+    out.append({"id": "telefon", "title": "Telefon", "ok": bool(seen), "detail": f"utoljára telefonról: {seen}" if seen else "még nem nyitottad meg telefonról",
+                "next": "" if seen else "menu.cmd → 5 (HTTPS), majd a kiírt cím a telefonon", "action": ""})
+    kn = getattr(tb, "knowledge", None)
+    nz = len(kn.list()) if kn else 0
+    inst = bool(kn and kn.server_exe())
+    out.append({"id": "tudás", "title": "Tudásbázis", "ok": inst and nz > 0, "detail": f"Kiwix: {'telepítve' if inst else 'nincs'} · {nz} tudásbázis",
+                "next": "" if inst and nz else ("menu.cmd → K" if not inst else "Tudásbázisok → Kijelöltek letöltése"), "action": "kb"})
+    try:
+        models = [m.get("name", "") if isinstance(m, dict) else str(m) for m in (a.llm.models() or [])] if a.llm is not None else []
+    except Exception:
+        models = []
+    sm = g("steve.model")
+    code_ok = any(str(m).startswith(sm.split(":")[0]) for m in models) if sm else False
+    out.append({"id": "kód", "title": "Kódolás (Steve)", "ok": code_ok, "detail": f"kódmodell: {sm if code_ok else 'nincs letöltve'}",
+                "next": "" if code_ok else "menu.cmd → C", "action": ""})
+    return out

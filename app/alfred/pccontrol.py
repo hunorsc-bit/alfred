@@ -168,6 +168,21 @@ class PC:
             raise PCError("a képernyőkép nem készült el")
         return dst
 
+    def foreground_title(self) -> str:
+        """Az előtérben lévő ablak címe (pl. „TikTok – Google Chrome”) – csak a fókuszőr összevetéséhez, nem tároljuk."""
+        if not self.win:
+            return ""
+        try:
+            import ctypes
+            u = ctypes.windll.user32
+            hwnd = u.GetForegroundWindow()
+            n = u.GetWindowTextLengthW(hwnd)
+            buf = ctypes.create_unicode_buffer(n + 1)
+            u.GetWindowTextW(hwnd, buf, n + 1)
+            return buf.value[:300]
+        except Exception:
+            return ""
+
     def foreground_app(self) -> str:
         """Az előtérben lévő ablak programjának neve (pl. „chrome”) – a fókuszőrhöz; tartalmat nem olvas."""
         if not self.win:

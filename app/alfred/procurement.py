@@ -255,11 +255,28 @@ class Procurement:
         hits = [r for r in rows if f and (f in _fold(r["name"]) or _fold(r["name"]).split()[0] == f.split()[0])]
         return hits[0] if len(hits) == 1 else None
 
+    decisions = None                                       # W11: a döntésnapló (tb.memory.decisions_about) – nyelv a levelekhez
+
+    def _decided_lang(self, name: str) -> str:
+        if self.decisions is None:
+            return ""
+        try:
+            for d in self.decisions(name):
+                f = _fold(d["text"])
+                if re.search(r"\bangol\w*|english", f):
+                    return "en"
+                if re.search(r"\bmagyar\w*", f):
+                    return "hu"
+        except Exception:
+            pass
+        return ""
+
     def _supplier_or_new(self, ref) -> dict:
         s = self.find_supplier(ref)
         if s:
-            return s
-        return {"id": None, "name": " ".join(str(ref).split()), "email": "", "lang": "hu", "currency": self.sget("company.currency") or "HUF",
+            lg = self._decided_lang(s["name"])
+            return dict(s, lang=lg) if lg else s
+        return {"id": None, "name": " ".join(str(ref).split()), "email": "", "lang": self._decided_lang(str(ref)) or "hu", "currency": self.sget("company.currency") or "HUF",
                 "lead_days": 0, "incoterm": ""}
 
     # ---- rendelések

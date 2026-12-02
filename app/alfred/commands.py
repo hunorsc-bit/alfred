@@ -232,6 +232,10 @@ CATALOG = [
     ("alfred", "Beszámoló", "ki mit csinált?", "ki mit csinált?", "Ügynökönkénti műveletek az elmúlt 24 órában.", "activity.today", "read"),
     ("pepper", "Levéltémák", "visszatérő levéltémák", "visszatérő levéltémák", "Határidő-módosítás, áremelés, visszaigazolás … témánként.", "mail.themes", "read"),
     ("athena", "Láncok", "láncjavaslatok", "láncjavaslatok", "Ismétlődő kéréseidből javasolt láncok – csak a kattintásodra lesz belőlük lánc.", "flow.suggest", "read"),
+    ("rose", "Forrásfüzet", "tedd a <füzet> füzetbe: <fájl>", "tedd a keretszerződés füzetbe: C:\\Letoltesek\\szerzodes.pdf", "Dokumentum a füzetbe (PDF, Word, Excel, PowerPoint).", "nb.add", "write"),
+    ("rose", "Forrásfüzet", "<füzet> füzet: <kérdés>", "keretszerződés füzet: mennyi a fizetési határidő?", "Válasz forrásmegjelöléssel [1], [2].", "nb.ask", "read"),
+    ("rose", "Forrásfüzet", "foglald össze a <füzet> füzetet", "foglald össze a keretszerződés füzetet", "Összefoglaló; a Főoldalon fel is olvasható.", "nb.summary", "read"),
+    ("rose", "Forrásfüzet", "forrásfüzetek", "forrásfüzetek", "A füzetek listája.", "nb.list", "read"),
 ]
 
 

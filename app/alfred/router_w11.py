@@ -303,6 +303,18 @@ def _agents_rules(text, f, T, paths):
         return Route("intent", "memory.review", {"agent": am.group(1)} if am else {}, 1, 0.9)
     if re.search(r"\b(exportald|mentsd ki|exportalas)\b.*\bemlek\w*", f):
         return Route("intent", "memory.export", {}, 1, 0.9)
+    # ---------------------------------------------------------------- forrásfüzet
+    m = re.search(r"\b(?:tedd|add hozza|rakd)\s+(?:a|az|a\(z\))?\s*[„\"]?(.+?)[”\"]?\s+fuzet(?:be|hez)\s*:?\s*", f)
+    if m and paths:
+        return Route("intent", "nb.add", {"name": T(m, 1), "path": paths[0]}, 1, 0.9)
+    m = re.match(r"^\s*(?:foglald ossze|osszefoglalo)\s+(?:a|az)?\s*[„\"]?(.+?)[”\"]?\s+fuzet\w*\s*[.!?]*$", f)
+    if m:
+        return Route("intent", "nb.summary", {"name": T(m, 1)}, 1, 0.9)
+    m = re.match(r"^\s*(?:kerdezd (?:meg )?(?:a|az)\s+)?[„\"]?(.+?)[”\"]?\s+fuzet(?:et|bol|ben)?\s*:\s*(.+)$", f, re.S)
+    if m:
+        return Route("intent", "nb.ask", {"name": T(m, 1), "question": text[m.start(2):].strip()}, 1, 0.9)
+    if re.fullmatch(r"\s*(forrasfuzetek|fuzetek|fuzeteim)\s*[?.!]*\s*", f):
+        return Route("intent", "nb.list", {}, 1, 0.9)
     # ---------------------------------------------------------------- beszámoló, ki mit csinált, levéltémák, láncjavaslat
     if re.search(r"\b(napi beszamolo\w*|esti beszamolo\w*|beszamolo\w* (?:most|kerem)|mi tortent ma)\b", f) or re.fullmatch(r"\s*beszamolo\s*[!?.]*\s*", f):
         return Route("intent", "report.daily", {}, 1, 0.9)

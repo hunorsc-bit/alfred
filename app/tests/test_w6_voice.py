@@ -159,7 +159,7 @@ class VoiceWebTests(unittest.TestCase):
 
     def test_status_and_not_installed(self):
         code, body, _ = self.req("/api/voice")
-        self.assertEqual(json.loads(body), {"stt": False, "tts": False, "model": None, "voice": None})
+        self.assertEqual(json.loads(body), {"stt": False, "tts": False, "model": None, "voice": None, "voices": []})
         code, body, _ = self.req("/api/voice/stt", wav(), "audio/wav")
         self.assertEqual(code, 422)
 
