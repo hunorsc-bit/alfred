@@ -62,6 +62,7 @@ def write_xlsx(name, rows, sheet="Munkalap1"):
 RUNNER = r'''import builtins, os, sys, runpy
 work = os.path.realpath(os.environ["ALFRED_WORK"]); out = os.path.realpath(os.environ["ALFRED_OUT"])
 appdir = os.path.realpath(os.environ.get("ALFRED_APP_DIR", work))
+deny = [os.path.realpath(d) for d in os.environ.get("ALFRED_DENY", "").split(os.pathsep) if d]
 def _inside(p, root):
     p = os.path.realpath(p); return p == root or p.startswith(root + os.sep)
 def hook(event, args):
@@ -71,6 +72,11 @@ def hook(event, args):
     if event in ("os.remove", "os.unlink", "os.rmdir", "os.rename", "os.replace", "os.mkdir", "os.chmod") and args:
         if not _inside(str(args[0]), out):
             raise PermissionError("Steve-szkript: csak a kimenet mappában módosíthat")
+    if event == "open" and args and isinstance(args[0], (str, bytes)):
+        _p = os.path.realpath(os.fsdecode(args[0]))
+        for _d in deny:
+            if _inside(_p, _d) and not _inside(_p, work) and not _inside(_p, appdir):
+                raise PermissionError("Steve-szkript: az Alfréd saját adatait (token, titkok, adatbázis) nem olvashatja")
     if event == "open" and args:
         path, mode = args[0], (args[1] if len(args) > 1 else "r")
         if isinstance(path, (str, bytes)) and isinstance(mode, str) and any(c in mode for c in "wax+"):
@@ -140,6 +146,7 @@ class Coder:
         exe = python or sys.executable
         cand = os.path.join(os.path.dirname(exe), "python.exe")
         self.python = cand if exe.lower().endswith("pythonw.exe") and os.path.exists(cand) else exe
+        self.deny_dirs = []
         store.db.executescript("CREATE TABLE IF NOT EXISTS custom_tools(name TEXT PRIMARY KEY, file TEXT NOT NULL, description TEXT DEFAULT '', created TEXT NOT NULL);")
         store.db.commit()
 
@@ -203,7 +210,15 @@ class Coder:
             f.write(RUNNER)
         before = set(os.listdir(out))
         env = {k: v for k, v in os.environ.items() if k.upper() in ("SYSTEMROOT", "PATH", "TEMP", "TMP", "USERPROFILE", "HOME", "LANG")}
+        deny = []
+        try:
+            from .terminal import home_dir, data_dir
+            deny = [home_dir(), data_dir()]
+        except Exception:
+            pass
+        deny += list(self.deny_dirs)
         env.update(ALFRED_WORK=self.dir, ALFRED_OUT=out, ALFRED_APP_DIR=self.app_dir, PYTHONIOENCODING="utf-8",
+                   ALFRED_DENY=os.pathsep.join(deny),
                    HTTP_PROXY="http://127.0.0.1:9", HTTPS_PROXY="http://127.0.0.1:9", NO_PROXY="")
         try:
             r = self.runp([self.python, "-I", runner, path], cwd=out, env=env, capture_output=True, timeout=timeout,

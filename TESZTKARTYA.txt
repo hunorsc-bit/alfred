@@ -1,7 +1,7 @@
-TESZTKARTYA win-3.61 - mindegyik pont: MUKODIK / HIBAS / NEM PROBALTAM + megjegyzes
+TESZTKARTYA win-3.70 - mindegyik pont: MUKODIK / HIBAS / NEM PROBALTAM + megjegyzes
 
 A. Frissites es tesztek - 5 perc
-   [ ] frissites.cmd: hash egyezik, ~901 teszt, 0 hiba (a Windows-specifikusak atugrodnak), csere megtortent.
+   [ ] frissites.cmd: hash egyezik, ~925 teszt, 0 hiba (a Windows-specifikusak atugrodnak), csere megtortent.
    [ ] Elso inditas (menu 4): "Adatbazis-sema: 7. verzio" (menu 3), a backup mappaban van alfred-migracio-v2-*.db.
    [ ] menu 3: "Titkositas: KI" sor, "Stark: PDF-keszito: edge", "Zeus: ugyfelek", "Athena: lancok: 2 lanc".
 
@@ -37,6 +37,26 @@ E. Hang - 10 perc
    [ ] Hangbol: "torold az 1. jegyzetet" -> NEM indul el. Beirt torles -> jovahagyas-kartya -> hangbol "igen" -> NEM hagyja jova.
    [ ] Telefonon (menu 5, HTTPS) a mikrofon engedelyt ker es mukodik. Mennyire pontos a felismeres? (1-5)
    [ ] Kontroller: a gomb (alapbol 3-as) nyomva tartva felvesz? Ha nem: melyik gombot hasznalnad?
+
+W. W11 Kepessegek (3.7) - 30-40 perc
+   [ ] Varazslo (Fooldal -> Bekapcsolasi utvonal -> Beszerzes: Mehet): cegnev + 2 beszallito -> a Beszerzes oldalon latszanak.
+   [ ] "toltsd be a rendeleseket: <a sajat Excel-listad>" -> hany sor jott be, mi maradt ki? (ird meg a fejlecet, ha nem ismerte fel)
+   [ ] Mintak -> Ajanlatkeres: 2 beszallito -> 2 level (az angol beszallitonak angolul). "kuldd el" -> jovahagyas a teljes szoveggel.
+   [ ] "ajanlat jott a X-tol: egysegar 12,50 EUR, szallitas 10 munkanap" + egy masik -> "hasonlitsd ossze az ajanlatokat":
+       jo-e a javaslat es az MNB-arfolyam?
+   [ ] Egy valodi PDF-ajanlat: "alakitsd szovegge: <fajl>" es "nyerd ki a tablazatot ebbol: <fajl>" -> mennyire jo?
+   [ ] Megrendeles a Mintakbol -> elonezet -> igen -> PDF a Kimenet mappaban; "vesd ossze a visszaigazolast a <szam> megrendelessel: <fajl>".
+   [ ] "mennyi ma 12 500 EUR forintban?", "15 munkanap mulva melyik nap?", "ellenorizd az adoszamot: <sajat>".
+   [ ] Rocket: "mennyit koltottunk idén?", "ABC-elemzes iden". Shuri: "hogyan kerjek angolul hatarido-modositast?", "angol kviz".
+   [ ] Jarvis: "nyisd meg az Excelt", "keresd meg a gepen a <nev> fajlt, es nyisd meg a mappajat", "hangero 30%", "keszits kepernyokepet".
+   [ ] menu C, aztan "irj Python-szkriptet, ami a <mappa> Excel-fajljait egy tablazatba fuzi" -> "futtasd a szkriptet" -> jovahagyas -> eredmeny?
+   [ ] Barmilyen programban jelolj ki es masolj egy szoveget, Ctrl+Alt+P -> csiszolt szoveg a vagolapon (Ctrl+V)?
+   [ ] Fooldal -> Beszamolo most -> Felolvasas; Kijelzo mod (monitoron/TV-n is, ha van).
+   [ ] Emlekek: "jegyezd meg rolam: ...", "Hawkeye, jegyezd meg: ...", "dontes: az X-szel angolul levelezunk" -> megjelennek? Export.
+   [ ] Eszkoztar: tegyel at egy eszkozt masik ugynokhoz, majd "Javasolt kiosztas visszaallitasa".
+   [ ] Gephaz: stilus "barati" -> a chat tegezve valaszol? Hang: berta/imre (menu 9 utan).
+   [ ] Telegramon kuldj egy hangjegyzetet -> "a Postaladaban van" (menu 9 kell az ffmpeghez).
+   [ ] "magyar szovegmeres" -> az Excel a Kimenetben: pontozd 1-5-ig a csiszolt valaszokat.
 
 P. Kontroller (3.6.1) - 2 perc
    [ ] Megnyitod az Alfredot, nem nyulsz semmihez 10 mp-ig: a kijeloles NEM lepked magatol, billentyuzet nem jon fel.

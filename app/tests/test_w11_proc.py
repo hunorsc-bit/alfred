@@ -349,6 +349,15 @@ class SteveAtlasSpectreTests(unittest.TestCase):
         self.assertFalse(out["ok"])
         self.assertIn("kimenet mappába", out["stderr"])
         self.assertFalse(os.path.exists(target))
+        secret_dir = tempfile.mkdtemp()
+        with open(os.path.join(secret_dir, "web.token"), "w") as f:
+            f.write("TITOK")
+        c.deny_dirs = [secret_dir]
+        with open(os.path.join(d, "olvas.py"), "w") as f:
+            f.write(f"print(open({os.path.join(secret_dir, 'web.token')!r}).read())\n")
+        out = c.run("olvas.py")
+        self.assertFalse(out["ok"])
+        self.assertNotIn("TITOK", out["stdout"])
         with self.assertRaises(Exception):
             c.run("nincs.py")
         tool = a.toolbox.get("code.run")

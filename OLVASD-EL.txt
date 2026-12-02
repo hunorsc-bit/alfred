@@ -1,3 +1,56 @@
+ALFRED 3.7 (win-3.70) - W11 "KEPESSEGEK": BESZERZES, UJ UGYNOKOK, EMLEKEZET, BESZAMOLO, KIJELZO MOD
+
+UJ UGYNOKOK (23 aktiv + 4 alvo)
+- Hawkeye - Beszerzes (uj oldal: Beszerzes). Beszallitok; rendelesek (sajat Excel/CSV betoltese: "toltsd be a rendeleseket: C:\...\lista.xlsx");
+  ajanlatkeres tobb beszallitonak (a beszallito nyelven, hu/en); beerkezett ajanlatok rogzitese szovegbol vagy PDF/Excel fajlbol;
+  osszevetes MNB-arfolyamon (Ft-ra), hataridovel, fizetessel + javaslat + Excel; megrendeles DOCX/PDF (elonezet + jovahagyas);
+  visszaigazolas-egyeztetes (mennyiseg, ar, datum) valaszlevellel; keseslevel (beszallitonak + belso); kedvezmenykeres;
+  heti statusz; szallitolevel / rakodasi lista / CMR-adatlap; emlekezteto erkezes elott; a vart beerkezesek a Tervezoben.
+  LEVELET CSAK "kuldd el" + JOVAHAGYAS kuld (a Pepper kapujan, a teljes szoveggel), levelenkent kulon.
+- Rocket - Elemzesek: koltes beszallito/kategoria szerint, arelozmeny, ABC-elemzes, megtakaritas (Excel-kimenettel).
+- Shuri - Angol uzleti nyelv: udvarias mondatok 3 hangnemben, level-angolsag ellenorzes, forditas, szokartyak a sajat
+  angol leveleidbol, kviz.
+- Jarvis - PC 1. szint: program/dokumentum megnyitasa, fajlkereses, hangero, fenyero, kepernyokep. Telepites/torles NINCS;
+  futtathato fajlt nem nyit meg.
+- Steve - Kodolas (helyi kodmodell, menu C): Python-szkript terv -> kod -> teszt; futtatas CSAK jovahagyassal, kulon
+  mappaban, halozat/programinditas/torles nelkul, irni csak a kimenet mappaba tud, az Alfred sajat adatait nem olvashatja.
+  (Ez korlatozott kornyezet, nem teljes homokozo.) Szkript sajat eszkozkent beköthetö (jovahagyassal).
+- Atlas - Trendek: kovetett temak emlitesei a Hirek RSS-csatornaiban, heti osszegzes forrasokkal.
+- Spectre - Beszallitoi ASZF ellenorzolista (12 pont, figyelmezteto jelek, kerdesek) - nem jogi tanacs.
+
+KOZOS ESZKOZOK: MNB-arfolyam es atvaltas (offline a legutolso), AFA, mertekegyseg, munkanap magyar unnepekkel (aththelyezett
+munkanapok: Gephaz), adoszam/IBAN formai ellenorzes, Incoterms; PDF/Word/Excel/PowerPoint -> szoveg es tablazat (pdfminer.six a
+csomagban; szkennelt PDF-et nem olvas), PDF-tablazat -> Excel, arlista-osszevetes, Excel-osszefuzes.
+
+FELADATMINTAK: 34 elore megirt feladat mezos urlappal (chat: "Mintak" gomb; Beszerzes oldal; ugynok-csempe).
+A minta mondatkent megy a chatbe - ugyanaz a jovahagyasi kapu ervenyes.
+
+EMLEKEZET (Emlekek oldal): Rolam (minden ugynok latja), ugynokonkenti emlekek, dontesnaplo. Az uj emleket osszeveti a
+regiekkel (uj / frissites / ellentmondas / felesleges). Ugynok javaslata csak a jovahagyasoddal el. Titkot nem jegyez meg.
+Markdown-export (Obsidianban is nyithato), a penzugyi resz nelkul. A dontesnaplo NEM ad jogot.
+
+ESZKOZTAR (uj oldal): javasolt kiosztas, barmelyik eszkoz athelyezheto masik aktiv ugynokhoz (max. 15/ugynok); a kockazati
+szint nem valtozik. Ugynokleiras (szerep, stilus, bemutatkozas) szerkesztheto - a biztonsagi szabalyok a kodban vannak.
+
+NAPI BESZAMOLO: Fooldal -> "Beszamolo most" (szamok, elozo het, levelt emak, ki mit csinalt, dontesre var) + Felolvasas.
+Csak keresre, vagy a beallitott idopontban (Gephaz: report.daily_at) a Postaladaba - magatol nem szolal meg.
+KIJELZO MOD: teljes kepernyos "Jarvis-kepernyo" (gomb, keringo ugynokok, elo szamok, mai nap). Esc: kilepes.
+BEKAPCSOLASI UTVONAL: a Fooldalon 7 szint (alap, level+naptar, beszerzes, hang, telefon, tudasbazis, kodolas) valos allapottal.
+VARAZSLO: + munkastilus-interju (stilus, megszolitas, valaszhossz, tegezes/magazas, munkaido) es beszerzoi interju (cegnev,
+beszallitok, penznem, Incoterms, fizetesi hatarido).
+TOVABBI: Alfred-stilus (formalis inas / baratsagos tars / tomor munkatars); rovid valasz mod magatol (akkun, hangnal,
+Telegramon); magyar szovegcsiszolo (Veronica; "magyar szovegmeres": 10 feladat nyersen/csiszolva); Ctrl+Alt+P: a vagolap
+szovegenek csiszolasa barmelyik programbol (talca); forrasfuzet (dokumentumok egy fuzetben, kerdes forrasmegjelolessel);
+tanulo lancjavaslat (14 nap / 3x -> csak a kattintasodra lesz lanc); Telegram-hangjegyzet -> atirat a Postaladaba (nem megy
+az utvalasztohoz); fokuszor (alapbol KI; csak a sajat fokuszblokkodban, egyszer szol); hangvalasztas (anna/berta/imre);
+Univerzum: beszallito-rendeles kapcsolatok, eppen dolgozo ugynokok.
+MENU: 9 = Hang (+ffmpeg, +berta/imre hang), C = Steve kodmodellje (qwen2.5-coder:3b).
+
+NEM PROBALTAM WINDOWSON (3.7): Ctrl+Alt+P gyorsbillentyu a talcan; Jarvis (programinditas, hangero, fenyero, kepernyokep,
+fokuszor ablakcime); Steve szkriptfuttatas a beagyazott Pythonnal; MNB-szolgaltatas eleresese (innen nem erem el);
+Telegram-hangjegyzet valodi letoltese + ffmpeg; uj Piper-hangok es az ffmpeg letoltese (menu 9); qwen2.5-coder (menu C);
+a helyi modell minosege az angol forditasnal, a csiszolo atirasnal es a forrasfuzet valaszainal.
+
 ALFRED 3.6.1 (win-3.61) - KONTROLLER-JAVITAS
 
 - Hiba volt: a kijeloles magatol lepkedett a lapok kozott (mintha TAB lenne lenyomva), vegul a keresomezobe lepett,
