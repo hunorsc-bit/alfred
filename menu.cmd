@@ -5,7 +5,7 @@ cd /d "%TEMP%"
 :menu
 cls
 echo ==============================================
-echo   Alfred 3.7 (win-3.71)
+echo   Alfred 4.0 (win-4.00)
 echo ==============================================
 echo   1  Tailscale telepitese + bejelentkezes (egyszer)
 echo   2  Tesztek futtatasa (Python + mag)
@@ -24,6 +24,8 @@ echo   X  Eltavolitas (parancsikonok; az adatokat csak kulon megerositessel)
 echo   K  Kiwix telepitese (offline tudasbazis, ellenorzott letoltes)
 echo   S  Telepito keszitese (Alfred-Setup.exe, Inno Setup)
 echo   C  Steve kodmodelljenek telepitese (qwen2.5-coder, Ollama)
+echo   I  Csak az Alfred induljon a Windows-zal (a tobbi kikapcsolva, visszaallithato)
+echo   J  Inditasi lista visszaallitasa (amit az I kikapcsolt)
 echo   0  Kilepes
 echo.
 set /p v=Valasztas: 
@@ -44,6 +46,8 @@ if /i "%v%"=="X" powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0alfre
 if /i "%v%"=="K" powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0alfred-win.ps1" -Mod Kiwix
 if /i "%v%"=="S" powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0alfred-win.ps1" -Mod Telepito
 if /i "%v%"=="C" powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0alfred-win.ps1" -Mod Kodmodell
+if /i "%v%"=="I" powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0alfred-win.ps1" -Mod Indulas
+if /i "%v%"=="J" powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0alfred-win.ps1" -Mod IndulasVissza
 if "%v%"=="0" goto :eof
 echo.
 pause

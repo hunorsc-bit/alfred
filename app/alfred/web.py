@@ -53,6 +53,11 @@ class WebApp:
         self.dash = Dashboard(alfred)
         from .telemetry import Telemetry
         self.tele = Telemetry(getattr(alfred, "sysmon", None), disk_path=getattr(alfred, "data", None) or os.path.expanduser("~"))
+        from .wake import Wake
+        from .headset import Headset, VoiceMode
+        self.wake = Wake(self)                     # W12: alvó indulás + „megjött apu”
+        self.voicemode = VoiceMode(self, Headset(getattr(getattr(alfred, "toolbox", None), "voice", None)))
+        self.open_request = ""                     # W12: a tálca nyissa meg ezt a nézetet (ébresztés után)
         if alfred.bus:
             alfred.bus.subscribe(self._on_event)
 
@@ -85,7 +90,12 @@ class WebApp:
             self.alfred.banner_tick()
         self._sort_tick()
         self._flow_tick()
-        self._integ_tick()
+        if self.wake.awake():                      # W12: alvó módban nincs szinkron (a „megjött apu” indítja)
+            self._integ_tick()
+        try:
+            self.voicemode.tick()
+        except Exception:
+            pass
         self._maint_tick()
         self._report_tick()
         self._focus_tick()
@@ -103,7 +113,7 @@ class WebApp:
                     except Exception:
                         pass
         st = getattr(self.alfred, "settings", None)
-        if st and getattr(self.alfred, "world", None) is not None:
+        if st and getattr(self.alfred, "world", None) is not None and self.wake.awake():
             try:
                 if st.flag("world.auto") and time.time() - getattr(self, "world_last", 0) > 1800:
                     pm = getattr(self.alfred, "power", None)
@@ -541,7 +551,10 @@ def make_handler(app: WebApp):
                 if not self._loopback():
                     return self._send(403, {"error": "csak a gépről"})
                 from .shell import state_for_tray
-                return self._send(200, dict(state_for_tray(app.alfred), toasts=app.shell.pop(), version=__version__))
+                orq, app.open_request = app.open_request, ""
+                return self._send(200, dict(state_for_tray(app.alfred), toasts=app.shell.pop(), version=__version__,
+                                            voice_button=app.voicemode._flag("voice.button", True), awake=app.wake.awake(),
+                                            voice_active=app.voicemode.active, open=orq))
             if u.path == "/api/voice":                          # W6: állapot (útvonalak nélkül)
                 v = getattr(app.alfred.toolbox, "voice", None)
                 st = v.status() if v else {"stt": False, "tts": False}
@@ -549,6 +562,8 @@ def make_handler(app: WebApp):
                                         "voices": v.voices() if v and hasattr(v, "voices") else []})
             if u.path == "/api/boot":
                 return self._send(200, app.boot_info())
+            if u.path == "/api/wake/status":                  # W12: töltőképernyő (fázisok) + hangmód
+                return self._send(200, dict(app.wake.status(), voice=app.voicemode.status()))
             if u.path == "/api/inbox":
                 nt = getattr(app.alfred, "notifier", None)
                 if not nt:
@@ -709,6 +724,24 @@ def make_handler(app: WebApp):
                     except Exception:
                         pass
                 return self._send(200, {"ok": True})
+            if u.path in ("/api/wake", "/api/voice/mode", "/api/shell/voice/press"):     # W12
+                if app.alfred.read_only():
+                    return self._send(409, {"error": "csak olvasás mód van bekapcsolva – a módosítás tiltott"})
+                if u.path == "/api/wake":
+                    src = str(body.get("source") or "felület")[:20]
+                    if src == "tálca" and not self._loopback():
+                        src = "felület"
+                    return self._send(200, {"text": app.wake.start(source=src), "state": app.wake.state})
+                if u.path == "/api/voice/mode":
+                    vm = app.voicemode
+                    if body.get("on") is True:
+                        vm.start("a felületről")
+                    else:
+                        vm.stop("a felületről", cue=False)
+                    return self._send(200, vm.status())
+                if not self._loopback():                      # a médiagomb csak a gépen futó tálcáról jöhet
+                    return self._send(403, {"error": "csak a gépről"})
+                return self._send(200, app.voicemode.press())
             if u.path == "/api/stop":                         # zár nélkül: generálás közben is működjön
                 return self._send(200, {"text": app.alfred.emergency_stop("felület")})
             if u.path == "/api/say":
@@ -1061,8 +1094,17 @@ def make_handler(app: WebApp):
                     except OSError:
                         pass                                   # a kliens elment; a kérés lefut
 
+                from .wake import is_wake_phrase
+                if is_wake_phrase(text) and not app.alfred.read_only():          # W12: „megjött apu” → töltőképernyő
+                    app.alfred.store.audit("wake_phrase", {"channel": channel}, "user")
+                    msg = app.wake.start(source="chat") if not app.wake.awake() or app.wake.state != "awake" else \
+                        "Szia, itthon vagy! Minden fut. (Újraellenőrzés: Töltőképernyő → Újra)"
+                    line({"t": "reply", "text": msg, "kind": "wake", "streamed": False})
+                    return
                 r = app.alfred.handle(text.strip()[:4000], on_token=lambda t: line({"t": "token", "v": t}), channel=channel)
                 line({"t": "reply", "text": r.text, "kind": r.kind, "streamed": r.streamed})
+                if channel == "text" and r.kind not in ("approval", "exit"):
+                    app.voicemode.mirror(r.text)              # W12: hangmódban a válasz a fülhallgatóba is
                 if r.kind == "exit" and app.on_exit:
                     threading.Thread(target=app.on_exit, daemon=True).start()
             finally:
@@ -1097,8 +1139,9 @@ class WebServer:
         threading.Thread(target=self.app.watcher, daemon=True).start()
         self.app.tele.start()
         tg = None if getattr(self.app.alfred, "safe_mode", False) else self.app.telegram()
-        if tg:
-            tg.start()                       # W5.7: csak ha be van kapcsolva és van token, akkor kérdez le (biztonságos módban soha)
+        if tg and self.app.wake.awake():
+            tg.start()                       # W5.7: csak ha be van kapcsolva és van token (W12: alvó módban az ébresztés indítja)
+        threading.Thread(target=self.app.voicemode.listen_loop, args=(self.app.stop,), daemon=True).start()
         try:
             self.httpd.serve_forever()
         finally:
@@ -1138,7 +1181,11 @@ def run(alfred, host="127.0.0.1", port=8787, quick=True, phone=False, serve=Fals
     kn = getattr(alfred.toolbox, "knowledge", None)
     if kn is not None and getattr(kn, "dl", None) is not None:
         _wire_kb_download(alfred, kn.dl)
-    if kn is not None and not getattr(alfred, "safe_mode", False):
+    wk = getattr(getattr(srv, "app", None), "wake", None)
+    light = bool(wk is not None and wk.light())
+    if light:
+        print("Alvó indulás (startup.mode = light): csak a mag fut. Teljes indítás: „megjött apu” (chat, tálca, fülhallgató).")
+    if kn is not None and not getattr(alfred, "safe_mode", False) and not light:
         try:
             print("Tudásbázis (Kiwix): " + kn.start())                     # W3.4: kiwix-serve külön folyamatként, csak 127.0.0.1
         except Exception as e:

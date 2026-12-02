@@ -637,6 +637,7 @@ async function say(text,opt){opt=opt||{};text=String(text||'').trim();if(busy||!
      if(m.kind==='approval'){const o=hud?{hud:true}:{},b=h('div',{class:'btns'},h('button',{class:hud?'hud-btn':'yes',onclick:()=>say('igen',o)},'Igen, jóváhagyom'),h('button',{class:hud?'hud-btn warn':'no',onclick:()=>say('nem',o)},'Nem'));bot.appendChild(b)}
      if(opt.voice&&VO.tts&&VO.read)speak(m.text);
      if(m.kind==='exit')put('sys','Az Alfréd bezárt. Indítsd újra: ebredj --web');
+     if(m.kind==='wake'&&!hud)setTimeout(()=>go('boot'),500);
      box().scrollTop=box().scrollHeight}}}
  }catch(e){fail('Kapcsolati hiba: '+e)}
  finally{setBusy(false);refresh(true)}}
@@ -752,6 +753,7 @@ from .uiinteg import INTEG_CSS, INTEG_JS  # noqa: E402
 from .uiw3 import W3_CSS, W3_JS  # noqa: E402
 from .uiw11 import W11_CSS, W11_JS  # noqa: E402
 from .uiw11b import W11B_CSS, W11B_JS  # noqa: E402
+from .uiw12 import W12_CSS, W12_JS  # noqa: E402
 
 INDEX_HTML = (INDEX_HTML.replace("/*@@HUD_CSS@@*/", HUD_CSS).replace("/*@@HUD_JS@@*/", HUD_JS)
-              .replace("/*@@EXT_CSS@@*/", EXT_CSS + UNI_CSS + PLAN_CSS + INTEG_CSS + W3_CSS + W11_CSS + W11B_CSS).replace("/*@@EXT_JS@@*/", EXT_JS + INTEG_JS + PLAN_JS + UNI_JS + W3_JS + W11_JS + W11B_JS))
+              .replace("/*@@EXT_CSS@@*/", EXT_CSS + UNI_CSS + PLAN_CSS + INTEG_CSS + W3_CSS + W11_CSS + W11B_CSS + W12_CSS).replace("/*@@EXT_JS@@*/", EXT_JS + INTEG_JS + PLAN_JS + UNI_JS + W3_JS + W11_JS + W11B_JS + W12_JS))

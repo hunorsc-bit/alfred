@@ -1,6 +1,6 @@
-﻿# Alfréd 3.5 (win-3.50): beágyazott Python + a 3.0-s mag + Tailscale-elérés a telefonról + hang
+﻿# Alfréd 4.0 (win-4.00): beágyazott Python + a 3.0-s mag + Tailscale-elérés a telefonról + hang
 # Módok: Telepites | Tesztek | Ellenorzes | Helyi | TelefonServe | Telefon | OllamaIGPU | TailscaleAllapot | Hang
-param([ValidateSet('Telepites', 'Tesztek', 'Ellenorzes', 'Helyi', 'TelefonServe', 'Telefon', 'OllamaIGPU', 'TailscaleAllapot', 'Hang', 'FrissitoFrissites', 'Diagnosztika', 'Biztonsagos', 'Eltavolitas', 'Kiwix', 'Telepito', 'Leallitas', 'Kodmodell')][string]$Mod = 'Tesztek', [string]$Modell = 'qwen3:4b')
+param([ValidateSet('Telepites', 'Tesztek', 'Ellenorzes', 'Helyi', 'TelefonServe', 'Telefon', 'OllamaIGPU', 'TailscaleAllapot', 'Hang', 'FrissitoFrissites', 'Diagnosztika', 'Biztonsagos', 'Eltavolitas', 'Kiwix', 'Telepito', 'Leallitas', 'Kodmodell', 'Indulas', 'IndulasVissza')][string]$Mod = 'Tesztek', [string]$Modell = 'qwen3:4b')
 $ErrorActionPreference = 'Continue'
 $ProgressPreference = 'SilentlyContinue'
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
@@ -94,7 +94,7 @@ function TsInfo {
 }
 
 $start = Get-Date
-L 'Alfréd 3.5 (win-3.50): mag + telefon + iroda + hang + tálca + Univerzum + Tervező + integrációk'
+L 'Alfréd 4.0 (win-4.00): mag + telefon + iroda + hang + tálca + Univerzum + Tervező + integrációk + megjött apu'
 L ('Időpont: ' + $start.ToString('yyyy-MM-dd HH:mm') + ' | mód: ' + $Mod)
 $os = Get-CimInstance Win32_OperatingSystem -ErrorAction SilentlyContinue
 if ($os) { L ('Windows: ' + $os.Caption + ' build ' + $os.BuildNumber) }
@@ -427,6 +427,80 @@ if ($Mod -eq 'Eltavolitas') {
 
 # ---- W3.4: Kiwix (offline tudásbázis-kiszolgáló) letöltése – a kiadó által közzétett .sha256-tal ellenőrizve
 # ---- W11: Steve kódmodellje (Ollama, helyben)
+if ($Mod -eq 'Indulas' -or $Mod -eq 'IndulasVissza') {
+    # W12: bejelentkezéskor csak az Alfréd induljon. Nem töröl semmit: a Windows „Letiltás” jelzőjét állítja
+    # (ugyanazt, amit a Feladatkezelő), és a kikapcsolt elemek listáját elmenti – az IndulasVissza ebből kapcsol vissza.
+    Sec 'Indítási lista (bejelentkezéskor induló programok)'
+    $keep = 'Alfred|SecurityHealth|Legion|desktop\.ini'
+    $sa = '\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved'
+    $offB = [byte[]](3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0); $onB = [byte[]](2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+    $dataDir = Join-Path $env:LOCALAPPDATA 'Alfred\data'; New-Item -ItemType Directory -Force -Path $dataDir | Out-Null
+    $listF = Join-Path $dataDir 'indulas-kikapcsolt.json'
+    $admin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+    if ($Mod -eq 'IndulasVissza') {
+        Safe 'vissza' {
+            if (-not (Test-Path $listF)) { L '  Nincs mit visszaállítani (az Alfréd nem kapcsolt ki semmit).'; return }
+            $n = 0
+            foreach ($e in @(Get-Content $listF -Raw -Encoding UTF8 | ConvertFrom-Json)) {
+                try { New-ItemProperty -Path ($e.hive + ':' + $sa + '\' + $e.sub) -Name $e.name -Value $onB -PropertyType Binary -Force -ErrorAction Stop | Out-Null; L ('  visszakapcsolva: ' + $e.name); $n++ }
+                catch { L ('  nem sikerült: ' + $e.name + ' (' + $e.hive + ' – rendszergazdaként futtasd)') }
+            }
+            L ('  KÉSZ: ' + $n + ' elem visszakapcsolva. A következő bejelentkezéskor újra indulnak.')
+        }
+        Finish 'indulas-vissza'
+        exit 0
+    }
+    Safe 'indulas' {
+        $mentes = Join-Path $dataDir ('indulas-mentes-' + (Get-Date).ToString('yyyyMMdd-HHmm'))
+        New-Item -ItemType Directory -Force -Path $mentes | Out-Null
+        & reg.exe export ('HKCU' + $sa) (Join-Path $mentes 'hkcu.reg') /y 2>$null | Out-Null
+        & reg.exe export ('HKLM' + $sa) (Join-Path $mentes 'hklm.reg') /y 2>$null | Out-Null
+        L ('  Mentés: ' + $mentes)
+        $done = @(); if (Test-Path $listF) { try { $done = @(Get-Content $listF -Raw -Encoding UTF8 | ConvertFrom-Json) } catch { $done = @() } }
+        function Off([string]$hive, [string]$sub, $names) {
+            foreach ($n in @($names)) {
+                if (-not $n) { continue }
+                if ($n -match $keep) { L ('  marad: ' + $n); continue }
+                if ($hive -eq 'HKLM' -and -not $admin) { L ('  KIHAGYVA (rendszergazda kell): ' + $n); continue }
+                $k = $hive + ':' + $sa + '\' + $sub
+                try {
+                    if (-not (Test-Path $k)) { New-Item -Path $k -Force | Out-Null }
+                    New-ItemProperty -Path $k -Name $n -Value $offB -PropertyType Binary -Force -ErrorAction Stop | Out-Null
+                    L ('  kikapcsolva: ' + $n)
+                    if (-not ($script:done | Where-Object { $_.hive -eq $hive -and $_.sub -eq $sub -and $_.name -eq $n })) { $script:done += [pscustomobject]@{ hive = $hive; sub = $sub; name = $n } }
+                } catch { L ('  nem sikerült: ' + $n + ' (' + $_.Exception.Message + ')') }
+            }
+        }
+        $script:done = $done
+        foreach ($h in 'HKCU', 'HKLM') {
+            $r = Get-Item ($h + ':\Software\Microsoft\Windows\CurrentVersion\Run') -ErrorAction SilentlyContinue; if ($r) { Off $h 'Run' $r.Property }
+            $r = Get-Item ($h + ':\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Run') -ErrorAction SilentlyContinue; if ($r) { Off $h 'Run32' $r.Property }
+        }
+        Off 'HKCU' 'StartupFolder' (Get-ChildItem ([Environment]::GetFolderPath('Startup')) -ErrorAction SilentlyContinue | ForEach-Object { $_.Name })
+        Off 'HKLM' 'StartupFolder' (Get-ChildItem ([Environment]::GetFolderPath('CommonStartup')) -ErrorAction SilentlyContinue | ForEach-Object { $_.Name })
+        ConvertTo-Json -InputObject @($script:done) -Depth 3 | Set-Content -Path $listF -Encoding UTF8
+        # az Alfréd önindítója (tálca, ablak nélkül) – ha még nincs
+        $lnk = Join-Path ([Environment]::GetFolderPath('Startup')) 'Alfred.lnk'
+        if (-not (Test-Path $lnk)) {
+            $ws = New-Object -ComObject WScript.Shell; $l = $ws.CreateShortcut($lnk)
+            $l.TargetPath = Join-Path $env:WINDIR 'System32\wscript.exe'; $l.Arguments = '"' + (Join-Path $PSScriptRoot 'inditas-alfred.vbs') + '" -NoWindow'
+            $l.WorkingDirectory = [IO.Path]::GetTempPath(); $l.Description = 'Alfréd – helyi asszisztens'; $l.Save()
+            L '  Az Alfréd önindítója létrehozva.'
+        } else { L '  Az Alfréd önindítója megvan.' }
+        L ''
+        L '  Bejelentkezéskor induló ütemezett feladatok (ezeket NEM kapcsoltam ki – ha valamelyik nem kell: schtasks /Change /TN "<név>" /DISABLE):'
+        try {
+            Get-ScheduledTask -ErrorAction Stop | Where-Object { $_.State -ne 'Disabled' -and $_.TaskPath -notlike '\Microsoft\*' -and ($_.Triggers | Where-Object { $_.CimClass.CimClassName -eq 'MSFT_TaskLogonTrigger' }) } |
+                ForEach-Object { L ('    ' + $_.TaskPath + $_.TaskName) }
+        } catch { L '    (nem listázható)' }
+        L ''
+        if (-not $admin) { L '  Megjegyzés: a gépszintű (HKLM) elemekhez futtasd a menüt rendszergazdaként (jobb klikk → Futtatás rendszergazdaként).' }
+        L '  Marad: Alfréd, Windows biztonság, Legion Space. Az Ollamát a „megjött apu” indítja el.'
+        L '  Ellenőrzés újraindítás után: Gépház (Windows) → Alkalmazások → Indítás  (start ms-settings:startupapps)'
+        L '  Visszaállítás: menu.cmd → J'
+    }
+    Finish 'indulas'
+}
 if ($Mod -eq 'Kodmodell') {
     Sec 'Steve kódmodelljének telepítése (Ollama)'
     Safe 'kodmodell' {

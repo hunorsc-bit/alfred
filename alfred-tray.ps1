@@ -39,9 +39,9 @@ function EdgePath {
     foreach ($c in @((Join-Path ${env:ProgramFiles(x86)} 'Microsoft\Edge\Application\msedge.exe'), (Join-Path $env:ProgramFiles 'Microsoft\Edge\Application\msedge.exe'))) { if (Test-Path $c) { return $c } }
     return $null
 }
-function OpenWindow {
+function OpenWindow([string]$hash = '') {
     $t = Token; if (-not $t) { return }
-    $url = $base + '/?t=' + $t
+    $url = $base + '/?t=' + $t + $hash
     $e = EdgePath
     if ($e) { Start-Process -FilePath $e -ArgumentList @(('--app=' + $url), ('--user-data-dir=' + (Join-Path $env:LOCALAPPDATA 'Alfred\edge-profil')), '--no-first-run', '--window-size=1280,800') }
     else { Start-Process $url }
@@ -124,6 +124,7 @@ $ni = New-Object System.Windows.Forms.NotifyIcon
 $ni.Icon = $IC['kész']; $ni.Text = 'Alfréd'; $ni.Visible = $true
 $menu = New-Object System.Windows.Forms.ContextMenuStrip
 $mOpen = $menu.Items.Add('Megnyitás'); $mOpen.Font = New-Object System.Drawing.Font($mOpen.Font, [System.Drawing.FontStyle]::Bold)
+$mWake = $menu.Items.Add('Megjöttem – teljes indítás')
 $mStart = $menu.Items.Add('Alfréd indítása')
 $mStop = $menu.Items.Add('STOP (vészleállítás)')
 [void]$menu.Items.Add((New-Object System.Windows.Forms.ToolStripSeparator))
@@ -136,6 +137,12 @@ $mQuit = $menu.Items.Add('Kilépés (mentéssel)')
 $ni.ContextMenuStrip = $menu
 
 $mOpen.add_Click({ OpenWindow })
+$mWake.add_Click({
+    # W12: „megjött apu” a tálcáról – a teljes rendszer indul, az ablak a töltőképernyőn nyílik
+    if (-not (CoreUp)) { if (-not (StartCore)) { return } }
+    try { ApiPost '/api/wake' @{ source = 'tálca' } 10 | Out-Null } catch { }
+    OpenWindow '#/boot'
+})
 $ni.add_DoubleClick({ OpenWindow })
 $ni.add_BalloonTipClicked({ OpenWindow })
 $mStart.add_Click({ if (-not (CoreUp)) { [void](StartCore) } })
@@ -168,9 +175,10 @@ public class AlfredHotKey : NativeWindow, IDisposable {
   [DllImport("user32.dll")] static extern bool RegisterHotKey(IntPtr h, int id, uint mod, uint vk);
   [DllImport("user32.dll")] static extern bool UnregisterHotKey(IntPtr h, int id);
   public event EventHandler Pressed; public bool Ok;
-  public AlfredHotKey() { CreateHandle(new CreateParams()); Ok = RegisterHotKey(Handle, 1, 0x0001 | 0x0002 | 0x4000, 0x50); }
+  int id;
+  public AlfredHotKey(int id, uint mod, uint vk) { this.id = id; CreateHandle(new CreateParams()); Ok = RegisterHotKey(Handle, id, mod, vk); }
   protected override void WndProc(ref Message m) { if (m.Msg == 0x0312 && Pressed != null) Pressed(this, EventArgs.Empty); base.WndProc(ref m); }
-  public void Dispose() { UnregisterHotKey(Handle, 1); DestroyHandle(); }
+  public void Dispose() { UnregisterHotKey(Handle, id); DestroyHandle(); }
 }
 "@
 function PolishClipboard {
@@ -183,7 +191,19 @@ function PolishClipboard {
     } catch { $ni.ShowBalloonTip(4000, 'Alfréd', 'A csiszolás nem sikerült (fut az Alfréd?).', [System.Windows.Forms.ToolTipIcon]::Warning) }
 }
 $script:hk = $null
-try { $script:hk = New-Object AlfredHotKey; if ($script:hk.Ok) { $script:hk.add_Pressed({ PolishClipboard }) } } catch { }
+try { $script:hk = New-Object AlfredHotKey -ArgumentList 1, 0x4003, 0x50; if ($script:hk.Ok) { $script:hk.add_Pressed({ PolishClipboard }) } } catch { }
+
+# W12: fülhallgató lejátszás/szünet gombja (médiagomb) = kérdezés hangmódban. Csak ha a Gépházban be van kapcsolva;
+# amíg be van jegyezve, a gomb a zenét nem állítja meg (a Windows nekünk adja).
+$script:mk = $null
+function MediaKey([bool]$on) {
+    if ($on -and -not $script:mk) {
+        try {
+            $k = New-Object AlfredHotKey -ArgumentList 2, 0x4000, 0xB3
+            if ($k.Ok) { $k.add_Pressed({ try { ApiPost '/api/shell/voice/press' @{} 5 | Out-Null } catch { } }); $script:mk = $k } else { $k.Dispose() }
+        } catch { }
+    } elseif (-not $on -and $script:mk) { try { $script:mk.Dispose() } catch { }; $script:mk = $null }
+}
 
 $script:wasUp = $false; $script:fails = 0; $script:restarts = @()
 $timer = New-Object System.Windows.Forms.Timer
@@ -203,9 +223,12 @@ $timer.add_Tick({
             $msg = $ts[$ts.Count - 1]; if ($ts.Count -gt 1) { $msg = $msg + ' (és még ' + ($ts.Count - 1) + ')' }
             $ni.ShowBalloonTip(6000, 'Alfréd', $msg, [System.Windows.Forms.ToolTipIcon]::Info)
         }
+        MediaKey ([bool]$p.voice_button)
+        if ([string]$p.open -eq 'boot') { OpenWindow '#/boot' }
         $script:wasUp = $true; $script:fails = 0
     } catch {
         $ni.Icon = $IC['nem fut']; $ni.Text = 'Alfréd – nem fut (jobb klikk: indítás)'
+        MediaKey $false
         $mStart.Enabled = $true; $mStop.Enabled = $false
         # W8 őrkutya: ha a mag VÁRATLANUL állt le (nem Kilépés/frissítés), óránként legfeljebb 3-szor újraindítja
         $script:fails = [int]$script:fails + 1
@@ -224,4 +247,5 @@ $timer.add_Tick({
 $timer.Start()
 [System.Windows.Forms.Application]::Run()
 try { if ($script:hk) { $script:hk.Dispose() } } catch { }
+try { if ($script:mk) { $script:mk.Dispose() } } catch { }
 try { $mtx.ReleaseMutex() } catch { }
