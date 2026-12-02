@@ -36,9 +36,10 @@ def _first(patterns):
     return None
 
 
-def check_wav(data: bytes) -> float:
-    """Csak 16 kHz, 16 bites, mono PCM WAV, legfeljebb 60 mp. -> hossz másodpercben"""
-    if not data or len(data) > MAX_WAV or data[:4] != b"RIFF" or data[8:12] != b"WAVE":
+def check_wav(data: bytes, max_sec: int = None) -> float:
+    """Csak 16 kHz, 16 bites, mono PCM WAV, legfeljebb 60 mp (Telegram-hangjegyzetnél 300). -> hossz másodpercben"""
+    max_sec = max_sec or MAX_SECONDS
+    if not data or len(data) > 16000 * 2 * max_sec + 4096 or data[:4] != b"RIFF" or data[8:12] != b"WAVE":
         raise VoiceError("16 kHz-es mono WAV kell (legfeljebb 60 mp)")
     try:
         with wave.open(io.BytesIO(data)) as w:
@@ -49,8 +50,8 @@ def check_wav(data: bytes) -> float:
         raise VoiceError(f"hibás WAV: {e}")
     if secs < 0.3:
         raise VoiceError("túl rövid felvétel")
-    if secs > MAX_SECONDS + 0.5:
-        raise VoiceError("legfeljebb 60 mp-es felvétel")
+    if secs > max_sec + 0.5:
+        raise VoiceError(f"legfeljebb {max_sec} mp-es felvétel")
     return secs
 
 
@@ -95,8 +96,41 @@ class Voice:
         return _first([os.path.join(b, "piper", "piper.exe"), os.path.join(b, "piper", "piper", "piper.exe"),
                        os.path.join(b, "piper", "piper")])
 
+    preferred = ""                                   # W11: a Gépházban választott hang (fájlnév töredéke, pl. „berta”)
+
+    def voices(self) -> list:
+        return sorted(os.path.basename(p)[:-5] for p in glob.glob(os.path.join(self.base, "voices", "*.onnx"))
+                      if os.path.exists(p + ".json"))
+
     def voice(self):
+        if self.preferred:
+            hit = _first([os.path.join(self.base, "voices", f"*{self.preferred}*.onnx")])
+            if hit:
+                return hit
         return _first([os.path.join(self.base, "voices", "hu_HU-*.onnx"), os.path.join(self.base, "voices", "*.onnx")])
+
+    def ffmpeg(self):
+        return _first([os.path.join(self.base, "ffmpeg", "**", "ffmpeg.exe"), os.path.join(self.base, "ffmpeg", "ffmpeg")])
+
+    def to_wav(self, data: bytes, timeout: int = 60) -> bytes:
+        """W11: Telegram-hangjegyzet (OGG/Opus) → 16 kHz mono WAV az ffmpeggel (külön folyamat, fix paranccsal)."""
+        ff = self.ffmpeg()
+        if not ff:
+            raise VoiceError("a hangjegyzethez ffmpeg kell (menu.cmd → H: Hang telepítése)")
+        if not data or len(data) > 20 * 1024 * 1024:
+            raise VoiceError("túl nagy hangfájl")
+        try:
+            r = self.run([ff, "-hide_banner", "-loglevel", "error", "-i", "pipe:0", "-t", "300", "-ac", "1", "-ar", "16000",
+                          "-sample_fmt", "s16", "-f", "wav", "pipe:1"], input=data, capture_output=True, timeout=timeout)
+        except subprocess.TimeoutExpired:
+            raise VoiceError("az átalakítás túl sokáig tartott")
+        if r.returncode != 0 or not r.stdout:
+            raise VoiceError("a hangfájl nem alakítható át")
+        out = r.stdout
+        if out[:4] == b"RIFF" and len(out) > 44:                # pipe-os WAV: a méretmezők 0xFFFFFFFF-ek → javítjuk
+            import struct
+            out = out[:4] + struct.pack("<I", len(out) - 8) + out[8:40] + struct.pack("<I", len(out) - 44) + out[44:]
+        return out
 
     def status(self) -> dict:
         w, m, p, v = self.whisper(), self.model(), self.piper(), self.voice()
@@ -112,11 +146,11 @@ class Voice:
         return f"{a}\n{b}{tail}"
 
     # ---- beszéd → szöveg
-    def transcribe(self, wav: bytes, timeout: int = 120) -> str:
+    def transcribe(self, wav: bytes, timeout: int = 120, max_sec: int = None) -> str:
         w, m = self.whisper(), self.model()
         if not (w and m):
             raise VoiceError("a beszédfelismerés nincs telepítve (menu.cmd → Hang telepítése)")
-        check_wav(wav)
+        check_wav(wav, max_sec)
         d = tempfile.mkdtemp(prefix="alfred-hang-")
         p = os.path.join(d, "be.wav")
         try:

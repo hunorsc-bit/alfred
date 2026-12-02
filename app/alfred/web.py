@@ -604,6 +604,17 @@ def make_handler(app: WebApp):
                 body = self._json_body()
             except Exception as e:
                 return self._send(400, {"error": str(e)})
+            if u.path == "/api/shell/polish":                 # W11: vágólap-csiszoló (Ctrl+Alt+P a tálcán) – csak a gépről
+                if not self._loopback():
+                    return self._send(403, {"error": "csak a gépről"})
+                txt = str(body.get("text") or "")[:6000]
+                if not txt.strip():
+                    return self._send(400, {"error": "üres a vágólap"})
+                from .polish import rewrite, rules
+                llm = app.alfred.llm if body.get("model", True) else None
+                out = rewrite(llm, txt, "baráti" if body.get("tone") == "baráti" else "üzleti") if llm is not None else rules(txt)
+                app.alfred.store.audit("clipboard_polish", {"chars": len(txt)}, "user")
+                return self._send(200, {"text": out})
             if u.path == "/api/shell/quit":                   # W4.1: kilépés mentéssel (tálca, frissítő) – csak a gépről
                 if not self._loopback():
                     return self._send(403, {"error": "csak a gépről"})

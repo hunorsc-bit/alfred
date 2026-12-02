@@ -96,6 +96,22 @@ class BotClient:
     def get_me(self) -> dict:
         return self._call("getMe", {}, timeout=10)
 
+    def download_file(self, file_id: str, limit: int = 20 * 1024 * 1024) -> bytes:
+        """W11: hangjegyzet letöltése (getFile → fájl-URL a Telegram saját kiszolgálóján)."""
+        info = self._call("getFile", {"file_id": str(file_id)}, timeout=20) or {}
+        fp = str(info.get("file_path") or "")
+        if not fp or ".." in fp or int(info.get("file_size") or 0) > limit:
+            raise TelegramError("a hangfájl nem tölthető le")
+        req = urllib.request.Request(f"{self.base}/file/bot{self.token}/{fp}")
+        try:
+            with self.opener.open(req, timeout=60) as r:
+                data = r.read(limit + 1)
+        except (urllib.error.URLError, OSError) as e:
+            raise TelegramError(self._clean("hálózati hiba: " + str(e)[:120]))
+        if len(data) > limit:
+            raise TelegramError("túl nagy hangfájl")
+        return data
+
 
 class TelegramBridge:
     def __init__(self, alfred, client_factory=None, clock=datetime.now):
@@ -254,9 +270,35 @@ class TelegramBridge:
                 if self.denied[uid] in (1, 10, 100):
                     self.a.store.audit("telegram_denied", {"id_tail": str(uid)[-3:], "n": self.denied[uid]}, "telegram")
                 return ""                                           # idegennek nem válaszolunk
+            if isinstance(m.get("voice"), dict) or isinstance(m.get("audio"), dict):
+                return self.voice_note(m)
             return self.command(text, int(m.get("date") or 0))
         except Exception:
             return "Hiba történt; az Alfréd alkalmazásban nézd meg."
+
+    def voice_note(self, m: dict) -> str:
+        """W11: hangjegyzet → helyi átírás → Postaláda. NEM megy az útválasztóhoz (zárt parancskészlet marad),
+        és a szöveget nem küldjük vissza Telegramra (ott csak a visszaigazolás megy)."""
+        v = m.get("voice") or m.get("audio") or {}
+        if int(v.get("duration") or 0) > 300:
+            return "A hangjegyzet legfeljebb 5 perces lehet."
+        voice = getattr(self.a.toolbox, "voice", None)
+        if voice is None or not voice.status().get("stt"):
+            return "A gépen nincs telepítve a beszédfelismerés (menu.cmd → H)."
+        try:
+            data = self.client().download_file(v.get("file_id", ""))
+            text = voice.transcribe(voice.to_wav(data), timeout=240, max_sec=300)
+        except Exception as e:
+            from .voice import VoiceError
+            return f"A hangjegyzetet nem tudtam átírni: {e}" if isinstance(e, (VoiceError, TelegramError)) else "A hangjegyzetet nem tudtam átírni."
+        if not text.strip():
+            return "A hangjegyzetben nem hallottam beszédet."
+        nt = getattr(self.a, "notifier", None)
+        title = "Hangjegyzet (Telegram) – " + " ".join(text.split()[:8]) + ("…" if len(text.split()) > 8 else "")
+        if nt is not None:
+            nt.notify("normal", "herald", title[:120], text[:4000], dedupe_key="tgvoice:" + str(v.get("file_unique_id") or v.get("file_id"))[:40])
+        self.a.store.audit("telegram_voice_note", {"words": len(text.split())}, "telegram")
+        return f"Megkaptam és átírtam ({len(text.split())} szó) – a Postaládában van."
 
     def command(self, text: str, msg_ts: int = 0) -> str:
         if not text.startswith("/"):

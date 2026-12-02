@@ -830,6 +830,8 @@ def build_toolbox(store, clock=datetime.now, oracle=None, *, llm=None, bus=None,
             return llm
         from .llm import OllamaLLM
         return OllamaLLM(model=_sget("steve.model"), host=llm.host, clock=clock)
+    from .polish import add_tools as _polish_tools            # W11: magyar szövegcsiszoló (Veronica) + mérés
+    _polish_tools(tb, llm, tb.office_out, _sget)
     from .coder import Coder, add_tools as _code_tools        # W11: Steve – Kódolás (futtatás csak jóváhagyással)
     _code_tools(tb, Coder(store, _os_path_join_tmp("alfred-steve"), _steve_llm, clock=clock))
     from .trends import Trends, add_tools as _trend_tools     # W11: Atlas – Trendek (a hírekből)

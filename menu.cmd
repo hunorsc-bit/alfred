@@ -15,7 +15,7 @@ echo   5  Telefon: HTTPS (Tailscale Serve)
 echo   6  Telefon: HTTP + PIN (egyszerubb, ha az 5 nem megy)
 echo   7  Ollama: integralt GPU bekapcsolasa
 echo   8  Tailscale allapot
-echo   9  Hang telepitese (whisper.cpp + Piper, ellenorzott letoltes)
+echo   9  Hang telepitese (whisper.cpp + Piper + ffmpeg, ellenorzott letoltes)
 echo   H  Inditas a hatterben (talca, ablak nelkul) - Ctrl+Alt+A nyitja
 echo   U  Frissito frissitese (1.04: futo Alfred mellett is cserel)
 echo   D  Diagnosztikai csomag (adat es titok nelkul, az Asztalra)
@@ -23,6 +23,7 @@ echo   B  Biztonsagos mod (csak olvasas, hibakereseshez)
 echo   X  Eltavolitas (parancsikonok; az adatokat csak kulon megerositessel)
 echo   K  Kiwix telepitese (offline tudasbazis, ellenorzott letoltes)
 echo   S  Telepito keszitese (Alfred-Setup.exe, Inno Setup)
+echo   C  Steve kodmodelljenek telepitese (qwen2.5-coder, Ollama)
 echo   0  Kilepes
 echo.
 set /p v=Valasztas: 
@@ -42,6 +43,7 @@ if /i "%v%"=="B" powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0alfre
 if /i "%v%"=="X" powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0alfred-win.ps1" -Mod Eltavolitas
 if /i "%v%"=="K" powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0alfred-win.ps1" -Mod Kiwix
 if /i "%v%"=="S" powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0alfred-win.ps1" -Mod Telepito
+if /i "%v%"=="C" powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0alfred-win.ps1" -Mod Kodmodell
 if "%v%"=="0" goto :eof
 echo.
 pause

@@ -566,7 +566,7 @@ class Alfred:
     W11_PREFIXES = ("supplier", "order", "rfq", "offer", "po", "letter", "status", "shipdoc", "fx", "vat", "unit", "workday",
                     "taxid", "iban", "incoterms", "pdf", "pricelist", "excel", "spend", "abc", "savings", "phrase", "english",
                     "vocab", "quiz", "code", "app", "file", "sys", "screen", "memory", "decision", "trend", "asf", "nb",
-                    "report", "agents", "focus", "polish", "activity", "outbox")
+                    "report", "agents", "focus", "polish", "activity", "outbox", "nb", "beszamolo", "kiosk")
     W11_NAMES = ("doc.convert", "price.history", "text.polish", "mail.themes")
 
     def _send_next(self) -> Reply:
@@ -1449,6 +1449,7 @@ class Alfred:
             except LLMError as e:
                 self.store.set_task(tid, "waiting_network", str(e))
                 return Reply(f"Nem érem el a modellt, a feladat (#{tid}) várakozik.")
+            out = self._autopolish(out)
             self.store.set_task(tid, "done", out[:500])
             return Reply(out, streamed=bool(on_token))
         proto = ("Használható eszközök:\n" + self.toolbox.cards(agent.tools) +
@@ -1523,10 +1524,60 @@ class Alfred:
             if total > CTX_CHARS:
                 break
             msgs.append(m)
-        return [{"role": "system", "content": SYSTEM + (SHORT_RULE if self._short() else "")}] + msgs[::-1]
+        return [{"role": "system", "content": self._persona() + (SHORT_RULE if self._short() else "")}] + msgs[::-1]
+
+    def _sget(self, key: str) -> str:
+        st = getattr(self, "settings", None)
+        try:
+            if st is not None:
+                return st.get(key)
+            return self.toolbox.sget(key)
+        except Exception:
+            return ""
+
+    STYLES = {"formalis": " Hangnem: udvarias, formális inas – magázó, választékos, de tömör.",
+              "barati": " Hangnem: barátságos társ – tegező, közvetlen, meleg, de nem tolakodó.",
+              "tomor": " Hangnem: tömör munkatárs – lényegre törő, felsorolásszerű, udvariaskodás nélkül."}
+
+    def _persona(self) -> str:
+        """W11: a rendszerprompt + választott stílus + megszólítás + a Rólam-adatok közül a stílusra vonatkozók.
+        A biztonsági szabályok NEM itt vannak (azokat a kód kényszeríti ki), ezért a stílus nem gyengíti őket."""
+        out = SYSTEM + self.STYLES.get(self._sget("assistant.style") or "formalis", "")
+        addr = (self._sget("user.address") or "").strip()
+        if addr:
+            out += f" A felhasználót így szólítsd meg: {addr}."
+        mem = getattr(self.toolbox, "memory", None)
+        if mem is not None:
+            try:
+                prefs = mem.style_hints()
+                if prefs:
+                    out += " A felhasználó kérése a válaszokra: " + "; ".join(prefs)[:400] + "."
+            except Exception:
+                pass
+        return out
 
     def _short(self) -> bool:
-        return bool(getattr(self.toolbox, "style", {}).get("short"))
+        if getattr(self.toolbox, "style", {}).get("short"):
+            return True
+        if self._sget("reply.auto_short") != "1":                     # W11: rövid válasz mód magától
+            return False
+        if getattr(self, "channel", "text") in ("voice", "telegram"):
+            return True
+        pm = getattr(self, "power", None)
+        try:
+            return bool(pm is not None and pm.policy()["state"] in ("battery", "low_battery"))
+        except Exception:
+            return False
+
+    def _autopolish(self, out: str) -> str:
+        """W11: szabály-alapú magyar csiszolás a modell válaszán (töltelék, anglicizmus, tipográfia) – modell nélkül."""
+        if not out or self._sget("text.autopolish") != "1":
+            return out
+        try:
+            from .polish import rules
+            return rules(out)
+        except Exception:
+            return out
 
     def _chat(self, text: str, on_token=None) -> Reply:
         self.history.append({"role": "user", "content": text})
@@ -1540,6 +1591,7 @@ class Alfred:
             self.history.pop()
             return Reply("Most nem érem el a modellt (Ollama). A naptár-, jegyzet- és "
                          "feladatparancsok ettől még működnek; írd: /sugo")
+        out = self._autopolish(out)
         self.history.append({"role": "assistant", "content": out})
         self.history = self.history[-24:]
         return Reply(out, streamed=bool(on_token))

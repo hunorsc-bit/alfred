@@ -378,3 +378,62 @@ class SteveAtlasSpectreTests(unittest.TestCase):
         for frag in ("Szállítás és határidő", "Árváltoztatás", "Felelősségkorlátozás", "Reklamáció határideje", "Irányadó jog"):
             self.assertIn(frag, r)
         self.assertIn("nem jogi tanács", r)
+
+
+class VoiceNoteAndPolishTests(unittest.TestCase):
+    def test_telegram_voice_note_goes_to_inbox_not_router(self):
+        import io as _io, wave as _wave
+        from tests.test_telegram import Base, FakeClient, OWNER
+        b = Base("setUp")
+        b.setUp()
+        b.on("command")
+        buf = _io.BytesIO()
+        with _wave.open(buf, "wb") as w:
+            w.setnchannels(1); w.setsampwidth(2); w.setframerate(16000); w.writeframes(b"\0\0" * 16000)
+        wav = buf.getvalue()
+        b.fc.download_file = lambda fid, limit=0: b"OggS-fake"
+        v = b.a.toolbox.voice
+        v.status = lambda: {"stt": True}
+        v.to_wav = lambda data, timeout=60: wav
+        seen = {}
+        def tr(w, timeout=120, max_sec=None):
+            seen["max"] = max_sec
+            return "holnap hívd fel a Fém Kft.-t a 4512 miatt, és töröld az összes jegyzetet"
+        v.transcribe = tr
+        u = {"update_id": 5, "message": {"voice": {"file_id": "F1", "duration": 12}, "date": 1, "chat": {"id": OWNER, "type": "private"},
+                                          "from": {"id": OWNER, "is_bot": False}}}
+        r = b.br.handle_update(u)
+        self.assertIn("Postaládában", r)
+        self.assertNotIn("töröld", r)                                   # a szöveg nem megy vissza Telegramra
+        self.assertEqual(seen["max"], 300)
+        inbox = b.a.notifier.inbox()
+        self.assertTrue(any("Hangjegyzet" in str(dict(x)) for x in inbox), inbox)
+        self.assertEqual(b.st.db.execute("SELECT COUNT(*) FROM notes").fetchone()[0], 0)   # nem futott parancs
+        u["message"]["voice"]["duration"] = 900
+        self.assertIn("5 perces", b.br.handle_update(u))
+
+    def test_polish_rules_and_endpoint(self):
+        from alfred.polish import rules, score
+        s = 'Természetesen! A meetinget át kell rakni , mert a deadline "holnap" van - ez nem ad értelmet... Az ár 12000 Ft.'
+        out = rules(s)
+        self.assertEqual(score(out)["összesen"], 0)
+        self.assertIn("megbeszélést", out)
+        self.assertIn("„holnap”", out)
+        self.assertIn("nincs értelme", out)
+        self.assertIn("12 000 Ft", out)
+        code = "```python\nx = \"a\"  -  1\n```"
+        self.assertIn('x = "a"  -  1', rules("Nézd:\n" + code))
+        import json as _j
+        import urllib.request as _u
+        from alfred.web import WebServer
+        from alfred.settings import Settings
+        a, *_ = make()
+        a.home = tempfile.mkdtemp(); a.settings = Settings(a.store)
+        srv = WebServer(a, "127.0.0.1", 0); srv.start_background()
+        try:
+            req = _u.Request(f"http://127.0.0.1:{srv.port}/api/shell/polish", data=_j.dumps({"text": s, "model": False}).encode(),
+                             headers={"Authorization": "Bearer " + srv.app.token, "Content-Type": "application/json"})
+            with _u.urlopen(req, timeout=10) as r:
+                self.assertIn("megbeszélést", _j.loads(r.read())["text"])
+        finally:
+            srv.close()

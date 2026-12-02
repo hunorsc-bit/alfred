@@ -20,6 +20,12 @@ function Api([string]$path, [string]$method = 'GET') {
     if ($method -eq 'POST') { return Invoke-RestMethod -Uri ($base + $path) -Headers $h -Method Post -Body '{}' -ContentType 'application/json' -TimeoutSec 5 }
     return Invoke-RestMethod -Uri ($base + $path) -Headers $h -TimeoutSec 3
 }
+function ApiPost([string]$path, $obj, [int]$timeout = 60) {
+    $t = Token; if (-not $t) { throw 'nincs token' }
+    $h = @{ Authorization = ('Bearer ' + $t) }
+    $json = [System.Text.Encoding]::UTF8.GetBytes(($obj | ConvertTo-Json -Compress))
+    return Invoke-RestMethod -Uri ($base + $path) -Headers $h -Method Post -Body $json -ContentType 'application/json; charset=utf-8' -TimeoutSec $timeout
+}
 function CoreUp { try { Api '/api/state' | Out-Null; return $true } catch { return $false } }
 function StartCore {
     $pyw = Join-Path $dir 'py\pythonw.exe'
@@ -155,6 +161,30 @@ $mUpd.add_Click({
 })
 $mMaint.add_Click({ Start-Process -FilePath (Join-Path $dir 'menu.cmd') -WorkingDirectory $dir })
 
+# W11: vágólap-csiszoló – Ctrl+Alt+P: a vágólap szövegét udvarias magyar üzleti hangra csiszolja, és visszateszi
+Add-Type -ReferencedAssemblies System.Windows.Forms -TypeDefinition @"
+using System; using System.Windows.Forms; using System.Runtime.InteropServices;
+public class AlfredHotKey : NativeWindow, IDisposable {
+  [DllImport("user32.dll")] static extern bool RegisterHotKey(IntPtr h, int id, uint mod, uint vk);
+  [DllImport("user32.dll")] static extern bool UnregisterHotKey(IntPtr h, int id);
+  public event EventHandler Pressed; public bool Ok;
+  public AlfredHotKey() { CreateHandle(new CreateParams()); Ok = RegisterHotKey(Handle, 1, 0x0001 | 0x0002 | 0x4000, 0x50); }
+  protected override void WndProc(ref Message m) { if (m.Msg == 0x0312 && Pressed != null) Pressed(this, EventArgs.Empty); base.WndProc(ref m); }
+  public void Dispose() { UnregisterHotKey(Handle, 1); DestroyHandle(); }
+}
+"@
+function PolishClipboard {
+    try {
+        $txt = [System.Windows.Forms.Clipboard]::GetText()
+        if ([string]::IsNullOrWhiteSpace($txt)) { $ni.ShowBalloonTip(3000, 'Alfréd', 'A vágólap üres – előbb másold ki a szöveget (Ctrl+C).', [System.Windows.Forms.ToolTipIcon]::Info); return }
+        $ni.ShowBalloonTip(2000, 'Alfréd', 'Csiszolom a szöveget…', [System.Windows.Forms.ToolTipIcon]::Info)
+        $r = ApiPost '/api/shell/polish' @{ text = $txt }
+        if ($r.text) { [System.Windows.Forms.Clipboard]::SetText([string]$r.text); $ni.ShowBalloonTip(4000, 'Alfréd', 'Kész: a csiszolt szöveg a vágólapon (Ctrl+V).', [System.Windows.Forms.ToolTipIcon]::Info) }
+    } catch { $ni.ShowBalloonTip(4000, 'Alfréd', 'A csiszolás nem sikerült (fut az Alfréd?).', [System.Windows.Forms.ToolTipIcon]::Warning) }
+}
+$script:hk = $null
+try { $script:hk = New-Object AlfredHotKey; if ($script:hk.Ok) { $script:hk.add_Pressed({ PolishClipboard }) } } catch { }
+
 $script:wasUp = $false; $script:fails = 0; $script:restarts = @()
 $timer = New-Object System.Windows.Forms.Timer
 $timer.Interval = 3000
@@ -193,4 +223,5 @@ $timer.add_Tick({
 })
 $timer.Start()
 [System.Windows.Forms.Application]::Run()
+try { if ($script:hk) { $script:hk.Dispose() } } catch { }
 try { $mtx.ReleaseMutex() } catch { }

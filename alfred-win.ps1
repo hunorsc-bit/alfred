@@ -1,6 +1,6 @@
 ﻿# Alfréd 3.5 (win-3.50): beágyazott Python + a 3.0-s mag + Tailscale-elérés a telefonról + hang
 # Módok: Telepites | Tesztek | Ellenorzes | Helyi | TelefonServe | Telefon | OllamaIGPU | TailscaleAllapot | Hang
-param([ValidateSet('Telepites', 'Tesztek', 'Ellenorzes', 'Helyi', 'TelefonServe', 'Telefon', 'OllamaIGPU', 'TailscaleAllapot', 'Hang', 'FrissitoFrissites', 'Diagnosztika', 'Biztonsagos', 'Eltavolitas', 'Kiwix', 'Telepito', 'Leallitas')][string]$Mod = 'Tesztek', [string]$Modell = 'qwen3:4b')
+param([ValidateSet('Telepites', 'Tesztek', 'Ellenorzes', 'Helyi', 'TelefonServe', 'Telefon', 'OllamaIGPU', 'TailscaleAllapot', 'Hang', 'FrissitoFrissites', 'Diagnosztika', 'Biztonsagos', 'Eltavolitas', 'Kiwix', 'Telepito', 'Leallitas', 'Kodmodell')][string]$Mod = 'Tesztek', [string]$Modell = 'qwen3:4b')
 $ErrorActionPreference = 'Continue'
 $ProgressPreference = 'SilentlyContinue'
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
@@ -342,6 +342,32 @@ if ($Mod -eq 'Hang') {
         }
         L '  KÉSZ: Piper + magyar hang (anna, CC0). A Piper GPL-licencű: külön folyamatként fut.'
     }
+    Safe 'további magyar hangok (W11: hangválasztás a Gépházban)' {
+        $vd = Join-Path $hb 'voices'; New-Item -ItemType Directory -Path $vd -Force | Out-Null
+        foreach ($nm in @('berta', 'imre')) {
+            $vp = 'hu/hu_HU/' + $nm + '/medium'
+            foreach ($f in @(('hu_HU-' + $nm + '-medium.onnx'), ('hu_HU-' + $nm + '-medium.onnx.json'))) {
+                if (Test-Path (Join-Path $vd $f)) { continue }
+                try {
+                    $e = HfSha 'rhasspy/piper-voices' $vp $f
+                    GetVerified ('https://huggingface.co/rhasspy/piper-voices/resolve/main/' + $vp + '/' + $f) (Join-Path $tmp $f) $e
+                    Move-Item (Join-Path $tmp $f) (Join-Path $vd $f) -Force
+                } catch { L ('  ' + $f + ': nem elérhető (' + $_.Exception.Message + '), kihagyom.') }
+            }
+        }
+        L ('  Hangok: ' + ((Get-ChildItem -Path $vd -Filter '*.onnx' | ForEach-Object { $_.BaseName }) -join ', '))
+    }
+    Safe 'Telegram-hangjegyzet (ffmpeg)' {
+        $fd = Join-Path $hb 'ffmpeg'
+        if (Get-ChildItem -Path $fd -Recurse -Filter 'ffmpeg.exe' -ErrorAction SilentlyContinue | Select-Object -First 1) { L '  Az ffmpeg már megvan, kihagyom.'; return }
+        $u = 'https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip'
+        $sha = ((Invoke-WebRequest -Uri ($u + '.sha256') -UseBasicParsing -ErrorAction Stop).Content.Trim() -split '\s+')[0].ToLower()
+        if ($sha -notmatch '^[0-9a-f]{64}$') { throw 'a közzétett SHA-256 nem olvasható' }
+        $z = Join-Path $tmp 'ffmpeg.zip'; GetVerified $u $z @{ kind = 'sha256'; v = $sha }
+        if (Test-Path $fd) { Remove-Item $fd -Recurse -Force }
+        Expand-Archive -Path $z -DestinationPath $fd -Force
+        L '  KÉSZ: ffmpeg (GPL; külön folyamatként fut, csak a Telegram-hangjegyzet átalakításához).'
+    }
     try { Remove-Item $tmp -Recurse -Force } catch { }
     L ''
     L 'Az Alfréd következő indításakor a chat mellett megjelenik a mikrofon gomb (nyomva tartva beszélsz; F9 ugyanez).'
@@ -400,6 +426,20 @@ if ($Mod -eq 'Eltavolitas') {
 }
 
 # ---- W3.4: Kiwix (offline tudásbázis-kiszolgáló) letöltése – a kiadó által közzétett .sha256-tal ellenőrizve
+# ---- W11: Steve kódmodellje (Ollama, helyben)
+if ($Mod -eq 'Kodmodell') {
+    Sec 'Steve kódmodelljének telepítése (Ollama)'
+    Safe 'kodmodell' {
+        $cli = Join-Path $env:LOCALAPPDATA 'Programs\Ollama\ollama.exe'
+        if (-not (Test-Path $cli)) { $c = Get-Command ollama -ErrorAction SilentlyContinue; if ($c) { $cli = $c.Source } else { throw 'az Ollama nincs telepítve (menu 1 / ollama.com)' } }
+        $m = 'qwen2.5-coder:3b'
+        L ('  ' + $m + ' letöltése (kb. 2 GB; az Ollama ellenőrzi a rétegek SHA-256-át)…')
+        & $cli pull $m
+        if ($LASTEXITCODE -ne 0) { throw ('ollama pull hiba: ' + $LASTEXITCODE) }
+        L '  KÉSZ. Steve ezt használja (Gépház → Beállítások: steve.model; nagyobb: qwen2.5-coder:7b, ha van elég RAM).'
+    }
+    Finish 'kodmodell'
+}
 if ($Mod -eq 'Kiwix') {
     Sec 'Kiwix telepítése (offline tudásbázis)'
     UseEnv

@@ -327,6 +327,17 @@ def _agents_rules(text, f, T, paths):
     if re.fullmatch(r"\s*(angol kviz|kviz|kerdezz ki(?: angolbol)?|szokartya kviz|gyakoroljunk(?: angolt)?)\s*[!.?]*\s*", f):
         return Route("intent", "vocab.quiz", {}, 1, 0.9)
 
+    # ---------------------------------------------------------------- Veronica: csiszoló
+    m = re.match(r"^\s*(?:csiszold|polirozd|fesuld at|tedd udvariassa|ird at udvarias\w*)\b[^:]*:\s*(.+)$", f, re.S) or \
+        re.match(r"^\s*(?:udvarias (?:magyar )?uzleti hang\w*)[^:]*:\s*(.+)$", f, re.S)
+    if m:
+        a = {"text": text[m.start(1):].strip()}
+        if re.search(r"\b(barati|tegez\w*|lazab\w*)\b", f[:m.start(1)]):
+            a["tone"] = "baráti"
+        return Route("intent", "text.polish", a, 1, 0.9)
+    if re.fullmatch(r"\s*(magyar szovegmeres|szovegmeres|merd meg a magyar szoveget|polish meres)\s*[.!?]*\s*", f):
+        return Route("intent", "polish.measure", {}, 1, 0.9)
+
     # ---------------------------------------------------------------- Steve: kódolás
     m = re.match(r"^\s*(?:steve,?\s*)?(?:irj|keszits|csinalj)\s+(?:egy\s+)?(?:python[- ]?)?(?:szkriptet|scriptet|programot|kodot)\s*[,:]?\s*(.+)$", f)
     if m and re.search(r"\b(python|szkript|script)\b", f):

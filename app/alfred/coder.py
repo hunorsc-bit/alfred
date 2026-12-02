@@ -146,7 +146,7 @@ class Coder:
     def _llm(self):
         llm = self.llm_factory() if self.llm_factory else None
         if llm is None:
-            raise CoderError("a kódoláshoz helyi kódmodell kell (menu.cmd → kódmodell telepítése, pl. qwen2.5-coder:3b)")
+            raise CoderError("a kódoláshoz helyi kódmodell kell (menu.cmd → C: qwen2.5-coder:3b)")
         return llm
 
     def write(self, task: str) -> dict:

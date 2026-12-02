@@ -220,6 +220,8 @@ CATALOG = [
     ("atlas", "Trendek", "heti trend-összefoglaló: <témák>", "heti trend-összefoglaló ezekről a témákról: alumíniumár, acélár", "Említések a hírekben az előző héthez mérve, forrásokkal.", "trend.digest", "read"),
     ("atlas", "Trendek", "kövesd a témát: <téma>", "kövesd a témát: fuvardíj", "Téma követése (legfeljebb 20).", "trend.topics", "write"),
     ("spectre", "ÁSZF", "nézd át az ÁSZF-et: <fájl>", "nézd át az ÁSZF-et: C:\\Letoltesek\\aszf.pdf", "12 pontos ellenőrzőlista, figyelmeztető jelek, kérdések – nem jogi tanács.", "asf.check", "read"),
+    ("szerkeszto", "Csiszoló", "csiszold udvarias üzleti hangra: <szöveg>", "csiszold udvarias magyar üzleti hangra: küldjétek már a visszaigazolást mert nem jött semmi", "Magázó üzleti hang, angolos fordulatok és tipográfia javítása; a számok nem változnak.", "text.polish", "read"),
+    ("szerkeszto", "Csiszoló", "magyar szövegmérés", "magyar szövegmérés", "10 feladat a helyi modellel, nyersen és csiszolva – hibaszám + Excel.", "polish.measure", "write"),
 ]
 
 

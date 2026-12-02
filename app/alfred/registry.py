@@ -52,7 +52,7 @@ BUILTINS = [
     AgentSpec("szerkeszto", "szövegszerkesztő: gépies fordulatok kiszedése, emberibb magyar szöveg",
               ["szerkeszto"],
               system="Te a Szerkesztő vagy: a szövegeket természetes magyarra írod át, a tartalmat nem változtatod.",
-              tools=["text.humanize"], builtin=True),
+              tools=["text.humanize", "text.polish", "polish.measure"], builtin=True),
     AgentSpec("sherlock", "magyar hírolvasó és követő: top 25 hírportál, top 50 hír élőcsempén, RSS/Atom csatornák",
               ["sherlock", "hirek", "hirportal"],
               system=("Te Sherlock vagy, a magyar hírek ügynöke. Csak az eszközök által adott hírekből dolgozol, "
