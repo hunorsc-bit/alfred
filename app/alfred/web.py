@@ -305,6 +305,27 @@ class WebApp:
         return {"tiles": t.tiles(), "summary": t.summary(), "handoffs": t.handoffs(12),
                 "memory": self.memory().counts(), "models": mr.table() if mr else []}
 
+    def enable_phone(self, names) -> bool:
+        """4.01: a háttérben (tálcáról) futó mag is fogadja a telefont a Tailscale-neveken át – PIN-nel.
+        A PIN indításonként egyszer készül, és csak a gépen látszik (tálca, Töltőképernyő)."""
+        from .phone import new_pin
+        names = {n.strip().lower() for n in (names or ()) if n and n.strip()}
+        if not names:
+            return False
+        self.allowed_hosts = set(self.allowed_hosts) | names      # új halmaz: a futó kérések nem látnak félkész állapotot
+        with self.pin_lock:
+            if not self.pin:
+                self.pin = new_pin()
+        fq = sorted((n for n in names if n.endswith(".ts.net")), key=len)
+        if fq and not getattr(self, "phone_url", ""):
+            self.phone_url = "https://" + fq[0]
+        return True
+
+    def phone_status(self, local: bool) -> dict:
+        """A PIN csak a gépről kérve kerül a válaszba (soha nem telefonra, naplóba vagy Telegramra)."""
+        on = any(h.endswith(".ts.net") for h in self.allowed_hosts) or bool(self.pin)
+        return {"enabled": on, "url": getattr(self, "phone_url", ""), "pin": self.pin if (local and on) else None}
+
     def attach_shell(self):
         """W4.1: a Postaláda „windows” csatornája a tálcán át (háttér mód, Windows)."""
         nt = getattr(self.alfred, "notifier", None)
@@ -558,7 +579,8 @@ def make_handler(app: WebApp):
                 return self._send(200, dict(state_for_tray(app.alfred), toasts=app.shell.pop(), version=__version__,
                                             voice_button=app.voicemode._flag("voice.button", True) and (not app.wake.awake() or app.voicemode.active),
                                             awake=app.wake.awake(),
-                                            voice_active=app.voicemode.active, open=orq))
+                                            voice_active=app.voicemode.active, open=orq,
+                                            phone=app.phone_status(True)))
             if u.path == "/api/voice":                          # W6: állapot (útvonalak nélkül)
                 v = getattr(app.alfred.toolbox, "voice", None)
                 st = v.status() if v else {"stt": False, "tts": False}
@@ -567,7 +589,7 @@ def make_handler(app: WebApp):
             if u.path == "/api/boot":
                 return self._send(200, app.boot_info())
             if u.path == "/api/wake/status":                  # W12: töltőképernyő (fázisok) + hangmód
-                return self._send(200, dict(app.wake.status(), voice=app.voicemode.status()))
+                return self._send(200, dict(app.wake.status(), voice=app.voicemode.status(), phone=app.phone_status(self._loopback())))
             if u.path == "/api/inbox":
                 nt = getattr(app.alfred, "notifier", None)
                 if not nt:
@@ -1203,6 +1225,7 @@ def run(alfred, host="127.0.0.1", port=8787, quick=True, phone=False, serve=Fals
             print(f"Tudásbázis (Kiwix): nem indult ({type(e).__name__})")
     if background:
         srv.app.attach_shell()                 # W4.1: Windows-értesítés a tálcán át
+        threading.Thread(target=_phone_names, args=(srv.app,), daemon=True).start()     # 4.01: telefon a tálcás magon is
     if alfred.bus:
         color = sys.stdout.isatty()
         alfred.bus.subscribe(lambda ev: (lambda l: print(l, flush=True) if l else None)(render(ev, color)))
@@ -1244,6 +1267,20 @@ def run(alfred, host="127.0.0.1", port=8787, quick=True, phone=False, serve=Fals
         if msg:
             print(msg)
     return 0
+
+
+def _phone_names(app, info=None):
+    """4.01: ha fut a Tailscale, a gép Tailscale-nevei bekerülnek az engedett Host-ok közé (PIN-nel védve)."""
+    try:
+        from . import phone as ph
+        if info is None:
+            exe = ph.find_exe()
+            if not exe:
+                return False
+            info, _ = ph.tailscale_info(exe=exe)
+        return bool(info) and app.enable_phone(info.get("names") or [])
+    except Exception:
+        return False
 
 
 def _wire_kb_download(alfred, dl):
@@ -1321,7 +1358,7 @@ def _onboarding_path(a) -> list:
                 "next": "" if vs.get("stt") and vs.get("tts") else "menu.cmd → 9 (Hang telepítése)", "action": ""})
     seen = a.store.get_setting("phone.last_seen", "")
     out.append({"id": "telefon", "title": "Telefon", "ok": bool(seen), "detail": f"utoljára telefonról: {seen}" if seen else "még nem nyitottad meg telefonról",
-                "next": "" if seen else "menu.cmd → 5 (HTTPS), majd a kiírt cím a telefonon", "action": ""})
+                "next": "" if seen else "tálca → Telefon: cím és PIN (vagy menu.cmd → 5), majd a cím a telefonon", "action": ""})
     kn = getattr(tb, "knowledge", None)
     nz = len(kn.list()) if kn else 0
     inst = bool(kn and kn.server_exe())

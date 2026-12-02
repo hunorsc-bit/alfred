@@ -5,7 +5,7 @@ cd /d "%TEMP%"
 :menu
 cls
 echo ==============================================
-echo   Alfred 4.0 (win-4.00)
+echo   Alfred 4.01 (win-4.01)
 echo ==============================================
 echo   1  Tailscale telepitese + bejelentkezes (egyszer)
 echo   2  Tesztek futtatasa (Python + mag)

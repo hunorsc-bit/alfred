@@ -340,8 +340,20 @@ class Wake:
                               creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
                 out = (r.stdout or b"").decode("utf-8", "replace") + (r.stderr or b"").decode("utf-8", "replace")
                 if r.returncode == 0:
-                    m = re.search(r"https://[\w.-]+\.ts\.net\S*", out)
+                    m = re.search(r"https://([\w.-]+\.ts\.net)\S*", out)
+                    names = [m.group(1)] if m else []
+                    try:
+                        from .phone import tailscale_info
+                        info, _ = tailscale_info(run=lambda a, **k: self.runp(a, **dict(k, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))), exe=exe)
+                        names += (info or {}).get("names") or []
+                    except Exception:
+                        pass
+                    ok = hasattr(self.app, "enable_phone") and self.app.enable_phone(names)
                     lines.append("telefon: " + (m.group(0) if m else "Tailscale Serve fut"))
+                    lines.append("telefon PIN: a gépen látszik (tálca → Telefon: cím és PIN, vagy itt lent)" if ok
+                                 else "telefon: a gép Tailscale-neve nem derült ki (menu 5 kézzel)")
+                    if not ok:
+                        st = "warn"
                 else:
                     lines.append("telefon: a Tailscale Serve nem indult (menu 5 kézzel)")
                     st = "warn"

@@ -22,7 +22,7 @@ body.boot #navs,body.boot .side,body.boot header,body.boot .top,body.boot .tabba
 .bt-btn:focus-visible{outline:2px solid #38bdf8;outline-offset:2px}
 .bt-say{border-left:3px solid #22c55e;padding:6px 12px;color:#d9f7e4;white-space:pre-wrap;line-height:1.5;font-family:system-ui,Segoe UI,sans-serif}
 .bt-vm{border:1px solid #142036;border-radius:12px;padding:10px 14px;background:#0a101c;font-size:13px;line-height:1.5}
-.bt-vm b{color:#fff}.bt-vm .on{color:#22c55e}.bt-vm .off{color:#7f9cc9}
+.bt-vm b{color:#fff}.bt-pin{letter-spacing:.2em;font-size:16px}.bt-vm .on{color:#22c55e}.bt-vm .off{color:#7f9cc9}
 .bt-log{margin-top:6px;display:grid;gap:2px;color:#8aa3c8;font-size:12.5px}
 .bt-cur::after{content:"▋";animation:btc 1s steps(1) infinite;color:#38bdf8;margin-left:4px}@keyframes btc{50%{opacity:0}}
 @media(max-width:820px){.bt{padding:18px 14px 30px}.bt-row{flex-wrap:wrap;gap:4px 8px}.bt-d{flex-basis:100%;white-space:normal;padding-left:0;font-size:13px}.bt-lines{margin-left:0}.bt-st{width:auto;font-size:13px}.bt-ms{margin-left:auto}}
@@ -68,7 +68,10 @@ function btRender(){const v=$('v-boot');const D=BT.d;
   h('div',{style:'color:#7f9cc9;margin-top:2px'},V.button?'Kérdezés: nyomd meg a fülhallgató lejátszás/szünet gombját, sípszó után beszélj. Vége: „hangmód vége”.':'A fülhallgató-gomb ki van kapcsolva (Gépház → Indulás és hangmód).'),
   h('div',{class:'bt-acts',style:'margin-top:8px'},h('button',{class:'bt-btn',onclick:()=>btVoice(!V.active)},V.active?'Hangmód kikapcsolása':'Hangmód bekapcsolása')),
   (V.log&&V.log.length)?h('div',{class:'bt-log'},...V.log.slice(-6).map(l=>h('div',{},l.ts+'  '+(l.who==='me'?'Te: ':l.who==='bot'?'Alfréd: ':'· ')+l.text))):null);
- v.replaceChildren(h('div',{class:'bt'},head,bar,list,say,acts,vm));
+ const P=D.phone||{};
+ const tel=P.pin?h('div',{class:'bt-vm'},h('div',{},h('b',{},'Telefon: '),P.url?h('span',{class:'on'},P.url):'a Tailscale-címen',' · PIN: ',h('b',{class:'bt-pin'},P.pin)),
+  h('div',{style:'color:#7f9cc9;margin-top:2px'},'A telefonon nyisd meg a címet, és írd be a PIN-t (telefononként egyszer). A PIN csak itt, a gépen látszik; újraindításkor új PIN készül.')):null;
+ v.replaceChildren(h('div',{class:'bt'},head,bar,list,say,acts,vm,tel));
  const key=(D.started||'')+'|'+D.state;
  if(D.state==='awake'&&BT.seen&&BT.seen!==key&&BT.seen.endsWith('|waking')){            /* most fejeződött be: köszöntés + továbblépés */
   if(D.greet&&D.speech&&D.source!=='voice'&&typeof VO!=='undefined'&&VO.tts&&BT.spoken!==D.started){BT.spoken=D.started;speak(D.speech)}

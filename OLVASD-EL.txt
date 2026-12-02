@@ -1,3 +1,14 @@
+ALFRED 4.01 (win-4.01) - JAVITAS: TELEFON A TALCAS ALFREDDEL ("ismeretlen Host" hiba)
+- Hiba volt: a talcarol indult Alfred csak a gep sajat cimet fogadta el, a telefon (https://....ts.net) "ismeretlen Host"
+  hibat kapott. Most: ha a Tailscale fut a gepen, a talcas Alfred is beengedi a telefont - PIN-nel.
+- A PIN indulaskor egyszer keszul (6 jegy), es CSAK a gepen latszik:
+    talca -> "Telefon: cim es PIN"   (a cim is ott van)
+    buborek a talcan, amikor a telefonos eleres bekapcsol
+    Toltokepernyo alja ("megjott apu" utan)
+  Telefononkent egyszer kell beirni, utana bejelentkezve marad. 5 rossz probalkozas utan zarol (ujrainditasig).
+- A menu 5 (kulon telefonos ablak) tovabbra is mukodik, de mar nem kell:
+  eleg a talcas Alfred + Tailscale. Ha megis a menu 5-ot hasznalod, elotte talca -> Kilepes.
+
 ALFRED 4.0 (win-4.00) - "MEGJOTT APU": ALVO INDULAS, EBRESZTES TOLTOKEPERNYOVEL, AIRPODS-HANGMOD + BETA
 
 ALVO INDULAS (Gephaz -> Indulas es hangmod: startup.mode = light, ez az alap)

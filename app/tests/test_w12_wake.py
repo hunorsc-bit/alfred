@@ -276,5 +276,96 @@ class WakeTests(unittest.TestCase):
             srv.close()
 
 
+class PhoneHostTests(unittest.TestCase):
+    """4.01: a tálcás (háttér) mag Tailscale Serve mögött – „ismeretlen Host” helyett PIN-es belépés."""
+
+    def setUp(self):
+        from alfred.web import WebServer
+        from alfred.settings import Settings
+        self.a, *_ = make()
+        self.a.home = tempfile.mkdtemp()
+        self.a.settings = Settings(self.a.store)
+        self.srv = WebServer(self.a, "127.0.0.1", 0)
+        self.srv.start_background()
+        self.addCleanup(self.srv.close)
+
+    def req(self, path, host="legion.tail1234.ts.net", data=None, fwd=True, auth=False):
+        import http.client
+        c = http.client.HTTPConnection("127.0.0.1", self.srv.port, timeout=10)
+        h = {"Host": host}
+        if fwd:
+            h["X-Forwarded-For"] = "100.64.0.7"
+        if auth:
+            h["Authorization"] = "Bearer " + self.srv.app.token
+        if data is not None:
+            h["Content-Type"] = "application/x-www-form-urlencoded"
+        c.request("POST" if data is not None else "GET", path, body=data, headers=h)
+        r = c.getresponse()
+        out = (r.status, r.getheader("Set-Cookie") or "", r.read().decode("utf-8", "replace"))
+        c.close()
+        return out
+
+    def test_unknown_host_until_enabled_then_pin(self):
+        app = self.srv.app
+        self.assertEqual(self.req("/")[0], 421)
+        self.assertIsNone(app.pin)
+        from alfred.web import _phone_names
+        self.assertTrue(_phone_names(app, {"ip": "100.1.2.3", "names": ["legion", "Legion.tail1234.ts.net"]}))
+        pin = app.pin
+        self.assertRegex(pin, r"^\d{6}$")
+        st, _, body = self.req("/")
+        self.assertEqual(st, 401)                                   # belépő oldal, nem 421
+        self.assertIn("PIN", body)
+        self.assertEqual(self.req("/api/state")[0], 401)            # PIN nélkül semmi
+        self.assertEqual(self.req("/login", data="pin=000000" if pin != "000000" else "pin=111111")[0], 403)
+        st, cookie, _ = self.req("/login", data="pin=" + pin)
+        self.assertEqual(st, 302)
+        self.assertIn("HttpOnly", cookie)
+        self.assertTrue(app.enable_phone(["legion.tail1234.ts.net"]))
+        self.assertEqual(app.pin, pin)                              # nem cserélődik futás közben
+        self.assertEqual(app.phone_url, "https://legion.tail1234.ts.net")
+
+    def test_pin_only_on_local_machine(self):
+        app = self.srv.app
+        app.enable_phone(["legion.tail1234.ts.net"])
+        _, _, body = self.req("/api/wake/status", auth=True)        # telefonról (továbbítva): nincs PIN
+        self.assertIsNone(json.loads(body)["phone"]["pin"])
+        _, _, body = self.req("/api/wake/status", host="127.0.0.1", fwd=False, auth=True)
+        self.assertEqual(json.loads(body)["phone"]["pin"], app.pin)
+        self.assertEqual(self.req("/api/shell/poll", auth=True)[0], 403)
+        _, _, body = self.req("/api/shell/poll", host="127.0.0.1", fwd=False, auth=True)
+        self.assertEqual(json.loads(body)["phone"]["pin"], app.pin)
+
+    def test_no_names_no_pin(self):
+        from alfred.web import _phone_names
+        self.assertFalse(_phone_names(self.srv.app, {"ip": "1", "names": []}))
+        self.assertFalse(_phone_names(self.srv.app, None) and False)
+        self.assertIsNone(self.srv.app.pin)
+        self.assertFalse(self.srv.app.phone_status(True)["enabled"])
+
+    def test_wake_phase_enables_phone(self):
+        app = self.srv.app
+        import alfred.wake as wk
+        orig = wk.shutil.which
+        wk.shutil.which = lambda n: "tailscale" if n == "tailscale" else orig(n)
+        self.addCleanup(setattr, wk.shutil, "which", orig)
+
+        def run(args, **k):
+            class R:
+                returncode, stderr = 0, b""
+                stdout = b"Available within your tailnet:\nhttps://legion.tail1234.ts.net/\n" if "serve" in args else ""
+            if "ip" in args:
+                R.stdout = "100.1.2.3\n"
+            if "status" in args:
+                R.stdout = json.dumps({"Self": {"DNSName": "legion.tail1234.ts.net.", "HostName": "Legion"}})
+            return R()
+        app.wake = Wake(app, run=run, sleep=lambda s: None)
+        stt, detail, lines = app.wake._p_kapcsolat()
+        self.assertTrue(any("PIN" in l for l in lines), lines)
+        self.assertNotIn(app.pin, " ".join(lines))                  # a PIN maga nem kerül a fázis szövegébe
+        self.assertIn("legion.tail1234.ts.net", app.allowed_hosts)
+        self.assertEqual(self.req("/")[0], 401)
+
+
 if __name__ == "__main__":
     unittest.main()

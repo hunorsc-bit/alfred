@@ -125,6 +125,7 @@ $ni.Icon = $IC['kész']; $ni.Text = 'Alfréd'; $ni.Visible = $true
 $menu = New-Object System.Windows.Forms.ContextMenuStrip
 $mOpen = $menu.Items.Add('Megnyitás'); $mOpen.Font = New-Object System.Drawing.Font($mOpen.Font, [System.Drawing.FontStyle]::Bold)
 $mWake = $menu.Items.Add('Megjöttem – teljes indítás')
+$mPhone = $menu.Items.Add('Telefon: cím és PIN')
 $mStart = $menu.Items.Add('Alfréd indítása')
 $mStop = $menu.Items.Add('STOP (vészleállítás)')
 [void]$menu.Items.Add((New-Object System.Windows.Forms.ToolStripSeparator))
@@ -146,6 +147,17 @@ $mWake.add_Click({
 $ni.add_DoubleClick({ OpenWindow })
 $ni.add_BalloonTipClicked({ OpenWindow })
 $mStart.add_Click({ if (-not (CoreUp)) { [void](StartCore) } })
+$mPhone.add_Click({
+    try {
+        $ph = (Api '/api/shell/poll').phone
+        if ($ph -and $ph.pin) {
+            $u = [string]$ph.url; if (-not $u) { $u = 'a gép Tailscale-címe' }
+            [void][System.Windows.Forms.MessageBox]::Show("Telefonon nyisd meg:`n$u`n`nPIN: $($ph.pin)`n`n(Telefononként egyszer kell; újraindításkor új PIN készül.)", 'Alfréd – telefon')
+        } else {
+            [void][System.Windows.Forms.MessageBox]::Show("A telefonos elérés még nincs bekapcsolva.`nKapcsold be a Tailscale-t ezen a gépen, majd tálca → 'Megjöttem – teljes indítás'.`nKézzel: menu.cmd → 5.", 'Alfréd – telefon')
+        }
+    } catch { [void][System.Windows.Forms.MessageBox]::Show('Az Alfréd nem fut.', 'Alfréd – telefon') }
+})
 $mStop.add_Click({ try { $r = Api '/api/stop' 'POST'; $ni.ShowBalloonTip(4000, 'Alfréd', [string]$r.text, [System.Windows.Forms.ToolTipIcon]::Warning) } catch { } })
 $mAuto.add_Click({
     try {
@@ -205,7 +217,7 @@ function MediaKey([bool]$on) {
     } elseif (-not $on -and $script:mk) { try { $script:mk.Dispose() } catch { }; $script:mk = $null }
 }
 
-$script:wasUp = $false; $script:fails = 0; $script:restarts = @()
+$script:wasUp = $false; $script:fails = 0; $script:restarts = @(); $script:pinShown = ''
 $timer = New-Object System.Windows.Forms.Timer
 $timer.Interval = 3000
 $timer.add_Tick({
@@ -222,6 +234,10 @@ $timer.add_Tick({
         if ($ts.Count -gt 0) {
             $msg = $ts[$ts.Count - 1]; if ($ts.Count -gt 1) { $msg = $msg + ' (és még ' + ($ts.Count - 1) + ')' }
             $ni.ShowBalloonTip(6000, 'Alfréd', $msg, [System.Windows.Forms.ToolTipIcon]::Info)
+        }
+        if ($p.phone -and $p.phone.pin -and ([string]$p.phone.pin -ne [string]$script:pinShown)) {
+            $script:pinShown = [string]$p.phone.pin
+            $ni.ShowBalloonTip(8000, 'Alfréd – telefon', ('Telefonról elérhető. PIN: ' + $p.phone.pin + '  (tálca → Telefon: cím és PIN)'), [System.Windows.Forms.ToolTipIcon]::Info)
         }
         MediaKey ([bool]$p.voice_button)
         if ([string]$p.open -eq 'boot') { OpenWindow '#/boot' }

@@ -1,19 +1,27 @@
-TESZTKARTYA win-4.00 (BETA) - mindegyik pont: MUKODIK / HIBAS / NEM PROBALTAM + megjegyzes
-A beta menete: 0 -> M -> H2 -> Z (telefonrol, elo feladatokkal), utana a regi szekciok, ha van ido.
+TESZTKARTYA win-4.01 (BETA) - mindegyik pont: MUKODIK / HIBAS / NEM PROBALTAM + megjegyzes
+A beta menete: 0 -> T -> M -> H2 -> Z (telefonrol, elo feladatokkal), utana a regi szekciok, ha van ido.
 Hibanal: kepernyokep a telefonrol + mit irtal/mondtal + kb. mikor. menu D = diagnosztikai csomag (adat es titok nelkul).
 
 0. Telepites es indulas - 10 perc
-   [ ] frissites.cmd: hash egyezik, ~940 teszt, 0 hiba, csere megtortent. menu fejlec: "Alfred 4.0 (win-4.00)".
+   [ ] frissites.cmd: hash egyezik, ~940 teszt, 0 hiba, csere megtortent. menu fejlec: "Alfred 4.01 (win-4.01)".
    [ ] menu I (rendszergazdakent): "kikapcsolva: ..." sorok, "marad: Alfred.lnk / SecurityHealth / Legion...". Ujrainditas utan
        start ms-settings:startupapps -> csak az Alfred (+ Windows biztonsag, Legion Space) van bekapcsolva.
    [ ] Bejelentkezes utan: talcaikon zold, a Fooldalon "Alvo mod" sav. Feladatkezelo: NINCS ollama.exe, kiwix-serve.exe.
+
+T. Telefon a talcas Alfreddel (4.01 javitas) - 5 perc (a gepen es a telefonon a Tailscale be van kapcsolva)
+   [ ] Talca -> "Megjottem - teljes inditas". Telegram es telefon sor: https://....ts.net cim + "telefon PIN: a gepen latszik".
+       Talcan buborek: "Telefonrol elerheto. PIN: ......".
+   [ ] Talca -> "Telefon: cim es PIN": a cim es a 6 jegyu PIN latszik.
+   [ ] Telefonon a cim -> NEM "ismeretlen Host", hanem a PIN-oldal. Rossz PIN -> "Rossz PIN. Meg 4 proba."; jo PIN -> Fooldal.
+   [ ] Gep ujrainditasa utan (alvo mod, "megjott apu" nelkul): a telefon a cimen ujra eleri (bejelentkezve marad).
+   [ ] A telefonon a Toltokepernyon a PIN NEM latszik (csak a gepen).
 
 M. Megjott apu - 10 perc
    [ ] Chatben "megjott apu" -> atvalt a Toltokepernyore, a fazisok sorban OK/FIGY/HIBA, idokkel; a Helyi modell elinditja
        az Ollamat (max. 30 mp). A vegen koszont (hangosan, ha van hang), kb. 9 mp mulva Kijelzo mod.
    [ ] Tudasbazisok sor: ZIM-ek honap szerinti frissessege helyes. Telegram es telefon sor: a https://...ts.net cim helyes.
    [ ] Talca -> "Megjottem - teljes inditas": az ablak a Toltokepernyon nyilik. "Ujraellenorzes" ujrafuttatja.
-   [ ] Telefonrol (Tailscale + menu 5 cime): chatben "megjott apu" -> a telefonon is a Toltokepernyo latszik.
+   [ ] Telefonrol (a talca -> Telefon: cim es PIN cime): chatben "megjott apu" -> a telefonon is a Toltokepernyo latszik.
 
 H2. AirPods-hangmod - 10 perc (AirPods Pro (Hunor) csatlakoztatva, menu 9 hang telepitve)
    [ ] Alvo modban: AirPods gomb -> sipszo -> "megjott apu" -> a fulhallgatoban: "Szia, itthon vagy! Inditom..."; a gepen
