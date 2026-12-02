@@ -901,11 +901,21 @@ def make_handler(app: WebApp):
                 br = app.brief()
                 return self._send(200, {"dismissed": br.dismiss(int(body.get("id", 0)))})
             if u.path == "/api/memory/add":
+                ns = str(body.get("ns", "general"))
+                ag = str(body.get("agent") or "alfred")
+                from .roster import BY_ID as _RB
+                if ns in ("agent", "decision") and ag not in _RB:              # W11: ügynökönkénti emlék / döntés
+                    return self._send(400, {"error": "ismeretlen ügynök"})
+                if ns not in ("agent", "decision"):
+                    ag = "alfred"
                 try:
-                    return self._send(200, app.memory().remember("alfred", str(body.get("ns", "general")),
-                                                                 str(body.get("text", "")), origin="user"))
+                    return self._send(200, app.memory().remember(ag, ns, str(body.get("text", "")), origin="user"))
                 except (ValueError, PermissionError) as e:
                     return self._send(400, {"error": str(e)})
+            if u.path == "/api/memory/export":                 # W11: Markdown-export a Kimenet mappába (pénzügyi rész nélkül)
+                if app.alfred.read_only():
+                    return self._send(409, {"error": "csak olvasás mód van bekapcsolva – a módosítás tiltott"})
+                return self._send(200, app.alfred.toolbox.get("memory.export").fn())
             if u.path == "/api/memory/approve":
                 return self._send(200, {"approved": app.memory().approve(int(body.get("id", 0)))})
             if u.path == "/api/memory/update":

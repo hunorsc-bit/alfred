@@ -41,7 +41,7 @@ class UniverseDataTests(unittest.TestCase):
         self.assertNotIn("invoices", g)                      # üres csoport nem jelenik meg
         self.assertEqual(len(d["nodes"]), sum(g.values()))
         self.assertIn("skills", g)
-        self.assertTrue(all(set(n) == {"ref", "g", "kind", "title", "upd"} for n in d["nodes"]))
+        self.assertTrue(all(set(n) - {"busy"} == {"ref", "g", "kind", "title", "upd"} for n in d["nodes"]))   # W11: busy = éppen dolgozó ügynök
         self.assertEqual(g["talks"], len([t for t in st.traces(200) if t["text"].strip()]))
 
     def test_links_only_real_relations(self):

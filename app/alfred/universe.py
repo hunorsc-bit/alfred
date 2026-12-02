@@ -15,7 +15,7 @@ from datetime import datetime, timedelta
 GROUPS = [  # azonosító, felirat, ügynök (szín a rosterből)
     ("tasks", "Teendők", "friday"), ("notes", "Jegyzetek", "jegyzet"), ("docs", "Dokumentumok", "pepper"),
     ("events", "Naptár", "chronos"), ("clients", "Ügyfelek", "zeus"), ("invoices", "Számlák", "athena"),
-    ("memory", "Memória", "alfred"), ("outputs", "Kimenet", "stark"),
+    ("memory", "Memória", "alfred"), ("outputs", "Kimenet", "stark"), ("procurement", "Beszerzés", "hawkeye"),
     # 3.22: az Alfréd saját, VALÓS szerkezete és előzményei – üres adatbázisnál is van mit mutatni
     ("talks", "Beszélgetések", "alfred"), ("agents", "Ügynökök", "alfred"), ("skills", "Képességek", "alfred"),
     ("news", "Hírek", "sherlock"), ("world", "Világ", "sherlock")]
@@ -101,6 +101,18 @@ class Universe:
                         "title": f"Számla: {(i.get('partner') or '?')} {(i.get('number') or '')}".strip(),
                         "upd": _d(i.get("created")), "tax": i.get("tax_id") or "", "due": str(i.get("due") or "")[:10],
                         "open": i.get("status") == "nyitott"})
+        pr = getattr(tb, "procurement", None)                   # W11: Hawkeye – beszállítók és rendelések (valós kapcsolattal)
+        for sp in self._safe(lambda: pr.suppliers(), []) if pr else []:
+            out.append({"ref": f"supplier:{sp['id']}", "g": "procurement", "kind": "supplier", "title": sp["name"],
+                        "upd": _d(sp.get("created")), "tax": sp.get("tax_id") or ""})
+        for o in self._safe(lambda: pr.orders("mind"), [])[:300] if pr else []:
+            out.append({"ref": f"order:{o['id']}", "g": "procurement", "kind": "order",
+                        "title": f"{o['number']} – {o['supplier']}" + (" (KÉSIK)" if o["late"] else ""),
+                        "upd": _d(o.get("created")), "supplier": o.get("supplier_id"), "due": o.get("due") or "",
+                        "text": " ".join(i["name"] for i in o["items"][:6])})
+        nbk = getattr(tb, "notebooks", None)
+        for nb in self._safe(lambda: nbk.list(), []) if nbk else []:
+            out.append({"ref": f"nb:{nb['id']}", "g": "docs", "kind": "notebook", "title": f"Forrásfüzet: {nb['name']}", "upd": ""})
         mem = self._memory()
         for m in self._safe(lambda: mem.listing(status="approved"), []) if mem else []:
             out.append({"ref": f"memory:{m['id']}", "g": "memory", "kind": "memory", "title": str(m["text"])[:80],
@@ -120,9 +132,13 @@ class Universe:
                             "upd": _d(t["ts"]), "tools": [x.get("tool") for x in self._safe(lambda: __import__("json").loads(t["tools"]), [])
                                                           if isinstance(x, dict)], "name": t.get("name") or ""})
         from .roster import ROSTER, TOOL_OWNER
+        busy = set()
+        ins = getattr(tb, "insights", None)
+        if ins is not None:                                     # W11: „keringő ügynökök” – aki az utolsó 2 órában dolgozott
+            busy = {x["agent"] for x in self._safe(lambda: ins.activity(2)["agents"], [])}
         for ag in ROSTER:
             out.append({"ref": f"agent:{ag.id}", "g": "agents", "kind": "agent", "title": f"{ag.team} – {ag.func}",
-                        "upd": "", "role": ag.role, "active": ag.active})
+                        "upd": "", "role": ag.role, "active": ag.active, "busy": ag.id in busy})
         for name in sorted(getattr(tb, "tools", {})):
             tool = tb.tools[name]
             out.append({"ref": f"skill:{name}", "g": "skills", "kind": "skill", "title": f"{name} – {tool.description}"[:90],
@@ -153,9 +169,12 @@ class Universe:
     def links(items: list) -> list:
         edges = set()
         clients = {it["ref"].split(":")[1]: i for i, it in enumerate(items) if it["kind"] == "client"}
+        suppliers = {it["ref"].split(":")[1]: i for i, it in enumerate(items) if it["kind"] == "supplier"}
         for i, it in enumerate(items):
             if it["kind"] == "quote" and str(it.get("client")) in clients:
                 edges.add(tuple(sorted((i, clients[str(it["client"])]))))
+            if it["kind"] == "order" and str(it.get("supplier")) in suppliers:          # W11: rendelés ↔ beszállító
+                edges.add(tuple(sorted((i, suppliers[str(it["supplier"])]))))
         by_tax = defaultdict(list)
         for i, it in enumerate(items):
             if it.get("tax"):
@@ -287,7 +306,7 @@ class Universe:
         groups = [{"id": g, "label": lab, "agent": ag, "n": sum(1 for i in items if i["g"] == g)}
                   for g, lab, ag in GROUPS]
         groups = [g for g in groups if g["n"]]
-        slim = [{"ref": i["ref"], "g": i["g"], "kind": i["kind"], "title": i["title"][:90], "upd": i["upd"][:10]}
+        slim = [{"ref": i["ref"], "g": i["g"], "kind": i["kind"], "title": i["title"][:90], "upd": i["upd"][:10], **({"busy": True} if i.get("busy") else {})}
                 for i in items]
         return {"groups": groups, "nodes": slim, "links": edges, "greeting": self.greeting(items, last_seen),
                 "stats": self.stats(items, edges), "today": self.clock().date().isoformat()}

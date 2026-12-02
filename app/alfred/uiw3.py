@@ -91,27 +91,30 @@ const WZ={step:0,data:{}};
 async function wzCheck(){try{const s=await xapi('/api/settings');const o=s.settings&&s.settings['ui.onboarded'];if(o&&o.value==='1')return;WZ.name=(s.settings['user.name']||{}).value||'';wzShow()}catch(e){}}
 async function wzDone(){try{await xapi('/api/settings',{key:'ui.onboarded',value:'1'})}catch(e){}const b=document.querySelector('.w-bg');if(b)b.remove()}
 async function wzShow(){const old=document.querySelector('.w-bg');if(old)old.remove();
- const steps=['Üdv','Modell','Hang','Szolgáltatások','Biztonság','Telefon'];const k=WZ.step;
+ const steps=['Üdv','Munkastílus','Beszerzés','Modell','Hang','Szolgáltatások','Biztonság','Telefon'];const k=WZ.step;
  const bar=h('div',{class:'w-steps'},steps.map((_,i)=>h('i',{class:i<=k?'on':''})));
  const st=(ok,t)=>h('div',{class:'w-st'},h('b',{},ok?'✓':'•'),t);let body=[];
  if(k===0){const inp=h('input',{value:WZ.name||'',placeholder:'pl. Hunor',maxlength:40});WZ.inp=inp;
   body=[h('h2',{},'Szia! Én az Alfréd vagyok.'),h('p',{},'Helyben futó asszisztensed vagyok: a teendőid, a naptárad, a leveleid és a fájljaid ezen a gépen maradnak. Hogyan szólítsalak?'),inp]}
- else if(k===1){const S=(D&&D.state)||{},bn=S.banner||{};body=[h('h2',{},'A helyi modell'),h('p',{},'A gondolkodást a gépen futó modell (Ollama) végzi.'),
+ else if(k===1){body=await wzStyleStep()}
+ else if(k===2){body=await wzBuyStep()}
+ else if(k===3){const S=(D&&D.state)||{},bn=S.banner||{};body=[h('h2',{},'A helyi modell'),h('p',{},'A gondolkodást a gépen futó modell (Ollama) végzi.'),
   st(!!bn.model,bn.model?'Betöltve: '+bn.model:'Most nincs betöltve – az első kérdésnél betöltöm. Ha lassú: menu.cmd → 7 (integrált GPU).')]}
- else if(k===2){let v={};try{v=await xapi('/api/voice')}catch(e){}body=[h('h2',{},'Hang'),h('p',{},'Nyomva tartott mikrofon vagy F9: beszélhetsz hozzám. Minden helyben fut.'),
+ else if(k===4){let v={};try{v=await xapi('/api/voice')}catch(e){}body=[h('h2',{},'Hang'),h('p',{},'Nyomva tartott mikrofon vagy F9: beszélhetsz hozzám. Minden helyben fut.'),
   st(v.stt,v.stt?'Beszédfelismerés kész ('+v.model+')':'Beszédfelismerés nincs telepítve – menu.cmd → 9'),st(v.tts,v.tts?'Felolvasás kész':'Felolvasás nincs telepítve – menu.cmd → 9')]}
- else if(k===3){let I={status:[]};try{I=await xapi('/api/integrations')}catch(e){}const on=I.status.filter(s=>s.enabled).map(s=>s.label);
+ else if(k===5){let I={status:[]};try{I=await xapi('/api/integrations')}catch(e){}const on=I.status.filter(s=>s.enabled).map(s=>s.label);
   body=[h('h2',{},'Levél, naptár, feladatok'),h('p',{},'Gmail, iCloud, Google/Outlook-naptár, Todoist, Trello: a Gépház → Integrációk alatt kötheted be, alkalmazásjelszóval vagy tokennel.'),
    st(on.length>0,on.length?'Bekötve: '+on.join(', '):'Még nincs bekötve semmi.'),xBtn('Megnyitom az Integrációkat',()=>{wzDone();go('settings')},'ghost')]}
- else if(k===4){let s={};try{s=await xapi('/api/security')}catch(e){}const on=s.status&&s.status.key_file;
+ else if(k===6){let s={};try{s=await xapi('/api/security')}catch(e){}const on=s.status&&s.status.key_file;
   body=[h('h2',{},'Biztonság'),h('p',{},'Törlés, küldés és külső művelet csak a jóváhagyásoddal történik. A jegyzetek és a memória titkosíthatók is (a Windows védi a kulcsot).'),
    st(!!on,on?'Titkosítás BE':'Titkosítás KI – a Gépház → Biztonság alatt kapcsolható be (egyszer kapsz egy helyreállító kódot: írd le!)')]}
  else{body=[h('h2',{},'Telefonról is'),h('p',{},'A Tailscale-lel a telefonodról is elérsz, a saját hálózatodon belül.'),st(true,'Indítás: menu.cmd → 5 (HTTPS) vagy 6 (PIN), és nyisd meg a kiírt címet a telefonon.'),
   st(true,'Tipp: a tálcán az „A” ikon, Ctrl+Alt+A megnyit, az asztalon „Alfréd” és „Alfréd frissítése”.')]}
  const next=async()=>{if(k===0&&WZ.inp){const n=WZ.inp.value.trim();if(n)try{await xapi('/api/settings',{key:'user.name',value:n})}catch(e){}}
-  if(k>=5){wzDone();toast('Kész! Kérdezz bármit – vagy nézd meg a Főoldalt.');return}WZ.step++;wzShow()};
+  if(k===1&&WZ.saveStyle)await WZ.saveStyle();if(k===2&&WZ.saveBuy)await WZ.saveBuy();
+  if(k>=7){wzDone();toast('Kész! Kérdezz bármit – vagy nézd meg a Főoldalt.');return}WZ.step++;wzShow()};
  const box=h('div',{class:'w-box',role:'dialog','aria-modal':'true'},bar,body,h('div',{class:'w-acts'},xBtn('Kihagyom',()=>wzDone(),'ghost'),
-  h('div',{style:'display:flex;gap:8px'},k>0?xBtn('Vissza',()=>{WZ.step--;wzShow()},'ghost'):null,xBtn(k>=5?'Kezdjük':'Tovább',next))));
+  h('div',{style:'display:flex;gap:8px'},k>0?xBtn('Vissza',()=>{WZ.step--;wzShow()},'ghost'):null,xBtn(k>=7?'Kezdjük':'Tovább',next))));
  document.body.appendChild(h('div',{class:'w-bg'},box))}
 setTimeout(wzCheck,1200);
 /* ===== W3.5 képernyő-billentyűzet: a fókuszban lévő mező látható marad (visualViewport) ===== */
