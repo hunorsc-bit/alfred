@@ -513,3 +513,23 @@ class MemoryInsightsCfgTests(unittest.TestCase):
         cfg.reset()
         self.assertIn("vat.calc", roster.BY_ID["rocket"].tools)
         self.assertEqual(roster.validate_roster(), [])
+
+
+class TemplateTests(unittest.TestCase):
+    def test_all_34_templates_route_where_they_claim(self):
+        from alfred.templates import TEMPLATES, fill, available, TemplateError
+        a, *_ = make()
+        self.assertEqual(len(TEMPLATES), 34)
+        names = set(a.toolbox.names())
+        bad = []
+        for t in TEMPLATES:
+            self.assertIn(t["expect"], names, t["id"])                          # W11 végén minden minta eszköze létezik
+            r = a.router.route(fill(t, t["ex"]))
+            got = r.name if r.kind == "intent" else f"{r.kind}:{r.name}"
+            if got != t["expect"]:
+                bad.append((t["id"], got, fill(t, t["ex"])))
+        self.assertEqual(bad, [])
+        self.assertTrue(all(x["available"] for x in available(a.toolbox)))
+        with self.assertRaises(TemplateError):
+            fill(TEMPLATES[0], {"qty": "1"})                                    # kötelező mező hiányzik
+        self.assertEqual(fill(next(t for t in TEMPLATES if t["id"] == "status"), {}), "Heti státusz a nyitott rendelésekről.")
