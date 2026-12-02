@@ -74,8 +74,11 @@ def hook(event, args):
     if event.startswith(("socket.", "subprocess.", "os.system", "os.exec", "os.spawn", "os.posix_spawn", "ctypes.", "winreg.",
                          "urllib.", "http.", "shutil.rmtree", "os.startfile", "webbrowser.")):
         raise PermissionError("Steve-szkript: tiltott művelet: " + event)
-    if event in ("os.remove", "os.unlink", "os.rmdir", "os.rename", "os.replace", "os.mkdir", "os.chmod") and args:
-        if not _inside(str(args[0]), out):
+    if event in ("os.link", "os.symlink"):
+        raise PermissionError("Steve-szkript: tiltott művelet: " + event)
+    if event in ("os.remove", "os.unlink", "os.rmdir", "os.rename", "os.replace", "os.mkdir", "os.chmod", "os.truncate") and args:
+        _ps = [args[0]] + ([args[1]] if event in ("os.rename", "os.replace") and len(args) > 1 else [])
+        if not all(isinstance(_x, (str, bytes)) and _inside(os.fsdecode(_x), out) for _x in _ps):
             raise PermissionError("Steve-szkript: csak a kimenet mappában módosíthat")
     if event == "open" and args and isinstance(args[0], (str, bytes)):
         _p = os.path.realpath(os.fsdecode(args[0]))

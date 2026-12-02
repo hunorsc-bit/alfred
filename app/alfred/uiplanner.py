@@ -108,6 +108,7 @@ html.tal-on,body.tal-on,body.tal-on main,body.tal-on .main{background:var(--t-bg
 .t-cal .tc-h.today b{background:var(--t-solid);color:var(--t-on);border-radius:999px;padding:1px 9px}
 .t-cal .tc-hr{font-size:12px;color:var(--t-mut);text-align:right;padding-right:8px;transform:translateY(-7px)}
 .t-cal .tc-col{position:relative;border-left:1px solid var(--t-line)}
+.t-cal .tc-hrs,.t-cal .tc-corner{position:sticky;left:0;z-index:4;background:var(--t-card)}
 .t-cal .tc-c{height:48px;border-top:1px solid var(--t-line)}
 .t-ev{position:absolute;left:4px;right:4px;min-width:0;border-radius:14px;padding:6px 10px;font-size:13px;overflow:hidden;cursor:grab;user-select:none;touch-action:none;
  background:var(--t-solid);color:var(--t-on);box-shadow:0 2px 6px rgba(0,0,0,.12)}
@@ -323,10 +324,10 @@ function tCalendar(){const v=$('v-calendar');tOn(true);if(tFresh('cal',v)&&!TP.d
    h('div',{class:'t-seg light'},h('button',{class:TP.calMode==='week'?'on':'',onclick:()=>{TP.calMode='week';TP.cal=null;tCalendar()}},'Hét'),h('button',{class:TP.calMode==='month'?'on':'',onclick:()=>{TP.calMode='month';TP.cal=null;tCalendar()}},'Hónap')),
    h('button',{class:'t-btn solid',onclick:()=>tModal('event',{day:ref})},tIco('plus',18),'Esemény')));
  let body;
- if(TP.calMode==='week'){const H0=7,H1=22,PX=48,g=h('div',{class:'t-cal'});g.appendChild(h('div',{class:'tc-h'}));
+ if(TP.calMode==='week'){const H0=7,H1=22,PX=48,g=h('div',{class:'t-cal'});g.appendChild(h('div',{class:'tc-h tc-corner'}));
   const days=[...Array(7)].map((_,k)=>tAdd(C.start,k));
   for(const [k,d] of days.entries())g.appendChild(h('div',{class:'tc-h'+(d===C.today?' today':'')},T_DS[k],h('b',{},String(+d.slice(8)))));
-  const hrs=h('div',{});for(let hh=H0;hh<H1;hh++)hrs.appendChild(h('div',{class:'tc-c tc-hr',style:'border:0'},String(hh).padStart(2,'0')+':00'));g.appendChild(hrs);
+  const hrs=h('div',{class:'tc-hrs'});for(let hh=H0;hh<H1;hh++)hrs.appendChild(h('div',{class:'tc-c tc-hr',style:'border:0'},String(hh).padStart(2,'0')+':00'));g.appendChild(hrs);
   for(const d of days){const col=h('div',{class:'tc-col'});for(let hh=H0;hh<H1;hh++)col.appendChild(h('div',{class:'tc-c',ondblclick:()=>tModal('event',{day:d,start:String(hh).padStart(2,'0')+':00'})}));
    /* egyidejű elemek egymás mellé: átfedő csoportonként oszlopok */
    const di=C.items.filter(i=>i.day===d&&!i.allday).sort((a,b)=>tM(a.start)-tM(b.start)),colOf={},grp={};let g0=[],gEnd=-1,gid=0;

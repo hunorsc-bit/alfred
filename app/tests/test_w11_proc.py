@@ -358,6 +358,20 @@ class SteveAtlasSpectreTests(unittest.TestCase):
         out = c.run("olvas.py")
         self.assertFalse(out["ok"])
         self.assertNotIn("TITOK", out["stdout"])
+        # átnevezés a kimenetből kifelé és hardlink: tiltva (a cél is a kimenet mappában kell legyen)
+        mv_target = os.path.join(tempfile.mkdtemp(), "inditas.cmd")
+        with open(os.path.join(d, "mozgat.py"), "w") as f:
+            f.write("from pathlib import Path\nimport alfred_kit\np = Path(alfred_kit.OUT) / 'x.cmd'\np.parent.mkdir(exist_ok=True)\n"
+                    f"p.write_text('x')\np.rename({mv_target!r})\n")
+        out = c.run("mozgat.py")
+        self.assertFalse(out["ok"])
+        self.assertFalse(os.path.exists(mv_target))
+        with open(os.path.join(d, "link.py"), "w") as f:
+            f.write("from pathlib import Path\nimport alfred_kit\np = Path(alfred_kit.OUT) / 't'\np.parent.mkdir(exist_ok=True)\n"
+                    f"p.hardlink_to({os.path.join(secret_dir, 'web.token')!r})\nprint(p.read_text())\n")
+        out = c.run("link.py")
+        self.assertFalse(out["ok"])
+        self.assertNotIn("TITOK", out["stdout"])
         with self.assertRaises(Exception):
             c.run("nincs.py")
         tool = a.toolbox.get("code.run")

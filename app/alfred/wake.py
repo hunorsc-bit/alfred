@@ -19,6 +19,9 @@ PHASES = [("rendszer", "Rendszer"), ("ugynokok", "Ügynökök"), ("eszkozok", "K
           ("kapcsolat", "Telegram és telefon"), ("koszontes", "Köszöntés és napi beszámoló")]
 
 
+LOCKED = {"rendszer", "eszkozok", "memoria", "modell", "koszontes"}
+
+
 def _fold(s):
     import unicodedata
     s = unicodedata.normalize("NFKD", str(s or "").lower())
@@ -115,13 +118,22 @@ class Wake:
         return "Megjöttél! Indítom a teljes rendszert – a töltőképernyőn követheted."
 
     def _run(self):
+        lk = getattr(self.app, "lock", None)
         for ph in self.phases:
             ph["status"] = "run"
             t0 = time.monotonic()
+            held = False
             try:
+                if lk is not None and ph["id"] in LOCKED:      # modell/adatbázis: a chattel és a hanggal soha nem egyszerre
+                    held = lk.acquire(timeout=120)
+                    if not held:
+                        raise TimeoutError("az Alfréd 2 percig foglalt volt")
                 st, detail, lines = getattr(self, "_p_" + ph["id"])()
             except Exception as e:
                 st, detail, lines = "fail", f"hiba: {type(e).__name__}: {str(e)[:120]}", []
+            finally:
+                if held:
+                    lk.release()
             ph.update(status=st, detail=detail, lines=lines[:40], ms=int((time.monotonic() - t0) * 1000))
             self._push(ph)
         self.state, self.finished = "awake", datetime.now().strftime("%H:%M:%S")
@@ -278,6 +290,7 @@ class Wake:
         tb, lines, st = self.a.toolbox, [], "ok"
         ig = getattr(tb, "integrations", None)
         if ig is not None:
+            self.app._last_integ = time.monotonic()            # a 15 perces szinkron ne induljon el mellette még egyszer
             res = {}
             th = threading.Thread(target=lambda: res.setdefault("r", ig.sync_all()), daemon=True)
             th.start()
@@ -321,7 +334,7 @@ class Wake:
             lines.append("telefon: a Tailscale nincs telepítve (menu 1)")
             st = "warn"
         else:
-            port = getattr(self.app, "port", 8787)
+            port = getattr(self.app, "port", None) or 8787
             try:
                 r = self.runp([exe, "serve", "--bg", str(port)], capture_output=True, timeout=25,
                               creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))

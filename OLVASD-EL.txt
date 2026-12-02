@@ -1,3 +1,36 @@
+ALFRED 4.0 (win-4.00) - "MEGJOTT APU": ALVO INDULAS, EBRESZTES TOLTOKEPERNYOVEL, AIRPODS-HANGMOD + BETA
+
+ALVO INDULAS (Gephaz -> Indulas es hangmod: startup.mode = light, ez az alap)
+- Bejelentkezeskor csak az Alfred magja indul (talca, felulet, emlekeztetok, ertesitesek). NEM indul: modell, Kiwix,
+  szinkron, hirek, Telegram, telefonos Tailscale Serve. A Fooldalon "Alvo mod" sav jelzi.
+- menu.cmd -> I: csak az Alfred induljon a Windows-zal (a tobbi indito elemet KIKAPCSOLJA, nem torli; mentes + lista).
+  menu.cmd -> J: visszakapcsolja, amit az I kikapcsolt. Marad: Alfred, Windows biztonsag, Legion Space.
+  A gepszintu elemekhez a menut rendszergazdakent futtasd. Az Ollamat az ebresztes inditja.
+
+"MEGJOTT APU" - teljes inditas negy modon:
+- chatben (gepen vagy telefonon): "megjott apu" / "megjottapu" / "megjottem"
+- talca -> "Megjottem - teljes inditas" (az ablak a Toltokepernyon nyilik)
+- Fooldal / Toltokepernyo -> "Megjott apu" gomb
+- AirPods: lejatszas/szunet gomb, sipszo utan mondd: "megjott apu"
+TOLTOKEPERNYO (uj nezet): elo fazislista [ OK ] / [ FIGY ] / [ HIBA ], idovel, kattintasra reszletek:
+  Rendszer (verzio, adatbazis, RAM, lemez, energia) - Ugynokok (23/4, eszkozszam) - Kepessegek/eszkozok (kockazat szerint)
+  - Memoria - Helyi modell (az Ollamat is elinditja, betolti, elso valasz ideje) - Tudasbazisok (Kiwix + ZIM-ek
+  frissessege honapokban) - Szinkron es hirek - Telegram es telefon (tailscale serve) - Koszontes + napi beszamolo.
+  Egy fazis hibaja nem allitja meg a tobbit. A vegen koszont es felolvassa a beszamolot (wake.greet), majd atvalt a
+  Kijelzo modba (wake.open: kiosk / window / none).
+
+HANGMOD (AirPods Pro (Hunor), Gephaz: voice.device)
+- Minden kerdes elott gombnyomas (lejatszas/szunet), sipszo, beszed; a valasz a fulhallgatoban szol.
+- A gomb csak alvo modban es bekapcsolt hangmodban az Alfrede - kulonben a zenet vezerli, mint eddig.
+  Hangmod bekapcsolasa: AirPods-szal "megjott apu", chatben "hangmod", vagy a Toltokepernyon a gomb.
+- Hangmodban a chatben (telefonon is) adott valaszok is a fulhallgatoban szolnak.
+- Vege: "hangmod vege" / "koszonom, eleg" / "hangszorora"; a fulhallgato lecsatlakozasakor; 30 perc csend utan (voice.idle_min).
+- Hangbol pusztito muvelet soha, es hangbol nem lehet jovahagyni. Bluetooth-mikrofon nyitva = a zene minosege kozben romlik.
+- Folyamatos ebresztoszo (voice.listen): alapbol KI; csak toltore teve, csatlakoztatott fulhallgatoval figyel.
+
+JAVITASOK (kodatnezes): Steve-szkript a kimenet mappabol nem nevezhet at kifele es nem keszithet hardlinket; Telegram-
+hangjegyzet atirasa nem fut egyszerre a modellel; felvetel idokorlat; naptar telefonon a mai napra gorget.
+
 ALFRED 3.7.1 (win-3.71) - JAVITAS: Steve-szkript kimenete Windowson UTF-8 (ekezetek); a 3.70 ezen a teszten bukott el a frissitoben.
 
 ALFRED 3.7 (win-3.70) - W11 "KEPESSEGEK": BESZERZES, UJ UGYNOKOK, EMLEKEZET, BESZAMOLO, KIJELZO MOD

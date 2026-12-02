@@ -25,6 +25,13 @@ END = re.compile(r"\b(hangmod vege|hangmodot? (?:kikapcsol|leall)\w*|koszonom,? 
 START = re.compile(r"\b(hangmod(?: be| indul\w*| kapcsol\w*)?)\b")
 
 
+def _kill(p):
+    try:
+        p.kill()
+    except Exception:
+        pass
+
+
 def device_names(stderr: str) -> list:
     """`ffmpeg -list_devices true -f dshow -i dummy` kimenetéből a hangbemenetek nevei."""
     return [m.group(1) for m in re.finditer(r'"([^"]+)"\s*\(audio\)', stderr or "")]
@@ -138,9 +145,13 @@ class Headset:
         p = self.popen([ff, "-hide_banner", "-loglevel", "error", "-f", "dshow", "-audio_buffer_size", "50", "-i", "audio=" + device,
                         "-ac", "1", "-ar", str(RATE), "-f", "s16le", "pipe:1"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                        stdin=subprocess.DEVNULL, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        guard = threading.Timer(wait_sec + max_sec + 5, lambda: _kill(p))     # beragadt eszköz: a read b""-t kap
+        guard.daemon = True
+        guard.start()
         try:
             pcm = segment(p.stdout.read, max_sec=max_sec, wait_sec=wait_sec)
         finally:
+            guard.cancel()
             try:
                 p.kill()
             except Exception:
@@ -348,9 +359,21 @@ class VoiceMode:
         if not self.busy and self.clock() - self.last > idle * 60:
             self.stop(f"{idle} perc tétlenség")
             return
-        if self.clock() - self.last_check >= 60 and not self.busy:
+        if self.clock() - self.last_check >= 60 and not self.busy and not getattr(self, "_checking", False):
             self.last_check = self.clock()
+            if self.sync_check:
+                self._check()
+            else:
+                self._checking = True
+                threading.Thread(target=self._check, daemon=True).start()
+
+    sync_check = False                   # tesztekben: azonnal
+
+    def _check(self):
+        try:
             dev = self.hs.find(self._set("voice.device", "") or "")
+            if not self.active:
+                return
             if not dev:
                 self.device = None
                 self.stop("a fülhallgató lecsatlakozott", cue=False)
@@ -362,6 +385,8 @@ class VoiceMode:
                         pass
             else:
                 self.device = dev
+        finally:
+            self._checking = False
 
     # ---- folyamatos ébresztőszó (beállítás; alapból ki)
     def listen_loop(self, stop: threading.Event):

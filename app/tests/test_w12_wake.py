@@ -137,6 +137,7 @@ class VoiceModeTests(unittest.TestCase):
         self.a.toolbox.voice = self.v
         self.hs, self.clk = FakeHS(), Clk()
         self.vm = VoiceMode(self.app, self.hs, clock=self.clk)
+        self.vm.sync_check = True
         self.app.voicemode = self.vm
 
     def test_turn_answers_in_headset(self):

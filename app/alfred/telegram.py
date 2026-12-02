@@ -287,7 +287,15 @@ class TelegramBridge:
             return "A gépen nincs telepítve a beszédfelismerés (menu.cmd → H)."
         try:
             data = self.client().download_file(v.get("file_id", ""))
-            text = voice.transcribe(voice.to_wav(data), timeout=240, max_sec=300)
+            wav = voice.to_wav(data)
+            lk = getattr(self.a, "web_lock", None)              # W6: beszédfelismerés és modell soha nem egyszerre
+            if lk is not None and not lk.acquire(timeout=180):
+                return "Az Alfréd most foglalt – küldd el újra a hangjegyzetet pár perc múlva."
+            try:
+                text = voice.transcribe(wav, timeout=240, max_sec=300)
+            finally:
+                if lk is not None:
+                    lk.release()
         except Exception as e:
             from .voice import VoiceError
             return f"A hangjegyzetet nem tudtam átírni: {e}" if isinstance(e, (VoiceError, TelegramError)) else "A hangjegyzetet nem tudtam átírni."

@@ -10,6 +10,7 @@ import http.server
 import json
 import os
 import queue
+import re
 import secrets
 import socket
 import threading
@@ -58,6 +59,8 @@ class WebApp:
         self.wake = Wake(self)                     # W12: alvó indulás + „megjött apu”
         self.voicemode = VoiceMode(self, Headset(getattr(getattr(alfred, "toolbox", None), "voice", None)))
         self.open_request = ""                     # W12: a tálca nyissa meg ezt a nézetet (ébresztés után)
+        self.port = None
+        alfred.web_lock = self.lock                # a Telegram-hangjegyzet átírása is ezt a zárat használja
         if alfred.bus:
             alfred.bus.subscribe(self._on_event)
 
@@ -553,7 +556,8 @@ def make_handler(app: WebApp):
                 from .shell import state_for_tray
                 orq, app.open_request = app.open_request, ""
                 return self._send(200, dict(state_for_tray(app.alfred), toasts=app.shell.pop(), version=__version__,
-                                            voice_button=app.voicemode._flag("voice.button", True), awake=app.wake.awake(),
+                                            voice_button=app.voicemode._flag("voice.button", True) and (not app.wake.awake() or app.voicemode.active),
+                                            awake=app.wake.awake(),
                                             voice_active=app.voicemode.active, open=orq))
             if u.path == "/api/voice":                          # W6: állapot (útvonalak nélkül)
                 v = getattr(app.alfred.toolbox, "voice", None)
@@ -1101,6 +1105,12 @@ def make_handler(app: WebApp):
                         "Szia, itthon vagy! Minden fut. (Újraellenőrzés: Töltőképernyő → Újra)"
                     line({"t": "reply", "text": msg, "kind": "wake", "streamed": False})
                     return
+                from .wake import _fold as _wf
+                if re.sub(r"[^a-z ]", "", _wf(text)).strip() in ("hangmod", "hangmod be", "hangmod bekapcsolasa"):
+                    app.voicemode.start("chatből")             # W12: a fülhallgató gombja ettől kezdve kérdez
+                    line({"t": "reply", "text": "Hangmód bekapcsolva: nyomd meg a fülhallgató gombját, és a sípszó után kérdezz. "
+                          "Kikapcsolás: „hangmód vége”.", "kind": "text", "streamed": False})
+                    return
                 r = app.alfred.handle(text.strip()[:4000], on_token=lambda t: line({"t": "token", "v": t}), channel=channel)
                 line({"t": "reply", "text": r.text, "kind": r.kind, "streamed": r.streamed})
                 if channel == "text" and r.kind not in ("approval", "exit"):
@@ -1129,6 +1139,7 @@ class WebServer:
         self.app.pin = pin
         self.httpd = _Server((host, port), make_handler(self.app))
         self.host, self.port = host, self.httpd.server_address[1]
+        self.app.port = self.port
         self.app.on_exit = self.close
 
     @property

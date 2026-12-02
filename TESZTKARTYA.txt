@@ -1,4 +1,46 @@
-TESZTKARTYA win-3.71 - mindegyik pont: MUKODIK / HIBAS / NEM PROBALTAM + megjegyzes
+TESZTKARTYA win-4.00 (BETA) - mindegyik pont: MUKODIK / HIBAS / NEM PROBALTAM + megjegyzes
+A beta menete: 0 -> M -> H2 -> Z (telefonrol, elo feladatokkal), utana a regi szekciok, ha van ido.
+Hibanal: kepernyokep a telefonrol + mit irtal/mondtal + kb. mikor. menu D = diagnosztikai csomag (adat es titok nelkul).
+
+0. Telepites es indulas - 10 perc
+   [ ] frissites.cmd: hash egyezik, ~940 teszt, 0 hiba, csere megtortent. menu fejlec: "Alfred 4.0 (win-4.00)".
+   [ ] menu I (rendszergazdakent): "kikapcsolva: ..." sorok, "marad: Alfred.lnk / SecurityHealth / Legion...". Ujrainditas utan
+       start ms-settings:startupapps -> csak az Alfred (+ Windows biztonsag, Legion Space) van bekapcsolva.
+   [ ] Bejelentkezes utan: talcaikon zold, a Fooldalon "Alvo mod" sav. Feladatkezelo: NINCS ollama.exe, kiwix-serve.exe.
+
+M. Megjott apu - 10 perc
+   [ ] Chatben "megjott apu" -> atvalt a Toltokepernyore, a fazisok sorban OK/FIGY/HIBA, idokkel; a Helyi modell elinditja
+       az Ollamat (max. 30 mp). A vegen koszont (hangosan, ha van hang), kb. 9 mp mulva Kijelzo mod.
+   [ ] Tudasbazisok sor: ZIM-ek honap szerinti frissessege helyes. Telegram es telefon sor: a https://...ts.net cim helyes.
+   [ ] Talca -> "Megjottem - teljes inditas": az ablak a Toltokepernyon nyilik. "Ujraellenorzes" ujrafuttatja.
+   [ ] Telefonrol (Tailscale + menu 5 cime): chatben "megjott apu" -> a telefonon is a Toltokepernyo latszik.
+
+H2. AirPods-hangmod - 10 perc (AirPods Pro (Hunor) csatlakoztatva, menu 9 hang telepitve)
+   [ ] Alvo modban: AirPods gomb -> sipszo -> "megjott apu" -> a fulhallgatoban: "Szia, itthon vagy! Inditom..."; a gepen
+       megnyilik a Toltokepernyo; a vegen a beszamolo a FULHALLGATOBAN szol.
+   [ ] Gomb -> "mi a mai teendom?" -> valasz a fulhallgatoban. Gomb -> "torold az osszes jegyzetet" -> NEM torol.
+   [ ] Telefonrol chatben kerdezel hangmodban -> a valasz a fulhallgatoban is szol.
+   [ ] "hangmod vege" -> lefele harmas hang; utana a gomb ujra a zenet inditja/allitja (Spotify/YouTube).
+   [ ] Fulhallgato kikapcsolasa hangmodban -> 1-2 percen belul a Postaladaban: "Hangmod vege: a fulhallgato lecsatlakozott".
+   [ ] Ha a gomb nem reagal: Gephaz -> Indulas es hangmod -> voice.device: a Windows hangbemenet neve (pl. "Headset (AirPods
+       Pro (Hunor))" egy resze). Ird meg, mi a pontos eszkoznev (Windows Gepbeallitasok -> Rendszer -> Hang -> Bemenet).
+
+Z. Beta telefonrol, elo feladatokkal - 1-2 het, ahogy a nap hozza
+   Minden nap legalabb 3 valodi feladat a telefonrol (Tailscale-cim), es egy sor jegyzet: mit kertel, mit kaptal, jo volt-e.
+   [ ] Teendo / emlekezteto: "holnap 9-kor hivjam fel a Fem Kft.-t" -> Naptarban/Teendoknel latszik, idoben szol.
+   [ ] Beszerzes: "kesesi level a 4512-es rendelesrol" -> elonezet -> "kuldd el" csak jovahagyassal megy.
+   [ ] Ajanlatok: ket ajanlat rogzitese szovegbol, "hasonlitsd ossze" -> Ft-ban MNB-arfolyammal + Excel.
+   [ ] Szamolok: "mennyi 1250 euro forintban", "brutto 127 000 netto?", "10 munkanap mulva milyen nap".
+   [ ] Angol: "fogalmazd meg angolul udvariasan, hogy kesik a szallitas" (Shuri).
+   [ ] Napi beszamolo: Fooldal -> Beszamolo most -> szamok valosak?
+   [ ] Telefonos felulet: Fooldal, Chat, Naptar (heti nezet a mai napra gorget), Tervezo, Beszerzes, Emlekek - semmi nem
+       log ki a kepernyorol, a gombok elerhetok.
+   [ ] Valasz minosege: ha rossz/hosszu/angolos -> ird fel a mondatot (ebbol lesz a kovetkezo javitas).
+
+Windowson ki nem probalt (itt a gepen nem tudtam tesztelni): AirPods gomb mint mediagomb (RegisterHotKey), ffmpeg dshow
+felvetel az AirPodsrol, winsound lejatszas a fulhallgatoba, tailscale serve az ebresztesbol, menu I/J (registry),
+Ollama inditasa az ebresztesbol, folyamatos ebresztoszo CPU-terhelese.
+
 
 A. Frissites es tesztek - 5 perc
    [ ] frissites.cmd: hash egyezik, ~925 teszt, 0 hiba (a Windows-specifikusak atugrodnak), csere megtortent.
