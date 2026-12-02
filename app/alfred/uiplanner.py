@@ -341,7 +341,8 @@ function tCalendar(){const v=$('v-calendar');tOn(true);if(tFresh('cal',v)&&!TP.d
  else{const m=rd.getMonth();body=h('div',{class:'t-card'},h('div',{class:'t-month'},T_DS.map(d=>h('div',{style:'font-size:13px;color:var(--t-mut);padding:0 6px'},d)),
   [...Array(42)].map((_,k)=>{const d=tAdd(C.start,k),di=C.items.filter(i=>i.day===d);return h('div',{class:'md'+(new Date(d+'T12:00:00').getMonth()!==m?' out':'')+(d===C.today?' today':''),onclick:()=>{TP.calStart=d;TP.calMode='week';TP.cal=null;tCalendar()}},
    h('b',{},String(+d.slice(8))),di.slice(0,3).map(i=>h('div',{class:'e '+i.status},i.start+' '+i.title)),di.length>3?h('div',{style:'font-size:12px;color:var(--t-mut);margin-top:4px'},'+'+(di.length-3)+' további'):null)})))}
- tRC(v,h('div',{class:'tal'},head,body))}
+ tRC(v,h('div',{class:'tal'},head,body));
+ if(TP.calMode==='week'&&innerWidth<820){const tl=v.querySelector('.t-tl'),td=v.querySelector('.t-cal .tc-h.today');if(tl&&td)tl.scrollLeft=Math.max(0,td.offsetLeft-60)}}
 function tCalDrag(ev,it,days,PX,H0){let st=null;
  ev.onpointerdown=e=>{if(e.button)return;if(it.movable===false){tPop(it,e.clientX,e.clientY);return}st={x:e.clientX,y:e.clientY,moved:false,t:parseFloat(ev.style.top),cw:ev.parentElement.getBoundingClientRect().width};ev.setPointerCapture(e.pointerId)};
  ev.onpointermove=e=>{if(!st)return;const dy=e.clientY-st.y,dx=e.clientX-st.x;if(!st.moved&&Math.abs(dx)+Math.abs(dy)<5)return;st.moved=true;ev.style.top=(st.t+Math.round(dy/(PX/4))*(PX/4))+'px';ev.style.transform='translateX('+(Math.round(dx/st.cw)*st.cw)+'px)';ev.style.zIndex=5};
