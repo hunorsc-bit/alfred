@@ -779,8 +779,19 @@ def add_tools(tb, pr: Procurement):
         tool.fn(title=f"{o['number']} ({o['supplier']}) érkezése {days_before} nap múlva", when=when.isoformat())
         return {"text": f"Emlékeztetőt tettem {when.strftime('%Y-%m-%d %H:%M')}-ra: {o['number']} várt érkezése {o['due']}."}
 
+    def _log_en(subject, body):
+        en = getattr(tb, "english", None)
+        if en is not None:
+            try:
+                en.log_letter("en", subject, body)
+            except Exception:
+                pass
+
     def r_draft(item, suppliers, qty="", due="", lang=""):
         r = pr.rfq(item, qty, due, suppliers, lang)
+        for l in r["letters"]:
+            if l["lang"] == "en":
+                _log_en(l["subject"], l["body"])
         parts = [f"Ajánlatkérés {r['number']} – {len(r['letters'])} levél (küldés: „küldd el” → a Pepper jóváhagyással küldi):"]
         for l in r["letters"]:
             parts.append(f"\n— {l['supplier']}" + (f" <{l['email']}>" if l["email"] else " (nincs e-mail-cím)") +
@@ -884,6 +895,8 @@ def add_tools(tb, pr: Procurement):
                       fix_en="request a partial shipment, or if production is at risk, contact an alternative supplier from existing offers.")
             s1, b1 = pr.letter("delay_supplier", lg, **kw)
             s2, b2 = pr.letter("delay_internal", "hu", **kw)
+            if lg == "en":
+                _log_en(s1, b1)
             send = [{"to": s["email"], "subject": s1, "body": b1}] if s and s.get("email") else []
             return {"send": send, "text": f"1) A beszállítónak [{lg}]\nTárgy: {s1}\n{b1}\n\n2) Belső értesítés\nTárgy: {s2}\n{b2}"}
         if k.startswith(("kedv", "disc", "arcs", "árcs")):

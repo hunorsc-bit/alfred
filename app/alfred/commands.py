@@ -195,7 +195,33 @@ CATALOG = [
     ("stark", "Táblázat-eszközök", "nyerd ki a táblázatot: <fájl>", "nyerd ki a táblázatot ebből: C:\\Letoltesek\\ajanlat.pdf", "PDF-táblázat Excelbe.", "pdf.table", "write"),
     ("stark", "Táblázat-eszközök", "hasonlítsd össze az árlistákat: <régi>, <új>", "hasonlítsd össze a régi és az új árlistát: C:\\a\\regi.xlsx, C:\\a\\uj.xlsx", "Tételenkénti % változás + Excel.", "pricelist.compare", "write"),
     ("stark", "Táblázat-eszközök", "fűzd össze az exceleket: <mappa>", "fűzd össze az exceleket: C:\\Beszerzes\\heti", "Több Excel/CSV egy táblába, forrás oszloppal.", "excel.merge", "write"),
+    # ------------------------------------------------------------------ ROCKET, SHURI, JARVIS (W11)
+    ("rocket", "Elemzések", "mennyit költöttünk <időszak>?", "mennyit költöttünk az elmúlt negyedévben?", "Költés beszállító és kategória szerint, forintosítva (MNB) + Excel.", "spend.by", "read"),
+    ("rocket", "Elemzések", "<tétel> árelőzménye", "mutasd a csavar M8 árelőzményét", "Egy tétel összes eddigi vételára.", "price.history", "read"),
+    ("rocket", "Elemzések", "ABC-elemzés <időszak>", "ABC-elemzés idén", "A/B/C beszállítói csoportok a költés alapján + Excel.", "abc.analysis", "read"),
+    ("rocket", "Elemzések", "megtakarítás <időszak>", "megtakarítás idén", "Az előző vételárakhoz mért megtakarítás.", "savings.report", "read"),
+    ("shuri", "Angol", "hogyan kérjek angolul <mit>?", "hogyan kérjek angolul udvariasan határidő-módosítást?", "Három hangnem: kedves, semleges, határozott.", "phrase.suggest", "read"),
+    ("shuri", "Angol", "ellenőrizd az angolságát: <szöveg>", "ellenőrizd az angolságát ennek a levélnek: Dear Sir, we need the informations", "Tipikus hibák + javított változat.", "english.check", "read"),
+    ("shuri", "Angol", "fordítsd angolra: <szöveg>", "fordítsd angolra: Kérjük, erősítsék meg a szállítási időpontot.", "Üzleti hangnemű fordítás (helyi modell).", "english.translate", "read"),
+    ("shuri", "Szókártyák", "szókártya: <angol> = <magyar>", "szókártya: lead time = átfutási idő", "Saját szókártya.", "vocab.add", "write"),
+    ("shuri", "Szókártyák", "készíts szókártyát a leveleimből", "készíts szókártyát a héten küldött angol partnerleveleimből", "Beszerzési kifejezések a saját angol leveleidből.", "vocab.card", "write"),
+    ("shuri", "Szókártyák", "angol kvíz", "angol kvíz", "5 kérdés, ismétlés 1-2-4-8 naponként.", "vocab.quiz", "read"),
+    ("jarvis", "Gép", "nyisd meg az <program>-t", "nyisd meg az Excelt", "Ismert program vagy Start menü-parancsikon (tetszőleges parancs nem).", "app.open", "write"),
+    ("jarvis", "Gép", "keresd meg a gépen a <név> fájlt", "keresd meg a gépen az árlista 2027 fájlt, és nyisd meg a mappáját", "Keresés az Asztalon, Dokumentumokban, Letöltésekben, OneDrive-on.", "file.find", "read"),
+    ("jarvis", "Gép", "hangerő <n>%", "hangerő 40%", "Hangerő (fel / le / némítás is).", "sys.volume", "write"),
+    ("jarvis", "Gép", "fényerő <n>%", "fényerő 70%", "Képernyő-fényerő.", "sys.brightness", "write"),
+    ("jarvis", "Gép", "készíts képernyőképet", "készíts képernyőképet", "Képernyőkép a Letöltések mappába.", "screen.shot", "write"),
+    # ------------------------------------------------------------------ STEVE, ATLAS, SPECTRE (W11)
+    ("steve", "Kódolás", "írj Python-szkriptet, ami <feladat>", "írj Python-szkriptet, ami a C:\\Beszerzes\\heti Excel-fájljait egy táblázatba fűzi", "Terv + kód + teszt helyi kódmodellel; nem futtat.", "code.write", "write"),
+    ("steve", "Kódolás", "futtasd a szkriptet", "futtasd a szkriptet", "A legutóbbi szkript futtatása korlátozott környezetben – mindig jóváhagyással.", "code.run", "write"),
+    ("steve", "Kódolás", "magyarázd el ezt a hibaüzenetet: <szöveg>", "magyarázd el ezt a hibaüzenetet: KeyError: 'Nettó ár'", "Magyarázat és javítási javaslat.", "code.explain", "read"),
+    ("steve", "Kódolás", "szkriptek", "szkriptek", "Steve szkriptjei és a saját eszközök.", "code.list", "read"),
+    ("steve", "Kódolás", "kösd be a <fájl>.py eszközként: <név>", "kösd be a legutóbbi szkriptet eszközként: excel-fuzo", "Saját eszköz – jóváhagyással.", "code.tool_add", "write"),
+    ("atlas", "Trendek", "heti trend-összefoglaló: <témák>", "heti trend-összefoglaló ezekről a témákról: alumíniumár, acélár", "Említések a hírekben az előző héthez mérve, forrásokkal.", "trend.digest", "read"),
+    ("atlas", "Trendek", "kövesd a témát: <téma>", "kövesd a témát: fuvardíj", "Téma követése (legfeljebb 20).", "trend.topics", "write"),
+    ("spectre", "ÁSZF", "nézd át az ÁSZF-et: <fájl>", "nézd át az ÁSZF-et: C:\\Letoltesek\\aszf.pdf", "12 pontos ellenőrzőlista, figyelmeztető jelek, kérdések – nem jogi tanács.", "asf.check", "read"),
 ]
+
 
 def entries(agent: str = None) -> list:
     """A katalógus szótár-listaként (a HUD és a /parancsok ezt használja)."""

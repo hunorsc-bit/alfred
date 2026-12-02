@@ -97,6 +97,7 @@ def build(db_path=None, llm=None, clock=datetime.now) -> Alfred:
     except Exception:
         pass          # W1.12 (A47): mezőszintű titkosítás (bekapcsolás a Gépházban)
     toolbox.voice.base = os.path.join(home_dir(), "hang")                                      # W6: hang-összetevők
+    toolbox.coder.dir = os.path.join(home_dir(), "steve")                                      # W11: Steve munkamappája
     toolbox.flows.dir = os.path.join(home_dir(), "flows.d")                                     # W3B.12: saját láncok
     toolbox.flows.invoice_dir = os.path.join(os.path.expanduser("~"), "Documents", "Alfred", "Bejövő számlák")
     toolbox.filesort.notify = lambda lv, src, title, body: a.notifier.notify(lv, src, title, body, channels=())   # W3B.7

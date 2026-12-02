@@ -146,6 +146,7 @@ SCHEMA = {
     "company.lead_days": ("", _text(10), "szokásos szállítási idő (munkanap)"),
     "company.unit": ("db", _text(20), "leggyakoribb mértékegység"),
     "procurement.reply_days": ("5", _int(1, 30), "ajánlatkérésre várt válaszidő (nap)"),
+    "steve.model": ("qwen2.5-coder:3b", _model, "Steve (kódolás) helyi kódmodellje"),
     "calendar.workday_swaps": ("", _text(400), "áthelyezett munkanapok: +ÉÉÉÉ-HH-NN munkanap, -ÉÉÉÉ-HH-NN pihenőnap"),
     "knowledge.quota_gb": ("60", _int(5, 500), "a letöltött tudásbázisok összmérete legfeljebb (GB)"),
     "mode.readonly": ("0", _bool, "csak olvasás mód: nem olvasó eszköz tiltva"),

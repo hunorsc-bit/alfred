@@ -252,3 +252,129 @@ class SendFlowTests(unittest.TestCase):
         self.assertIn("nem csináltam", a.handle("nem").text)
         self.assertEqual(len(box.sent), 1)
         self.assertIn("Nincs", a.handle("küldd el").text)
+
+
+class AgentsTests(unittest.TestCase):
+    def setUp(self):
+        self.a, self.llm, self.st, _ = make()
+        self.tb = self.a.toolbox
+        self.tb.fx.fetch = fake_fetch
+        self.run = lambda _n, **kw: self.tb.get(_n).fn(**kw)
+
+    def test_rocket_spend_abc_history_savings(self):
+        from alfred.analytics import period
+        s, e, lab = period("az elmúlt negyedévben", date(2026, 11, 20))
+        self.assertEqual((e - s).days, 91)
+        self.assertEqual(period("idén", date(2026, 11, 20))[0], date(2026, 1, 1))
+        pr = self.tb.procurement
+        pr.add_order("Fém Kft.", [{"code": "A-1", "name": "csavar M8", "qty": "1000", "unit": "db", "price": "12", "currency": "HUF", "category": "kötőelem"}], number="1")
+        pr.add_order("Fém Kft.", [{"code": "A-1", "name": "csavar M8", "qty": "1000", "unit": "db", "price": "11", "currency": "HUF", "category": "kötőelem"}], number="2")
+        pr.add_order("Acme GmbH", [{"code": "L-1", "name": "lemez", "qty": "100", "unit": "db", "price": "10", "currency": "EUR", "category": "lemez"}], number="3")
+        pr.add_order("Kis Bt.", [{"code": "X", "name": "címke", "qty": "10", "unit": "db", "price": "100", "currency": "HUF"}], number="4")
+        sp = self.tb.analytics.spend("idén")
+        self.assertEqual(sp["total"], Decimal(12000 + 11000 + 392500 + 1000))
+        self.assertEqual(sp["suppliers"][0][0], "Acme GmbH")
+        ab = self.tb.analytics.abc("idén")
+        self.assertEqual(ab["rows"][0]["cls"], "A")
+        self.assertEqual(ab["rows"][-1]["cls"], "C")
+        self.assertIn("2 vásárlás", self.run("price.history", item="csavar")["text"])
+        sv = self.tb.analytics.savings("idén")
+        self.assertEqual(sv["total"], Decimal(1000))
+        self.assertIn("Kategóriánként", self.run("spend.by", period="idén")["text"])
+
+    def test_shuri_phrases_check_vocab_quiz(self):
+        t = self.run("phrase.suggest", what="hogyan kérjek angolul határidő-módosítást a 4512 rendelésre")["text"]
+        self.assertIn("semleges", t)
+        self.assertIn("4512", t)
+        c = self.run("english.check", text="Dear Sir, please kindly send the informations since 3 days we are waiting your answer.")["text"]
+        for frag in ("information", "please / kindly", "for 3 days", "waiting for your", "Dear Sir or Madam"):
+            self.assertIn(frag, c)
+        self.assertIn("Szókártya felvéve", self.run("vocab.add", term="lead time", meaning="átfutási idő")["text"])
+        self.tb.english.log_letter("en", "PO", "Please confirm the delivery date and the payment terms. A partial shipment is fine.")
+        self.assertIn("payment terms", self.run("vocab.card")["text"])
+        q = self.run("vocab.quiz", n=2)["text"]
+        self.assertIn("Megoldások", q)
+
+    def test_jarvis_find_and_safety(self):
+        from alfred.pccontrol import PC, PCError
+        home = tempfile.mkdtemp()
+        os.makedirs(os.path.join(home, "Documents", "Beszerzés"))
+        open(os.path.join(home, "Documents", "Beszerzés", "Árlista 2027.xlsx"), "w").close()
+        open(os.path.join(home, "Documents", "virus.exe"), "w").close()
+        opened = []
+        pc = PC(popen=lambda cmd, **k: opened.append(cmd), startfile=lambda p: opened.append(p), home=home, is_windows=True)
+        hits = pc.find("arlista 2027")
+        self.assertEqual(len(hits), 1)
+        pc.open_folder(hits[0])
+        self.assertEqual(opened[-1][0], "explorer")
+        with self.assertRaises(PCError):
+            pc.open_file(os.path.join(home, "Documents", "virus.exe"))   # futtatható soha
+        pc.open_app("Excelt")
+        self.assertEqual(opened[-1][-1], "excel")
+        with self.assertRaises(PCError):
+            pc.open_app("format c:")                                     # tetszőleges parancs nem
+        lin = PC(home=home, is_windows=False)
+        with self.assertRaises(PCError):
+            lin.screenshot()
+
+
+class SteveAtlasSpectreTests(unittest.TestCase):
+    def test_steve_write_check_run_sandbox(self):
+        import sys as _sys
+        from alfred.coder import Coder, check_code, extract_code
+        from alfred.llm import FakeLLM
+        self.assertIn("tiltott modul: os", check_code("import os\nos.system('x')"))
+        self.assertIn("tiltott modul: socket", check_code("import socket"))
+        self.assertIn("tiltott hívás: eval()", check_code("eval('1')"))
+        self.assertEqual(check_code("import csv, json\nfrom alfred_kit import read_table\nprint(1)"), [])
+        good = ("TERV:\n1. beolvasás\n2. összeg\n```python\nfrom alfred_kit import write_xlsx\n\ndef osszeg(xs):\n    return sum(xs)\n\n"
+                "def _teszt():\n    assert osszeg([1, 2]) == 3\n\nif __name__ == '__main__':\n    _teszt()\n    print('kész', write_xlsx('ki', [['a', 1]]))\n```")
+        plan, code = extract_code(good)
+        self.assertIn("beolvasás", plan)
+        a, *_ = make()
+        d = tempfile.mkdtemp()
+        c = Coder(a.store, d, lambda: FakeLLM([good]), python=_sys.executable)
+        r = c.write("összegezz")
+        self.assertEqual(r["issues"], [])
+        out = c.run(r["name"])
+        self.assertTrue(out["ok"], out["stderr"])
+        self.assertIn("kész", out["stdout"])
+        self.assertTrue(out["files"] and out["files"][0].endswith("ki.xlsx"))
+        # futás közbeni védelem: írás a kimeneten kívül → leáll (a statikus ellenőrzést megkerülő pathlib-írással)
+        bad = os.path.join(d, "rossz.py")
+        target = os.path.join(tempfile.mkdtemp(), "x.txt")
+        with open(bad, "w") as f:
+            f.write(f"from pathlib import Path\nPath({target!r}).write_text('x')\n")
+        out = c.run("rossz.py")
+        self.assertFalse(out["ok"])
+        self.assertIn("kimenet mappába", out["stderr"])
+        self.assertFalse(os.path.exists(target))
+        with self.assertRaises(Exception):
+            c.run("nincs.py")
+        tool = a.toolbox.get("code.run")
+        self.assertTrue(tool.confirm)
+
+    def test_atlas_trends_from_news(self):
+        a, *_ = make()
+        tb = a.toolbox
+        import time as _t
+        now = _t.mktime(datetime(2026, 11, 20, 9).timetuple())
+        tb.news.items = {"1": {"title": "Emelkedik az alumínium ára a tőzsdén", "link": "https://hvg.hu/a", "portal": "HVG", "ts": now, "summary": ""},
+                         "2": {"title": "Acélárak: csökkenés", "link": "https://index.hu/b", "portal": "Index", "ts": now, "summary": ""},
+                         "3": {"title": "Időjárás", "link": "http://x.hu/c", "portal": "X", "ts": now, "summary": ""}}
+        t = tb.get("trend.digest").fn(topics="alumíniumár, acélár")["text"]
+        self.assertIn("alumíniumár: 1 említés", t)
+        self.assertIn("https://hvg.hu/a", t)
+        self.assertIn("acélár: 1 említés", t)
+        self.assertTrue(tb.get("trend.digest").untrusted_output)
+
+    def test_spectre_checklist(self):
+        a, *_ = make()
+        txt = ("Általános Szállítási Feltételek. A fizetési határidő 8 nap, késedelmi kamat évi 20%. "
+               "A szállítási határidő tájékoztató jellegű, nem kötelező. A szállító az árakat előzetes értesítés nélkül bármikor módosíthatja. "
+               "A szállító nem felel a következményi károkért, felelőssége ki van zárva. A minőségi kifogást az átvételtől számított 24 órán belül kell jelezni. "
+               "Jelen szerződésre az osztrák jog irányadó, a bíróság Wien. A tulajdonjog a teljes kifizetésig fenntartva.")
+        r = a.toolbox.get("asf.check").fn(text=txt)["text"]
+        for frag in ("Szállítás és határidő", "Árváltoztatás", "Felelősségkorlátozás", "Reklamáció határideje", "Irányadó jog"):
+            self.assertIn(frag, r)
+        self.assertIn("nem jogi tanács", r)

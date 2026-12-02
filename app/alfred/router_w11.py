@@ -168,7 +168,7 @@ def w11_rules(text: str, f: str):
         elif re.search(r"\bmagyarul\b", f):
             a["lang"] = "hu"
         return Route("intent", "rfq.draft", a, 1, 0.9)
-    m = re.match(r"^\s*(?:ajanlat (?:jott|erkezett)|rogzitsd az ajanlatot|uj ajanlat)\s*(?:a|az)?\s*(.+?)(?:-tol|-tol|tol|tol|\s+cegtol)?\s*:\s*(.+)$", f) \
+    m = re.match(r"^\s*(?:ajanlat (?:jott|erkezett)|rogzitsd az ajanlatot|uj ajanlat)\s*(?:az|a)?\s*(.+?)(?:-tol|-tol|tol|tol|\s+cegtol)?\s*:\s*(.+)$", f) \
         or re.match(r"^\s*(.+?) ajanlata\s*:\s*(.+)$", f)
     if m and not re.search(r"\bkeszits\b", f[:12]):
         sup = re.sub(r"(-?t[oó]l|-?t[oő]l)$", "", T(m, 1)).strip()
@@ -188,7 +188,7 @@ def w11_rules(text: str, f: str):
         return Route("intent", "offer.compare", a, 1, 0.9)
 
     # ---------------------------------------------------------------- megrendelés, visszaigazolás
-    m = re.match(r"^\s*(?:keszits|irj|csinalj|allits ossze)\s+(?:egy\s+)?(?:uj\s+)?megrendelest\s+(?:a|az)?\s*(.+?)\s*(?:reszere|szamara|-nak|-nek|nak|nek)\s*[:,]?\s*(.*)$", f)
+    m = re.match(r"^\s*(?:keszits|irj|csinalj|allits ossze)\s+(?:egy\s+)?(?:uj\s+)?megrendelest\s+(?:az|a)?\s*(.+?)\s*(?:reszere|szamara|-nak|-nek|nak|nek)\s*[:,]?\s*(.*)$", f)
     if m:
         a = {"supplier": T(m, 1), "items": T(m, 2) or "ajánlat alapján"}
         dm = re.search(r"hatarid\w*\s*:?\s*(\d{4}[.-]\d{1,2}[.-]\d{1,2}|\d+\s*(?:munkanap|nap|het)\w*\s*mulva)", f)
@@ -227,7 +227,7 @@ def w11_rules(text: str, f: str):
         return Route("intent", "letter.supplier", {"kind": "kedvezmény", "supplier": T(m, 1), "item": T(m, 2), "qty": T(m, 3)}, 1, 0.9)
 
     # ---------------------------------------------------------------- rendelések
-    m = re.match(r"^\s*(?:uj rendeles|rogzitsd a rendelest|rendeles rogzitese|uj beszerzes)\s*(?:a|az)?\s*(.+?)\s*:\s*(.+)$", f)
+    m = re.match(r"^\s*(?:uj rendeles|rogzitsd a rendelest|rendeles rogzitese|uj beszerzes)\s*(?:az|a)?\s*(.+?)\s*:\s*(.+)$", f)
     if m:
         a = {"supplier": re.sub(r"(-?t[oó]l|-?t[oő]l|-?n[aá]l|-?n[eé]l)$", "", T(m, 1)), "items": T(m, 2)}
         dm = re.search(r"(?:hatarid\w*|erkezes\w*)\s*:?\s*(\d{4}[.-]\d{1,2}[.-]\d{1,2}|\d+\s*(?:munkanap|nap|het)\w*\s*mulva)", f)
@@ -262,9 +262,137 @@ def w11_rules(text: str, f: str):
         return Route("intent", "order.list", {"filter": "késik"}, 1, 0.9)
 
     # ---------------------------------------------------------------- szállítási papírok
-    m = re.search(r"\b(?:toltsd ki|keszitsd el|keszits)\s+(?:a|az|egy)?\s*(szallitolevel\w*|cmr\w*(?:-adatlap\w*)?|rakodasi list\w*)\s+(?:a|az)?\s*([a-z]{0,3}-?\d{4}-?\d{0,4}|\d{3,})", f)
+    m = re.search(r"\b(?:toltsd ki|keszitsd el|keszits)\s+(?:a|az|egy)?\s*(szallitolevel\w*|cmr\w*(?:-adatlap\w*)?|rakodasi list\w*)\s+(?:az|a)?\s*([a-z]{0,3}-?\d{4}-?\d{0,4}|\d{3,})", f)
     if m:
         k = m.group(1)
         kind = "CMR" if k.startswith("cmr") else ("rakodási lista" if k.startswith("rakod") else "szállítólevél")
         return Route("intent", "shipdoc.fill", {"order": T(m, 2).upper() if not T(m, 2).isdigit() else T(m, 2), "kind": kind}, 1, 0.9)
+    r = _agents_rules(text, f, T, paths)
+    if r:
+        return r
+    return None
+
+
+APP_WORDS = r"(excel[\w-]*|word[\w-]*|outlook[\w-]*|powerpoint[\w-]*|edge[\w-]*|chrome[\w-]*|firefox[\w-]*|jegyzettomb[\w-]*|notepad|szamologep[\w-]*|fajlkezelo[\w-]*|" \
+            r"intezo[\w-]*|beallitasok[\w-]*|teams[\w-]*|paint[\w-]*|terminal[\w-]*|feladatkezelo[\w-]*|spotify[\w-]*|steam[\w-]*|legion space)"
+
+
+def _agents_rules(text, f, T, paths):
+    # ---------------------------------------------------------------- Rocket: elemzések
+    if re.search(r"\b(mennyit koltottunk|koltesek? (?:beszallitonkent|kategoriankent|elemzes\w*)|koltseg\w* (?:elemzes|kimutatas)|beszerzesi koltes\w*)\b", f) and \
+            not re.search(r"\b(kiadas|koltottem \d|fizettem)\b", f[:20]) and not re.search(r"\d+\s*(ft|forint)", f):
+        by = "beszállító" if re.search(r"beszallitonkent", f) and not re.search(r"kategoriankent", f) else (
+            "kategória" if re.search(r"kategoriankent", f) and not re.search(r"beszallitonkent", f) else "")
+        per = re.sub(r"(?i)\b(mennyit|költöttünk|költöttem|költés\w*|beszállítónként|kategóriánként|és|\?)", " ", text)
+        a = {"period": " ".join(per.split())[:60]} if " ".join(per.split()) else {}
+        if by:
+            a["by"] = by
+        return Route("intent", "spend.by", a, 1, 0.9)
+    if re.search(r"\barelozmeny", f):
+        item = ""
+        mm = re.search(r"(?:mutasd\s+)?(?:az|a\(z\)|a)?\s*(.+?)\s+arelozmeny", f)
+        if mm and not re.fullmatch(r"\s*(mutasd|mi|mi az|kerem)\s*", f[mm.start(1):mm.end(1)]):
+            item = T(mm, 1)
+        if not item:
+            ma = re.search(r"\barelozmeny\w*\s*:?\s*(.*)$", f)
+            item = T(ma, 1) if ma else ""
+        item = re.sub(r"(?i)^\s*(mutasd|az|a)\s+", "", item).strip(" .")
+        if item:
+            return Route("intent", "price.history", {"item": item}, 1, 0.9)
+    m = re.search(r"\babc[- ]?elemzes\w*\s*(.*)$", f)
+    if m:
+        return Route("intent", "abc.analysis", {"period": T(m, 1)} if T(m, 1) else {}, 1, 0.9)
+    m = re.search(r"\b(megtakaritas\w*(?:-kimutatas)?|mennyit sporoltunk|sporolas\w*)\s*(.*)$", f)
+    if m and not re.search(r"\b(ment(es|sd)|fajl)\b", f):
+        return Route("intent", "savings.report", {"period": T(m, 2)} if T(m, 2) else {}, 1, 0.9)
+
+    # ---------------------------------------------------------------- Shuri: angol
+    m = re.match(r"^\s*(?:fordits(?:d)? (?:le )?angolra|forditsd angolra|angolra|angolul)\s*[^:]*:\s*(.+)$", f)
+    if m and len(T(m, 1)) > 2:
+        return Route("intent", "english.translate", {"text": text[m.start(1):].strip()}, 1, 0.9)
+    m = re.match(r"^\s*(?:ellenorizd (?:az )?angolsag\w*|angol (?:ellenorzes|helyesiras)|javitsd ki az angol\w*|nezd at az angol\w*)[^:]*:\s*(.+)$", f)
+    if m:
+        return Route("intent", "english.check", {"text": text[m.start(1):].strip()}, 1, 0.9)
+    if re.search(r"\b(hogyan|hogy)\s+(kerjek|mondjam|irjam|kerhetek|jelezzem|kerjem)\b.*\bangolul\b|\bangolul\b.*\b(hogyan|hogy)\s+(kerjek|mondjam|irjam)\b", f):
+        return Route("intent", "phrase.suggest", {"what": text.strip()}, 1, 0.9)
+    m = re.match(r"^\s*szokartya\s*:\s*(.+?)\s*(?:=|-|–)\s*(.+)$", f)
+    if m:
+        return Route("intent", "vocab.add", {"term": T(m, 1), "meaning": T(m, 2)}, 1, 0.9)
+    if re.search(r"\b(keszits|csinalj)\s+szokartya\w*", f):
+        a = {}
+        tm = re.search(r":\s*(.+)$", text)
+        if tm and len(tm.group(1)) > 20:
+            a["text"] = tm.group(1)
+        return Route("intent", "vocab.card", a, 1, 0.9)
+    if re.fullmatch(r"\s*(angol kviz|kviz|kerdezz ki(?: angolbol)?|szokartya kviz|gyakoroljunk(?: angolt)?)\s*[!.?]*\s*", f):
+        return Route("intent", "vocab.quiz", {}, 1, 0.9)
+
+    # ---------------------------------------------------------------- Steve: kódolás
+    m = re.match(r"^\s*(?:steve,?\s*)?(?:irj|keszits|csinalj)\s+(?:egy\s+)?(?:python[- ]?)?(?:szkriptet|scriptet|programot|kodot)\s*[,:]?\s*(.+)$", f)
+    if m and re.search(r"\b(python|szkript|script)\b", f):
+        return Route("intent", "code.write", {"task": text[m.start(1):].strip() or text}, 1, 0.9)
+    m = re.match(r"^\s*(?:magyarazd el|mit jelent|mi ez a)\s+(?:ezt\s+)?(?:a\s+)?(?:hibauzenet\w*|hibat|kodot|python hiba\w*)[^:]*:\s*(.+)$", f, re.S)
+    if m:
+        return Route("intent", "code.explain", {"text": text[m.start(1):].strip()}, 1, 0.9)
+    m = re.match(r"^\s*futtasd\s+(?:le\s+)?(?:a|az)?\s*(?:szkriptet|scriptet|legutobbi szkriptet)\s*:?\s*(\S+\.py)?\s*[.!]*$", f) or \
+        re.match(r"^\s*futtasd\s+(?:a|az)\s+([a-z0-9-]+)\s+eszkozt\s*[.!]*$", f)
+    if m:
+        return Route("intent", "code.run", {"name": T(m, 1)} if m.group(1) else {}, 1, 0.9)
+    if re.fullmatch(r"\s*(steve\s+)?(szkriptek|szkriptjeim|sajat eszkozok)\s*[?.!]*\s*", f):
+        return Route("intent", "code.list", {}, 1, 0.9)
+    m = re.match(r"^\s*kosd be (?:a|az)?\s*(\S+?\.py|legutobbi szkriptet)\s+(?:sajat\s+)?eszkozkent\s*:?\s*([a-z0-9-]+)\s*$", f)
+    if m:
+        return Route("intent", "code.tool_add", {"script": "" if m.group(1).startswith("legutobbi") else T(m, 1), "name": T(m, 2)}, 1, 0.9)
+
+    # ---------------------------------------------------------------- Atlas: trendek
+    m = re.search(r"\btrend[- ]?osszefoglalo\w*\b(?:[^:]*:\s*(.+))?", f)
+    if m:
+        return Route("intent", "trend.digest", {"topics": T(m, 1)} if m.group(1) else {}, 1, 0.9)
+    m = re.match(r"^\s*kovesd (?:a )?(?:temat|temakat|trendet)\s*:?\s*(.+)$", f)
+    if m:
+        return Route("intent", "trend.topics", {"action": "add", "topic": T(m, 1)}, 1, 0.9)
+    m = re.match(r"^\s*ne kovesd (?:tovabb )?(?:a )?(?:trend-?)?temat\s*:?\s*(.+)$", f)
+    if m:
+        return Route("intent", "trend.topics", {"action": "remove", "topic": T(m, 1)}, 1, 0.9)
+    if re.fullmatch(r"\s*(kovetett temak|milyen temakat kovetsz|trendek)\s*[?.!]*\s*", f):
+        return Route("intent", "trend.topics", {"action": "list"}, 1, 0.9)
+
+    # ---------------------------------------------------------------- Spectre: ÁSZF
+    if re.search(r"\b(aszf|altalanos szerzodesi feltetel\w*|szallitasi feltetel\w* (?:dokumentum|fajl))", f) and \
+            re.search(r"\b(nezd at|ellenoriz\w*|vizsgald|mire figyeljek|ellenorzolist\w*)\b", f):
+        a = {"path": paths[0]} if paths else {}
+        if not paths:
+            tm = re.search(r":\s*(.{200,})$", text, re.S)
+            if tm:
+                a["text"] = tm.group(1)
+        return Route("intent", "asf.check", a, 1, 0.9)
+
+    # ---------------------------------------------------------------- Jarvis: gép
+    m = re.search(r"\bkeresd meg (?:a gepen |a szamitogepen )?(?:az|a\(z\)|a)?\s*(.+?)\s*(?:nevu\s*)?(?:fajlt|fajl|dokumentumot)\b(.*)$", f) or \
+        re.search(r"\b(?:hol van|keresd meg a gepen)\s+(?:az|a)?\s*(.+?)\s*(?:fajl\w*)\s*\??(.*)$", f)
+    if m and not paths:
+        a = {"name": T(m, 1)}
+        if re.search(r"\bmappaj\w*|\bnyisd meg\b", f[m.start(2):] if m.lastindex and m.lastindex >= 2 else ""):
+            a["open_folder"] = 1
+        return Route("intent", "file.find", a, 1, 0.9)
+    m = re.match(r"^\s*(?:nyisd meg|inditsd el|nyisd ki|inditsd|futtasd)\s+(?:az|a\(z\)|a)?\s*(.+?)\s*(?:programot|alkalmazast|appot|progit)?\s*[.!]*\s*$", f)
+    if m and (re.fullmatch(APP_WORDS, f[m.start(1):m.end(1)].strip()) or re.search(r"(programot|alkalmazast|appot)\s*[.!]*\s*$", f)) \
+            and not re.search(r"https?://|\b\d+\.?\s*(level|dokumentum)", f):
+        return Route("intent", "app.open", {"what": T(m, 1)}, 1, 0.9)
+    if paths and re.match(r"^\s*nyisd meg\b", f) and re.search(r"\.(pdf|docx?|xlsx?|csv|pptx?|txt|png|jpe?g)\b", f):
+        return Route("intent", "app.open", {"what": paths[0]}, 1, 0.9)
+    m = re.search(r"\bhangero\w*\s*(?:legyen\s*)?(\d{1,3})\s*%?", f)
+    if m:
+        return Route("intent", "sys.volume", {"level": int(m.group(1))}, 1, 0.9)
+    if re.search(r"\b(halkits\w*|halkabban|hangero\w* le|vedd lejjebb a hang\w*)\b", f):
+        return Route("intent", "sys.volume", {"action": "le"}, 1, 0.9)
+    if re.search(r"\b(hangosits\w*|hangosabban|hangero\w* fel|vedd feljebb a hang\w*)\b", f):
+        return Route("intent", "sys.volume", {"action": "fel"}, 1, 0.9)
+    if re.search(r"\b(nemitsd|nemits|lenemit\w*)\b(?! .*(ertesites|level))", f):
+        return Route("intent", "sys.volume", {"action": "némít"}, 1, 0.9)
+    m = re.search(r"\bfenyero\w*\s*(?:legyen\s*)?(\d{1,3})\s*%?", f)
+    if m:
+        return Route("intent", "sys.brightness", {"level": int(m.group(1))}, 1, 0.9)
+    if re.search(r"\b(keszits |csinalj )?kepernyokep\w*\b|\bscreenshot\b", f):
+        return Route("intent", "screen.shot", {}, 1, 0.9)
     return None

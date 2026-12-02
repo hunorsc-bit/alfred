@@ -96,7 +96,7 @@ class UniverseDataTests(unittest.TestCase):
         d = Universe(a).build()
         g = {x["id"]: x["n"] for x in d["groups"]}
         self.assertEqual(set(g), {"agents", "skills"})                       # üresen is van valós szerkezet
-        self.assertEqual(g["agents"], 23)
+        self.assertEqual(g["agents"], 27)
         self.assertEqual(g["skills"], len(a.toolbox.tools))
         self.assertEqual(len(d["links"]), sum(1 for n in d["nodes"] if n["kind"] == "skill"))   # képesség–ügynök élek
 

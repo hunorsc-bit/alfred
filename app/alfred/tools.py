@@ -817,6 +817,25 @@ def build_toolbox(store, clock=datetime.now, oracle=None, *, llm=None, bus=None,
     _doc_tools(tb, tb.office_out)
     from .procurement import Procurement, add_tools as _proc_tools   # W11: Hawkeye – Beszerzés
     _proc_tools(tb, Procurement(store, tb.office_out, tb.fx, clock, _sget))
+    from .analytics import Analytics, add_tools as _an_tools  # W11: Rocket – Elemzések
+    _an_tools(tb, Analytics(tb.procurement, tb.fx, tb.office_out))
+    from .english import English, add_tools as _en_tools      # W11: Shuri – Angol üzleti nyelv
+    _en_tools(tb, English(store, llm, clock))
+    from .pccontrol import PC, add_tools as _pc_tools         # W11: Jarvis – PC-vezérlés 1. szint
+    _pc_tools(tb, PC())
+    def _steve_llm():                                         # W11: Steve külön kódmodellel (a fő modell helyett)
+        if llm is None:
+            return None
+        if type(llm).__name__ != "OllamaLLM":
+            return llm
+        from .llm import OllamaLLM
+        return OllamaLLM(model=_sget("steve.model"), host=llm.host, clock=clock)
+    from .coder import Coder, add_tools as _code_tools        # W11: Steve – Kódolás (futtatás csak jóváhagyással)
+    _code_tools(tb, Coder(store, _os_path_join_tmp("alfred-steve"), _steve_llm, clock=clock))
+    from .trends import Trends, add_tools as _trend_tools     # W11: Atlas – Trendek (a hírekből)
+    _trend_tools(tb, Trends(store, tb.news, clock))
+    from .contracts import add_tools as _asf_tools           # W11: Spectre – ÁSZF-ellenőrzőlista
+    _asf_tools(tb)
     import os as _os
     from .voice import Voice, add_tools as _voice_tools        # W6: Herald (whisper.cpp + Piper, helyben)
     _voice_tools(tb, Voice(voice_dir or _os.path.join(tempfile.gettempdir(), "alfred-nincs-hang")))
