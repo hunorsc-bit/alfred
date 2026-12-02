@@ -60,6 +60,11 @@ def write_xlsx(name, rows, sheet="Munkalap1"):
 '''
 
 RUNNER = r'''import builtins, os, sys, runpy
+for _s in (sys.stdout, sys.stderr):        # a -I miatt a PYTHONIOENCODING nem hat: a kimenet itt lesz UTF-8 (Windowson ékezetek)
+    try:
+        _s.reconfigure(encoding='utf-8', errors='replace')
+    except Exception:
+        pass
 work = os.path.realpath(os.environ["ALFRED_WORK"]); out = os.path.realpath(os.environ["ALFRED_OUT"])
 appdir = os.path.realpath(os.environ.get("ALFRED_APP_DIR", work))
 deny = [os.path.realpath(d) for d in os.environ.get("ALFRED_DENY", "").split(os.pathsep) if d]
@@ -221,7 +226,7 @@ class Coder:
                    ALFRED_DENY=os.pathsep.join(deny),
                    HTTP_PROXY="http://127.0.0.1:9", HTTPS_PROXY="http://127.0.0.1:9", NO_PROXY="")
         try:
-            r = self.runp([self.python, "-I", runner, path], cwd=out, env=env, capture_output=True, timeout=timeout,
+            r = self.runp([self.python, "-I", "-X", "utf8", runner, path], cwd=out, env=env, capture_output=True, timeout=timeout,
                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         except subprocess.TimeoutExpired:
             return {"ok": False, "stdout": "", "stderr": f"időtúllépés ({timeout} mp) – leállítva", "files": []}

@@ -1,3 +1,5 @@
+ALFRED 3.7.1 (win-3.71) - JAVITAS: Steve-szkript kimenete Windowson UTF-8 (ekezetek); a 3.70 ezen a teszten bukott el a frissitoben.
+
 ALFRED 3.7 (win-3.70) - W11 "KEPESSEGEK": BESZERZES, UJ UGYNOKOK, EMLEKEZET, BESZAMOLO, KIJELZO MOD
 
 UJ UGYNOKOK (23 aktiv + 4 alvo)
