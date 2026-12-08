@@ -10,6 +10,18 @@ env:
   PYTHONUTF8: "1"          # ugyanúgy, mint a frissítő és a menü (frissites.ps1, alfred-win.ps1)
   PYTHONIOENCODING: utf-8
 jobs:
+  titok:
+    # 5.0: Sentinel-titokkeresés (token, kulcs, adatbázis a repóban) – a találat maszkolva jelenik meg
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Titokkeresés
+        working-directory: app
+        run: python -m alfred.secretscan ..
   teszt:
     strategy:
       fail-fast: false
@@ -27,3 +39,21 @@ jobs:
       - name: Teljes tesztcsomag
         working-directory: app
         run: python -m unittest discover -s tests -t .
+  legion:
+    # 5.0: a teljes csomag a saját gépen is (valódi Windows-hardver: DPAPI, médiabillentyű, OCR). Csak ha LEGION_RUNNER = 1.
+    if: ${{ vars.LEGION_RUNNER == '1' && github.event_name != 'pull_request' }}
+    runs-on: [self-hosted, windows, legion]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Teljes tesztcsomag a beágyazott Pythonnal
+        shell: powershell
+        env:
+          ALFRED_ROOT: ${{ vars.ALFRED_ROOT || 'C:\Alfred' }}
+        run: |
+          $py = Join-Path $env:ALFRED_ROOT "aktualis\py\python.exe"
+          $vendor = Join-Path $env:ALFRED_ROOT "aktualis\app\_vendor"
+          if (Test-Path $vendor) { Copy-Item $vendor (Join-Path $PWD "app\_vendor") -Recurse -Force }
+          Set-Location app
+          & $py -W ignore -m unittest discover -s tests -t .
+          exit $LASTEXITCODE

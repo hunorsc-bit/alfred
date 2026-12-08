@@ -185,10 +185,15 @@ class WindowsFilesTests(unittest.TestCase):
         self.assertIn('"%v%"=="H"', m)
         self.assertIn("FrissitoFrissites", m)
         f = self.read(os.path.join("frissito", "frissites.ps1"))
-        self.assertIn("frissito-1.06", f)
+        self.assertIn("frissito-1.10", f)
         self.assertIn("MappaFolyamatok", f)                                # 1.06: a folyamat kilépését is megvárja
         self.assertIn("A frissítő is frissült", f)                          # 1.05: önfrissítés a csomagból
-        self.assertEqual(f.count("AlfredLeallit"), 3)                         # definíció + frissítés + visszaállás
+        self.assertEqual(f.count("AlfredLeallit"), 4)                         # definíció + frissítés + visszaállás + egészség-visszaállás
+        self.assertIn("Remove-Item -LiteralPath $jf -Force", f)               # 1.10: a jóváhagyás egyszer használható
+        self.assertIn("-gt 900", f)                                          # 15 perc
+        self.assertIn("$hash -ne $jovaSha", f)                               # a jóváhagyott hash kell
+        self.assertIn("Egeszseg 120", f)
+        self.assertIn("elokeszites.json", f)
         self.assertIn("/api/shell/quit", f)
         w = self.read("alfred-win.ps1")
         self.assertIn("'FrissitoFrissites'", w)

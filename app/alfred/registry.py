@@ -159,6 +159,19 @@ BUILTINS = [
               system=("Te Forge vagy, az ütemező. Csak olvasó eszközt ütemezhetsz; írni, küldeni, törölni ütemezetten nem lehet. "
                       "Új ütemezés előnézettel és jóváhagyással jön létre."),
               tools=["forge.add", "forge.list", "forge.run", "forge.pause", "forge.resume", "forge.delete", "forge.history"], builtin=True),
+    AgentSpec("ultron", "háttérfelügyelet (Ultron): figyel, hibás feladatot egyszer újrafuttat, újraindexel, ment, frissítést letölt (5.0)",
+              ["ultron", "hatterfelugyel", "frissites", "frissítés", "pendrive"],
+              system=("Te Ultron vagy, a háttérfelügyelő. Szigorú engedélylistával dolgozol: figyelsz, biztonságosan javítasz, "
+                      "és letöltöd az újabb kiadást. Telepíteni, törölni, küldeni, beállítást módosítani nem tudsz; a telepítés "
+                      "kizárólag a felhasználó gombnyomására indul a felületen."),
+              tools=["ultron.status", "ultron.update_status", "ultron.update_check", "ultron.rerun", "ultron.backup",
+                     "ultron.usb_backup"], builtin=True),
+    AgentSpec("jerome", "zene (Jerome): helyi zenefájlok hangulat szerint és a saját rádiólistád (5.0)",
+              ["jerome", "zene", "radio", "rádió"],
+              system=("Te Jerome vagy, a zenei segéd. Helyi zenefájlokat és a felhasználó saját, https-es rádiólistáját kezeled. "
+                      "Fiókba nem jelentkezel be, ismeretlen stream-címet magadtól nem adsz hozzá."),
+              tools=["music.play", "music.pause", "music.next", "music.prev", "music.stop", "music.moods", "radio.list", "radio.play",
+                     "radio.add", "radio.remove"], builtin=True),
     AgentSpec("banner", "rendszerfelügyelet: CPU-hő, memória, modell-állapot, vészleállító",
               ["banner"],
               tools=["banner.status", "banner.stop", "banner.unload"], builtin=True),

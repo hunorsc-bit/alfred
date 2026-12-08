@@ -25,6 +25,13 @@ def _bool(v):
     raise SettingError("igen/nem érték kell")
 
 
+def _repo(v):
+    v = str(v).strip()
+    if v and not re.match(r"^[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9._-]{1,100}$", v):
+        raise SettingError("tulajdonos/név alak kell (pl. valaki/alfred)")
+    return v
+
+
 def _hhmm(v):
     v = str(v).strip()
     if not HHMM.match(v):
@@ -165,6 +172,10 @@ SCHEMA = {
     "kb.embed_model": ("bge-m3", _model, "a tudástár szemantikus keresésének helyi beágyazó modellje (menu E telepíti)"),
     "kb.watch": ("1", _bool, "a tudástár figyelt mappáinak újraindexelése óránként (csak teljes indításban)"),
     "scout.domains": ("", _text(400), "Scout ezeket a domaineket olvashatja (vesszővel; üres = minden publikus oldal)"),
+    "update.repo": ("", _repo, "a távfrissítés forrása: GitHub-repó tulajdonos/név alakban (csak olvasó tokennel)"),
+    "update.auto_download": ("1", _bool, "Ultron magától letölti (de NEM telepíti) az újabb kiadást"),
+    "ultron.enabled": ("1", _bool, "Ultron háttérfelügyelet (engedélylista: figyel, javít, letölt)"),
+    "jerome.music_dir": ("", _text(300), "Jerome helyi zenemappája (üres = a Windows Zene mappa)"),
     "forge.enabled": ("1", _bool, "ütemezett (csak olvasó) feladatok futtatása (csak teljes indításban)"),
     "calendar.workday_swaps": ("", _text(400), "áthelyezett munkanapok: +ÉÉÉÉ-HH-NN munkanap, -ÉÉÉÉ-HH-NN pihenőnap"),
     "knowledge.quota_gb": ("60", _int(5, 500), "a letöltött tudásbázisok összmérete legfeljebb (GB)"),
@@ -185,7 +196,7 @@ SCHEMA = {
     "evening.enabled": ("1", _bool, "esti zárás"),
 }
 
-SECRET_NAMES = ("telegram.token", "ntfy.topic", "oracle.key", "mail.password", "google.token",
+SECRET_NAMES = ("github.token", "backup.password", "telegram.token", "ntfy.topic", "oracle.key", "mail.password", "google.token",
                 "ical.urls", "caldav.password", "todoist.token", "trello.key", "trello.token")     # W5.9–10
 
 

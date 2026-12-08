@@ -3,7 +3,7 @@
 A roster **manifest-réteg a meglévő eszközök fölött**: nem költöztet adatot, nem ír át ügynököt (A56: nincs W2.5 migráció).
 Egy csempe állapota VALÓS: `ok` (átment az önellenőrzésen), `limited` (korlátozott – pl. offline, nincs bekötve),
 `error`, `sleeping`. Szám csak akkor szerepel a mondatban, ha az adat tényleg megvan; különben a tartalék mondat.
-Alvó ügynöknek NEM lehet eszköze (validate_roster kikényszeríti); az Ultron szándékosan alszik.
+Alvó ügynöknek NEM lehet eszköze (validate_roster kikényszeríti); az Ultron 5.0 óta szigorú engedélylistával dolgozik (figyel, javít, letölt).
 """
 from dataclasses import dataclass, field
 
@@ -117,21 +117,24 @@ ROSTER = [
     Agent("forge", "Forge", "Ütemezés", "#7c3aed", "csak olvasó eszközök ütemezett futtatása, eredmény a Postaládába – írni, küldeni, törölni nem tud",
           ["forge.add", "forge.list", "forge.run", "forge.pause", "forge.resume", "forge.delete", "forge.history"], "",
           intro_fallback="Ütemezett, csak olvasó feladatokat futtatok (pl. reggel 7:30-kor hírek). Mondd: „ütemezd naponta 7:30-ra: …”."),
-    # ---- alvók (8): nincs eszközük, nem használnak modellt/hálózatot/memóriát
+    # ---- 5.0: felébresztve (Ultron szigorú engedélylistával, Jerome zene)
+    Agent("ultron", "Ultron", "Háttérmunkák", "#ea580c", "háttérfelügyelet szigorú engedélylistával: figyel, hibás feladatot egyszer újrafuttat, "
+          "újraindexel, helyben ment, frissítést LETÖLT – telepíteni, törölni, küldeni nem tud",
+          ["ultron.status", "ultron.update_status", "ultron.update_check", "ultron.rerun", "ultron.backup", "ultron.usb_backup"], "",
+          intro_fallback="Háttérben figyelek: ütemezett feladatok, mentés, lemez, napló, frissítés. Telepíteni csak te tudsz, jóváhagyással."),
+    Agent("jerome", "Jerome", "Zene", "#f472b6", "helyi zenefájlok (hangulat szerint is) és a saját rádiólistád – fiók és felhő nélkül",
+          ["music.play", "music.pause", "music.next", "music.prev", "music.stop", "music.moods", "radio.list", "radio.play", "radio.add",
+           "radio.remove"], "", intro_fallback="Mondd: „játssz valami nyugodtat”, „játszd: Queen”, vagy „indítsd a rádiót: …”."),
+    # ---- alvók: nincs eszközük, nem használnak modellt/hálózatot/memóriát
 
     Agent("herald", "Herald", "Hang", "#8b5cf6", "beszédátírás (whisper.cpp) és felolvasás (Piper) – helyben, felhő nélkül",
           ["voice.status"], "", intro_fallback="Nyomd le a mikrofon gombot (vagy F9), beszélj, engedd el. Hangból nem hagyok jóvá."),
-    Agent("ultron", "Ultron", "Háttérmunkák", "#ea580c", "háttérben futó önálló munkák", [], active=False,
-          sleep_reason="szándékosan alszik: felügyelet nélküli művelet ellentmond a jóváhagyási alapelvnek",
-          wake_when="csak W9 után, minden lépés jóváhagyással vagy szigorú engedélylistával"),
     Agent("thor", "Thor", "Ötletek", "#f59e0b", "vállalkozási ötletek, stratégiai csomag", [], active=False,
           sleep_reason="webkutatás + Rose kell hozzá", wake_when="Rose érett állapotában"),
 
     Agent("hercules", "Hercules", "Egészség", "#84cc16", "kamera + táplálkozás-elemzés", [], active=False,
           sleep_reason="egészségadat és kamera: alapból tiltott", wake_when="külön engedély + kamera + helyi feldolgozás"),
 
-    Agent("jerome", "Jerome", "Zene", "#f472b6", "zene, hangulat", [], active=False,
-          sleep_reason="szórakoztató funkció, játékmóddal ütközik", wake_when="játékmód-tudatos lejátszóval"),
 ]
 BY_ID = {a.id: a for a in ROSTER}
 TOOL_OWNER = {}
@@ -376,6 +379,32 @@ class Team:
                 line = f"{len(on)} aktív ütemezett feladat" + (f", következő: {on[0]['name']} {on[0]['next_run'][11:16]}." if on else ".")
             if _safe(lambda: self.a._sget("forge.enabled"), "1") == "0":
                 state, reason = "limited", "az ütemező ki van kapcsolva (Gépház → forge.enabled)"
+        elif ag.id == "ultron":
+            ul = _safe(lambda: self.a.toolbox.ultron, None)
+            up = getattr(ul, "updater", None) if ul else None
+            if _safe(lambda: self.a._sget("ultron.enabled"), "1") == "0":
+                state, reason = "limited", "Ultron ki van kapcsolva (Gépház → ultron.enabled)"
+            elif up is not None:
+                p = _safe(lambda: up.status().get("pending"), None)
+                if p:
+                    line = up.message(p)
+                elif not _safe(lambda: up.configured(), False):
+                    line = "Figyelek (Forge, mentés, lemez, napló). A távfrissítés nincs beállítva: Gépház → Frissítés."
+                else:
+                    line = "Figyelek; óránként megnézem, van-e új kiadás (telepíteni csak te tudsz)."
+        elif ag.id == "jerome":
+            jr = _safe(lambda: self.a.toolbox.jerome, None)
+            if jr is not None:
+                import os as _os
+                import sys as _sys
+                has_dir = _safe(lambda: _os.path.isdir(jr.music_dir()), False)
+                n_radio = len(_safe(lambda: jr.radios(), []))
+                if not _sys.platform.startswith("win"):
+                    state, reason = "limited", "a lejátszás csak Windowson indítható"
+                elif not has_dir and not n_radio:
+                    state, reason = "limited", "nincs zenemappa és rádió (Gépház → jerome.music_dir, vagy „add hozzá a rádiót: …”)"
+                else:
+                    line = (f"{n_radio} rádió a listádon. " if n_radio else "") + "Mondd: „játssz valami nyugodtat”."
         d.update(state=state, reason=reason, line=line)
         return d
 

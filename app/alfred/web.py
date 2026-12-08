@@ -287,6 +287,69 @@ class WebApp:
             return 400, {"error": str(e)}
         return 404, {"error": "ismeretlen"}
 
+    # ---- 5.0: távfrissítés (Gépház → Frissítés és mentés)
+    def update_info(self) -> dict:
+        ul = getattr(self.alfred.toolbox, "ultron", None)
+        up = getattr(ul, "updater", None) if ul else None
+        sec = getattr(self.alfred, "secrets", None)
+        if up is None:
+            return {"available": False}
+        s = up.status()
+        return {"available": True, "current": s["current"], "repo": s["repo"], "has_token": s["has_token"], "root": s["root"],
+                "pending": s["pending"], "message": up.message(s["pending"]) if s["pending"] else "", "last_check": s["last_check"],
+                "error": s["error"], "last_result": s["last_result"], "token_expires": s.get("token_expires", ""),
+                "has_backup_password": bool(sec and sec.has("backup.password")), "usb": [d[:2] for d in ul.usb_targets()],
+                "auto_download": getattr(self.alfred, "_sget", lambda k: "1")("update.auto_download") != "0"}
+
+    def update_action(self, what: str, body: dict):
+        """-> (http-kód, válasz). Csak a felhasználó kattintása; a telepítés megerősítéssel és jóváhagyás-fájllal indul."""
+        from .settings import SettingError
+        from .ultron import UltronError
+        from .updater import UpdateError
+        a = self.alfred
+        ul = getattr(a.toolbox, "ultron", None)
+        up = getattr(ul, "updater", None) if ul else None
+        if up is None:
+            return 404, {"error": "a távfrissítés nincs bekötve"}
+        try:
+            if what == "repo":
+                v = a.settings.set("update.repo", str(body.get("repo") or "").strip())
+                a.store.audit("update.repo", {"repo": v}, "user")
+                return 200, {"text": "Repó mentve." if v else "Repó törölve."}
+            if what == "token":
+                tok = str(body.get("token") or "").strip()
+                if not tok or len(tok) > 400 or any(c.isspace() for c in tok):
+                    return 400, {"error": "érvénytelen token"}
+                a.secrets.set("github.token", tok)
+                a.store.audit("update.token", {"set": True}, "user")
+                return 200, {"text": "Token elmentve (titkosítva, a felület többé nem mutatja)."}
+            if what == "password":
+                pw = str(body.get("password") or "")
+                if len(pw) < 8 or len(pw) > 200:
+                    return 400, {"error": "a mentési jelszó 8–200 karakter"}
+                a.secrets.set("backup.password", pw)
+                a.store.audit("backup.password", {"set": True}, "user")
+                return 200, {"text": "Mentési jelszó elmentve. Írd fel valahova: a pendrive-mentés csak ezzel nyitható!"}
+            if what == "check":
+                r = ul.update_check(download=True)
+                return 200, {"text": r["text"]}
+            if what == "install":
+                if body.get("confirm") is not True:
+                    return 400, {"error": "megerősítés kell"}
+                up.approve(str(body.get("version") or ""), str(body.get("sha256") or ""))
+                up.launch()
+                return 200, {"text": "A frissítő elindult: az Alfréd mentéssel leáll, a frissítő tesztel, cserél és újraindít. "
+                                     "Ha az új verzió nem indul el, visszaáll. Pár perc múlva frissítsd az oldalt."}
+            if what == "usb":
+                if body.get("confirm") is not True:
+                    return 400, {"error": "megerősítés kell"}
+                with self.lock:
+                    r = ul.usb_backup(str(body.get("drive") or ""))
+                return 200, {"text": r["text"]}
+        except (UpdateError, UltronError, SettingError) as e:
+            return 400, {"error": str(e)}
+        return 404, {"error": "ismeretlen"}
+
     def _w13_tick(self):
         """W13: Forge (esedékes, csak olvasó feladatok, percenként), Scout (figyelt oldalak, óránként), tudástár (figyelt mappák,
         óránként). Mind külön szálon; olvasás módban, játék/alacsony akku alatt nem fut."""
@@ -338,6 +401,19 @@ class WebApp:
             self._last_kb = now
             if any(c.get("folder") for c in kb.collections()):
                 bg("_kb_busy", lambda: kb.reindex(None, embed_limit=200))
+        ul = getattr(tb, "ultron", None)
+        if ul is not None and not hasattr(self, "_last_ultron"):
+            self._last_ultron = now                           # induláskor egy percet vár: az első körök a beszélgetésé és az emlékeztetőké
+        if ul is not None and now - self._last_ultron >= 60:
+            self._last_ultron = now
+
+            def ultron_run():
+                if self.lock.acquire(timeout=30):
+                    try:
+                        ul.tick()
+                    finally:
+                        self.lock.release()
+            bg("_ultron_busy", ultron_run)
 
     def _flow_tick(self):
         """W3B.12: napi indítójú láncok (csak jóváhagyás nélküliek – ezt a betöltés garantálja), percenként ellenőrizve."""
@@ -738,6 +814,8 @@ def make_handler(app: WebApp):
                     return self._send(500, {"error": "a csapat nézet nem olvasható: " + str(e)[:120]})
             if u.path == "/api/w13":                          # W13: tudástár, Forge, Scout áttekintés (csak olvas)
                 return self._send(200, app.w13_info())
+            if u.path == "/api/update":                       # 5.0: távfrissítés állapota (token soha nem jön vissza)
+                return self._send(200, app.update_info())
             if u.path == "/api/team/plan":
                 txt = (q.get("text") or [""])[0][:300]
                 return self._send(200, app.team().plan(txt) if txt.strip() else {"error": "üres kérés"})
@@ -950,6 +1028,10 @@ def make_handler(app: WebApp):
                 except (KnowledgeError, OSError) as e:
                     return self._send(400, {"error": str(e)})
                 return self._send(404, {"error": "ismeretlen"})
+            if u.path.startswith("/api/update/"):            # 5.0: repó, token, jelszó, keresés, TELEPÍTÉS (megerősítéssel), pendrive
+                if app.alfred.read_only():
+                    return self._send(409, {"error": "csak olvasás mód"})
+                return self._send(*app.update_action(u.path[12:], body))
             if u.path.startswith("/api/w13/"):               # W13: kiosztás, Forge szünet/folytatás/futtatás, Scout leállítás
                 if app.alfred.read_only():
                     return self._send(409, {"error": "csak olvasás mód van bekapcsolva – a módosítás tiltott"})

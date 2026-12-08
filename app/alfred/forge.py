@@ -1,7 +1,7 @@
 """Forge – ütemezett ügynök-feladatok (W13). Csak OLVASÓ eszköz ütemezhető; az eredmény a Postaládába megy (helyben).
 
 - Ütemezés: „naponta 7:30”, „hétköznap 7:30”, „hetente hétfő 8:00”, „óránként”, „3 óránként”.
-- Írni, küldeni, törölni ütemezetten SOHA nem lehet (Ultron szándékosan alszik): ha egy eredmény alapján tenni kell
+- Írni, küldeni, törölni ütemezetten SOHA nem lehet (Ultron sem: ő csak figyel, javít, letölt): ha egy eredmény alapján tenni kell
   valamit, a Postaláda szól, és te indítod – jóváhagyással.
 - Csak a teljes (ébresztett) Alfrédban fut; az alvás alatt kimaradt feladat ébredéskor egyszer pótlódik.
 - A felhasználó tiltó szabálya (Gépház → Jogosultságok) az ütemezett futásra is érvényes. Minden futás naplózva.

@@ -110,7 +110,7 @@ class KbTests(unittest.TestCase):
         self.kb.ingest("Szabványok", self.p)
         self.assertEqual(self.kb.assign("Szabványok", "hawkeye")["agent"], "hawkeye")
         with self.assertRaises(KBError):
-            self.kb.assign("Szabványok", "ultron")                 # alvó ügynök nem kaphat gyűjteményt
+            self.kb.assign("Szabványok", "thor")                 # alvó ügynök nem kaphat gyűjteményt
 
 
 class OcrTests(unittest.TestCase):
@@ -413,11 +413,11 @@ class W13WebTests(_t2.WebW2Tests):
         self.assertEqual(w["collections"][0]["agent"], "docops")
         self.assertNotIn("path", json.dumps(w["collections"]))            # fájlútvonal nem megy ki a gyűjteménylistában
         self.assertEqual(w["jobs"][0]["name"], "napi lista")
-        self.assertIn("ultron", [a.id for a in roster.ROSTER])
-        self.assertNotIn("ultron", [a["id"] for a in w["agents"]])          # alvó ügynök nem választható
+        self.assertIn("thor", [a.id for a in roster.ROSTER])
+        self.assertNotIn("thor", [a["id"] for a in w["agents"]])          # alvó ügynök nem választható
         self.assertEqual(self.req("/api/w13/assign", {"collection": "Szabványok", "agent": "hawkeye"})[0], 200)
         self.assertEqual(self.a.toolbox.kbase.coll("Szabványok")["agent"], "hawkeye")
-        self.assertEqual(self.req("/api/w13/assign", {"collection": "Szabványok", "agent": "ultron"})[0], 400)
+        self.assertEqual(self.req("/api/w13/assign", {"collection": "Szabványok", "agent": "thor"})[0], 400)
         self.assertEqual(self.req("/api/w13/forge", {"action": "pause", "name": "napi lista"})[0], 200)
         self.assertEqual(self.a.toolbox.forge.jobs()[0]["enabled"], 0)
         self.assertEqual(self.req("/api/w13/forge", {"action": "delete", "name": "napi lista"})[0], 400)   # törlés innen nincs

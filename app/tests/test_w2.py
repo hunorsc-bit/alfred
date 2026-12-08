@@ -19,8 +19,8 @@ class RosterTests(unittest.TestCase):
     def test_counts_and_validity(self):
         a, llm, st, clock = make()
         self.assertEqual(roster.validate_roster(tool_names=set(a.toolbox.tools)), [])
-        self.assertEqual(sum(1 for x in roster.ROSTER if x.active), 27)      # W11: +7; W13: +DocOps, Sentinel, Scout, Forge
-        self.assertEqual(sum(1 for x in roster.ROSTER if not x.active), 4)
+        self.assertEqual(sum(1 for x in roster.ROSTER if x.active), 29)      # W11: +7; W13: +4; 5.0: Ultron, Jerome
+        self.assertEqual(sum(1 for x in roster.ROSTER if not x.active), 2)
 
     def test_sleeper_with_tool_is_rejected(self):
         bad = [roster.Agent("x", "X", "X", "#000", "r", ["task.add"], active=False)]
@@ -52,7 +52,7 @@ class RosterTests(unittest.TestCase):
         tiles = {t["id"]: t for t in roster.Team(a).tiles()}
         self.assertEqual(tiles["kassza"]["state"], "ok")              # W3B.6: bekötve
         self.assertEqual(tiles["stark"]["state"], "ok")               # W3B.2: bekötve
-        self.assertEqual(tiles["ultron"]["state"], "sleeping")
+        self.assertEqual(tiles["thor"]["state"], "sleeping")
         self.assertEqual(tiles["friday"]["state"], "ok")
         self.assertIn("0 nyitott teendő", tiles["friday"]["line"])
         self.assertEqual(tiles["pepper"]["state"], "limited")          # nincs bekötve a levelezés
@@ -75,8 +75,8 @@ class RosterTests(unittest.TestCase):
     def test_summary(self):
         a, llm, st, clock = make()
         s = roster.Team(a).summary()
-        self.assertEqual((s["active"], s["sleeping"]), (27, 4))
-        self.assertEqual(s["ok"] + s["limited"] + s["error"], 27)
+        self.assertEqual((s["active"], s["sleeping"]), (29, 2))
+        self.assertEqual(s["ok"] + s["limited"] + s["error"], 29)
 
     def test_handoffs_from_traces(self):
         a, llm, st, clock = make()
@@ -233,7 +233,7 @@ class WebW2Tests(unittest.TestCase):
         code, d = self.req("/api/team")
         self.assertEqual(code, 200)
         self.assertEqual(len(d["tiles"]), 31)
-        self.assertEqual(d["summary"]["sleeping"], 4)
+        self.assertEqual(d["summary"]["sleeping"], 2)
         self.assertEqual(len(d["models"]), 4)
 
     def test_plan_endpoint(self):

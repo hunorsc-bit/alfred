@@ -469,11 +469,12 @@ class Router:
                 return Route("intent", "note.search", {"query": q}, 1, 0.9)
         from .router_w11 import w11_rules                       # W11: számolók, dokumentumok, Hawkeye
         from .router_w13 import w13_rules                       # W13: DocOps/tudástár, Sentinel, Scout, Forge
+        from .router_w50 import w50_rules                       # 5.0: Ultron (frissítés, mentés), Jerome (zene, rádió)
         try:
             kbn = list(self.kb_names()) if callable(getattr(self, "kb_names", None)) else []
         except Exception:
             kbn = []
-        r = self._oracle_rules(text, f) or w13_rules(text, f, kbn) or w11_rules(text, f) or self._office_rules(text, f) or self._service_rules(text, f)
+        r = self._oracle_rules(text, f) or w50_rules(text, f) or w13_rules(text, f, kbn) or w11_rules(text, f) or self._office_rules(text, f) or self._service_rules(text, f)
         if r:
             return r
         if AGENT_RE.search(f):

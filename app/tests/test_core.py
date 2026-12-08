@@ -201,7 +201,7 @@ class AgentWizard(unittest.TestCase):
     def test_default_prompt_words_and_unclear_confirm(self):
         d = tempfile.mkdtemp()
         a, *_ = make(agents_dir=d)
-        for s in ["új ügynök", "ultron", "rendszer ellenőrzése", "biztonság, frissítés",
+        for s in ["új ügynök", "orion", "rendszer ellenőrzése", "biztonság, frissítés",
                   "time.now", "nincs"]:
             r = a.handle(s)
         self.assertNotIn("utasítás: nincs", r.text)

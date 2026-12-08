@@ -270,6 +270,25 @@ CATALOG = [
     ("forge", "Ütemezés", "folytasd az ütemezett feladatot: <név>", "folytasd az ütemezett feladatot: reggeli hírek", "Újraindítás.", "forge.resume", "write"),
     ("forge", "Ütemezés", "töröld az ütemezett feladatot: <név>", "töröld az ütemezett feladatot: reggeli hírek", "Végleges törlés – jóváhagyással.", "forge.delete", "destructive"),
     ("forge", "Ütemezés", "ütemezett futások", "ütemezett futások", "Az utolsó futások eredménye.", "forge.history", "read"),
+    # ------------------------------------------------------------------ 5.0: ULTRON (háttérfelügyelet, engedélylista)
+    ("ultron", "Háttérfelügyelet", "ultron állapot", "ultron állapot", "Forge, mentés, lemez, napló, frissítés – egy pillantásra.", "ultron.status", "read"),
+    ("ultron", "Frissítés", "van új frissítés?", "van új frissítés?", "Keres és letölt (sha256-tal ellenőrizve); telepíteni csak a felületen, jóváhagyással.", "ultron.update_check", "write"),
+    ("ultron", "Frissítés", "frissítés állapota", "frissítés állapota", "Futó és várakozó verzió, utolsó telepítés.", "ultron.update_status", "read"),
+    ("ultron", "Háttérfelügyelet", "futtasd újra a hibás feladatot: <név>", "futtasd újra a hibás feladatot: reggeli hírek", "Hibás ütemezett feladat egyszeri újrafuttatása (naponta egyszer).", "ultron.rerun", "write"),
+    ("ultron", "Mentés", "készíts helyi mentést", "készíts helyi mentést", "Adatbázis-mentés a helyi mentések mappába.", "ultron.backup", "write"),
+    ("ultron", "Mentés", "ments a pendrive-ra", "ments a pendrive-ra", "Titkosított mentés a kijelölt pendrive-ra – előnézettel és jóváhagyással.", "ultron.usb_backup", "write"),
+    # ------------------------------------------------------------------ 5.0: JEROME (zene, rádió)
+    ("jerome", "Zene", "játssz valami <hangulat>", "játssz valami nyugodtat", "Helyi zene hangulat szerint (nyugodt, vidám, fókusz, edzés, romantikus).", "music.play", "write"),
+    ("jerome", "Zene", "játszd: <előadó/cím/mappa>", "játszd: Queen", "Helyi zene keresés alapján.", "music.play", "write"),
+    ("jerome", "Zene", "szüneteltesd a zenét", "szüneteltesd a zenét", "Szünet / folytatás (médiabillentyű).", "music.pause", "write"),
+    ("jerome", "Zene", "következő szám", "következő szám", "Következő szám.", "music.next", "write"),
+    ("jerome", "Zene", "előző szám", "előző szám", "Előző szám.", "music.prev", "write"),
+    ("jerome", "Zene", "állítsd le a zenét", "állítsd le a zenét", "Leállítás.", "music.stop", "write"),
+    ("jerome", "Zene", "milyen zenéim vannak", "milyen zenéim vannak", "A zenemappa hangulatok szerint.", "music.moods", "read"),
+    ("jerome", "Rádió", "add hozzá a rádiót: <név> – <https-cím>", "add hozzá a rádiót: Kedvenc – https://stream.example.hu/live", "Saját rádió felvétele (csak https).", "radio.add", "write"),
+    ("jerome", "Rádió", "indítsd a rádiót: <név>", "indítsd a rádiót: Kedvenc", "Rádió a saját listádról.", "radio.play", "write"),
+    ("jerome", "Rádió", "rádióim", "rádióim", "A saját rádiólistád.", "radio.list", "read"),
+    ("jerome", "Rádió", "vedd le a rádiót: <név>", "vedd le a rádiót: Kedvenc", "Levétel a listáról – jóváhagyással.", "radio.remove", "destructive"),
 ]
 
 

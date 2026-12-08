@@ -123,7 +123,30 @@ def build(db_path=None, llm=None, clock=datetime.now) -> Alfred:
     a.sharedmem = SharedMemory(store, clock)
     a.modelroute = ModelRouter(a.settings, a.power, llm, installed=llm.models)
     a.power.apply()
+    attach_ultron(a)
     return a
+
+
+def attach_ultron(a):
+    """5.0: Ultron + távfrissítő bekötése (titoktár, értesítő, mentési mappa kell hozzá)."""
+    ul = getattr(a.toolbox, "ultron", None)
+    if ul is None:
+        return
+    from . import __build__
+    from .updater import Updater
+    ul.secrets = getattr(a, "secrets", None)
+    ul.backup_dir = getattr(a, "backup_dir", "") or ""
+    ul.home = getattr(a, "home", "") or ""
+    sget = getattr(a, "_sget", lambda k: "")
+    ul.updater = Updater(sget, ul.secrets, __build__, clock=a.clock,
+                         audit=lambda k, d, actor: a.store.audit(k, d, actor))
+
+    def notify(level, title, body="", key=None, external=False, _a=a):
+        nt = getattr(_a, "notifier", None)
+        if nt is not None:
+            nt.notify(level, "ultron", title[:200], body[:1500], dedupe_key=key, ttl_min=1440,
+                      channels=("windows", "telegram") if external else ("windows",))
+    ul.notify = notify
 
 
 def autofollow(alfred: Alfred) -> str:

@@ -1,8 +1,15 @@
 name: Kiadás
-# Indítás: egy "win-X.XX" címke (tag) feltöltése. Eredmény: GitHub Release az alfred-win-X.XX.zip + .sha256 fájllal.
+# Indítás: (1) egy "win-X.XX" címke (tag) feltöltése, VAGY (2) kézzel / mobilról: Actions → Kiadás → Run workflow, verzio = win-X.XX
+# (5.0: a címke-feltöltés a felhőből nem mindig engedélyezett, ezért a munkafolyamat maga is létre tudja hozni a címkét és a kiadást).
+# Eredmény: GitHub Release az alfred-win-X.XX.zip + .sha256 fájllal. Ha a kiadás már létezik, a fájlokat felülírja (--clobber).
 on:
   push:
     tags: ["win-*"]
+  workflow_dispatch:
+    inputs:
+      verzio:
+        description: "Verzió címkéje, pl. win-5.0 (egyeznie kell az app/alfred/__init__.py __build__ értékével)"
+        required: true
 permissions:
   contents: write
 env:
@@ -12,15 +19,33 @@ jobs:
   csomag:
     runs-on: windows-latest
     timeout-minutes: 40
+    outputs:
+      tag: ${{ steps.ver.outputs.tag }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
+      - name: Verzió ellenőrzése
+        id: ver
+        shell: bash
+        env:
+          IN_VER: ${{ github.event.inputs.verzio }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then TAG="$IN_VER"; else TAG="$GITHUB_REF_NAME"; fi
+          if ! printf '%s' "$TAG" | grep -Eq '^win-[0-9]+\.[0-9]{1,2}$'; then echo "Hibás verzió: $TAG (win-X.XX kell)"; exit 1; fi
+          BUILD=$(python -c "import re;print(re.search(r'__build__\s*=\s*\"([^\"]+)\"',open('app/alfred/__init__.py',encoding='utf-8').read()).group(1))")
+          if [ "$BUILD" != "$TAG" ]; then echo "A címke ($TAG) nem egyezik a __build__ értékkel ($BUILD)"; exit 1; fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+      - name: Titokkeresés (Sentinel)
+        working-directory: app
+        run: python -m alfred.secretscan ..
       - name: Csomag összeállítása és tesztelése
         shell: bash
+        env:
+          TAG: ${{ steps.ver.outputs.tag }}
         run: |
-          NAME="alfred-${GITHUB_REF_NAME}"
+          NAME="alfred-${TAG}"
           mkdir -p "dist/$NAME"
           git archive HEAD | tar -x -C "dist/$NAME"
           python -m pip install --target "dist/$NAME/app/_vendor" -r "dist/$NAME/app/requirements-vendor.txt"
@@ -33,7 +58,42 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.ver.outputs.tag }}
         run: |
-          NAME="alfred-${GITHUB_REF_NAME}"
+          NAME="alfred-${TAG}"
           NOTES=$(sed -n '1,30p' OLVASD-EL.txt)
-          gh release create "$GITHUB_REF_NAME" "dist/$NAME.zip" "dist/$NAME.zip.sha256" --title "Alfréd $GITHUB_REF_NAME" --notes "$NOTES"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "dist/$NAME.zip" "dist/$NAME.zip.sha256" --clobber
+          else
+            gh release create "$TAG" "dist/$NAME.zip" "dist/$NAME.zip.sha256" --target "$GITHUB_SHA" --title "Alfréd $TAG" --notes "$NOTES"
+          fi
+
+  # 5.0: a saját gépen (Legion Go) futó futtató ELŐKÉSZÍT: letölt, sha256-ot ellenőriz, kibont és tesztel – telepíteni NEM telepít.
+  # Csak akkor fut, ha a repó változója LEGION_RUNNER = 1 (Settings → Secrets and variables → Actions → Variables),
+  # különben a feladat nem várakozna örökké futtatóra. A jelentést az Alfréd a Gépházban mutatja; a cserét a Telepítés gomb indítja.
+  elokeszites:
+    needs: csomag
+    if: ${{ vars.LEGION_RUNNER == '1' }}
+    runs-on: [self-hosted, windows, legion]
+    timeout-minutes: 30
+    steps:
+      - name: Letöltés és előkészítés
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.csomag.outputs.tag }}
+          ALFRED_ROOT: ${{ vars.ALFRED_ROOT || 'C:\Alfred' }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $d = Join-Path $env:RUNNER_TEMP ("alfred-" + $env:TAG)
+          if (Test-Path $d) { Remove-Item $d -Recurse -Force }
+          New-Item -ItemType Directory -Path $d | Out-Null
+          gh release download $env:TAG --repo $env:GITHUB_REPOSITORY --dir $d --pattern "alfred-$($env:TAG).zip*"
+          $zip = Join-Path $d ("alfred-" + $env:TAG + ".zip")
+          $want = ((Get-Content ($zip + ".sha256") -Raw).Trim() -split '\s+')[0].ToLower()
+          $got = (Get-FileHash -Algorithm SHA256 $zip).Hash.ToLower()
+          if ($want -ne $got) { throw "a sha256 nem egyezik" }
+          & (Join-Path $env:ALFRED_ROOT "frissites.ps1") -Elokeszit -Zip $zip
+          $kod = $LASTEXITCODE
+          Remove-Item $d -Recurse -Force
+          exit $kod

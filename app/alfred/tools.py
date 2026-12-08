@@ -869,6 +869,10 @@ def build_toolbox(store, clock=datetime.now, oracle=None, *, llm=None, bus=None,
     _scout_tools(tb, Scout(store, tb.web, tb.office_out, _sget, clock, notify=lambda t, b: _notify(t, b)))
     from .forge import Forge, add_tools as _forge_tools
     _forge_tools(tb, Forge(store, tb, clock, lambda: getattr(tb, "perms", None), notify=_notify))
+    from .ultron import Ultron, add_tools as _ultron_tools     # 5.0: Ultron – háttérfelügyelet szigorú engedélylistával
+    _ultron_tools(tb, Ultron(store, tb, clock, _sget))
+    from .jerome import Jerome, add_tools as _jerome_tools     # 5.0: Jerome – helyi zene és saját rádiólista
+    _jerome_tools(tb, Jerome(store, _sget, clock, work_dir=_os_path_join_tmp("alfred-jerome")))
     import os as _os
     from .voice import Voice, add_tools as _voice_tools        # W6: Herald (whisper.cpp + Piper, helyben)
     _voice_tools(tb, Voice(voice_dir or _os.path.join(tempfile.gettempdir(), "alfred-nincs-hang")))

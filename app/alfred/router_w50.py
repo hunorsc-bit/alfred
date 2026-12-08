@@ -1,0 +1,64 @@
+"""5.0 útválasztó-szabályok: Ultron (háttérfelügyelet, frissítés, mentés) és Jerome (zene, rádió).
+
+A Router._rules a W13-szabályok ELŐTT hívja; csak egyértelmű mondatokra illeszkedik. `f` = fold(text) (hosszmegtartó).
+"""
+import re
+
+from .router import Route
+
+
+def w50_rules(text: str, f: str):
+    T = lambda m, g: text[m.start(g):m.end(g)].strip(" .,;:!?\"„”") if m and m.group(g) else ""
+    s = f.strip()
+
+    # ================================================================ Ultron
+    if re.fullmatch(r"(?:ultron,?\s*)?(ultron|hatterfelugyelet|ultron allapot\w*|mit lat ultron|rendben van minden a hatterben)\s*[?.!]*", s):
+        return Route("intent", "ultron.status", {}, 1, 0.9)
+    if re.fullmatch(r"(?:ultron,?\s*)?(van uj (?:alfred[- ]?)?(?:frissites|verzio|kiadas)|keress (?:uj )?(?:alfred[- ]?)?frissitest|toltsd le a frissitest"
+                    r"|nezd meg,? van-?e (?:uj )?frissites)\s*[?.!]*", s):
+        return Route("intent", "ultron.update_check", {}, 1, 0.9)
+    if re.fullmatch(r"(?:ultron,?\s*)?(frissites(?:ek)? allapota|tavfrissites|milyen verzio fut|melyik verzio fut|varakozo frissites)\s*[?.!]*", s):
+        return Route("intent", "ultron.update_status", {}, 1, 0.9)
+    m = re.match(r"^\s*(?:ultron,?\s*)?futtasd ujra a hibas (?:utemezett )?feladatot\s*:\s*(.+)$", f)
+    if m:
+        return Route("intent", "ultron.rerun", {"name": T(m, 1)}, 1, 0.9)
+    if re.fullmatch(r"(?:ultron,?\s*)?(ments a pendrive-?ra|mentes a pendrive-?ra|keszits mentest a pendrive-?ra|pendrive-?mentes)\s*[?.!]*", s):
+        return Route("intent", "ultron.usb_backup", {}, 1, 0.9)
+    if re.fullmatch(r"(?:ultron,?\s*)?(keszits (?:egy )?(?:helyi )?mentest(?: most)?|mentsd el az adatbazist)\s*[?.!]*", s):
+        return Route("intent", "ultron.backup", {}, 1, 0.9)
+
+    # ================================================================ Jerome: rádió
+    m = re.match(r"^\s*(?:jerome,?\s*)?(?:add hozza|vedd fel) a radiot\s*:\s*(.+?)\s*[–—-]\s*(\S+)\s*$", f)
+    if m:
+        return Route("intent", "radio.add", {"name": T(m, 1), "url": text[m.start(2):m.end(2)].strip()}, 1, 0.9)
+    m = re.match(r"^\s*(?:jerome,?\s*)?(?:vedd le|torold) a radiot\s*:\s*(.+)$", f)
+    if m:
+        return Route("intent", "radio.remove", {"name": T(m, 1)}, 1, 0.9)
+    m = re.match(r"^\s*(?:jerome,?\s*)?(?:inditsd|kapcsold be|szoljon|jatszd)\s+(?:a\s+)?(?:radiot|radio)\s*:?\s*(.+)$", f) \
+        or re.match(r"^\s*(?:jerome,?\s*)?radio\s*:\s*(.+)$", f)
+    if m and T(m, 1):
+        return Route("intent", "radio.play", {"name": T(m, 1)}, 1, 0.9)
+    if re.fullmatch(r"(?:jerome,?\s*)?(radioim|radiolista|milyen radioim vannak|radiok)\s*[?.!]*", s):
+        return Route("intent", "radio.list", {}, 1, 0.9)
+
+    # ================================================================ Jerome: zene
+    if re.fullmatch(r"(?:jerome,?\s*)?((?:allitsd|allits) (?:meg|le) a zenet|zene (?:ki|stop)|ne szoljon a zene)\s*[?.!]*", s):
+        return Route("intent", "music.stop", {}, 1, 0.9)
+    if re.fullmatch(r"(?:jerome,?\s*)?(szuneteltesd a zenet|zene szunet|folytasd a zenet|zene tovabb)\s*[?.!]*", s):
+        return Route("intent", "music.pause", {}, 1, 0.9)
+    if re.fullmatch(r"(?:jerome,?\s*)?(kovetkezo szam|kovetkezo dal|ugorj|leptess)\s*[?.!]*", s):
+        return Route("intent", "music.next", {}, 1, 0.9)
+    if re.fullmatch(r"(?:jerome,?\s*)?(elozo szam|elozo dal)\s*[?.!]*", s):
+        return Route("intent", "music.prev", {}, 1, 0.9)
+    if re.fullmatch(r"(?:jerome,?\s*)?(milyen zeneim vannak|zenek hangulat szerint|zenemappa|zeneim)\s*[?.!]*", s):
+        return Route("intent", "music.moods", {}, 1, 0.9)
+    m = re.match(r"^\s*(?:jerome,?\s*)?jatssz(?:al)?\s+(?:valami\s+|egy kis\s+|nekem\s+)?(nyugodt|vidam|fokusz|edzes|romantikus)\w*"
+                 r"(?:\s+(?:zenet|dalokat|szamokat|hangulatu\s+zenet))?\s*[?.!]*\s*$", f)
+    if m:
+        return Route("intent", "music.play", {"mood": m.group(1)}, 1, 0.9)
+    m = re.match(r"^\s*(?:jerome,?\s*)?jatszd(?:\s+le)?\s*:\s*(.+)$", f) or re.match(r"^\s*(?:jerome,?\s*)?jatssz\s+(?:zenet|valamit)\s*:\s*(.+)$", f)
+    if m and T(m, 1):
+        return Route("intent", "music.play", {"query": T(m, 1)}, 1, 0.9)
+    if re.fullmatch(r"(?:jerome,?\s*)?(jatssz (?:valami )?zenet|zenet kerek|inditsd a zenet|szoljon a zene)\s*[?.!]*", s):
+        return Route("intent", "music.play", {}, 1, 0.9)
+    return None
