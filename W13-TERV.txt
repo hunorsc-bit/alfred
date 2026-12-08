@@ -1,0 +1,25 @@
+ALFRED W13 / 4.1 TERV (dontes 2026-12-08: "mehet a javasolt szukites") - fejlesztes a beta elso eredmenyei utan
+
+UJ UGYNOKOK (max. 15 eszkoz / ugynok)
+- DocOps - dokumentumfeldolgozas (a sajat PDF-tudastar ide kerul, ugynokhoz rendelt gyujtemenyekkel)
+    doc.ocr (elobb Windows OCR), doc.extract_fields, doc.table_extract, doc.classify, doc.dedupe,
+    doc.redact (csak elonezettel, uj fajlba), doc.index, doc.compare
+- Sentinel - biztonsag, CSAK olvaso felulet a meglevo jogosultsag / naplo / homokozo folott
+    security.policy_check, security.secret_scan, security.prompt_scan, security.audit_search, security.sandbox_status
+    Szabalyt modositani csak a Gephazban lehet (chatbol, hangbol, Telegramrol soha).
+- Scout - bongeszes, CSAK olvaso (Playwright vagy a meglevo Edge, kulon profil, domain-engedelylista)
+    browser.open, browser.read, browser.extract, browser.screenshot, browser.monitor
+    Kattintas / urlapkitoltes nincs: a weboldalt olvaso modellnek nincs eszkoze.
+- Forge - utemezett ugynok-feladatok
+    Csak olvaso feladat utemezheto; az eredmeny a Postaladaba megy; irni csak jovahagyassal.
+
+TUDASBAZIS: kb.ingest, kb.search, kb.hybrid_search (helyi embedding, sajat adatbazis - Qdrant nem), kb.cite, kb.reindex, kb.source_audit
+
+KIMARAD / CSAK MINTA
+- Teljes ugynok-keretek (IronClaw, OpenJarvis, Hermes, Agent Zero, ZeroClaw, OpenClaw, nanobot, Goose, Leon): csak otletforras.
+- n8n, Qdrant, Paperless-ngx, Open Interpreter: nem (szerver/Docker, licenc, korlatlan kodfuttatas).
+- Docling: opcionalis (nagy). PaddleOCR: csak ha a Windows OCR keves.
+- voice.*, monitor.*, system.container.*: mar megvan / nem ertelmezheto ezen a gepen.
+
+A KORABBI W13-DONTESEKKEL EGYUTT: ugynok-varazslo, eszkoz mondatbol (Steve), lancbol eszkoz, .alfred-csomag import,
+valaszminoseg-mero, okosabb modellvalasztas, kepolvaso modell, MCP (csak olvaso, penzugyi adat nelkul).
