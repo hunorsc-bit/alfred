@@ -1,0 +1,5 @@
+# Az app/_vendor mappa tartalma (Windows, Python 3.13, x64). A kiadó munkafolyamat ebből építi.
+pdfminer.six==20260107
+cryptography==46.0.3
+cffi==2.1.1
+charset-normalizer==3.5.3

@@ -1,0 +1,19 @@
+name: Ötlet / kérés
+description: Új funkció, ügynök vagy eszköz
+title: "[ötlet] "
+labels: ["ötlet"]
+body:
+  - type: textarea
+    id: mit
+    attributes:
+      label: Mit csináljon?
+    validations:
+      required: true
+  - type: input
+    id: ugynok
+    attributes:
+      label: Melyik ügynöké legyen?
+  - type: input
+    id: pelda
+    attributes:
+      label: Példamondat

@@ -1,0 +1,26 @@
+name: Tesztek
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  teszt:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Függőségek az app/_vendor mappába
+        run: python -m pip install --target app/_vendor -r app/requirements-vendor.txt
+      - name: Teljes tesztcsomag
+        working-directory: app
+        run: python -m unittest discover -s tests -t .

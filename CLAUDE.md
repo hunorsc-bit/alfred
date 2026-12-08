@@ -1,0 +1,27 @@
+# Alfréd – szabályok a kódoló munkamenetekhez
+
+Helyben futó magyar AI-asszisztens (Windows 11, Lenovo Legion Go). Kód: `app/alfred`, tesztek: `app/tests`.
+Python stdlib + `app/_vendor` (lásd `app/requirements-vendor.txt`). Felület: JS `h()` segéd, CDN nincs.
+A felhasználóval magyarul, tömören; cmd-t használ. Kérdést kiválasztható válaszokkal tegyél fel (ajánlott opció elöl).
+
+## Biztonság és adatok
+- Törlés, küldés, külső művelet csak explicit jóváhagyással. Hangból és Telegramról pusztító művelet soha.
+- Pénzügyi adat külső AI-hoz és Telegramra soha.
+- Idegen tartalmat (levél, web, dokumentum) olvasó modellhívásnak nincs eszköze.
+- Telegram: csak zárt parancskészlet, szabad szöveg nem megy az útválasztóhoz.
+- Új, nem olvasó POST végpont olvasás módban tiltott (409).
+- Külső szöveg a felületen textContent-tel, nem innerHTML-lel; külső link csak https.
+- Ügynökönként legfeljebb 15 eszköz; az alvó ügynöknek nincs eszköze és modellje.
+- Hamis adat nincs az éles felületen; az állapotjelzés valós (KÉSZ / KORLÁTOZVA / ALSZIK).
+- A repóba soha: személyes adat, adatbázis, token, jelszó, PIN.
+- Projektdokumentumot csak a felhasználó jóváhagyásával törölj.
+
+## Mielőtt késznek mondod
+- Futtasd a teljes tesztcsomagot (`cd app && python -m unittest discover -s tests -t .`), és idézd a kimenetét.
+- Felületi változásnál képernyőkép 390×844 és 1280×800 méretben.
+- Mondd meg, mit nem tudtál kipróbálni (Windows-rész), ne állítsd, hogy működik.
+
+## Kiadás
+- Verzió: `app/alfred/__init__.py` (`__version__`, `__build__`), `menu.cmd` és `alfred-win.ps1` fejléce, `OLVASD-EL.txt`, `TESZTKARTYA.txt`.
+- Csomag: `win-X.XX` címke feltöltése → a Kiadás munkafolyamat elkészíti a zipet és a .sha256-ot (GitHub Release).
+- Köztes csomag csak a felhasználó kérésére.
