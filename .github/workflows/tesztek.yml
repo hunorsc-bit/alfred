@@ -1,7 +1,7 @@
 name: Tesztek
 on:
   push:
-    branches: [master]
+    branches: [main]
   pull_request:
   workflow_dispatch:
 permissions:
