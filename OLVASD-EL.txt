@@ -1,3 +1,53 @@
+ALFRED 5.0 (win-5.00) - TAVVEZERLES: TAVFRISSITES, ULTRON ES JEROME EBREN, TUDAS, SAJAT ESZKOZOK (29 aktiv + 2 alvo)
+
+ELSO TELEPITES (egyszer, kezzel): a GitHub-kiadasbol alfred-win-5.00.zip + .sha256 a Letoltesekbe -> C:\Alfred\frissites.cmd
+  (a regi 1.06-os frissito telepiti; a csomagbol a frissito magatol 1.10-re frissul). Utana mar tavolrol is mehet.
+
+TAVFRISSITES (F1) - Gephaz -> "Frissites es mentes"
+- Forras: a sajat repod (tulajdonos/repo) + OLVASO token (GitHub: Settings -> Developer settings -> Fine-grained token,
+  csak ez a repo, Contents: Read-only). A token titkositva tarolodik (DPAPI), a felulet tobbe nem mutatja.
+- Ultron oranken megnezi a legujabb kiadast; ha ujabb, LETOLTI a C:\Alfred\_varakozo mappaba es sha256-tal ellenorzi.
+  Telepiteni NEM tud. Uzenet a Postaladaba es Telegramra: "win-X.XX letoltve, a tesztek ..., a feluleten jovahagyhatod".
+- Telepites: CSAK a Gephazban, a "Telepites" gombbal + megerosites (hangbol, Telegramrol soha). Egyszer hasznalhato,
+  15 percig ervenyes jovahagyas-fajl -> frissites.ps1 -Telepit: hash ujra, teljes tesztcsomag, csere, ujrainditas, es ha az
+  uj verzio 120 mp alatt nem valaszol: VISSZAALL az elozore. Az eredmeny a Gephazban latszik ("Utolso telepites").
+- Sajat futtato (nem kotelezo): ha a Legion Go-n GitHub self-hosted runner fut (cimkek: self-hosted, windows, legion) es a
+  repoban LEGION_RUNNER = 1 valtozo van, kiadaskor a futtato letolti, ellenorzi es leteszteli a csomagot (-Elokeszit), a
+  Gephaz mutatja: "a futtato tesztjei zoldek". Cserelni ekkor is csak a Telepites gomb cserel.
+- Kiadas mobilrol: GitHub -> Actions -> Kiadas -> Run workflow, verzio = win-X.XX (egyeznie kell a __build__ ertekkel).
+- CI: minden feltoltesnel Sentinel-titokkereses (token, kulcs, adatbazis a repoban) - a talalat maszkolva.
+
+PENDRIVE-MENTES - Gephaz -> "Frissites es mentes" -> mentesi jelszo (min. 8 karakter, IRD FEL: csak ezzel nyithato).
+  Kijeloles: ures ALFRED-MENTES.txt a pendrive gyokereben. Bedugaskor Ultron szol; "ments a pendrive-ra" (jovahagyassal)
+  -> AES-256-GCM titkositott mentes az AlfredMentes mappaba, legfeljebb 5 marad.
+
+ULTRON (ebren, szigoru engedelylista) - figyel: utemezett feladatok, mentes kora, lemez, naplo hash-lanca, Scout, frissites,
+  token lejarata; javit: hibas feladat EGYSZER naponta ujra, helyi mentes; letolt: frissites. Telepiteni, torolni, kuldeni nem tud.
+  "ultron allapot", "van uj frissites?", "frissites allapota", "keszits helyi mentest". Gephaz: ultron.enabled, update.auto_download.
+JEROME (ebren) - helyi zene + internetes radio: "jatssz valami nyugodtat", "jatszd: Queen", "kovetkezo szam", "allitsd le a
+  zenet", "milyen zeneim vannak", "add hozza a radiot: Petofi - https://...", "inditsd a radiot: Petofi", "radioim".
+  Hangulat = a mappa/fajl neve (pl. Zene\Nyugodt\...). Gephaz: jerome.music_dir (ures = Zene mappa). Csak https radio.
+
+TUDAS (F2)
+- Levelmappa a tudastarba (csak olvasva, oranken): "figyeld a Szallitok levelmappat a Beszerzes gyujtemenybe";
+  "szinkronizald a levelmappakat". A PDF/Office/szoveg mellekletek is bekerulnek.
+- Weboldal: "mentsd a Szabvanyok gyujtemenybe ezt az oldalt: https://..." (promptinjekcio-szuressel).
+- Javitas: "javitsd: mennyi a betonfedes XC1-ben -> 15 mm" - legkozelebb ezt mondja eloszor (forras: a te javitasod).
+- Minosegmero: "merd meg a tudastar minoseget" - a javitasaid alapjan %, az elozo meressel osszevetve.
+- Kepmodell: menu V (qwen2.5vl, kb. 6 GB), majd "mi van ezen a kepen: C:\...\kep.jpg". A kepen levo szoveg adat, nem utasitas.
+
+SAJAT ESZKOZOK (F3) - Steve
+- "keszits eszkozt: oszlopossz - adja ossze egy xlsx B oszlopat": Steve megirja, Sentinel ellenorzi, az elonezetben latod
+  a kodot, jovahagyas utan bekotve. "futtasd a sajat eszkozt: oszlopossz" (homokozo, jovahagyassal). "sajat eszkozeim".
+- Lancbol eszkoz: "legyen eszkoz a heti-riport lancbol: riport".
+- Csomag: "csomagold be: oszlopossz" -> .alfred a Kimenet mappaba; masik gepen "telepitsd a csomagot: C:\...\x.alfred"
+  (manifest + hash, Sentinel, jovahagyas; pusztito lepes csomagbol sem johet).
+- Kulso MCP: alapbol CSAK OLVASO (Gephaz: mcp.readonly).
+
+NEM PROBALTAM KI (csak Windowson megy): frissites.ps1 1.10 (-Telepit, -Elokeszit, egeszseg-ellenorzes, visszaallas),
+  a sajat futtato, pendrive-felismeres, DPAPI-titkok, mediabillentyuk es a lejatszo inditasa, kepmodell az Ollamaval,
+  valodi IMAP-mappa. A tobbi a tesztcsomagban fut (hamis GitHubbal, IMAP-pal, Ollamaval).
+
 ALFRED 4.1 (win-4.10) - W13: DOKUMENTUMOK + TUDASTAR, BIZTONSAG, WEBFELDERITES, UTEMEZES (4 uj ugynok: 27 aktiv + 4 alvo)
 
 DOCOPS - Dokumentumok es tudastar (helyben)

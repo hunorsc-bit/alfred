@@ -89,7 +89,7 @@ hu:{nav_universe:'Univerzum',nav_inbox:'Postaláda',nav_brief:'Brief',nav_team:'
  w_empty:'Még nincs adat. A „Frissítés” gomb nyilvános, kulcs nélküli forrásokat kérdez le (USGS, NASA EONET, GDACS).',w_src:'Források',w_all:'Mind',
  w_sev_high:'súlyos',w_sev_medium:'közepes',w_sev_low:'enyhe',w_sev_info:'információ',w_map_note:'Vázlatos térkép – a pontok a tényleges koordináták.',
  w_hours:'órája',w_cached:'gyorsítótárból',w_rel:'Megbízhatóság',w_link:'Forrás megnyitása',
- g_sys:'Rendszer',g_ui:'Megjelenés',g_notify:'Értesítések',g_power:'Energia',g_mode:'Mód',g_brief:'Brief',g_models:'Modellek',g_world:'Világ',g_tg:'Telegram',g_secrets:'Titkok',g_mem:'Közös memória',
+ g_sys:'Rendszer',g_ui:'Megjelenés',g_notify:'Értesítések',g_power:'Energia',g_mode:'Mód',g_brief:'Brief',g_models:'Modellek',g_world:'Világ',g_bg:'Háttér és bővítés',g_tg:'Telegram',g_secrets:'Titkok',g_mem:'Közös memória',
  ready:'kész',lvl_ok:'rendben',lvl_warn:'figyelmeztetés',lvl_fail:'hiba',power_state:'Tápellátás',version:'Verzió',
  g_sec:'Titkosítás',sec_on:'BE',sec_off:'KI',sec_broken:'A KULCS NEM HASZNÁLHATÓ',sec_note:'A közös memória és a napló mezőnként titkosítva (AES-256-GCM); a kulcsot a Windows-fiókod (DPAPI) védi. Bekapcsolás előtt mentés készül.',sec_enable:'Titkosítás bekapcsolása',sec_counts:'titkosított / nyílt mező',sec_code:'HELYREÁLLÍTÁSI KÓD – írd le most, többet nem jelenik meg! Új gépen vagy új Windows-profilon csak ezzel nyitható a titkosított adat.',sec_unavail:'A titkosító könyvtár nem érhető el ebben a telepítésben.',sec_done:'Leírtam',
  g_perm:'Jogosultságok',perm_note:'1 önálló · 2 értesít · 3 jóváhagyás. A pusztító, külső és pénzügyi eszköz mindig 3 (csak tiltható). Minden változás naplózva, visszavonható.',perm_default:'alap',perm_none:'— alap —',pa_allow:'engedélyez (1)',pa_notify:'értesít (2)',pa_approve:'jóváhagy (3)',pa_deny:'tilt',perm_filter:'Szűrés…',perm_md:'Mátrix (PERMISSIONS.md)',
@@ -113,7 +113,7 @@ en:{nav_universe:'Universe',nav_inbox:'Inbox',nav_brief:'Brief',nav_team:'Eagle�
  w_empty:'No data yet. “Refresh” queries public, key-free sources (USGS, NASA EONET, GDACS).',w_src:'Sources',w_all:'All',
  w_sev_high:'severe',w_sev_medium:'moderate',w_sev_low:'minor',w_sev_info:'info',w_map_note:'Sketch map – dots use the real coordinates.',
  w_hours:'h ago',w_cached:'from cache',w_rel:'Reliability',w_link:'Open source',
- g_sys:'System',g_ui:'Appearance',g_notify:'Notifications',g_power:'Power',g_mode:'Mode',g_brief:'Brief',g_models:'Models',g_world:'World',g_tg:'Telegram',g_secrets:'Secrets',g_mem:'Shared memory',
+ g_sys:'System',g_ui:'Appearance',g_notify:'Notifications',g_power:'Power',g_mode:'Mode',g_brief:'Brief',g_models:'Models',g_world:'World',g_bg:'Background and extensions',g_tg:'Telegram',g_secrets:'Secrets',g_mem:'Shared memory',
  ready:'ready',lvl_ok:'ok',lvl_warn:'warning',lvl_fail:'failure',power_state:'Power',version:'Version',
  g_sec:'Encryption',sec_on:'ON',sec_off:'OFF',sec_broken:'KEY NOT USABLE',sec_note:'Shared memory and the log are encrypted per field (AES-256-GCM); the key is protected by your Windows account (DPAPI). A backup is made before switching on.',sec_enable:'Turn on encryption',sec_counts:'encrypted / plain fields',sec_code:'RECOVERY CODE – write it down now, it will not be shown again! On a new PC or Windows profile only this code opens the encrypted data.',sec_unavail:'The encryption library is not available in this installation.',sec_done:'I wrote it down',
  g_perm:'Permissions',perm_note:'1 autonomous · 2 notify · 3 approval. Destructive, external and financial tools are always 3 (can only be blocked). Every change is logged and revocable.',perm_default:'default',perm_none:'— default —',pa_allow:'allow (1)',pa_notify:'notify (2)',pa_approve:'approve (3)',pa_deny:'block',perm_filter:'Filter…',perm_md:'Matrix (PERMISSIONS.md)',
@@ -129,7 +129,8 @@ const SETLBL_EN={'ui.lang':'Language','ui.view':'Start view','notify.quiet.enabl
  'power.keepalive.battery':'Keep model loaded on battery (min)','power.low_battery':'Low battery threshold %','power.allow_big_model':'Allow big (8B) model','mode.readonly':'Read-only mode',
  'digest.enabled':'Morning brief','digest.time':'Morning brief time','evening.enabled':'Evening wrap-up','evening.time':'Evening wrap-up time','model.quick':'Quick model','model.normal':'Normal model',
  'model.big':'Big model (only if allowed)','model.online':'Allow online AI (no financial data)','world.offline':'World: offline mode','world.auto':'World: auto refresh (30 min)',
- 'telegram.details':'Telegram: show details (titles)'};
+ 'telegram.details':'Telegram: show details (titles)','update.repo':'Update: GitHub repo','update.auto_download':'Update: download automatically',
+ 'ultron.enabled':'Ultron background watch','jerome.music_dir':'Music folder','model.vision':'Vision model','mcp.readonly':'External MCP: read-only'};
 const xt=k=>(TXT[EX.lang]&&TXT[EX.lang][k])||TXT.hu[k]||k;
 const VNAME={hu:{home:'Főoldal',hud:'HUD',chat:'Alfréd',tasks:'Teendők',notes:'Jegyzetek',reports:'Jelentések',news:'Hírek',agents:'Ügynökök'},
  en:{home:'Home',hud:'HUD',chat:'Alfréd',tasks:'Tasks',notes:'Notes',reports:'Reports',news:'News',agents:'Agents'}};
@@ -281,7 +282,8 @@ const SETG=[['g_ui',[['user.name','text'],['ui.lang','choice',['hu','en']],['ui.
  ['g_power',[['power.keepalive.ac','int'],['power.keepalive.battery','int'],['power.low_battery','int'],['power.allow_big_model','bool']]],
  ['g_mode',[['mode.readonly','bool']]],
  ['g_brief',[['digest.enabled','bool'],['digest.time','time'],['evening.enabled','bool'],['evening.time','time']]],
- ['g_models',[['model.quick','text'],['model.normal','text'],['model.big','text'],['model.online','bool']]],
+ ['g_models',[['model.quick','text'],['model.normal','text'],['model.big','text'],['model.vision','text'],['model.online','bool']]],
+ ['g_bg',[['ultron.enabled','bool'],['update.auto_download','bool'],['jerome.music_dir','text'],['mcp.readonly','bool']]],
  ['g_world',[['world.offline','bool'],['world.auto','bool']]]];
 async function xLoadSettings(){EX.at.settings=Date.now();try{const [s,b,p,tg,m]=await Promise.all([xapi('/api/settings'),xapi('/api/boot'),xapi('/api/power').catch(()=>({})),xapi('/api/telegram').catch(()=>null),xapi('/api/memory').catch(()=>null)]);
  EX.set=s;EX.boot=b;EX.power=p;EX.tg=tg;EX.mem=m;try{EX.perm=await xapi('/api/permissions')}catch(e){EX.perm=null}try{EX.sec=await xapi('/api/security')}catch(e){EX.sec=null}const l=s.settings['ui.lang'];if(l&&l.value!==EX.lang){EX.lang=l.value;xApplyLang()}}catch(e){EX.set={err:e.message}}

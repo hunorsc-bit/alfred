@@ -5,7 +5,7 @@ cd /d "%TEMP%"
 :menu
 cls
 echo ==============================================
-echo   Alfred 4.10 (win-4.10)
+echo   Alfred 5.0 (win-5.00)
 echo ==============================================
 echo   1  Tailscale telepitese + bejelentkezes (egyszer)
 echo   2  Tesztek futtatasa (Python + mag)
@@ -17,7 +17,7 @@ echo   7  Ollama: integralt GPU bekapcsolasa
 echo   8  Tailscale allapot
 echo   9  Hang telepitese (whisper.cpp + Piper + ffmpeg, ellenorzott letoltes)
 echo   H  Inditas a hatterben (talca, ablak nelkul) - Ctrl+Alt+A nyitja
-echo   U  Frissito frissitese (1.04: futo Alfred mellett is cserel)
+echo   U  Frissito frissitese (1.10: tavtelepites + visszaallas)
 echo   D  Diagnosztikai csomag (adat es titok nelkul, az Asztalra)
 echo   B  Biztonsagos mod (csak olvasas, hibakereseshez)
 echo   X  Eltavolitas (parancsikonok; az adatokat csak kulon megerositessel)

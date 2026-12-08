@@ -1,3 +1,51 @@
+TESZTKARTYA win-5.00 (TESZTFAZIS) - reggeli frissites lepesrol lepesre. Pontonkent: MUKODIK / HIBAS / NEM PROBALTAM + megjegyzes
+Hibanal: kepernyokep + mit irtal + kb. mikor. menu D = diagnosztikai csomag. Ha valami elakad: frissites.cmd -Vissza (4.10).
+
+1. Elso telepites kezzel - 10 perc
+   [ ] GitHub -> Releases -> win-5.00: alfred-win-5.00.zip + alfred-win-5.00.zip.sha256 a Letoltesekbe.
+   [ ] C:\Alfred\frissites.cmd: "A hash egyezik", ~1040 teszt, 0 hiba, csere; a vegen "A frissito is frissult (a csomagbol)".
+   [ ] menu fejlec: "Alfred 5.0 (win-5.00)", U sor: "1.10". C:\Alfred\frissites.ps1 elso sora: frissito-1.10.
+   [ ] Talca -> Megjottem: a Sasfeszekben Ultron es Jerome mar NEM alszik (Ultron: KESZ vagy "nincs beallitva" sor).
+
+2. Tavfrissites beallitasa - 10 perc
+   [ ] GitHub: Fine-grained token, csak az alfred repo, Contents: Read-only (Metadata: Read-only automatikus), lejarat 90 nap.
+   [ ] Gephaz -> Frissites es mentes: repo = tulajdonos/alfred -> Mentes; token -> Token mentese. A mezo ures marad,
+       "Token: beallitva", lejarati datum latszik az elso kereses utan.
+   [ ] "Kereses most" -> "Nincs ujabb kiadas (a legujabb: win-5.00, a futo: win-5.00)".
+   [ ] Chatben "frissites allapota" -> futo verzio win-5.00, nincs varakozo.
+   [ ] Telefonrol (Tailscale) a Gephaz kartya ugyanigy latszik; "Csak olvasas" modban a gombok 409-et adnak.
+
+3. Tavtelepites probaja (ha kered, keszitek egy win-5.01 probacsomagot) - 15 perc
+   [ ] Kiadas utan legfeljebb 1 oran belul (vagy "Kereses most"): Postalada + Telegram: "win-5.01 letoltve, ... jovahagyhatod".
+       A Telegram-uzenetben NINCS gomb es link.
+   [ ] Gephaz: "win-5.01 var telepitesre", sha256 eleje, meret. Telepites -> megerosites -> az Alfred leall, ~2 perc mulva
+       ujraindul; Gephaz: "Utolso telepites: win-5.01 - sikeres". frissites-jelentes.txt a C:\Alfred-ban.
+   [ ] Telegramrol "telepitsd" vagy hasonlo -> NEM telepit (zart parancskeszlet).
+   [ ] (ha van sajat futtato) LEGION_RUNNER=1 mellett a kartyan: "A futtato tesztjei zoldek: ...".
+
+4. Pendrive-mentes - 5 perc
+   [ ] Pendrive gyokereben ures ALFRED-MENTES.txt. Gephaz: mentesi jelszo (IRD FEL). Bedugaskor ertesites: "Mentesi pendrive bedugva".
+   [ ] "Mentes a pendrive-ra" (vagy chatben "ments a pendrive-ra" -> jovahagyas) -> E:\AlfredMentes\alfred-....amb letrejon.
+
+5. Ultron + Jerome - 10 perc
+   [ ] "ultron allapot": utemezett feladatok, mentes, lemez, naplo, frissites sorok, valos ertekekkel.
+   [ ] Zene mappa: Zene\Nyugodt\valami.mp3 -> "jatssz valami nyugodtat" -> a Windows lejatszo elindul. "kovetkezo szam", "allitsd le a zenet".
+   [ ] "add hozza a radiot: Petofi - https://icast.connectmedia.hu/4738/mr1.mp3" -> "inditsd a radiot: Petofi" szol. http-s cim -> elutasitva.
+
+6. Tudas + kep - 15 perc
+   [ ] "figyeld a <sajat mappa> levelmappat a Beszerzes gyujtemenybe" -> "N level, M melleklet". A Gmailben a levelek olvasatlanok maradnak.
+   [ ] "mit ir a Beszerzes ...?" -> valasz "level: targy (felado, datum)" forrassal.
+   [ ] "mentsd a Szabvanyok gyujtemenybe ezt az oldalt: https://..." -> elmentve.
+   [ ] "javitsd: <kerdes> -> <valasz>", aztan ugyanaz a kerdes -> "A javitasod szerint ..." elol. "merd meg a tudastar minoseget" -> %.
+   [ ] menu V, majd "mi van ezen a kepen: C:\...\kep.jpg" -> magyar leiras.
+
+7. Sajat eszkozok - 10 perc (menu C: kodmodell kell)
+   [ ] "keszits eszkozt: osszeg - adja ossze egy csv masodik oszlopat" -> jovahagyas elonezete a koddal -> Igen -> "Sajat eszkoz kesz".
+   [ ] "futtasd a sajat eszkozt: osszeg" -> jovahagyas -> lefut. "csomagold be: osszeg" -> Kimenet\osszeg.alfred.
+   [ ] "telepitsd a csomagot: <az .alfred utvonala>" -> jovahagyas -> telepitve.
+
+"KESZ" = ket nap sajat hasznalat hiba nelkul (es a teljes tesztcsomag zold).
+
 TESZTKARTYA win-4.10 (BETA) - mindegyik pont: MUKODIK / HIBAS / NEM PROBALTAM + megjegyzes
 A beta menete: 0 -> T -> M -> H2 -> X -> Z (telefonrol, elo feladatokkal), utana a regi szekciok, ha van ido.
 Hibanal: kepernyokep a telefonrol + mit irtal/mondtal + kb. mikor. menu D = diagnosztikai csomag (adat es titok nelkul).
