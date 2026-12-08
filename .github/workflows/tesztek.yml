@@ -6,6 +6,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+env:
+  PYTHONUTF8: "1"          # ugyanúgy, mint a frissítő és a menü (frissites.ps1, alfred-win.ps1)
+  PYTHONIOENCODING: utf-8
 jobs:
   teszt:
     strategy:

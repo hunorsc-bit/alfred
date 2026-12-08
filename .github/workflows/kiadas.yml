@@ -5,6 +5,9 @@ on:
     tags: ["win-*"]
 permissions:
   contents: write
+env:
+  PYTHONUTF8: "1"
+  PYTHONIOENCODING: utf-8
 jobs:
   csomag:
     runs-on: windows-latest
