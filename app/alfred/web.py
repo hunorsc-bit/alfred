@@ -401,6 +401,15 @@ class WebApp:
             self._last_kb = now
             if any(c.get("folder") for c in kb.collections()):
                 bg("_kb_busy", lambda: kb.reindex(None, embed_limit=200))
+        if kb is not None and now - getattr(self, "_last_kbmail", -10_000) >= 3600:   # 5.0: figyelt levélmappák (csak olvas)
+            self._last_kbmail = now
+            mail = getattr(tb, "mail", None)
+            try:
+                from .know50 import mail_folders, mail_sync
+                if mail is not None and mail.configured() and mail_folders(kb):
+                    bg("_kbmail_busy", lambda: mail_sync(kb, mail))
+            except Exception:
+                pass
         ul = getattr(tb, "ultron", None)
         if ul is not None and not hasattr(self, "_last_ultron"):
             self._last_ultron = now                           # induláskor egy percet vár: az első körök a beszélgetésé és az emlékeztetőké

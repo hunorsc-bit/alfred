@@ -27,6 +27,30 @@ def w50_rules(text: str, f: str):
     if re.fullmatch(r"(?:ultron,?\s*)?(keszits (?:egy )?(?:helyi )?mentest(?: most)?|mentsd el az adatbazist)\s*[?.!]*", s):
         return Route("intent", "ultron.backup", {}, 1, 0.9)
 
+    # ================================================================ 5.0 F2: tudás (levél, web, javítás, minőség) + képmodell
+    m = re.match(r"^\s*figyeld (?:a |az )?(.+?) (?:level(?:ezesi )?mappa\w*|mappa\w*) (?:a |az )?(.+?) gyujtemeny\w*\s*[.!]*\s*$", f)
+    if m:
+        return Route("intent", "kb.mail_folder", {"folder": T(m, 1), "collection": T(m, 2)}, 1, 0.9)
+    m = re.match(r"^\s*(?:ne figyeld|allitsd le a figyelest:?) (?:a |az )?(.+?) levelmappa\w* (?:a |az )?(.+?) gyujtemeny\w*\s*[.!]*\s*$", f)
+    if m:
+        return Route("intent", "kb.mail_folder", {"folder": T(m, 1), "collection": T(m, 2), "stop": "1"}, 1, 0.9)
+    if re.fullmatch(r"(szinkronizald a levelmappakat|levelmappak (?:frissitese|szinkron\w*)|toltsd be az uj leveleket a tudastarba)\s*[?.!]*", s):
+        return Route("intent", "kb.mail_sync", {}, 1, 0.9)
+    m = re.match(r"^\s*(?:mentsd|tedd) (?:el )?(?:a |az )?(.+?) gyujtemenybe (?:ezt az oldalt|az oldalt|a weboldalt)\s*:\s*(https://\S+)\s*$", f) \
+        or re.match(r"^\s*(?:mentsd|tedd) (?:el )?a tudastarba\s*:\s*(https://\S+)\s+(?:a |az )?(.+?)(?: gyujtemeny\w*)?\s*$", f)
+    if m:
+        a1, a2 = T(m, 1), T(m, 2)
+        url, coll = (text[m.start(1):m.end(1)].strip(), a2) if a1.lower().startswith("https://") else (text[m.start(2):m.end(2)].strip(), a1)
+        return Route("intent", "kb.save_web", {"url": url, "collection": coll}, 1, 0.9)
+    m = re.match(r"^\s*(?:javitsd|javitas|tanuld meg)\s*:\s*(.+?)\s*(?:→|->|=>|=)\s*(.+)$", f)
+    if m:
+        return Route("intent", "kb.correct", {"question": T(m, 1), "answer": text[m.start(2):m.end(2)].strip()}, 1, 0.9)
+    if re.fullmatch(r"(merd meg a tudastar minoseget|tudastar[- ]minoseg\w*|mennyire jo a tudastar|minosegmero)\s*[?.!]*", s):
+        return Route("intent", "kb.quality", {}, 1, 0.9)
+    m = re.match(r"^\s*(?:mi van (?:ezen a|a) kepen|ird le (?:ezt a|a) kepet|nezd meg (?:ezt a|a) kepet)\s*:\s*(.+?)\s*$", f)
+    if m:
+        return Route("intent", "vision.describe", {"path": text[m.start(1):m.end(1)].strip(" „”\"'")}, 1, 0.9)
+
     # ================================================================ Jerome: rádió
     m = re.match(r"^\s*(?:jerome,?\s*)?(?:add hozza|vedd fel) a radiot\s*:\s*(.+?)\s*[–—-]\s*(\S+)\s*$", f)
     if m:

@@ -1,6 +1,6 @@
 ﻿# Alfréd 4.10 (win-4.10): beágyazott Python + a 3.0-s mag + Tailscale-elérés a telefonról + hang
 # Módok: Telepites | Tesztek | Ellenorzes | Helyi | TelefonServe | Telefon | OllamaIGPU | TailscaleAllapot | Hang
-param([ValidateSet('Telepites', 'Tesztek', 'Ellenorzes', 'Helyi', 'TelefonServe', 'Telefon', 'OllamaIGPU', 'TailscaleAllapot', 'Hang', 'FrissitoFrissites', 'Diagnosztika', 'Biztonsagos', 'Eltavolitas', 'Kiwix', 'Telepito', 'Leallitas', 'Kodmodell', 'Beagyazo', 'Indulas', 'IndulasVissza')][string]$Mod = 'Tesztek', [string]$Modell = 'qwen3:4b')
+param([ValidateSet('Telepites', 'Tesztek', 'Ellenorzes', 'Helyi', 'TelefonServe', 'Telefon', 'OllamaIGPU', 'TailscaleAllapot', 'Hang', 'FrissitoFrissites', 'Diagnosztika', 'Biztonsagos', 'Eltavolitas', 'Kiwix', 'Telepito', 'Leallitas', 'Kodmodell', 'Beagyazo', 'Kepmodell', 'Indulas', 'IndulasVissza')][string]$Mod = 'Tesztek', [string]$Modell = 'qwen3:4b')
 $ErrorActionPreference = 'Continue'
 $ProgressPreference = 'SilentlyContinue'
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
@@ -526,6 +526,20 @@ if ($Mod -eq 'Beagyazo') {
         L '  KÉSZ. A DocOps szemantikus keresése ezt használja (Gépház → Beállítások: kb.embed_model). Mondd: „indexeld újra a tudástárat”.'
     }
     Finish 'beagyazo'
+}
+if ($Mod -eq 'Kepmodell') {
+    # 5.0: helyi képmodell (Jarvis: „mi van ezen a képen: …”) – a képen lévő szöveg adat, a modellnek nincs eszköze
+    Sec 'Képmodell telepítése (qwen2.5vl, Ollama)'
+    Safe 'kepmodell' {
+        $cli = Join-Path $env:LOCALAPPDATA 'Programs\Ollama\ollama.exe'
+        if (-not (Test-Path $cli)) { $c = Get-Command ollama -ErrorAction SilentlyContinue; if ($c) { $cli = $c.Source } else { throw 'az Ollama nincs telepítve (menu 1 / ollama.com)' } }
+        $m = 'qwen2.5vl:7b'
+        L ('  ' + $m + ' letöltése (kb. 6 GB; az Ollama ellenőrzi a rétegek SHA-256-át)…')
+        & $cli pull $m
+        if ($LASTEXITCODE -ne 0) { throw ('ollama pull hiba: ' + $LASTEXITCODE) }
+        L '  KÉSZ. Mondd: „mi van ezen a képen: C:\...\kep.jpg” (Gépház → Beállítások: model.vision; kisebb: qwen2.5vl:3b).'
+    }
+    Finish 'kepmodell'
 }
 if ($Mod -eq 'Kiwix') {
     Sec 'Kiwix telepítése (offline tudásbázis)'

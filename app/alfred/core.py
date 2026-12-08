@@ -548,6 +548,7 @@ class Alfred:
     # ================================================================ szándékok
     OFFICE_ASK = {"radio.play": ("name", "Melyik rádiót indítsam? (mondd: „rádióim”, ha nem tudod a nevét)"),
                   "ultron.rerun": ("name", "Melyik ütemezett feladatot futtassam újra?"),
+                  "vision.describe": ("path", "Melyik képet nézzem meg? (teljes útvonal, pl. C:\\Users\\...\\kep.jpg)"),
                   "client.add": ("name", "Hogy hívják az új ügyfelet? (név, és ha van: e-mail, telefon)"),
                   "client.show": ("ref", "Melyik ügyfél? (név vagy #szám)"),
                   "client.note": ("text", "Mit jegyezzek fel az ügyfélhez?"),
@@ -579,7 +580,7 @@ class Alfred:
                     "vocab", "quiz", "code", "app", "file", "sys", "screen", "memory", "decision", "trend", "asf", "nb",
                     "report", "agents", "focus", "polish", "activity", "outbox", "nb", "beszamolo", "kiosk")
     W11_NAMES = ("doc.convert", "price.history", "text.polish", "mail.themes")
-    W13_PREFIXES = ("kb", "security", "browser", "forge", "ultron", "music", "radio")
+    W13_PREFIXES = ("kb", "security", "browser", "forge", "ultron", "music", "radio", "vision")
     W13_NAMES = ("doc.ocr", "doc.extract_fields", "doc.table_extract", "doc.classify", "doc.dedupe", "doc.redact", "doc.index",
                  "doc.compare")
 

@@ -25,6 +25,7 @@ echo   K  Kiwix telepitese (offline tudasbazis, ellenorzott letoltes)
 echo   S  Telepito keszitese (Alfred-Setup.exe, Inno Setup)
 echo   C  Steve kodmodelljenek telepitese (qwen2.5-coder, Ollama)
 echo   E  Tudastar: beagyazo modell (bge-m3, Ollama) - szemantikus kereses
+echo   V  Kepmodell (qwen2.5vl, Ollama) - kep leirasa
 echo   I  Csak az Alfred induljon a Windows-zal (a tobbi kikapcsolva, visszaallithato)
 echo   J  Inditasi lista visszaallitasa (amit az I kikapcsolt)
 echo   0  Kilepes
@@ -48,6 +49,7 @@ if /i "%v%"=="K" powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0alfre
 if /i "%v%"=="S" powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0alfred-win.ps1" -Mod Telepito
 if /i "%v%"=="C" powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0alfred-win.ps1" -Mod Kodmodell
 if /i "%v%"=="E" powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0alfred-win.ps1" -Mod Beagyazo
+if /i "%v%"=="V" powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0alfred-win.ps1" -Mod Kepmodell
 if /i "%v%"=="I" powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0alfred-win.ps1" -Mod Indulas
 if /i "%v%"=="J" powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0alfred-win.ps1" -Mod IndulasVissza
 if "%v%"=="0" goto :eof

@@ -405,8 +405,9 @@ class KnowledgeBase:
         out = []
         for c in cols:
             docs = [dict(r) for r in self.db.execute("SELECT * FROM kb_docs WHERE coll=? ORDER BY name", (c["id"],)).fetchall()]
-            missing = [d["name"] for d in docs if not os.path.isfile(d["path"])]
-            changed = [d["name"] for d in docs if os.path.isfile(d["path"]) and abs(os.path.getmtime(d["path"]) - d["mtime"]) > 1e-3]
+            files = [d for d in docs if not d["path"].startswith(("mail:", "web:"))]       # 5.0: levél/weboldal nem fájl
+            missing = [d["name"] for d in files if not os.path.isfile(d["path"])]
+            changed = [d["name"] for d in files if os.path.isfile(d["path"]) and abs(os.path.getmtime(d["path"]) - d["mtime"]) > 1e-3]
             shas = {}
             for d in docs:
                 shas.setdefault(d["sha"], []).append(d["name"])

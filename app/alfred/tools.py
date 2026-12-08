@@ -867,6 +867,10 @@ def build_toolbox(store, clock=datetime.now, oracle=None, *, llm=None, bus=None,
     _sen_tools(tb, store, lambda: getattr(tb, "perms", None), getattr(tb, "coder", None))
     from .scout import Scout, add_tools as _scout_tools
     _scout_tools(tb, Scout(store, tb.web, tb.office_out, _sget, clock, notify=lambda t, b: _notify(t, b)))
+    from .know50 import add_tools as _know_tools              # 5.0: levélmappa/weboldal a tudástárba, javítás, minőségmérő
+    _know_tools(tb, tb.kbase)
+    from .vision import Vision, add_tools as _vision_tools    # 5.0: képmodell (helyi Ollama, eszköz nélkül)
+    _vision_tools(tb, Vision(host=getattr(llm, "host", "http://127.0.0.1:11434") if type(llm).__name__ == "OllamaLLM" else "http://127.0.0.1:11434", sget=_sget))
     from .forge import Forge, add_tools as _forge_tools
     _forge_tools(tb, Forge(store, tb, clock, lambda: getattr(tb, "perms", None), notify=_notify))
     from .ultron import Ultron, add_tools as _ultron_tools     # 5.0: Ultron – háttérfelügyelet szigorú engedélylistával

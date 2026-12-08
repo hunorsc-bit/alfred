@@ -189,6 +189,7 @@ SCHEMA = {
     "model.quick": ("qwen3:4b", _model, "gyors modell (útválasztás, brief)"),
     "model.normal": ("qwen3:4b", _model, "normál modell (beszélgetés, átírás)"),
     "model.big": ("qwen3:8b", _model, "nagy modell (kutatás, kód) – csak ha engedett"),
+    "model.vision": ("qwen2.5vl:7b", _model, "képmodell (5.0: kép leírása, szöveg a képről) – menu.cmd → képmodell letöltése"),
     "model.online": ("0", _bool, "online AI engedélyezése (pénzügyi adat nélkül, jóváhagyással)"),
     "digest.time": ("08:00", _hhmm, "napi vezetői brief ideje"),
     "digest.enabled": ("1", _bool, "napi vezetői brief"),

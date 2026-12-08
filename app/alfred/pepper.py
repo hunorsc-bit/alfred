@@ -596,6 +596,61 @@ class Mail:
                 "subject": str(msg.get("Subject", "")), "date": str(msg.get("Date", "")),
                 "text": text[:max_chars], "truncated": len(text) > max_chars, "attachments": atts}
 
+    FOLDER_RE = re.compile(r"^[\w .\-/\[\]]{1,80}$")
+
+    def fetch_folder(self, folder: str, after_uid: int = 0, limit: int = 30, max_chars: int = 20000) -> dict:
+        """5.0 (tudástár): egy kiválasztott IMAP-mappa after_uid UTÁNI levelei, CSAK OLVASVA (readonly, BODY.PEEK).
+        -> {"uidvalidity", "messages": [{uid, from, subject, date, text, attachments: [(név, bájtok)]}]}"""
+        folder = str(folder or "").strip()
+        if not self.FOLDER_RE.match(folder) or ".." in folder:
+            raise MailError("érvénytelen mappanév (betű, szám, szóköz, . - / [ ] lehet benne)")
+        limit = max(1, min(int(limit or 30), 100))
+        m = self._imap()
+        try:
+            typ, data = m.select('"' + folder + '"', readonly=True)
+            if typ != "OK":
+                raise MailError(f"nincs ilyen levélmappa: {folder}")
+            uv = ""
+            try:
+                typ2, d2 = m.response("UIDVALIDITY")
+                uv = (d2[0] or b"").decode("ascii", "replace") if d2 and d2[0] else ""
+            except Exception:
+                uv = ""
+            typ, data = m.uid("SEARCH", None, f"UID {int(after_uid) + 1}:*")
+            uids = [u for u in (data[0] or b"").split() if int(u) > int(after_uid)][:limit]
+            out = []
+            for u in uids:
+                typ, resp = m.uid("FETCH", u, "(BODY.PEEK[])")
+                raw = next((p[1] for p in (resp or []) if isinstance(p, tuple)), None)
+                if not raw:
+                    continue
+                msg = email.message_from_bytes(raw[:MAX_FILE * 2], policy=email.policy.default)
+                body = msg.get_body(preferencelist=("plain", "html"))
+                text = ""
+                if body is not None:
+                    try:
+                        text = body.get_content()
+                    except Exception:
+                        text = ""
+                    if body.get_content_type() == "text/html":
+                        from .rose import html_to_text
+                        text = html_to_text(text)
+                atts = []
+                for a in msg.iter_attachments():
+                    try:
+                        data_ = a.get_payload(decode=True) or b""
+                    except Exception:
+                        continue
+                    if 0 < len(data_) <= MAX_FILE:
+                        atts.append((os.path.basename(a.get_filename() or "melleklet"), data_))
+                out.append({"uid": int(u), "from": str(msg.get("From", ""))[:160], "subject": str(msg.get("Subject", ""))[:200],
+                            "date": str(msg.get("Date", ""))[:60], "text": text.strip()[:max_chars], "attachments": atts[:10]})
+        except imaplib.IMAP4.error:
+            raise MailError("a levélmappa olvasása nem sikerült")
+        finally:
+            self._logout(m)
+        return {"uidvalidity": uv, "messages": out}
+
     def read_text(self, ref) -> str:
         r = self.read(ref)
         L = [f"Feladó: {r['from']}", f"Címzett: {r['to']}", f"Tárgy: {r['subject']}", f"Dátum: {r['date']}"]
