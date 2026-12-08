@@ -1,6 +1,6 @@
-﻿# Alfréd 4.01 (win-4.01): beágyazott Python + a 3.0-s mag + Tailscale-elérés a telefonról + hang
+﻿# Alfréd 4.10 (win-4.10): beágyazott Python + a 3.0-s mag + Tailscale-elérés a telefonról + hang
 # Módok: Telepites | Tesztek | Ellenorzes | Helyi | TelefonServe | Telefon | OllamaIGPU | TailscaleAllapot | Hang
-param([ValidateSet('Telepites', 'Tesztek', 'Ellenorzes', 'Helyi', 'TelefonServe', 'Telefon', 'OllamaIGPU', 'TailscaleAllapot', 'Hang', 'FrissitoFrissites', 'Diagnosztika', 'Biztonsagos', 'Eltavolitas', 'Kiwix', 'Telepito', 'Leallitas', 'Kodmodell', 'Indulas', 'IndulasVissza')][string]$Mod = 'Tesztek', [string]$Modell = 'qwen3:4b')
+param([ValidateSet('Telepites', 'Tesztek', 'Ellenorzes', 'Helyi', 'TelefonServe', 'Telefon', 'OllamaIGPU', 'TailscaleAllapot', 'Hang', 'FrissitoFrissites', 'Diagnosztika', 'Biztonsagos', 'Eltavolitas', 'Kiwix', 'Telepito', 'Leallitas', 'Kodmodell', 'Beagyazo', 'Indulas', 'IndulasVissza')][string]$Mod = 'Tesztek', [string]$Modell = 'qwen3:4b')
 $ErrorActionPreference = 'Continue'
 $ProgressPreference = 'SilentlyContinue'
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
@@ -94,7 +94,7 @@ function TsInfo {
 }
 
 $start = Get-Date
-L 'Alfréd 4.01 (win-4.01): mag + telefon + iroda + hang + tálca + Univerzum + Tervező + integrációk + megjött apu'
+L 'Alfréd 4.10 (win-4.10): mag + telefon + iroda + hang + tálca + Univerzum + Tervező + integrációk + megjött apu + tudástár'
 L ('Időpont: ' + $start.ToString('yyyy-MM-dd HH:mm') + ' | mód: ' + $Mod)
 $os = Get-CimInstance Win32_OperatingSystem -ErrorAction SilentlyContinue
 if ($os) { L ('Windows: ' + $os.Caption + ' build ' + $os.BuildNumber) }
@@ -513,6 +513,19 @@ if ($Mod -eq 'Kodmodell') {
         L '  KÉSZ. Steve ezt használja (Gépház → Beállítások: steve.model; nagyobb: qwen2.5-coder:7b, ha van elég RAM).'
     }
     Finish 'kodmodell'
+}
+if ($Mod -eq 'Beagyazo') {
+    Sec 'A tudástár beágyazó modellje (bge-m3, Ollama)'
+    Safe 'beagyazo' {
+        $cli = Join-Path $env:LOCALAPPDATA 'Programs\Ollama\ollama.exe'
+        if (-not (Test-Path $cli)) { $c = Get-Command ollama -ErrorAction SilentlyContinue; if ($c) { $cli = $c.Source } else { throw 'az Ollama nincs telepítve (menu 1 / ollama.com)' } }
+        $m = 'bge-m3'
+        L ('  ' + $m + ' letöltése (kb. 1,2 GB; az Ollama ellenőrzi a rétegek SHA-256-át)…')
+        & $cli pull $m
+        if ($LASTEXITCODE -ne 0) { throw ('ollama pull hiba: ' + $LASTEXITCODE) }
+        L '  KÉSZ. A DocOps szemantikus keresése ezt használja (Gépház → Beállítások: kb.embed_model). Mondd: „indexeld újra a tudástárat”.'
+    }
+    Finish 'beagyazo'
 }
 if ($Mod -eq 'Kiwix') {
     Sec 'Kiwix telepítése (offline tudásbázis)'

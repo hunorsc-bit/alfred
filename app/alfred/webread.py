@@ -154,7 +154,7 @@ class WebReader:
                 text = html_to_text(re.sub(r"(?is)<!--.*?-->|<head\b.*?</head>|<title\b.*?</title>", " ", raw))
             more = truncated or len(text) > max_chars
             return {"url": c["url"], "title": title, "text": text[:max_chars], "truncated": more,
-                    "redirects": len(seen) - 1}
+                    "redirects": len(seen) - 1, "html": raw if ctype not in ("text/plain", "text/markdown") else ""}
         raise WebReadError("túl sok átirányítás")
 
 

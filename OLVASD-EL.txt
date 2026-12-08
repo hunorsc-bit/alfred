@@ -1,3 +1,29 @@
+ALFRED 4.1 (win-4.10) - W13: DOKUMENTUMOK + TUDASTAR, BIZTONSAG, WEBFELDERITES, UTEMEZES (4 uj ugynok: 27 aktiv + 4 alvo)
+
+DOCOPS - Dokumentumok es tudastar (helyben)
+- Tudastar-gyujtemenyek forrasmegjelolessel (fajl, oldal):
+    "tedd a Szabvanyok gyujtemenybe: C:\Szabvanyok\MSZ EN 206.pdf"   (egy fajl)
+    "tedd a Szabvanyok gyujtemenybe: C:\Szabvanyok"                   (mappa: betolti es orankent figyeli)
+    "mit ir a Szabvanyok a betonfedesrol?"  /  "tudastar: mennyi a minimalis betonfedes?"
+  Valasz csak a forrasreszletekbol, [1] [2] hivatkozassal; ha a modell nem letezo forrasra hivatkozna, a reszleteket mutatja.
+  Szemantikus (jelentes szerinti) kereses: menu.cmd -> E (bge-m3, kb. 1,2 GB). Nelkule kulcsszavas kereses megy.
+- Szovegfelismeres (Windows OCR, helyben): "ismerd fel a szoveget: C:\...\lap.png" (szkennelt PDF is; tudastarba is).
+- Mezok: "nyerd ki a mezoket: ...\szamla.pdf" (adoszam, IBAN ellenorizve, datumok, osszegek, bizonylatszam, ceg).
+- "milyen dokumentum ez: ..." (besorolas), "mutasd a tablazatokat: ...", "keress duplikatumot: C:\Mappa" (nem torol),
+  "hasonlitsd ossze: C:\...\v1.docx es C:\...\v2.docx" (szamvaltozas kiemelve),
+  "takard ki a szemelyes adatokat: ...\cv.docx nevek: Kiss Anna" -> kitakart MASOLAT a Kimenet mappaba, elonezet + jovahagyas.
+SENTINEL - Biztonsag (csak olvas): "biztonsagi szabaly: mail.send", "keress titkot: C:\Projekt" (az erteket nem irja ki),
+  "promptinjekcio: <szoveg>", "keress a naploban: <szo>" (+ hash-lanc epsege), "homokozo" (Steve korlatai).
+SCOUT - Webfelderites (csak https): "nyerd ki az arakat errol az oldalrol: https://...", "olvasd el JavaScripttel: https://..."
+  (Edge, kulon profil), "kepernyokep errol az oldalrol: https://...", "figyeld ezt az oldalt: https://... alu arlista"
+  (orankent nezi, valtozaskor Postalada; max. 30). Nem jelentkezik be, urlapot nem tolt ki. Gephaz: scout.domains = engedelylista.
+FORGE - Utemezes (csak olvaso eszkoz): "utemezd naponta 7:30-ra: reggeli hirek - news.top n=5" (elonezet + jovahagyas),
+  "utemezett feladatok", "futtasd most: reggeli hirek", "utemezett futasok". Irni, kuldeni, torolni utemezetten NEM lehet.
+  Eredmeny a Postaladaba. Gephaz: forge.enabled.
+GEPHAZ -> "Tudastar, figyeles, utemezes" kartya: gyujtemenyek felelos ugynoke, feladatok szunet/folytatas/futtatas,
+  figyelt oldalak leallitasa. Alvo modban ezek nem futnak (a "megjott apu" utan igen).
+NEM PROBALTAM KI (csak Windowson megy): Windows OCR, Edge fejnelkuli mod (JavaScript, kepernyokep), bge-m3 letoltese.
+
 ALFRED 4.01 (win-4.01) - JAVITAS: TELEFON A TALCAS ALFREDDEL ("ismeretlen Host" hiba)
 - Hiba volt: a talcarol indult Alfred csak a gep sajat cimet fogadta el, a telefon (https://....ts.net) "ismeretlen Host"
   hibat kapott. Most: ha a Tailscale fut a gepen, a talcas Alfred is beengedi a telefont - PIN-nel.
@@ -139,7 +165,7 @@ ALFRED 3.5 (win-3.50) - W8 STABILIZALAS (hosszu, napokig tarto futasra)
   180 nap, kesz kulso muvelet 30 nap, lancfuttatas 365 nap; PRAGMA optimize; vasarnap VACUUM (ha sok a szabad lap).
   Az audit-naplo NEM torlodik (hash-lanc).
 - A hatternaplo futas kozben is forog (~1 MB + 1 regi).
-- Talca-orkutya: ha a mag VARATLANUL leall, a talca ujrainditja (oranként legfeljebb 3-szor); Kilepes es frissites utan nem.
+- Talca-orkutya: ha a mag VARATLANUL leall, a talca ujrainditja (orankent legfeljebb 3-szor); Kilepes es frissites utan nem.
 - A felulet varatlan hibai maszkolva a diagnosztikai csomagba kerulnek (felulet-hibak.txt; munkamenetenkent max. 20).
 - Merve (nagy adatbazis: 5000 jegyzet, 2000 teendo, 1500 esemeny, 20 000 nyomkovetes, 600 blokk): minden vegpont 25 ms alatt.
 

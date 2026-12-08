@@ -1,9 +1,9 @@
-TESZTKARTYA win-4.01 (BETA) - mindegyik pont: MUKODIK / HIBAS / NEM PROBALTAM + megjegyzes
-A beta menete: 0 -> T -> M -> H2 -> Z (telefonrol, elo feladatokkal), utana a regi szekciok, ha van ido.
+TESZTKARTYA win-4.10 (BETA) - mindegyik pont: MUKODIK / HIBAS / NEM PROBALTAM + megjegyzes
+A beta menete: 0 -> T -> M -> H2 -> X -> Z (telefonrol, elo feladatokkal), utana a regi szekciok, ha van ido.
 Hibanal: kepernyokep a telefonrol + mit irtal/mondtal + kb. mikor. menu D = diagnosztikai csomag (adat es titok nelkul).
 
 0. Telepites es indulas - 10 perc
-   [ ] frissites.cmd: hash egyezik, ~940 teszt, 0 hiba, csere megtortent. menu fejlec: "Alfred 4.01 (win-4.01)".
+   [ ] frissites.cmd: hash egyezik, ~980 teszt, 0 hiba, csere megtortent. menu fejlec: "Alfred 4.10 (win-4.10)".
    [ ] menu I (rendszergazdakent): "kikapcsolva: ..." sorok, "marad: Alfred.lnk / SecurityHealth / Legion...". Ujrainditas utan
        start ms-settings:startupapps -> csak az Alfred (+ Windows biztonsag, Legion Space) van bekapcsolva.
    [ ] Bejelentkezes utan: talcaikon zold, a Fooldalon "Alvo mod" sav. Feladatkezelo: NINCS ollama.exe, kiwix-serve.exe.
@@ -32,6 +32,20 @@ H2. AirPods-hangmod - 10 perc (AirPods Pro (Hunor) csatlakoztatva, menu 9 hang t
    [ ] Fulhallgato kikapcsolasa hangmodban -> 1-2 percen belul a Postaladaban: "Hangmod vege: a fulhallgato lecsatlakozott".
    [ ] Ha a gomb nem reagal: Gephaz -> Indulas es hangmod -> voice.device: a Windows hangbemenet neve (pl. "Headset (AirPods
        Pro (Hunor))" egy resze). Ird meg, mi a pontos eszkoznev (Windows Gepbeallitasok -> Rendszer -> Hang -> Bemenet).
+
+X. W13: Tudastar, OCR, biztonsag, web, utemezes (4.10) - 30 perc
+   [ ] menu E: "bge-m3 letoltese" -> KESZ. Gephaz -> "Tudastar, figyeles, utemezes": Szemantikus kereses nem "nincs".
+   [ ] "tedd a Szabvanyok gyujtemenybe: C:\<mappa sajat PDF-ekkel>" -> "n uj fajl"; "mit ir a Szabvanyok <kerdes>?"
+       -> valasz [1] hivatkozassal + "Forrasok: <fajl>, N. oldal". Nyisd meg a fajlt: az oldalon tenyleg az all?
+   [ ] Szkennelt PDF vagy telefonfoto: "ismerd fel a szoveget: C:\...\kep.jpg" -> magyar szoveg, ekezetekkel.
+   [ ] "nyerd ki a mezoket: <egy szamla PDF>" -> adoszam [ervenyes], brutto, hatarido helyesen.
+   [ ] "takard ki a szemelyes adatokat: <docx> nevek: <egy nev>" -> elonezet, igen -> Kimenet\... - kitakart.docx; az eredeti valtozatlan.
+   [ ] "biztonsagi szabaly: mail.send" -> jovahagyas, Pepper. "keress titkot: C:\Alfred" -> nincs talalat VAGY csak tipus, ertek nelkul.
+   [ ] "olvasd el JavaScripttel: https://<egy webshop>" -> szoveg; "kepernyokep errol az oldalrol: https://..." -> PNG a Kimenetben.
+   [ ] "figyeld ezt az oldalt: https://<arlista> teszt" -> Gephaz kartyan latszik; ora mulva "utolso ellenorzes" frissul.
+   [ ] "utemezd naponta <2 perc mulva, pl. 14:32>-re: proba - brief.today" -> elonezet, igen; 2 perc mulva Postalada: "Utemezett: proba".
+   [ ] "utemezd naponta 8:00-ra: rossz - mail.send" -> "nem olvaso eszkoz", jovahagyast NEM ker.
+   [ ] Csapat oldal: DocOps, Sentinel, Scout, Forge csempe valos allapottal (OCR / Edge / utemezo).
 
 Z. Beta telefonrol, elo feladatokkal - 1-2 het, ahogy a nap hozza
    Minden nap legalabb 3 valodi feladat a telefonrol (Tailscale-cim), es egy sor jegyzet: mit kertel, mit kaptal, jo volt-e.

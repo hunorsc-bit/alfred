@@ -95,6 +95,7 @@ class WebApp:
         self._flow_tick()
         if self.wake.awake():                      # W12: alvó módban nincs szinkron (a „megjött apu” indítja)
             self._integ_tick()
+            self._w13_tick()
         try:
             self.voicemode.tick()
         except Exception:
@@ -229,6 +230,114 @@ class WebApp:
             finally:
                 self._integ_busy = False
         threading.Thread(target=run, daemon=True).start()
+
+    def w13_info(self) -> dict:
+        from .roster import ROSTER
+        tb = self.alfred.toolbox
+        kb, fg, sc = getattr(tb, "kbase", None), getattr(tb, "forge", None), getattr(tb, "scout", None)
+        emb = getattr(kb, "embedder", None) if kb else None
+        sget = getattr(self.alfred, "_sget", lambda k: "")
+        with self.lock:
+            cols = kb.collections() if kb else []
+            jobs = fg.jobs() if fg else []
+            watches = sc.watches() if sc else []
+        keep = ("name", "agent", "folder", "docs", "chunks", "embedded")
+        return {"collections": [{k: c.get(k) for k in keep} for c in cols],
+                "agents": [{"id": a.id, "team": a.team, "func": a.func} for a in ROSTER if a.active and a.tools],
+                "jobs": [{k: j.get(k) for k in ("name", "tool", "sched_text", "enabled", "next_run", "last_run", "last_ok")} for j in jobs],
+                "watches": [{k: w.get(k) for k in ("url", "label", "checked", "changed", "errors")} for w in watches],
+                "status": {"ocr": bool(getattr(getattr(tb, "ocr", None), "available", lambda: False)()),
+                           "embed": False if emb is None else (None if emb._ok is None else bool(emb._ok)),
+                           "embed_model": getattr(emb, "model", "") or (sget("kb.embed_model") or "bge-m3"),
+                           "edge": bool(sc.edge()) if sc else False, "forge": sget("forge.enabled") != "0"}}
+
+    def w13_action(self, what: str, body: dict):
+        """-> (http-kód, válasz). A felhasználó kattintása; minden lépés naplózva. Törlés innen nincs (csak a beszélgetésben, jóváhagyással)."""
+        from .kbase import KBError
+        from .forge import ForgeError
+        from .scout import ScoutError
+        tb, st = self.alfred.toolbox, self.alfred.store
+        try:
+            if what == "assign":
+                with self.lock:
+                    r = tb.kbase.assign(str(body.get("collection") or ""), str(body.get("agent") or ""))
+                from .roster import BY_ID
+                return 200, {"text": f"„{r['name']}” felelőse: {BY_ID[r['agent']].team}."}
+            if what == "forge":
+                act, name = str(body.get("action") or ""), str(body.get("name") or "")
+                with self.lock:
+                    if act == "pause":
+                        tb.forge.set_enabled(name, False)
+                        return 200, {"text": f"Szünetel: {name}"}
+                    if act == "resume":
+                        j = tb.forge.set_enabled(name, True)
+                        return 200, {"text": f"Folytatva: {name}, következő futás: {j['next_run'][:16].replace('T', ' ')}"}
+                    if act == "run":
+                        r = tb.forge.run(name)
+                        return 200, {"text": f"„{name}” lefutott{'' if r['ok'] else ' – HIBÁVAL'}. Az eredmény: „ütemezett futások”."}
+                return 400, {"error": "ismeretlen művelet"}
+            if what == "scout/stop":
+                if body.get("confirm") is not True:
+                    return 400, {"error": "megerősítés kell"}
+                with self.lock:
+                    ok = tb.scout.unwatch(str(body.get("url") or ""))
+                st.audit("scout.unwatch", {"url": str(body.get("url") or "")[:200]}, "user")
+                return 200, {"text": "Leállítva a figyelés." if ok else "Ezt az oldalt nem figyeltem."}
+        except (KBError, ForgeError, ScoutError, KeyError) as e:
+            return 400, {"error": str(e)}
+        return 404, {"error": "ismeretlen"}
+
+    def _w13_tick(self):
+        """W13: Forge (esedékes, csak olvasó feladatok, percenként), Scout (figyelt oldalak, óránként), tudástár (figyelt mappák,
+        óránként). Mind külön szálon; olvasás módban, játék/alacsony akku alatt nem fut."""
+        import time as _t
+        a = self.alfred
+        tb = getattr(a, "toolbox", None)
+        if tb is None or a.read_only():
+            return
+        pm = getattr(a, "power", None)
+        try:
+            if pm and not pm.policy()["background_ok"]:
+                return
+        except Exception:
+            pass
+        sget = getattr(a, "_sget", lambda k: "")
+        now = _t.monotonic()
+
+        def bg(flag, fn):
+            if getattr(self, flag, False):
+                return
+            setattr(self, flag, True)
+
+            def run():
+                try:
+                    fn()
+                except Exception:
+                    pass
+                finally:
+                    setattr(self, flag, False)
+            threading.Thread(target=run, daemon=True).start()
+
+        fg = getattr(tb, "forge", None)
+        if fg is not None and sget("forge.enabled") != "0" and now - getattr(self, "_last_forge", -10_000) >= 60:
+            self._last_forge = now
+
+            def forge_run():
+                if self.lock.acquire(timeout=30):             # az eszközök a mag adatbázisát olvassák: a beszélgetéssel ne fusson egyszerre
+                    try:
+                        fg.due()
+                    finally:
+                        self.lock.release()
+            bg("_forge_busy", forge_run)
+        sc = getattr(tb, "scout", None)
+        if sc is not None and now - getattr(self, "_last_scout", -10_000) >= 3600:
+            self._last_scout = now
+            bg("_scout_busy", sc.check_all)
+        kb = getattr(tb, "kbase", None)
+        if kb is not None and sget("kb.watch") != "0" and now - getattr(self, "_last_kb", -10_000) >= 3600:
+            self._last_kb = now
+            if any(c.get("folder") for c in kb.collections()):
+                bg("_kb_busy", lambda: kb.reindex(None, embed_limit=200))
 
     def _flow_tick(self):
         """W3B.12: napi indítójú láncok (csak jóváhagyás nélküliek – ezt a betöltés garantálja), percenként ellenőrizve."""
@@ -627,6 +736,8 @@ def make_handler(app: WebApp):
                     return self._send(200, app.team_info())
                 except Exception as e:
                     return self._send(500, {"error": "a csapat nézet nem olvasható: " + str(e)[:120]})
+            if u.path == "/api/w13":                          # W13: tudástár, Forge, Scout áttekintés (csak olvas)
+                return self._send(200, app.w13_info())
             if u.path == "/api/team/plan":
                 txt = (q.get("text") or [""])[0][:300]
                 return self._send(200, app.team().plan(txt) if txt.strip() else {"error": "üres kérés"})
@@ -839,6 +950,10 @@ def make_handler(app: WebApp):
                 except (KnowledgeError, OSError) as e:
                     return self._send(400, {"error": str(e)})
                 return self._send(404, {"error": "ismeretlen"})
+            if u.path.startswith("/api/w13/"):               # W13: kiosztás, Forge szünet/folytatás/futtatás, Scout leállítás
+                if app.alfred.read_only():
+                    return self._send(409, {"error": "csak olvasás mód van bekapcsolva – a módosítás tiltott"})
+                return self._send(*app.w13_action(u.path[9:], body))
             if u.path.startswith("/api/integrations/"):      # W5.9: beállítás a felületről
                 if app.alfred.read_only():
                     return self._send(409, {"error": "csak olvasás mód van bekapcsolva – a módosítás tiltott"})

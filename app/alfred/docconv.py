@@ -76,14 +76,14 @@ def _segments(line, LTChar):
     return segs
 
 
-def read_pdf(path: str) -> dict:
+def read_pdf(path: str, max_pages: int = MAX_PAGES) -> dict:
     lib = _pdfminer()
     if lib is None:
         raise ConvError("a PDF-olvasó (pdfminer.six) nincs telepítve")
     extract_pages, LAParams, LTTextContainer, LTTextLine, LTChar = lib
     pages, tables = [], []
     try:
-        for pno, page in enumerate(extract_pages(path, laparams=LAParams(line_margin=0.3), maxpages=MAX_PAGES), 1):
+        for pno, page in enumerate(extract_pages(path, laparams=LAParams(line_margin=0.3), maxpages=max_pages), 1):
             rows = []                               # (y, [(x, szöveg)])
             for el in page:
                 if isinstance(el, LTTextContainer):
@@ -119,7 +119,7 @@ def read_pdf(path: str) -> dict:
     text = "\n\n".join(pages).strip()
     if not text:
         raise ConvError("a PDF-ben nincs kiolvasható szöveg (valószínűleg szkennelt kép – szövegfelismerés nincs)")
-    return {"text": text, "tables": tables, "pages": len(pages)}
+    return {"text": text, "tables": tables, "pages": len(pages), "page_texts": pages}
 
 
 def read_pptx(path: str) -> dict:
@@ -150,13 +150,13 @@ def read_csv(path: str) -> list:
     return [r for r in csv.reader(io.StringIO(s), dialect) if any(c.strip() for c in r)]
 
 
-def convert(path: str) -> dict:
+def convert(path: str, max_pages: int = MAX_PAGES) -> dict:
     """-> {"name", "kind", "text", "tables": [{"page"|"sheet", "rows"}], "pages"}"""
     path = _check(path)
     low = path.lower()
     name = os.path.basename(path)
     if low.endswith(".pdf"):
-        r = read_pdf(path)
+        r = read_pdf(path, max_pages)
         kind = "PDF"
     elif low.endswith(".docx"):
         d = office.read_docx(path)

@@ -849,6 +849,26 @@ def build_toolbox(store, clock=datetime.now, oracle=None, *, llm=None, bus=None,
     _trend_tools(tb, Trends(store, tb.news, clock))
     from .contracts import add_tools as _asf_tools           # W11: Spectre – ÁSZF-ellenőrzőlista
     _asf_tools(tb)
+    # W13: DocOps (dokumentumok + tudástár), Sentinel (biztonság, csak olvas), Scout (böngészés, csak olvas), Forge (ütemezés)
+    def _notify(title, body, sensitive=False):
+        nt = getattr(tb, "notify_ref", lambda: None)()
+        if nt is not None:
+            nt.notify("normal", "forge" if title.startswith(("✓", "✗")) else "scout", title[:200], body[:1500],
+                      dedupe_key=None, ttl_min=1440, sensitive=sensitive, channels=("windows",))
+    from .docops import Ocr, add_tools as _docops_tools
+    from .kbase import KnowledgeBase, Embedder, add_tools as _kb_tools
+    _emb = None
+    if llm is not None and type(llm).__name__ == "OllamaLLM":
+        _emb = Embedder(host=llm.host, model=_sget("kb.embed_model") or "bge-m3")
+    tb.ocr = Ocr()
+    _kb_tools(tb, KnowledgeBase(store, llm, _emb, tb.ocr, clock))
+    _docops_tools(tb, tb.office_out, tb.ocr, tb.kbase)
+    from .sentinel import add_tools as _sen_tools
+    _sen_tools(tb, store, lambda: getattr(tb, "perms", None), getattr(tb, "coder", None))
+    from .scout import Scout, add_tools as _scout_tools
+    _scout_tools(tb, Scout(store, tb.web, tb.office_out, _sget, clock, notify=lambda t, b: _notify(t, b)))
+    from .forge import Forge, add_tools as _forge_tools
+    _forge_tools(tb, Forge(store, tb, clock, lambda: getattr(tb, "perms", None), notify=_notify))
     import os as _os
     from .voice import Voice, add_tools as _voice_tools        # W6: Herald (whisper.cpp + Piper, helyben)
     _voice_tools(tb, Voice(voice_dir or _os.path.join(tempfile.gettempdir(), "alfred-nincs-hang")))

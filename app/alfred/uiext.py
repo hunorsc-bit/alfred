@@ -347,7 +347,7 @@ function xSettings(force){const v=$('v-settings');if(xstale('settings',30000)&&!
   p.state?h('div',{class:'x-row'},h('div',{class:'x-l'},xt('power_state'),h('small',{},p.reason||'')),h('span',{class:'x-chip'},p.state)):null);
  const groups=SETG.map(([g,rows])=>h('div',{class:'x-card'},h('h3',{},xt(g)),rows.map(([k,kind,opts])=>xSetRow(k,kind,opts))));
  const other=Object.keys(S.secrets||{}).filter(n=>n!=='telegram.token');
- v.replaceChildren(h('div',{class:'x-stack'},sys,groups,xIntegCard(),xTgCard(),h('div',{class:'x-card'},h('h3',{},xt('g_secrets')),other.map(xSecretRow)),xSecCard(),xPermCard(),xMemCard()))}
+ v.replaceChildren(h('div',{class:'x-stack'},sys,groups,xIntegCard(),xW13Card(),xTgCard(),h('div',{class:'x-card'},h('h3',{},xt('g_secrets')),other.map(xSecretRow)),xSecCard(),xPermCard(),xMemCard()))}
 Object.assign(RENDER,{inbox:xInbox,brief:xBrief,team:xTeam,world:xWorld,settings:xSettings});
 setInterval(()=>{if(!document.hidden&&xstale('inbox',20000))xLoadInbox()},10000);xLoadInbox();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const m=document.querySelector('.x-modal-bg');if(m)m.remove();const s=document.querySelector('.x-sheet-bg');if(s)xSheet()}});

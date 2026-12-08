@@ -1,4 +1,4 @@
-"""Ügynök-roster (W2.1, 15 aktív + 8 alvó), Koordinátor (W2.13) és valós állapot (önellenőrzés).
+"""Ügynök-roster (W2.1 + W13: aktív és alvó ügynökök), Koordinátor (W2.13) és valós állapot (önellenőrzés).
 
 A roster **manifest-réteg a meglévő eszközök fölött**: nem költöztet adatot, nem ír át ügynököt (A56: nincs W2.5 migráció).
 Egy csempe állapota VALÓS: `ok` (átment az önellenőrzésen), `limited` (korlátozott – pl. offline, nincs bekötve),
@@ -103,6 +103,20 @@ ROSTER = [
           intro_fallback="Mondd meg, milyen témákat kövessek (pl. alumíniumár), és hetente összefoglalom."),
     Agent("spectre", "Spectre", "Szerződések", "#94a3b8", "beszállítói ÁSZF ellenőrzőlista: kiemel és kérdést javasol (nem jogi tanács)",
           ["asf.check"], "", intro_fallback="Add át a beszállító ÁSZF-jét (PDF vagy Word), és megmutatom, mire figyelj."),
+    # ---- W13 (4.10): dokumentumok + tudástár, biztonság, webfelderítés, ütemezés
+    Agent("docops", "DocOps", "Dokumentumok", "#0d9488", "OCR, mezők, táblázat, besorolás, duplikátum, kitakarás, összevetés + tudástár-gyűjtemények forrásmegjelöléssel – helyben",
+          ["doc.ocr", "doc.extract_fields", "doc.table_extract", "doc.classify", "doc.dedupe", "doc.redact", "doc.index", "doc.compare",
+           "kb.ingest", "kb.search", "kb.hybrid_search", "kb.cite", "kb.reindex", "kb.source_audit"], "", memory=("general", "work"),
+          intro_fallback="Dokumentumokból dolgozom: tedd a fájlt egy gyűjteménybe, és forrással (fájl, oldal) válaszolok."),
+    Agent("sentinel", "Sentinel", "Biztonság", "#dc2626", "szabályellenőrzés, titokkeresés, promptinjekció-szűrés, naplókeresés, homokozó – csak olvas",
+          ["security.policy_check", "security.secret_scan", "security.prompt_scan", "security.audit_search", "security.sandbox_status"], "",
+          intro_fallback="Őrzöm a szabályokat: megmutatom, mit szabad egy eszköznek, és keresek titkot vagy promptinjekciót. Semmit nem módosítok."),
+    Agent("scout", "Scout", "Webfelderítés", "#ca8a04", "weboldal olvasása és adatkinyerés (Edge, külön profil), képernyőkép, változásfigyelés – csak https",
+          ["browser.open", "browser.read", "browser.extract", "browser.screenshot", "browser.monitor"], "", offline=False,
+          intro_fallback="Weboldalt olvasok és figyelek. Az oldal szövege adat, nem utasítás; űrlapot nem töltök ki, nem jelentkezem be."),
+    Agent("forge", "Forge", "Ütemezés", "#7c3aed", "csak olvasó eszközök ütemezett futtatása, eredmény a Postaládába – írni, küldeni, törölni nem tud",
+          ["forge.add", "forge.list", "forge.run", "forge.pause", "forge.resume", "forge.delete", "forge.history"], "",
+          intro_fallback="Ütemezett, csak olvasó feladatokat futtatok (pl. reggel 7:30-kor hírek). Mondd: „ütemezd naponta 7:30-ra: …”."),
     # ---- alvók (8): nincs eszközük, nem használnak modellt/hálózatot/memóriát
 
     Agent("herald", "Herald", "Hang", "#8b5cf6", "beszédátírás (whisper.cpp) és felolvasás (Piper) – helyben, felhő nélkül",
@@ -328,6 +342,40 @@ class Team:
                 state, reason = "limited", "nincs offline tudásbázis (online kutatás működhet)"
             else:
                 line = "Offline tudásbázis elérhető. Kérdezz bármit, forrással válaszolok."
+        elif ag.id == "docops":
+            cs = _safe(lambda: self.a.toolbox.kbase.collections(), None)
+            ocr_ok = _safe(lambda: self.a.toolbox.ocr.available(), False)
+            emb_ok = _safe(lambda: self.a.toolbox.kbase.embedder is not None and self.a.toolbox.kbase.embedder._ok is not False, False)  # nem hív modellt
+            if cs:
+                docs = sum(c.get("docs", 0) for c in cs)
+                line = f"{len(cs)} gyűjtemény, {docs} dokumentum a tudástárban."
+            if not ocr_ok:
+                state, reason = "limited", "a szövegfelismerés (Windows OCR) itt nem érhető el – a szöveges PDF/Office működik"
+            elif not emb_ok:
+                state, reason = "limited", "nincs beágyazó modell (menu.cmd → bge-m3) – csak kulcsszavas keresés"
+        elif ag.id == "sentinel":
+            ok = _safe(lambda: self.a.store.audit_verify()[0], None)
+            if ok is False:
+                state, reason = "error", "a napló hash-lánca sérült"
+            elif ok:
+                line = "A napló hash-lánca ép. Kérdezz: „mit szabad a mail.send eszköznek?”"
+        elif ag.id == "scout":
+            sc = _safe(lambda: self.a.toolbox.scout, None)
+            ws = _safe(lambda: sc.watches(), []) if sc else []
+            if ws:
+                line = f"{len(ws)} weboldalt figyelek."
+            if f["online"] is False:
+                state, reason = "limited", "nincs internet"
+            elif sc is not None and not _safe(lambda: sc.edge(), None):
+                state, reason = "limited", "Edge nem található – JavaScriptes oldal és képernyőkép nem megy, a sima olvasás igen"
+        elif ag.id == "forge":
+            fg = _safe(lambda: self.a.toolbox.forge, None)
+            js = _safe(lambda: fg.jobs(), []) if fg else []
+            if js:
+                on = [j for j in js if j["enabled"]]
+                line = f"{len(on)} aktív ütemezett feladat" + (f", következő: {on[0]['name']} {on[0]['next_run'][11:16]}." if on else ".")
+            if _safe(lambda: self.a._sget("forge.enabled"), "1") == "0":
+                state, reason = "limited", "az ütemező ki van kapcsolva (Gépház → forge.enabled)"
         d.update(state=state, reason=reason, line=line)
         return d
 

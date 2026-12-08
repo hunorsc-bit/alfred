@@ -105,6 +105,9 @@ class Alfred:
         toolbox.emergency = self.emergency_stop
         from .permissions import Permissions
         self.perms = Permissions(store, toolbox, clock)      # W1.11 (A40): kockázati szintek + felhasználói szabályok
+        toolbox.perms = self.perms                            # W13: Sentinel/Forge olvassa
+        toolbox.notify_ref = lambda: getattr(self, "notifier", None)
+        self.router.kb_names = lambda: [c["name"] for c in self.toolbox.kbase.collections()] if getattr(self.toolbox, "kbase", None) else []
         self._hulk_tools()
         if self.bus:
             self.bus.subscribe(self._news_event, "news.")
@@ -562,12 +565,21 @@ class Alfred:
                   "fx.convert": ("amount", "Mekkora összeget váltsak át?"),
                   "doc.convert": ("path", "Melyik fájlt alakítsam át? (teljes útvonal)"),
                   "pdf.table": ("path", "Melyik fájlból nyerjem ki a táblázatot? (teljes útvonal)"),
-                  "excel.merge": ("paths", "Melyik fájlokat vagy mappát fűzzem össze?")}
+                  "excel.merge": ("paths", "Melyik fájlokat vagy mappát fűzzem össze?"),
+                  # W13
+                  "kb.ingest": ("path", "Melyik fájlt tegyem a gyűjteménybe? (teljes útvonal)"),
+                  "kb.cite": ("question", "Mit keressek a tudástárban?"),
+                  "doc.ocr": ("path", "Melyik képet vagy szkennelt PDF-et olvassam be? (teljes útvonal)"),
+                  "doc.redact": ("path", "Melyik dokumentumról készítsek kitakart másolatot? (teljes útvonal)"),
+                  "forge.run": ("name", "Melyik ütemezett feladatot futtassam?")}
     W11_PREFIXES = ("supplier", "order", "rfq", "offer", "po", "letter", "status", "shipdoc", "fx", "vat", "unit", "workday",
                     "taxid", "iban", "incoterms", "pdf", "pricelist", "excel", "spend", "abc", "savings", "phrase", "english",
                     "vocab", "quiz", "code", "app", "file", "sys", "screen", "memory", "decision", "trend", "asf", "nb",
                     "report", "agents", "focus", "polish", "activity", "outbox", "nb", "beszamolo", "kiosk")
     W11_NAMES = ("doc.convert", "price.history", "text.polish", "mail.themes")
+    W13_PREFIXES = ("kb", "security", "browser", "forge")
+    W13_NAMES = ("doc.ocr", "doc.extract_fields", "doc.table_extract", "doc.classify", "doc.dedupe", "doc.redact", "doc.index",
+                 "doc.compare")
 
     def _send_next(self) -> Reply:
         """W11: a sorban álló beszállítói levelek közül a következő – a mail.send kapuján (jóváhagyás + teljes szöveg)."""
@@ -638,7 +650,8 @@ class Alfred:
         name, a = route.name, route.args
         if name.split(".")[0] in ("client", "price", "quote", "inquiry", "reply", "sheet", "deck", "office", "kassza", "invoice",
                                   "files", "flow", "report", "meeting", "minutes", "voice", "integ", "ext") or \
-                name in ("doc.make", "doc.fill", "doc.edit", "doc.pdf") or name.split(".")[0] in self.W11_PREFIXES or name in self.W11_NAMES:
+                name in ("doc.make", "doc.fill", "doc.edit", "doc.pdf") or name.split(".")[0] in self.W11_PREFIXES or name in self.W11_NAMES or \
+                name.split(".")[0] in self.W13_PREFIXES or name in self.W13_NAMES:
             return self._office(name, dict(a))
         if name in ("calendar.add", "reminder.add"):
             return self._add_timed(name, a)

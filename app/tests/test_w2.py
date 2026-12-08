@@ -19,7 +19,7 @@ class RosterTests(unittest.TestCase):
     def test_counts_and_validity(self):
         a, llm, st, clock = make()
         self.assertEqual(roster.validate_roster(tool_names=set(a.toolbox.tools)), [])
-        self.assertEqual(sum(1 for x in roster.ROSTER if x.active), 23)      # W11: +Hawkeye, Rocket, Shuri, Jarvis, Steve, Atlas, Spectre
+        self.assertEqual(sum(1 for x in roster.ROSTER if x.active), 27)      # W11: +7; W13: +DocOps, Sentinel, Scout, Forge
         self.assertEqual(sum(1 for x in roster.ROSTER if not x.active), 4)
 
     def test_sleeper_with_tool_is_rejected(self):
@@ -75,8 +75,8 @@ class RosterTests(unittest.TestCase):
     def test_summary(self):
         a, llm, st, clock = make()
         s = roster.Team(a).summary()
-        self.assertEqual((s["active"], s["sleeping"]), (23, 4))
-        self.assertEqual(s["ok"] + s["limited"] + s["error"], 23)
+        self.assertEqual((s["active"], s["sleeping"]), (27, 4))
+        self.assertEqual(s["ok"] + s["limited"] + s["error"], 27)
 
     def test_handoffs_from_traces(self):
         a, llm, st, clock = make()
@@ -232,7 +232,7 @@ class WebW2Tests(unittest.TestCase):
         self.assertEqual(self.req("/api/team", token=False)[0], 401)
         code, d = self.req("/api/team")
         self.assertEqual(code, 200)
-        self.assertEqual(len(d["tiles"]), 27)
+        self.assertEqual(len(d["tiles"]), 31)
         self.assertEqual(d["summary"]["sleeping"], 4)
         self.assertEqual(len(d["models"]), 4)
 
