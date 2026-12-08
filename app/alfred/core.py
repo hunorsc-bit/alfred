@@ -548,6 +548,8 @@ class Alfred:
     # ================================================================ szándékok
     OFFICE_ASK = {"radio.play": ("name", "Melyik rádiót indítsam? (mondd: „rádióim”, ha nem tudod a nevét)"),
                   "ultron.rerun": ("name", "Melyik ütemezett feladatot futtassam újra?"),
+                  "tool.run": ("name", "Melyik saját eszközt futtassam? (lista: „saját eszközeim”)"),
+                  "pkg.import": ("path", "Hol van az .alfred csomag? (teljes útvonal)"),
                   "vision.describe": ("path", "Melyik képet nézzem meg? (teljes útvonal, pl. C:\\Users\\...\\kep.jpg)"),
                   "client.add": ("name", "Hogy hívják az új ügyfelet? (név, és ha van: e-mail, telefon)"),
                   "client.show": ("ref", "Melyik ügyfél? (név vagy #szám)"),
@@ -580,7 +582,7 @@ class Alfred:
                     "vocab", "quiz", "code", "app", "file", "sys", "screen", "memory", "decision", "trend", "asf", "nb",
                     "report", "agents", "focus", "polish", "activity", "outbox", "nb", "beszamolo", "kiosk")
     W11_NAMES = ("doc.convert", "price.history", "text.polish", "mail.themes")
-    W13_PREFIXES = ("kb", "security", "browser", "forge", "ultron", "music", "radio", "vision")
+    W13_PREFIXES = ("kb", "security", "browser", "forge", "ultron", "music", "radio", "vision", "tool", "pkg")
     W13_NAMES = ("doc.ocr", "doc.extract_fields", "doc.table_extract", "doc.classify", "doc.dedupe", "doc.redact", "doc.index",
                  "doc.compare")
 
@@ -610,6 +612,14 @@ class Alfred:
             return Reply("Ez az irodai funkció ebben a telepítésben nincs bekötve.")
         if name == "flow.run":
             return self._flow_run(a.get("name", ""))
+        if name == "tool.run" and a.get("name"):                 # 5.0: lánc-eszköz → a láncmotor indítja (lépésenként a kapun át)
+            ex = getattr(self.toolbox, "extender", None)
+            try:
+                it = ex.resolve(a["name"]) if ex else None
+            except Exception:
+                it = None
+            if it and it["kind"] == "flow":
+                return self._flow_run(it["flow"])
         ask = self.OFFICE_ASK.get(name)
         params = self.toolbox.get(name).params
         for k, (typ, req) in params.items():

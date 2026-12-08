@@ -51,6 +51,26 @@ def w50_rules(text: str, f: str):
     if m:
         return Route("intent", "vision.describe", {"path": text[m.start(1):m.end(1)].strip(" „”\"'")}, 1, 0.9)
 
+    # ================================================================ 5.0 F3: saját eszközök, .alfred csomag
+    m = re.match(r"^\s*(?:steve,?\s*)?(?:keszits|csinalj|irj) (?:egy )?(?:sajat )?eszkozt\s*:\s*([a-z0-9][a-z0-9-]{1,29})\s*[–—:-]\s*(.+)$", f)
+    if m:
+        return Route("intent", "tool.make", {"name": m.group(1), "task": text[m.start(2):m.end(2)].strip()}, 1, 0.9)
+    m = re.match(r"^\s*(?:legyen|keszits) eszkoz (?:a |az )?(.+?) lancbol\s*:\s*([a-z0-9][a-z0-9-]{1,29})\s*[.!]*\s*$", f)
+    if m:
+        return Route("intent", "tool.from_flow", {"flow": T(m, 1), "name": m.group(2)}, 1, 0.9)
+    m = re.match(r"^\s*futtasd a sajat eszkozt\s*:?\s*([a-z0-9][a-z0-9-]{1,29})\s*[.!]*\s*$", f)
+    if m:
+        return Route("intent", "tool.run", {"name": m.group(1)}, 1, 0.9)
+    if re.fullmatch(r"(sajat eszkozeim|sajat eszkozok|milyen sajat eszkozeim vannak)\s*[?.!]*", s):
+        return Route("intent", "tool.list", {}, 1, 0.9)
+    m = re.match(r"^\s*telepitsd (?:a |az )?(?:alfred[- ])?csomagot\s*:\s*(.+?)\s*$", f)
+    if m:
+        return Route("intent", "pkg.import", {"path": text[m.start(1):m.end(1)].strip(" „”\"'")}, 1, 0.9)
+    m = re.match(r"^\s*csomagold be(?: a sajat eszkozt)?\s*:\s*([a-z0-9][a-z0-9-]{1,29})\s*[.!]*\s*$", f) \
+        or re.match(r"^\s*exportald (?:a |az )?([a-z0-9][a-z0-9-]{1,29}) (?:sajat )?eszkozt\s*[.!]*\s*$", f)
+    if m:
+        return Route("intent", "pkg.export", {"name": m.group(1)}, 1, 0.9)
+
     # ================================================================ Jerome: rádió
     m = re.match(r"^\s*(?:jerome,?\s*)?(?:add hozza|vedd fel) a radiot\s*:\s*(.+?)\s*[–—-]\s*(\S+)\s*$", f)
     if m:

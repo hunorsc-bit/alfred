@@ -670,9 +670,19 @@ def build_toolbox(store, clock=datetime.now, oracle=None, *, llm=None, bus=None,
                     raise ToolError(f"{cname}: {e}")
             return f
 
+        def _mcp_ro_guard(args):                                 # 5.0: alapból CSAK OLVASÓ MCP – a jóváhagyás ELŐTT áll meg
+            try:
+                ro = store.get_setting("mcp.readonly", "1") != "0"
+            except Exception:
+                ro = True
+            if ro:
+                raise ToolError("a külső MCP-szerver csak olvasó módban van (Gépház → Beállítások: mcp.readonly = 0 engedi az írást)")
+            return args
+
         for cname, sp in mcp.specs.items():
             tb.add(Tool(f"chronos.{cname}", sp["description"], sp["risk"], sp["params"],
-                        make_chronos(cname), untrusted_output=True, sensitive=True))
+                        make_chronos(cname), untrusted_output=True, sensitive=True,
+                        prepare=None if sp["risk"] == "read" else _mcp_ro_guard))
 
     # ---- CHRONOS: napi lista (sablon, LLM nélkül – gyors és determinisztikus)
     def brief_today():
@@ -877,6 +887,8 @@ def build_toolbox(store, clock=datetime.now, oracle=None, *, llm=None, bus=None,
     _ultron_tools(tb, Ultron(store, tb, clock, _sget))
     from .jerome import Jerome, add_tools as _jerome_tools     # 5.0: Jerome – helyi zene és saját rádiólista
     _jerome_tools(tb, Jerome(store, _sget, clock, work_dir=_os_path_join_tmp("alfred-jerome")))
+    from .extend import Extender, add_tools as _ext_tools      # 5.0: saját eszköz mondatból, láncból eszköz, .alfred csomag
+    _ext_tools(tb, Extender(store, tb, clock))
     import os as _os
     from .voice import Voice, add_tools as _voice_tools        # W6: Herald (whisper.cpp + Piper, helyben)
     _voice_tools(tb, Voice(voice_dir or _os.path.join(tempfile.gettempdir(), "alfred-nincs-hang")))

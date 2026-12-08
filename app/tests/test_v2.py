@@ -281,6 +281,7 @@ arg_map = {{ title = "summary", when = "start" }}
         hub = McpHub(self._cfg())
         try:
             a, *_ = make(mcp=hub)
+            a.store.set_setting("mcp.readonly", "0")                   # 5.0: alapból csak olvasó
             r = a.handle("vegyél fel a Google naptárba holnap 14:00 fogorvos")
             self.assertEqual(r.kind, "approval")
             self.assertIn("elhagyja a gépet", r.text)
@@ -294,6 +295,7 @@ arg_map = {{ title = "summary", when = "start" }}
         hub = McpHub(self._cfg())
         try:
             a, *_ = make(mcp=hub)
+            a.store.set_setting("mcp.readonly", "0")
             a.handle("vegyél fel a Google naptárba holnap 14:00 fogorvos")
             self.assertIn("nem csináltam", a.handle("nem").text)
             self.assertFalse(hub.clients)       # a szerver el sem indult
