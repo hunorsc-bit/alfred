@@ -141,8 +141,8 @@ class WebTests(unittest.TestCase):
         self.assertIn("version", s)
         self.a.handle("10 percre időzítő")
         from datetime import datetime
+        q = self.srv.app.add_client()            # előbb feliratkozás: a háttérszál is elsütheti az emlékeztetőt
         self.clock.t = datetime(2026, 11, 20, 10, 11)
-        q = self.srv.app.add_client()
         self.srv.app.tick(False)
         ev = q.get(timeout=2)
         self.assertEqual(ev["topic"], "reminder.fired")

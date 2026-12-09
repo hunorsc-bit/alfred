@@ -1,3 +1,7 @@
+ALFRED 5.11 (win-5.11) - JAVITAS: a win-5.10 egy tesztje (test_no_names_no_pin) Tailscale-lel telepitett gepen
+  hibasan bukott (a gep valodi Tailscale-jet kerdezte). Mas valtozas nincs; a lenti 5.1-es leiras ervenyes.
+  Kezzel: alfred-win-5.11.zip + .sha256 a Letoltesekbe -> C:\Alfred\frissites.cmd.
+
 ALFRED 5.1 (win-5.10) - MERESEK, UGYNOK-VARAZSLO 2.0, VISSZAALLITAS PENDRIVE-ROL, ANGOL FELULET
 
 TAVFRISSITESSEL: ha az 5.00 fut es a tavfrissites be van allitva, a Gephazban "win-5.10 var telepitesre" -> Telepites.

@@ -1,16 +1,16 @@
-TESZTKARTYA win-5.10 (TESZTFAZIS) - pontonkent: MUKODIK / HIBAS / NEM PROBALTAM + megjegyzes
+TESZTKARTYA win-5.11 (TESZTFAZIS; az 5.10 tartalma + tesztjavitas) - pontonkent: MUKODIK / HIBAS / NEM PROBALTAM + megjegyzes
 Hibanal: kepernyokep + mit irtal + kb. mikor. menu D = diagnosztikai csomag. Ha elakad: frissites.cmd -Vissza (5.00).
 
-1. Frissites 5.00 -> 5.10 - 5 perc
-   [ ] Gephaz: "win-5.10 var telepitesre" -> Telepites -> megerosites; ~2 perc mulva "Utolso telepites: win-5.10 - sikeres".
-       (vagy kezzel frissites.cmd: hash egyezik, ~1070 teszt, 0 hiba). menu fejlec: "Alfred 5.1 (win-5.10)", van R sor.
+1. Frissites -> 5.11 - 5 perc
+   [ ] Gephaz: "win-5.11 var telepitesre" -> Telepites -> megerosites; ~2 perc mulva "Utolso telepites: win-5.11 - sikeres".
+       (vagy kezzel frissites.cmd: hash egyezik, ~1070 teszt, 0 hiba). menu fejlec: "Alfred 5.11 (win-5.11)", van R sor.
 
 2. Meresek - 15 perc
    [ ] "merd meg a modelleket" -> modellenkent pontszam + mp (par perc). Ujra "meresek" -> a meres latszik.
    [ ] Gephaz -> Modellek: model.auto = be, Alfred ujrainditas -> a Gephazban a legjobb mert modell az alap.
    [ ] Tapellatas nelkul 1 ora hasznalat, aztan "mennyit bir az akku" -> %/ora (jatek kozben mert kulon sor).
    [ ] Par hangparancs utan "meresek" -> hang: felismeres/felolvasas atlag mp.
-   [ ] "kesz-e a kiadas" -> win-5.10: napok, fordulok, hibak; 2 nap utan KESZ (ha 0 hiba).
+   [ ] "kesz-e a kiadas" -> win-5.11: napok, fordulok, hibak; 2 nap utan KESZ (ha 0 hiba).
 
 3. Ugynok-varazslo 2.0 - 10 perc
    [ ] "uj ugynok" -> nev, leiras ("receptek es bevasarlolista") -> eszkoz-lepes: "javasolt" -> az elonezetben (n/15) es kockazat.

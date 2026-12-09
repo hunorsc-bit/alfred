@@ -339,7 +339,11 @@ class PhoneHostTests(unittest.TestCase):
     def test_no_names_no_pin(self):
         from alfred.web import _phone_names
         self.assertFalse(_phone_names(self.srv.app, {"ip": "1", "names": []}))
-        self.assertFalse(_phone_names(self.srv.app, None) and False)
+        import alfred.phone as ph                     # a gépen futó valódi Tailscale-t a teszt nem kérdezheti le
+        orig = ph.find_exe
+        ph.find_exe = lambda *a, **k: None
+        self.addCleanup(setattr, ph, "find_exe", orig)
+        self.assertFalse(_phone_names(self.srv.app, None))
         self.assertIsNone(self.srv.app.pin)
         self.assertFalse(self.srv.app.phone_status(True)["enabled"])
 
