@@ -892,4 +892,10 @@ def build_toolbox(store, clock=datetime.now, oracle=None, *, llm=None, bus=None,
     import os as _os
     from .voice import Voice, add_tools as _voice_tools        # W6: Herald (whisper.cpp + Piper, helyben)
     _voice_tools(tb, Voice(voice_dir or _os.path.join(tempfile.gettempdir(), "alfred-nincs-hang")))
+    from . import __build__ as _build
+    from .measure50 import Measure, add_tools as _meas_tools    # 5.0: mérések (modell, akku, hang, saját használat)
+    _meas = Measure(store, clock, _sget)
+    _meas.wrap_voice(tb.voice)
+    _meas.note_version(_build)
+    _meas_tools(tb, _meas, llm, _build)
     return tb

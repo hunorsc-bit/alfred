@@ -130,7 +130,7 @@ const SETLBL_EN={'ui.lang':'Language','ui.view':'Start view','notify.quiet.enabl
  'digest.enabled':'Morning brief','digest.time':'Morning brief time','evening.enabled':'Evening wrap-up','evening.time':'Evening wrap-up time','model.quick':'Quick model','model.normal':'Normal model',
  'model.big':'Big model (only if allowed)','model.online':'Allow online AI (no financial data)','world.offline':'World: offline mode','world.auto':'World: auto refresh (30 min)',
  'telegram.details':'Telegram: show details (titles)','update.repo':'Update: GitHub repo','update.auto_download':'Update: download automatically',
- 'ultron.enabled':'Ultron background watch','jerome.music_dir':'Music folder','model.vision':'Vision model','mcp.readonly':'External MCP: read-only'};
+ 'ultron.enabled':'Ultron background watch','jerome.music_dir':'Music folder','model.vision':'Vision model','model.auto':'Pick chat model by measurement','mcp.readonly':'External MCP: read-only'};
 const xt=k=>(TXT[EX.lang]&&TXT[EX.lang][k])||TXT.hu[k]||k;
 const VNAME={hu:{home:'Főoldal',hud:'HUD',chat:'Alfréd',tasks:'Teendők',notes:'Jegyzetek',reports:'Jelentések',news:'Hírek',agents:'Ügynökök'},
  en:{home:'Home',hud:'HUD',chat:'Alfréd',tasks:'Tasks',notes:'Notes',reports:'Reports',news:'News',agents:'Agents'}};
@@ -150,8 +150,8 @@ function xSheet(){const old=document.querySelector('.x-sheet-bg');if(old){old.re
   if(id==='inbox'&&EX.inbox&&EX.inbox.unread)b.appendChild(h('span',{class:'badge'},String(EX.inbox.unread)));return b}));
  document.body.append(bg,sh)}
 function xApplyLang(){const m=VNAME[EX.lang]||VNAME.hu;
- for(const v of VIEWS){const id=v[0];v[1]=m[id]||xt('nav_'+id);const nb=$('nb-'+id);if(nb){nb.setAttribute('aria-label',v[1]);const tp=nb.querySelector('.tip');if(tp)tp.textContent=v[1]}}
- document.documentElement.lang=EX.lang;const cur=VIEWS.find(v=>v[0]===view);if(cur)$('title').textContent=cur[1]}
+ for(const v of VIEWS){const id=v[0];if(v.orig===undefined)v.orig=v[1];const k='nav_'+id,t=xt(k);v[1]=m[id]||(t!==k?t:(EX.lang==='en'?xTr(v.orig):v.orig));const nb=$('nb-'+id);if(nb){nb.setAttribute('aria-label',v[1]);const tp=nb.querySelector('.tip');if(tp)tp.textContent=v[1]}}
+ document.documentElement.lang=EX.lang;const cur=VIEWS.find(v=>v[0]===view);if(cur)$('title').textContent=cur[1];xTrApply()}
 async function xapi(path,body){const o=body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)};
  const r=await fetch(path,o);let d={};try{d=await r.json()}catch(e){}if(!r.ok){const e=new Error(d.error||('HTTP '+r.status));e.status=r.status;throw e}return d}
 function xs(tag,attrs,...kids){const e=document.createElementNS(XNS,tag);for(const [k,v] of Object.entries(attrs||{})){if(k.startsWith('on'))e[k]=v;else e.setAttribute(k,v)}
@@ -282,7 +282,7 @@ const SETG=[['g_ui',[['user.name','text'],['ui.lang','choice',['hu','en']],['ui.
  ['g_power',[['power.keepalive.ac','int'],['power.keepalive.battery','int'],['power.low_battery','int'],['power.allow_big_model','bool']]],
  ['g_mode',[['mode.readonly','bool']]],
  ['g_brief',[['digest.enabled','bool'],['digest.time','time'],['evening.enabled','bool'],['evening.time','time']]],
- ['g_models',[['model.quick','text'],['model.normal','text'],['model.big','text'],['model.vision','text'],['model.online','bool']]],
+ ['g_models',[['model.quick','text'],['model.normal','text'],['model.big','text'],['model.vision','text'],['model.auto','bool'],['model.online','bool']]],
  ['g_bg',[['ultron.enabled','bool'],['update.auto_download','bool'],['jerome.music_dir','text'],['mcp.readonly','bool']]],
  ['g_world',[['world.offline','bool'],['world.auto','bool']]]];
 async function xLoadSettings(){EX.at.settings=Date.now();try{const [s,b,p,tg,m]=await Promise.all([xapi('/api/settings'),xapi('/api/boot'),xapi('/api/power').catch(()=>({})),xapi('/api/telegram').catch(()=>null),xapi('/api/memory').catch(()=>null)]);

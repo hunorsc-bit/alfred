@@ -15,6 +15,7 @@ CATALOG = [
     ("alfred", "Beszélgetés és mód", "röviden", "röviden", "Rövid válaszok (2–3 mondat) amíg vissza nem kapcsolod.", "mode.set", "write"),
     ("alfred", "Beszélgetés és mód", "normál mód", "normál mód", "Visszaáll a teljes hosszúságú válaszra.", "mode.set", "write"),
     ("alfred", "Ügynökök", "hozz létre egy új ügynököt", "hozz létre egy új ügynököt", "Varázsló: név, leírás, kulcsszavak, eszközök – jóváhagyással ment.", "agent.create", "write"),
+    ("alfred", "Ügynökök", "szerkeszd a <név> ügynököt", "szerkeszd a recept ügynököt", "Egyéni ügynök módosítása a varázslóval – önteszttel, hibánál a régi marad.", "agent.edit", "write"),
     ("alfred", "Ügynökök", "ügynökök listája", "mutasd az ügynököket", "Beépített és egyéni ügynökök.", "agent.list", "read"),
     ("alfred", "Ügynökök", "töröld a <név> ügynököt", "töröld a konyvelo ügynököt", "Egyéni ügynök törlése – mindig jóváhagyással.", "agent.delete", "destructive"),
     ("alfred", "Fejlesztési igények", "fejlesztési igény <ügynök>: <mit>", "fejlesztési igény rose: legyen forráslista a végén", "Fejlesztési kérés rögzítése egy ügynökhöz.", "dev.add", "write"),
@@ -118,6 +119,8 @@ CATALOG = [
     ("sherlock", "Portálok és csatornák", "adj hozzá egy csatornát: <RSS-link>", "kövesd ezt a csatornát: https://example.com/rss.xml", "Új RSS/Atom csatorna – jóváhagyással.", "news.add_feed", "external"),
 
     # ------------------------------------------------------------------ BANNER
+    ("banner", "Rendszer", "modellmérés", "mérd meg a modelleket", "A helyi modellek magyar hibaszáma és válaszideje; a legjobbat ajánlja.", "model.bench", "write"),
+    ("banner", "Rendszer", "mérések összesítője", "mérések", "Modellek, tudástár-minőség, hang, akku, saját használat napjai.", "measure.report", "read"),
     ("banner", "Rendszer", "rendszerállapot", "rendszerállapot", "CPU-hő, memória, modell, szint (ok / figyelmeztetés / kritikus).", "banner.status", "read"),
     ("banner", "Rendszer", "ürítsd ki a modellt", "ürítsd ki a modellt", "A modell kiürül a memóriából.", "banner.unload", "write"),
     ("banner", "Vészhelyzet", "vészleállítás", "vészleállítás", "Azonnal megállítja a futó generálást és kiüríti a modellt.", "banner.stop", "write"),

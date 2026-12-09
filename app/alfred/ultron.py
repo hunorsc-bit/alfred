@@ -244,11 +244,18 @@ class Ultron:
             os.makedirs(target_dir, exist_ok=True)
             name = "alfred-" + self.clock().strftime("%Y%m%d-%H%M") + ".amb"
             encrypt_backup(src, os.path.join(target_dir, name), pw)
+            key = os.path.join(self.home, "data.key") if self.home else ""
+            if key and os.path.isfile(key):        # mezőtitkosítás kulcsfájlja (új gépre: helyreállítási kóddal oldható fel)
+                encrypt_backup(key, os.path.join(target_dir, name[:-4] + ".key.amb"), pw)
         finally:
             shutil.rmtree(tmpdir, ignore_errors=True)
-        olds = sorted(f for f in os.listdir(target_dir) if f.startswith("alfred-") and f.endswith(".amb"))
+        olds = sorted(f for f in os.listdir(target_dir) if f.startswith("alfred-") and f.endswith(".amb") and not f.endswith(".key.amb"))
         for f in olds[:-USB_KEEP]:                 # csak a SAJÁT mentéseinket ritkítjuk, a saját mappánkban
             os.remove(os.path.join(target_dir, f))
+            try:
+                os.remove(os.path.join(target_dir, f[:-4] + ".key.amb"))
+            except OSError:
+                pass
         self.audit("usb_backup", {"drive": root[:3], "file": name})
         return {"text": f"Titkosított mentés kész: {os.path.join(target_dir, name)} (legfeljebb {USB_KEEP} marad).", "file": name}
 

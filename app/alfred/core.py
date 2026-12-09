@@ -24,7 +24,7 @@ class ApprovalNeeded(Exception):
     def __init__(self, reply):
         super().__init__("jóváhagyás kell")
         self.reply = reply
-from .registry import AgentSpec, Registry, validate_spec, NAME_RE
+from .registry import AgentSpec, Registry, validate_spec, NAME_RE, MAX_AGENT_TOOLS
 from .router import Router, Route, clean_title, duration_seconds
 from .store import Store
 from .text import fold
@@ -582,7 +582,7 @@ class Alfred:
                     "vocab", "quiz", "code", "app", "file", "sys", "screen", "memory", "decision", "trend", "asf", "nb",
                     "report", "agents", "focus", "polish", "activity", "outbox", "nb", "beszamolo", "kiosk")
     W11_NAMES = ("doc.convert", "price.history", "text.polish", "mail.themes")
-    W13_PREFIXES = ("kb", "security", "browser", "forge", "ultron", "music", "radio", "vision", "tool", "pkg")
+    W13_PREFIXES = ("kb", "security", "browser", "forge", "ultron", "music", "radio", "vision", "tool", "pkg", "model", "measure")
     W13_NAMES = ("doc.ocr", "doc.extract_fields", "doc.table_extract", "doc.classify", "doc.dedupe", "doc.redact", "doc.index",
                  "doc.compare")
 
@@ -755,6 +755,8 @@ class Alfred:
             return self._compare(a)
         if name == "agent.create":
             return self._wizard_start()
+        if name == "agent.edit":
+            return self._wizard_edit(a.get("name"))
         if name == "agent.list":
             return self._agents_text()
         if name == "agent.delete":
@@ -1357,17 +1359,63 @@ class Alfred:
         return f"Kész. A(z) {name} ügynököt töröltem." if ok else "Nem található ilyen egyéni ügynök."
 
     # ---- varázsló
+    # ---- 5.0: ügynök-varázsló 2.0 – eszközjavaslat a leírásból, legfeljebb 15 eszköz, „mint <ügynök>”, szerkesztés
+    WIZ_SKIP = ("oracle.", "banner.stop", "agent.", "pkg.", "tool.make", "tool.run", "mode.")
+
     def _wizard_start(self) -> Reply:
-        self.wizard = {"step": "name", "data": {}}
+        self.wizard = {"step": "name", "data": {}, "edit": False}
         return Reply("Új ügynök létrehozása (bármikor: „mégse”).\n1/5 Mi legyen a neve? "
                      "(kisbetű, szám, _ ; pl. recept)", "question")
 
+    def _wizard_edit(self, name) -> Reply:
+        custom = {a.name: a for a in self.registry.custom()}
+        if not name or name not in custom:
+            return Reply("Melyik egyéni ügynököt szerkesszem? Egyéni ügynökök: " + (", ".join(sorted(custom)) or "(még nincs)")
+                         + ("\n(A beépített ügynökök leírását a Gépház → Ügynökök oldalon írhatod át.)"
+                            if name and name in self.registry.agents else ""), "question")
+        a = custom[name]
+        self.wizard = {"step": "desc", "edit": True,
+                       "data": {"name": a.name, "description": a.description, "keywords": list(a.keywords),
+                                "tools": list(a.tools), "system": a.system}}
+        return Reply(f"A(z) {name} ügynök szerkesztése (bármikor: „mégse”; „-” = marad).\n"
+                     f"2/5 Leírás – most: {a.description}", "question")
+
+    def _wizard_suggest(self, d: dict) -> list:
+        """A leírás és a kulcsszavak szavai alapján a legjobban illő olvasó/író eszközök (legfeljebb 8)."""
+        words = {w[:5] for w in re.findall(r"[a-z0-9]+", fold(d.get("description", "") + " " + " ".join(d.get("keywords", []))))
+                 if len(w) >= 4}
+        scored = []
+        for n, t in self.toolbox.tools.items():
+            if t.risk not in ("read", "write") or n.startswith(self.WIZ_SKIP):
+                continue
+            tw = {w[:5] for w in re.findall(r"[a-z0-9]+", fold(n.replace(".", " ") + " " + t.description)) if len(w) >= 4}
+            sc = len(words & tw)
+            if sc:
+                scored.append((-sc, t.risk != "read", n))
+        return [n for *_, n in sorted(scored)[:8]]
+
+    def _wizard_tools_q(self, d: dict, edit: bool) -> Reply:
+        sug = self._wizard_suggest(d)
+        d["_suggest"] = sug
+        lines = ["4/5 Milyen eszközöket használhat? (legfeljebb 15)"]
+        if edit:
+            lines.append("Most: " + (", ".join(d["tools"]) or "nincs") + " – „-” = marad.")
+        if sug:
+            lines.append("Javaslat a leírás alapján: " + ", ".join(sug))
+            lines.append("Válasz: „javasolt” = ezek; vesszővel saját lista; „mint <ügynök>” = egy meglévő ügynök eszközei; „semmi”.")
+        else:
+            lines.append("Nem találtam illő eszközt. Válasz: vesszővel saját lista; „mint <ügynök>”; „semmi”. "
+                         "Az eszközök listája: /parancsok.")
+        return Reply("\n".join(lines), "question")
+
     def _wizard(self, text: str) -> Reply:
         w, d = self.wizard, self.wizard["data"]
+        edit = w.get("edit", False)
         f = fold(text).strip(" .!")
+        keep = edit and f in ("-", "marad", "ugyanaz", "nem valtozik")
         if f in CANCEL:
             self.wizard = None
-            return Reply("Rendben, az ügynök létrehozását elvetettem.")
+            return Reply("Rendben, " + ("a szerkesztést elvetettem, minden maradt." if edit else "az ügynök létrehozását elvetettem."))
         step = w["step"]
         if step == "name":
             name = f.replace(" ", "_")
@@ -1379,55 +1427,82 @@ class Alfred:
             d["name"], w["step"] = name, "desc"
             return Reply("2/5 Mire való? Egy mondatban (pl. receptek keresése és ajánlása).", "question")
         if step == "desc":
-            if len(text) < 5:
-                return Reply("Írj egy kicsit részletesebb leírást.", "question")
-            d["description"], w["step"] = text.strip(), "keywords"
+            if not keep:
+                if len(text) < 5:
+                    return Reply("Írj egy kicsit részletesebb leírást.", "question")
+                d["description"] = text.strip()
+            w["step"] = "keywords"
             return Reply("3/5 Milyen kulcsszavakra figyeljen? Vesszővel elválasztva "
-                         "(pl. recept, főzés, vacsora).", "question")
+                         "(pl. recept, főzés, vacsora)." + (f"\nMost: {', '.join(d['keywords'])} – „-” = marad." if edit else ""), "question")
         if step == "keywords":
-            kws = [k.strip() for k in re.split(r"[,;]", text) if len(k.strip()) >= 3]
-            if not kws:
-                return Reply("Legalább egy legalább 3 betűs kulcsszó kell.", "question")
-            d["keywords"], w["step"] = kws[:12], "tools"
-            avail = ", ".join(n for n in self.toolbox.names())
-            return Reply("4/5 Milyen eszközöket használhat? Írd vesszővel, vagy „semmi” / „mind” "
-                         "(a törlő és a külső AI-s eszközöket a „mind” nem adja).\nEszközök: " + avail, "question")
+            if not keep:
+                kws = [k.strip() for k in re.split(r"[,;]", text) if len(k.strip()) >= 3]
+                if not kws:
+                    return Reply("Legalább egy legalább 3 betűs kulcsszó kell.", "question")
+                d["keywords"] = kws[:12]
+            w["step"] = "tools"
+            return self._wizard_tools_q(d, edit)
         if step == "tools":
-            if f in ("semmi", "nincs", "-", "none"):
+            sug = d.get("_suggest", [])
+            if keep:
+                pass
+            elif f in ("semmi", "nincs", "none"):
                 d["tools"] = []
-            elif f == "mind":
-                d["tools"] = [n for n, t in self.toolbox.tools.items() if t.risk in ("read", "write")]
+            elif f in ("javasolt", "javaslat", "ajanlott", "jo", "mind", "ok", "igen"):
+                if not sug:
+                    return Reply("Nincs javaslat – írd vesszővel az eszközöket, vagy „semmi”.", "question")
+                d["tools"] = list(sug)
+            elif f.startswith("mint "):
+                src = self.registry.get(f[5:].strip().replace(" ", "_"))
+                if not src:
+                    return Reply("Nincs ilyen ügynök. Ügynökök: " + ", ".join(sorted(self.registry.agents)), "question")
+                d["tools"] = [t for t in src.tools if t in self.toolbox.tools][:MAX_AGENT_TOOLS]
             else:
-                d["tools"] = [t.strip() for t in re.split(r"[,;\s]+", text) if t.strip()]
-                bad = [t for t in d["tools"] if t not in self.toolbox.tools]
+                tools = [t.strip() for t in re.split(r"[,;\s]+", text) if t.strip()]
+                bad = [t for t in tools if t not in self.toolbox.tools]
                 if bad:
                     return Reply("Ismeretlen eszköz: " + ", ".join(bad) + ". Próbáld újra.", "question")
+                d["tools"] = list(dict.fromkeys(tools))
+            if len(d["tools"]) > MAX_AGENT_TOOLS:
+                n = len(d["tools"])
+                d["tools"] = d["tools"][:MAX_AGENT_TOOLS] if keep else d["tools"]
+                if not keep:
+                    return Reply(f"Ez {n} eszköz – ügynökönként legfeljebb {MAX_AGENT_TOOLS} lehet. Válassz kevesebbet.", "question")
             w["step"] = "system"
-            return Reply("5/5 Van különleges utasítás/stílus? (Enter vagy „-” = alapértelmezett)", "question")
+            return Reply("5/5 Van különleges utasítás/stílus? (Enter vagy „-” = " + ("marad" if edit else "alapértelmezett") + ")", "question")
         if step == "system":
-            d["system"] = ("" if f in ("-", "alapertelmezett", "", "nincs", "semmi", "nem", "enter", "default") else text.strip())
+            if not keep:
+                d["system"] = ("" if f in ("-", "alapertelmezett", "", "nincs", "semmi", "nem", "enter", "default") else text.strip())
             if not d["system"]:
                 d["system"] = (f"Te a(z) {d['name']} ügynök vagy: {d['description']}. "
                                "Magyarul, röviden válaszolj.")
             w["step"] = "confirm"
-            tools = ", ".join(d["tools"]) or "nincs (csak beszélgetés)"
+            tl = []
+            for n in d["tools"]:
+                t = self.toolbox.tools.get(n)
+                tl.append(n + ("" if not t or t.risk == "read" else " (ír)" if t.risk == "write" else " (jóváhagyással)"))
+            tools = ", ".join(tl) or "nincs (csak beszélgetés)"
             return Reply(f"Előnézet:\n• név: {d['name']}\n• leírás: {d['description']}\n"
-                         f"• kulcsszavak: {', '.join(d['keywords'])}\n• eszközök: {tools}\n"
-                         f"• utasítás: {d['system'][:120]}\nLétrehozzam? (igen / nem)", "approval")
+                         f"• kulcsszavak: {', '.join(d['keywords'])}\n• eszközök ({len(d['tools'])}/{MAX_AGENT_TOOLS}): {tools}\n"
+                         f"• utasítás: {d['system'][:120]}\n" + ("Mentsem a változást?" if edit else "Létrehozzam?") + " (igen / nem)",
+                         "approval")
         if step == "confirm":
             if f in YES or f in ("1", "y", "yes"):
                 return self._wizard_finish()
             if f in NO or f in ("0",):
                 self.wizard = None
-                return Reply("Rendben, nem hoztam létre.")
+                return Reply("Rendben, nem változtattam." if edit else "Rendben, nem hoztam létre.")
             return Reply("Kérlek, válaszolj: igen vagy nem.", "approval")
         self.wizard = None
         return Reply("A varázsló megszakadt.")
 
     def _wizard_finish(self) -> Reply:
         d = self.wizard["data"]
+        edit = self.wizard.get("edit", False)
         self.wizard = None
         spec = AgentSpec(d["name"], d["description"], d["keywords"], d["system"], d["tools"])
+        if edit:
+            return self._wizard_save_edit(spec)
         tid = self.store.add_task(f"ügynök létrehozása: {spec.name}", agent="core", status="running")
         try:
             path = self.registry.save(spec)
@@ -1445,6 +1520,26 @@ class Alfred:
         return Reply(f"Kész! A(z) {spec.name} ügynök létrejött, az önteszt rendben "
                      f"(betöltés + útválasztás a kulcsszavakra). Próbáld ki: „{spec.keywords[0]} …”.\n"
                      f"Fájl: {path}")
+
+    def _wizard_save_edit(self, spec: AgentSpec) -> Reply:
+        """Szerkesztés: a régi változat megmarad, amíg az új önteszten át nem megy; hibánál visszaáll."""
+        old = self.registry.agents.get(spec.name)
+        if not old or old.builtin:
+            return Reply("Ez az ügynök már nem szerkeszthető (nincs ilyen egyéni ügynök).")
+        try:
+            del self.registry.agents[spec.name]
+            path = self.registry.save(spec)
+        except ValueError as e:
+            self.registry.agents[spec.name] = old
+            return Reply(f"Nem sikerült menteni: {e}")
+        problems = self._selftest(spec)
+        if problems:
+            del self.registry.agents[spec.name]
+            self.registry.save(old)
+            self.store.audit("agent_edit_failed", {"name": spec.name, "problems": problems}, "core")
+            return Reply("Az önteszt hibát talált, ezért visszaállítottam a régit: " + "; ".join(problems))
+        self.store.audit("agent_edited", {"name": spec.name, "tools": spec.tools}, "core")
+        return Reply(f"Kész, a(z) {spec.name} ügynököt frissítettem (önteszt rendben).\nFájl: {path}")
 
     def _selftest(self, spec: AgentSpec) -> list:
         problems = []

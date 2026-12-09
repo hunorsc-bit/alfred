@@ -16,7 +16,7 @@ from alfred.registry import BUILTINS
 from tests.helpers import make
 
 INTENT_NO_TOOL = {"gcal.list", "gcal.add", "drive.search", "oracle.ask", "oracle.delegate", "timer.set",
-                  "agent.create", "agent.list", "agent.delete", "backup.now",
+                  "agent.create", "agent.edit", "agent.list", "agent.delete", "backup.now",
                   "mail.compose", "mail.reply", "mail.revise", "mail.attach", "mail.show_draft", "mail.drop_draft"}
 
 

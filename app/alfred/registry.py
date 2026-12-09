@@ -6,6 +6,7 @@ import tomllib
 from dataclasses import dataclass, field
 
 NAME_RE = re.compile(r"^[a-z][a-z0-9_]{2,23}$")
+MAX_AGENT_TOOLS = 15                 # CLAUDE.md: ügynökönként legfeljebb 15 eszköz
 RESERVED = {"alfred", "chat", "router", "core", "system", "nexus", "sentinel", "atlas", "forge", "memory",
             "naptar", "feladat"}   # a régi naptar/feladat ügynök a chronos-ba olvadt
 
@@ -174,7 +175,7 @@ BUILTINS = [
                      "radio.add", "radio.remove"], builtin=True),
     AgentSpec("banner", "rendszerfelügyelet: CPU-hő, memória, modell-állapot, vészleállító",
               ["banner"],
-              tools=["banner.status", "banner.stop", "banner.unload"], builtin=True),
+              tools=["banner.status", "banner.stop", "banner.unload", "model.bench", "measure.report"], builtin=True),
 ]
 
 
@@ -194,6 +195,8 @@ def validate_spec(spec: AgentSpec, toolbox, existing=()) -> list:
     for t in spec.tools:
         if t not in toolbox.tools:
             errs.append("ismeretlen eszköz: " + t)
+    if len(spec.tools) > MAX_AGENT_TOOLS and not spec.builtin:
+        errs.append(f"legfeljebb {MAX_AGENT_TOOLS} eszköz lehet (most {len(spec.tools)})")
     if len(spec.system) > 4000:
         errs.append("az utasítás túl hosszú")
     return errs

@@ -62,6 +62,7 @@ LIST_RE = re.compile(r"\b(mit jegyez\w*|mit ir\w*|mutas\w*|listaz\w*|lista|sorol
 ADD_RE = re.compile(r"\b(veg[yj]\w* fel|vedd fel|ir[jd]\w*|jegyez\w*|foglal\w*|emlekeztess\w*|"
                     r"hozz\w* letre|adj\w* hozza|teg[yj]\w*|tedd|rogzit\w*|ments\w*|"
                     r"szeretnem|szeretnek|kerek|uj|ujat|allits\w*)\b")
+EDIT_RE = re.compile(r"\b(szerkesz\w*|modosit\w*|alakitsd at|valtoztasd meg)\b")
 DELETE_RE = re.compile(r"\b(torol\w*|tavolit\w*|dobd ki|vedd ki|szuntesd)\b")
 DONE_RE = re.compile(r"\b(kesz|elvegez\w*|teljesit\w*|kipipal\w*)\b")
 PLURAL_RE = re.compile(r"\b(jegyzetei\w*|feladatai\w*|teendoi\w*|emlekeztetoi\w*|esemenyei\w*|"
@@ -915,6 +916,17 @@ class Router:
                      args, tier, conf)
 
     def _agent_rules(self, text: str, f: str):
+        if EDIT_RE.search(f):                                   # 5.0: ügynök-varázsló 2.0 – meglévő egyéni ügynök szerkesztése
+            toks = _toks(text)
+            name = next((t for t in toks if t in self.registry.agents), None)
+            if not name:
+                for i, t in enumerate(toks):
+                    if t.startswith("ugynok") and i > 0 and re.fullmatch(r"[a-z][a-z0-9_]{2,23}", toks[i - 1]):
+                        name = toks[i - 1]
+                    elif t.startswith("ugynok") and i + 1 < len(toks) and re.fullmatch(r"[a-z][a-z0-9_]{2,23}", toks[i + 1]) \
+                            and not toks[i + 1].startswith("szerkeszt"):
+                        name = name or toks[i + 1]
+            return Route("intent", "agent.edit", {"name": name}, 1, 0.9)
         if DELETE_RE.search(f):
             toks = _toks(text)
             name = next((t for t in toks if t in self.registry.agents), None)

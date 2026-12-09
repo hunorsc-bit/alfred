@@ -1,6 +1,6 @@
 ﻿# Alfréd 5.0 (win-5.00): beágyazott Python + a 3.0-s mag + Tailscale-elérés a telefonról + hang
 # Módok: Telepites | Tesztek | Ellenorzes | Helyi | TelefonServe | Telefon | OllamaIGPU | TailscaleAllapot | Hang
-param([ValidateSet('Telepites', 'Tesztek', 'Ellenorzes', 'Helyi', 'TelefonServe', 'Telefon', 'OllamaIGPU', 'TailscaleAllapot', 'Hang', 'FrissitoFrissites', 'Diagnosztika', 'Biztonsagos', 'Eltavolitas', 'Kiwix', 'Telepito', 'Leallitas', 'Kodmodell', 'Beagyazo', 'Kepmodell', 'Indulas', 'IndulasVissza')][string]$Mod = 'Tesztek', [string]$Modell = 'qwen3:4b')
+param([ValidateSet('Telepites', 'Tesztek', 'Ellenorzes', 'Helyi', 'TelefonServe', 'Telefon', 'OllamaIGPU', 'TailscaleAllapot', 'Hang', 'FrissitoFrissites', 'Diagnosztika', 'Biztonsagos', 'Eltavolitas', 'Kiwix', 'Telepito', 'Leallitas', 'Kodmodell', 'Beagyazo', 'Kepmodell', 'Indulas', 'IndulasVissza', 'Visszaallitas')][string]$Mod = 'Tesztek', [string]$Modell = 'qwen3:4b')
 $ErrorActionPreference = 'Continue'
 $ProgressPreference = 'SilentlyContinue'
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
@@ -602,13 +602,59 @@ if ($Mod -eq 'Telepito') {
             $root = ($drv.TrimEnd(':\') + ':\')
             if (-not (Test-Path $root)) { throw ('nincs ilyen meghajtó: ' + $root) }
             $dst = Join-Path $root 'Alfred'; New-Item -ItemType Directory -Path $dst -Force | Out-Null
-            Copy-Item $exe, ($exe + '.sha256'), (Join-Path $dir 'OLVASD-EL.txt') -Destination $dst -Force
+            Get-ChildItem -Path $dst -Filter 'Alfred-Setup-*.exe*' -ErrorAction SilentlyContinue | Remove-Item -Force   # csak a saját régi telepítőnk
+            Copy-Item $exe, ($exe + '.sha256'), (Join-Path $dir 'OLVASD-EL.txt'), (Join-Path $dir 'installer\ellenorzes.cmd'), (Join-Path $dir 'installer\TELEPITES-PENDRIVEROL.txt') -Destination $dst -Force
             $h2 = (Get-FileHash -Algorithm SHA256 -Path (Join-Path $dst (Split-Path $exe -Leaf))).Hash.ToLower()
             if ($h2 -ne $h) { throw 'a pendrive-ról visszaolvasott fájl NEM egyezik – a pendrive hibás lehet' }
-            L ('  Pendrive: ' + $dst + ' – visszaolvasva, egyezik.')
+            L ('  Pendrive: ' + $dst + ' – visszaolvasva, egyezik. Új gépen: ellenorzes.cmd (lásd TELEPITES-PENDRIVEROL.txt).')
+            $om = Join-Path $env:USERPROFILE '.ollama\models'
+            if (Test-Path (Join-Path $om 'manifests')) {
+                $ans = Read-Host '  Másoljam a helyi Ollama-modelleket is (internet nélküli telepítéshez; több GB)? (i/n)'
+                if ($ans -eq 'i') {
+                    $free = (Get-PSDrive -Name $drv.TrimEnd(':\')).Free
+                    $need = (Get-ChildItem -Path $om -Recurse -File | Measure-Object -Property Length -Sum).Sum
+                    if ($free -lt $need) { throw ('kevés a hely a pendrive-on: ' + (MB $need) + ' MB kell, ' + (MB $free) + ' MB szabad') }
+                    $r2 = Run 'robocopy.exe' @($om, (Join-Path $dst 'ollama-modellek'), '/E', '/NFL', '/NDL', '/NJH', '/NJS') 7200
+                    if ($r2.Code -ge 8) { throw ('robocopy hiba: ' + $r2.Code) }
+                    L ('  Modellek a pendrive-on: ' + (MB $need) + ' MB (az Ollama a betöltéskor ellenőrzi a rétegek SHA-256-át).')
+                }
+            }
         }
     }
     Finish 'telepito'
+}
+
+# ---- 5.0 (W4.4): visszaállítás titkosított pendrive-mentésből (a futó Alfréd előbb mentéssel leáll)
+if ($Mod -eq 'Visszaallitas') {
+    Sec 'Visszaállítás pendrive-mentésből (AlfredMentes\*.amb)'
+    Safe 'visszaallitas' {
+        $py = EnsurePython
+        UseEnv
+        $files = @()
+        foreach ($d in (Get-PSDrive -PSProvider FileSystem)) {
+            $md = Join-Path $d.Root 'AlfredMentes'
+            if (Test-Path $md) { $files += @(Get-ChildItem -Path $md -Filter 'alfred-*.amb' | Where-Object { $_.Name -notlike '*.key.amb' }) }
+        }
+        if (-not $files) { throw 'nem találtam AlfredMentes mappát .amb mentéssel egyik meghajtón sem' }
+        $files = @($files | Sort-Object Name -Descending)
+        for ($i = 0; $i -lt [math]::Min($files.Count, 9); $i++) { L ('  ' + ($i + 1) + '  ' + $files[$i].FullName + '  (' + (MB $files[$i].Length) + ' MB)') }
+        $v = Read-Host '  Melyiket töltsem vissza? (szám, Enter = 1, n = mégse)'
+        if ($v -eq 'n') { throw 'kihagyva a kérésedre' }
+        if (-not $v) { $v = '1' }
+        $pick = $files[[int]$v - 1]
+        if (-not $pick) { throw 'nincs ilyen sorszám' }
+        $ans = Read-Host ('  A mostani adatbázis félrekerül (backup mappa), és a mentés lép a helyére. Folytassam? (i/n)')
+        if ($ans -ne 'i') { throw 'kihagyva a kérésedre' }
+        $tf = Join-Path $env:ALFRED_HOME 'web.token'
+        if (Test-Path $tf) {
+            try { Invoke-RestMethod -Uri 'http://127.0.0.1:8787/api/shell/quit' -Headers @{ Authorization = ('Bearer ' + (Get-Content $tf -Raw).Trim()) } -Method Post -Body '{}' -ContentType 'application/json' -TimeoutSec 5 | Out-Null; L '  A futó Alfréd mentéssel leállt.' } catch { }
+            Start-Sleep -Seconds 4
+        }
+        Push-Location $app
+        try { & $py -m alfred.restore $pick.FullName; $code = $LASTEXITCODE } finally { Pop-Location }
+        L ('  kilépési kód: ' + $code + $(if ($code -eq 0) { ' – indítsd újra az Alfrédet (asztali ikon).' } else { ' – a mostani adatok változatlanok.' }))
+    }
+    Finish 'visszaallitas'
 }
 
 # ---- az eltávolító / karbantartás: a futó Alfréd mentéssel leáll (a tálca is kilép, amikor nem éri el)

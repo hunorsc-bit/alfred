@@ -158,8 +158,9 @@ function tRC(el,...k){if(el.querySelector('.t-grid')){for(const r of TP.ros)r.di
 function tFresh(key,el){return !!(TP[key]&&!TP[key].err&&Date.now()-(TP.at[key]||0)<60000&&el&&el.querySelector('.tal .t-head'))}   /* W8: a 4 mp-enkénti frissítés nem rajzol újra */
 const tN=x=>String(x).replace('.',',');
 const tM=s=>+s.slice(0,2)*60+ +s.slice(3,5),tHM=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
-const T_MON=['jan.','febr.','márc.','ápr.','máj.','jún.','júl.','aug.','szept.','okt.','nov.','dec.'],T_DS=['H','K','Sze','Cs','P','Szo','V'];
-function tDate(iso){const d=new Date(iso+'T12:00:00');return T_MON[d.getMonth()]+' '+d.getDate()+'.'}
+const T_MON=['jan.','febr.','márc.','ápr.','máj.','jún.','júl.','aug.','szept.','okt.','nov.','dec.'],T_DS_HU=['H','K','Sze','Cs','P','Szo','V'],T_DS_EN=['Mo','Tu','We','Th','Fr','Sa','Su'],T_MON_EN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function tDS(){return EX.lang==='en'?T_DS_EN:T_DS_HU}
+function tDate(iso){const d=new Date(iso+'T12:00:00');return EX.lang==='en'?T_MON_EN[d.getMonth()]+' '+d.getDate():T_MON[d.getMonth()]+' '+d.getDate()+'.'}
 function tAdd(iso,n){const d=new Date(iso+'T12:00:00');d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
 async function tapi(path,body){return xapi(path,body)}
 /* nézetek: Tervező + Naptár (a Főoldal a meglévő „home”) */
@@ -291,13 +292,13 @@ function tPlanner(){const v=$('v-planner');tOn(true);if(tFresh('week',v)&&!TP.di
   h('div',{class:'t-acts'},h('button',{class:'t-btn',onclick:exp},tIco('dl',18),'Hét exportálása'),h('button',{class:'t-btn solid',onclick:()=>tModal('block',{day:W.sel})},tIco('plus',18),'Blokk foglalása')));
  const wd=W.days.slice(0,5).concat(W.days.slice(5).filter(d=>d.hours>0||d.date===W.sel));
  const strip=h('div',{class:'t-days'},h('button',{class:'t-round','aria-label':'Előző hét',onclick:()=>{TP.day=tAdd(W.monday,-7);TP.week=null;tPlanner()}},tIco('left',18)),
-  wd.map(d=>h('div',{class:'t-day'+(d.date===W.sel?' on':''),onclick:()=>{TP.day=d.date;TP.week=null;tPlanner()}},h('div',{class:'dn'},T_DS[wd.indexOf(d)],d.today?h('small',{},'Ma'):null),h('div',{class:'num'},String(d.num)),h('div',{class:'bar'},h('i',{style:'width:'+Math.round(d.fill*100)+'%'})))),
+  wd.map(d=>h('div',{class:'t-day'+(d.date===W.sel?' on':''),onclick:()=>{TP.day=d.date;TP.week=null;tPlanner()}},h('div',{class:'dn'},tDS()[wd.indexOf(d)],d.today?h('small',{},'Ma'):null),h('div',{class:'num'},String(d.num)),h('div',{class:'bar'},h('i',{style:'width:'+Math.round(d.fill*100)+'%'})))),
   h('button',{class:'t-round','aria-label':'Következő hét',onclick:()=>{TP.day=tAdd(W.monday,7);TP.week=null;tPlanner()}},tIco('right',18)));
  const F=[['all','Mind'],['naptar','Naptár'],['munka','Munka'],['ugyfel','Ügyfelek'],['szemelyes','Személyes']];
  const tools=h('div',{class:'t-tools'},strip,h('div',{class:'t-filters'},F.map(([k,l])=>h('button',{class:'f'+(TP.lane===k?' on':''),onclick:()=>{TP.lane=k;TP.dirty=true;tPlanner()}},l)),
   h('div',{class:'t-seg light'},h('button',{class:TP.mode==='tl'?'on':'',onclick:()=>{TP.mode='tl';TP.dirty=true;tPlanner()}},tIco('tl',15),' Idővonal'),h('button',{class:TP.mode==='list'?'on':'',onclick:()=>{TP.mode='list';TP.dirty=true;tPlanner()}},tIco('list',15),' Lista'))));
  const items=W.items.filter(i=>TP.lane==='all'||i.lane===TP.lane&&!(TP.lane==='munka'&&false));
- const rows=wd.map(d=>({key:d.date,label:d.name,sub:tN(d.hours)+' ó foglalt',av:T_DS[new Date(d.date+'T12:00:00').getDay()===0?6:new Date(d.date+'T12:00:00').getDay()-1],sel:d.date===W.sel,match:i=>i.day===d.date}));
+ const rows=wd.map(d=>({key:d.date,label:d.name,sub:tN(d.hours)+' ó foglalt',av:tDS()[new Date(d.date+'T12:00:00').getDay()===0?6:new Date(d.date+'T12:00:00').getDay()-1],sel:d.date===W.sel,match:i=>i.day===d.date}));
  const main=TP.mode==='tl'?h('div',{class:'t-card'},tTimeline(rows,items,{now:wd.some(d=>d.today)?W.now:null,who:'Nap',lw:innerWidth<620?130:190,rh:80,bh:48,times:true,rowsMove:true}),
    h('div',{class:'t-legend'},h('span',{},h('i',{style:'background:var(--t-solid)'}),'Foglalt'),h('span',{},h('i',{style:'background:var(--t-card2);border:1.5px solid var(--t-line)'}),'Ceruzás'),
     h('span',{},h('i',{style:'background:var(--t-soft)'}),'Kész'),h('span',{},h('i',{style:'height:2px;background:var(--t-ink);opacity:.55'}),'Követi'))):
@@ -308,7 +309,7 @@ function tPlanner(){const v=$('v-planner');tOn(true);if(tFresh('week',v)&&!TP.di
    h('div',{class:'t-hero',style:'margin-top:14px'},'Foglalt órák',h('b',{},tN(Nn.hours)+' ó'),tN(Nn.target)+' óra munkaidőből ('+Math.round(Nn.hours/Nn.target*100)+'%)'),
    h('div',{class:'t-mini'},h('div',{},'Blokkok',h('b',{},String(Nn.sessions))),h('div',{},'Események',h('b',{},String(Nn.events))),h('div',{},'Kész',h('b',{},String(Nn.done))),h('div',{},'Ceruzás',h('b',{},String(Nn.pencilled))))),
   h('div',{class:'t-card'},h('h3',{style:'margin:0;font-size:18px;font-weight:500'},'Még van hely'),h('div',{style:'color:var(--t-mut);font-size:13.5px;margin-bottom:8px'},'Szabad órák 8 és 18 között'),
-   wd.map(d=>h('div',{class:'t-free'},h('div',{class:'t-av'},T_DS[wd.indexOf(d)]||''),h('div',{class:'nm'},d.name,h('small',{},tN(d.free)+' ó szabad')),h('div',{class:'tr'},h('i',{style:'width:'+Math.round(d.free/10*100)+'%'}))))));
+   wd.map(d=>h('div',{class:'t-free'},h('div',{class:'t-av'},tDS()[wd.indexOf(d)]||''),h('div',{class:'nm'},d.name,h('small',{},tN(d.free)+' ó szabad')),h('div',{class:'tr'},h('i',{style:'width:'+Math.round(d.free/10*100)+'%'}))))));
  tRC(v,h('div',{class:'tal'},head,tools,h('div',{class:'t-row t-row-plan'},main,side)))}
 RENDER.planner=tPlanner;
 /* ---------- Naptár ---------- */
@@ -326,7 +327,7 @@ function tCalendar(){const v=$('v-calendar');tOn(true);if(tFresh('cal',v)&&!TP.d
  let body;
  if(TP.calMode==='week'){const H0=7,H1=22,PX=48,g=h('div',{class:'t-cal'});g.appendChild(h('div',{class:'tc-h tc-corner'}));
   const days=[...Array(7)].map((_,k)=>tAdd(C.start,k));
-  for(const [k,d] of days.entries())g.appendChild(h('div',{class:'tc-h'+(d===C.today?' today':'')},T_DS[k],h('b',{},String(+d.slice(8)))));
+  for(const [k,d] of days.entries())g.appendChild(h('div',{class:'tc-h'+(d===C.today?' today':'')},tDS()[k],h('b',{},String(+d.slice(8)))));
   const hrs=h('div',{class:'tc-hrs'});for(let hh=H0;hh<H1;hh++)hrs.appendChild(h('div',{class:'tc-c tc-hr',style:'border:0'},String(hh).padStart(2,'0')+':00'));g.appendChild(hrs);
   for(const d of days){const col=h('div',{class:'tc-col'});for(let hh=H0;hh<H1;hh++)col.appendChild(h('div',{class:'tc-c',ondblclick:()=>tModal('event',{day:d,start:String(hh).padStart(2,'0')+':00'})}));
    /* egyidejű elemek egymás mellé: átfedő csoportonként oszlopok */

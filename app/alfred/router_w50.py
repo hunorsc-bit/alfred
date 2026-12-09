@@ -51,6 +51,13 @@ def w50_rules(text: str, f: str):
     if m:
         return Route("intent", "vision.describe", {"path": text[m.start(1):m.end(1)].strip(" „”\"'")}, 1, 0.9)
 
+    # ================================================================ 5.0: mérések (Banner)
+    if re.fullmatch(r"(?:banner,?\s*)?(merd meg a modelleket|modellmeres|melyik modell a legjobb|hasonlitsd ossze a modelleket)\s*[?.!]*", s):
+        return Route("intent", "model.bench", {}, 1, 0.9)
+    if re.fullmatch(r"(?:banner,?\s*)?(meresek|meresi? (?:osszesito|jelentes)|mutasd a meresek\w*|akku ?meres|mennyit bir az akku"
+                    r"|kesz-?e a kiadas|hany napja hasznalom|hang ?meres)\s*[?.!]*", s):
+        return Route("intent", "measure.report", {}, 1, 0.9)
+
     # ================================================================ 5.0 F3: saját eszközök, .alfred csomag
     m = re.match(r"^\s*(?:steve,?\s*)?(?:keszits|csinalj|irj) (?:egy )?(?:sajat )?eszkozt\s*:\s*([a-z0-9][a-z0-9-]{1,29})\s*[–—:-]\s*(.+)$", f)
     if m:

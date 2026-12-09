@@ -123,6 +123,13 @@ def build(db_path=None, llm=None, clock=datetime.now) -> Alfred:
     a.sharedmem = SharedMemory(store, clock)
     a.modelroute = ModelRouter(a.settings, a.power, llm, installed=llm.models)
     a.power.apply()
+    ms = getattr(a.toolbox, "measure", None)                  # 5.0: mérések – akkuport + mért modellválasztás (ha be van kapcsolva)
+    if ms is not None:
+        ms.power_port, ms.user_state = port.power, port.user_state
+        try:
+            ms.apply_choice(llm, llm.models)
+        except Exception:
+            pass
     attach_ultron(a)
     return a
 

@@ -65,7 +65,7 @@ ROSTER = [
           ["oracle.status", "oracle.ask_claude", "oracle.ask_chatgpt", "oracle.ask_gemini"], "oracle", offline=False,
           intro_fallback="Ha nagyobb agy kell, külső AI-hoz fordulok – de csak a kérésedre."),
     Agent("banner", "Banner", "Rendszer", "#6ee7b7", "gép, modell, energia, mérés, vészleállítás",
-          ["banner.status", "banner.stop", "banner.unload"], "banner", intro_fallback="Figyelem a gépet és a modellt."),
+          ["banner.status", "banner.stop", "banner.unload", "model.bench", "measure.report"], "banner", intro_fallback="Figyelem a gépet és a modellt."),
     Agent("hulk", "Hulk", "Karbantartás", "#22c55e", "offline-őr: mentés, diagnosztika (helyreállítás külön jóváhagyással)",
           ["backup.now", "backup.list", "doctor.run"], "", intro_fallback="Még nincs mentés – most készítsek egyet?"),
     Agent("stark", "Stark", "Iroda", "#f97316", "Word, Excel, PowerPoint, PDF – új fájlba, szerkesztés előnézettel és jóváhagyással",
@@ -171,7 +171,7 @@ def owner_of(tool: str) -> str:
         return TOOL_OWNER[tool]
     for pre, ag in (("calendar.", "chronos"), ("reminder.", "chronos"), ("task.", "friday"), ("brief.", "friday"),
                     ("note.", "archivum"), ("doc.", "archivum"), ("mail.", "pepper"), ("rose.", "rose"),
-                    ("news.", "sherlock"), ("oracle.", "oracle"), ("banner.", "banner"), ("text.", "szerkeszto")):
+                    ("news.", "sherlock"), ("oracle.", "oracle"), ("banner.", "banner"), ("model.", "banner"), ("measure.", "banner"), ("text.", "szerkeszto")):
         if tool.startswith(pre):
             return ag
     return "alfred"

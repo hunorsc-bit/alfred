@@ -28,6 +28,7 @@ echo   E  Tudastar: beagyazo modell (bge-m3, Ollama) - szemantikus kereses
 echo   V  Kepmodell (qwen2.5vl, Ollama) - kep leirasa
 echo   I  Csak az Alfred induljon a Windows-zal (a tobbi kikapcsolva, visszaallithato)
 echo   J  Inditasi lista visszaallitasa (amit az I kikapcsolt)
+echo   R  Visszaallitas pendrive-mentesbol (titkositott, jelszoval)
 echo   0  Kilepes
 echo.
 set /p v=Valasztas: 
@@ -52,6 +53,7 @@ if /i "%v%"=="E" powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0alfre
 if /i "%v%"=="V" powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0alfred-win.ps1" -Mod Kepmodell
 if /i "%v%"=="I" powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0alfred-win.ps1" -Mod Indulas
 if /i "%v%"=="J" powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0alfred-win.ps1" -Mod IndulasVissza
+if /i "%v%"=="R" powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0alfred-win.ps1" -Mod Visszaallitas
 if "%v%"=="0" goto :eof
 echo.
 pause

@@ -358,6 +358,12 @@ class WebApp:
         tb = getattr(a, "toolbox", None)
         if tb is None or a.read_only():
             return
+        ms = getattr(tb, "measure", None)                     # 5.0: akkunapló 10 percenként (játék és alacsony akku alatt is)
+        if ms is not None:
+            try:
+                ms.battery_sample()
+            except Exception:
+                pass
         pm = getattr(a, "power", None)
         try:
             if pm and not pm.policy()["background_ok"]:

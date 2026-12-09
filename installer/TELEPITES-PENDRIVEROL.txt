@@ -1,0 +1,16 @@
+ALFRÉD – TELEPÍTÉS PENDRIVE-RÓL (5.0)
+====================================
+
+1. Dugd be a pendrive-ot, és nyisd meg rajta az Alfred mappát.
+2. Indítsd el: ellenorzes.cmd
+   – ellenőrzi a telepítő SHA-256 összegét (certutil), és csak egyezés esetén indítja;
+   – ha a pendrive-on van ollama-modellek mappa, a modelleket is bemásolja (meglévőt nem ír felül).
+3. A telepítő a felhasználód mappájába telepít (rendszergazda nem kell), és létrehozza az asztali ikonokat.
+4. Ollama: ha még nincs a gépen, telepítsd az ollama.com oldalról (a modelleket a 2. lépés már bemásolta).
+5. Adatok visszatöltése a titkosított pendrive-mentésből (ha van AlfredMentes mappa a pendrive-on):
+   menu.cmd → R  Visszaállítás pendrive-mentésből – kéri a mentési jelszót.
+   Ha be volt kapcsolva a mezőtitkosítás, új gépen utána: python -m alfred --helyreallitas KÓD
+   (a helyreállítási kódot a bekapcsoláskor kaptad; az Alfréd nem tárolja).
+
+A pendrive-on nincs jelszó, token vagy adatbázis titkosítatlanul. Az AlfredMentes mappa .amb fájljai
+AES-256-GCM-mel titkosítottak, a jelszó nélkül nem olvashatók.
