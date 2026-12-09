@@ -1,3 +1,38 @@
+ALFRED 5.1 (win-5.10) - MERESEK, UGYNOK-VARAZSLO 2.0, VISSZAALLITAS PENDRIVE-ROL, ANGOL FELULET
+
+TAVFRISSITESSEL: ha az 5.00 fut es a tavfrissites be van allitva, a Gephazban "win-5.10 var telepitesre" -> Telepites.
+  Kezzel: alfred-win-5.10.zip + .sha256 a Letoltesekbe -> C:\Alfred\frissites.cmd.
+
+MERESEK (F4)
+- "merd meg a modelleket": a telepitett chatmodellek 5 rovid magyar feladaton (pontszam + mp). Gephaz -> Modellek ->
+  model.auto = be: indulaskor a legjobb mert modell lesz az alap (ha az ALFRED_MODEL nincs beallitva). Naplozva.
+- Akku: 10 percenkent minta (csak tapellatas + allapot, 30 napig). "mennyit bir az akku" -> %/ora, jatek kulon.
+- Hang: a felismeres es a felolvasas ideje merve. "meresek" -> modell, akku, hang, kiadas-hasznalat egyben.
+- "kesz-e a kiadas": napok, fordulok, hibak az aktualis verzion; KESZ = legalabb 2 nap es 0 hiba (+ zold tesztek).
+
+UGYNOK-VARAZSLO 2.0
+- Eszkoz-lepes: "javasolt" (a leirasbol javasolt eszkozok), "mint <ugynok>", lista, "semmi"; legfeljebb 15 eszkoz,
+  az elonezet mutatja: (n/15) es a kockazatot.
+- Szerkesztes: "szerkeszd a recept ugynokot" (csak sajat ugynok). "-" = marad a regi. Ha az onteszt elbukik,
+  a regi beallitas visszaall.
+
+VISSZAALLITAS PENDRIVE-MENTESBOL
+- menu R: kilistazza a pendrive-ok AlfredMentes\alfred-*.amb fajljait, valasztas + megerosites, leallitja az Alfredet,
+  jelszo, ellenorzes (integritas, kotelezo tablak, naplo hash-lanca), a mostani adatbazis elotte a backup mappaba kerul.
+- A pendrive-mentes mostantol a titkositasi kulcsot is viszi (.key.amb), ugyanazzal a jelszoval.
+
+TELEPITO PENDRIVE-RA (menu S)
+- A pendrive-ra kerul: ellenorzes.cmd (sha256 ellenorzes, aztan telepites; ha van, az Ollama-modellek atmasolasa)
+  + TELEPITES-PENDRIVEROL.txt lepesrol lepesre. Kerdezi, vigye-e az Ollama-modelleket (helyet ellenoriz).
+
+ANGOL FELULET
+- Gephaz -> ui.lang = en: menuk, gombok, kartyak, datumok angolul. Magyarul marad: Alfred valaszai, a parancsok
+  (a magyar parancsokat erti), az eszkoz- es ugynokleirasok, a parancskatalogus leirasai. Vissza: ui.lang = hu.
+
+NEM PROBALTAM KI (csak Windowson megy): menu R es az alfred.restore valodi pendrive-val, ellenorzes.cmd (certutil,
+  robocopy), a menu S pendrive-resze, valodi akku-meres (tapellatas-port), hangido-meres valodi whisperrel,
+  modellmeres valodi Ollamaval. A logika a tesztcsomagban fut (hamis portokkal, ideiglenes mentessel).
+
 ALFRED 5.0 (win-5.00) - TAVVEZERLES: TAVFRISSITES, ULTRON ES JEROME EBREN, TUDAS, SAJAT ESZKOZOK (29 aktiv + 2 alvo)
 
 ELSO TELEPITES (egyszer, kezzel): a GitHub-kiadasbol alfred-win-5.00.zip + .sha256 a Letoltesekbe -> C:\Alfred\frissites.cmd

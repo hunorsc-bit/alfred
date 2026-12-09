@@ -1,3 +1,37 @@
+TESZTKARTYA win-5.10 (TESZTFAZIS) - pontonkent: MUKODIK / HIBAS / NEM PROBALTAM + megjegyzes
+Hibanal: kepernyokep + mit irtal + kb. mikor. menu D = diagnosztikai csomag. Ha elakad: frissites.cmd -Vissza (5.00).
+
+1. Frissites 5.00 -> 5.10 - 5 perc
+   [ ] Gephaz: "win-5.10 var telepitesre" -> Telepites -> megerosites; ~2 perc mulva "Utolso telepites: win-5.10 - sikeres".
+       (vagy kezzel frissites.cmd: hash egyezik, ~1070 teszt, 0 hiba). menu fejlec: "Alfred 5.1 (win-5.10)", van R sor.
+
+2. Meresek - 15 perc
+   [ ] "merd meg a modelleket" -> modellenkent pontszam + mp (par perc). Ujra "meresek" -> a meres latszik.
+   [ ] Gephaz -> Modellek: model.auto = be, Alfred ujrainditas -> a Gephazban a legjobb mert modell az alap.
+   [ ] Tapellatas nelkul 1 ora hasznalat, aztan "mennyit bir az akku" -> %/ora (jatek kozben mert kulon sor).
+   [ ] Par hangparancs utan "meresek" -> hang: felismeres/felolvasas atlag mp.
+   [ ] "kesz-e a kiadas" -> win-5.10: napok, fordulok, hibak; 2 nap utan KESZ (ha 0 hiba).
+
+3. Ugynok-varazslo 2.0 - 10 perc
+   [ ] "uj ugynok" -> nev, leiras ("receptek es bevasarlolista") -> eszkoz-lepes: "javasolt" -> az elonezetben (n/15) es kockazat.
+   [ ] Masodszor "mint Jarvis" -> Jarvis eszkozei; 16+ eszkoz listaval -> 15-re vagva.
+   [ ] "szerkeszd a <sajat ugynok> ugynokot" -> leiras "-" (marad), eszkoz "mind" -> mentve. Beepitett ugynokre -> elutasitva.
+
+4. Pendrive-mentes + visszaallitas - 15 perc (ELOTTE: friss pendrive-mentes!)
+   [ ] "ments a pendrive-ra" -> AlfredMentes-ben alfred-....amb ES alfred-....key.amb.
+   [ ] menu R -> a mentes listazva -> valasztas -> I -> az Alfred leall -> jelszo -> "KESZ: visszaallitva (N feladat, M naplobejegyzes, a hash-lanc ep)" + hol a regi adatbazis.
+       Rossz jelszo -> "NEM sikerult ... a mostani adatok valtozatlanok". Utana Alfred indul, a feladatok/naplo megvannak.
+
+5. Telepito pendrive-ra - 10 perc (menu S kell hozza: Inno Setup)
+   [ ] menu S -> pendrive: Alfred-Setup-*.exe + .sha256 + ellenorzes.cmd + TELEPITES-PENDRIVEROL.txt; Ollama-modellek: i/n.
+   [ ] A pendrive-on ellenorzes.cmd -> "A hash egyezik" -> telepito indul. (Szandekosan rontott .sha256 -> ELTERES, nem indul.)
+
+6. Angol felulet - 5 perc (gepen es telefonon)
+   [ ] Gephaz: ui.lang = en -> menu, Fooldal, Tervezo (napok: Mon/Tue..), Sasfeszek, Gephaz angolul; nincs kilogo szoveg.
+   [ ] Angol modban magyar parancs ("mi a mai program?") mukodik. ui.lang = hu -> minden magyar.
+
+"KESZ" = ket nap sajat hasznalat hiba nelkul (es a teljes tesztcsomag zold).
+
 TESZTKARTYA win-5.00 (TESZTFAZIS) - reggeli frissites lepesrol lepesre. Pontonkent: MUKODIK / HIBAS / NEM PROBALTAM + megjegyzes
 Hibanal: kepernyokep + mit irtal + kb. mikor. menu D = diagnosztikai csomag. Ha valami elakad: frissites.cmd -Vissza (4.10).
 
