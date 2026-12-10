@@ -114,6 +114,19 @@ KB_QA = [
     ("Kell-e versenyeztetni egy 1 millió forintos vásárlást?", 2, ("három",)),
     ("Mi a teendő, ha az áru sérülten érkezik?", 5, ("reklam",)),
     ("Hogyan pontozzuk a szállítókat?", 6, ("1-től 5-ig",)),
+    # 6.0 G3: a fogalomtár ELKÉSZÜLTE UTÁN írt új megfogalmazások (alap kulcsszavas keresés: 7/12)
+    ("Ki dönt a nagy értékű vásárlásokról?", 2, ("bizottság",)),
+    ("Hány nap van a hibás áru jelzésére?", 5, ("8",)),
+    ("Milyen büntetést kap a késve szállító partner?", 4, ("kötbér",)),
+    ("Mikortól érvényes a szabályzat?", 1, ("2026",)),
+    ("Utalhatunk-e előre pénzt a szállítónak?", 3, ("20",)),
+    ("Kik vásárolhatnak a cég nevében?", 1, ("beszerzési",)),
+    ("Mi alapján minősítjük a partnereket?", 6, ("minőség",)),
+    ("Kell több ajánlat egy 3 milliós rendelésnél?", 2, ("három",)),
+    ("Milyen paritással szállít a külföldi partner?", 4, ("FCA",)),
+    ("Ki ellenőrzi az árut átvételkor?", 5, ("raktár",)),
+    ("Fizethetünk-e kézpénzben?", 3, ("készpénz",)),
+    ("Ki engedélyezheti az előleget?", 3, ("pénzügyi vezető",)),
 ]
 
 # ---------------------------------------------------------------- minta számlák

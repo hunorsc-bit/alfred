@@ -138,3 +138,57 @@ function invCard(it,D){const f=it.fields||{},cf=it.conf||{},L=D.labels||{},lo=D.
    h('span',{class:'iv-src'},(it.src==='levél'?'✉ ':it.src==='mappa'?'📁 ':'')+(it.ref||'')+' · '+String(it.created||'').replace('T',' ').slice(0,16))),
   h('div',{class:'iv-g'},...INVF.map(fld)),checks,match,inj,acts)}
 '''
+
+DOC_CSS = r'''
+.dq .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.dq .row input,.dq .row select{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);padding:6px 10px;font-size:14px}
+.dq .row input{flex:1;min-width:200px}
+.dq .ans{margin-top:12px;line-height:1.6;font-size:14.5px}
+.dq .s{border-bottom:2px solid transparent;padding-bottom:1px}
+.dq .s.ok{border-color:#16a34a55}.dq .s.no{border-color:#dc2626;background:#dc262612}.dq .s.unc{border-color:#d9770666}
+.dq .cite{display:inline-block;min-width:22px;padding:0 6px;margin:0 2px;border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font-size:12px;cursor:pointer;line-height:20px}
+.dq .cite:focus-visible{outline:2px solid #2563eb}
+.dq .legend{font-size:12px;color:var(--dim);margin-top:8px}
+.dq .srcs{margin-top:10px;font-size:12.5px;color:var(--dim)}
+.dq .srcs button{background:none;border:0;color:inherit;text-align:left;padding:3px 0;cursor:pointer;font:inherit;display:block}
+.dq-prev{white-space:pre-wrap;line-height:1.55;font-size:14px;max-height:60vh;overflow:auto}
+.dq-prev .ctx{color:var(--dim)}
+.dq-prev mark{background:#facc1566;color:inherit;border-radius:3px;padding:0 1px}
+'''
+
+DOC_JS = r'''
+/* ===== Tudásbázisok → Kérdezz a dokumentumaidtól (6.0, G3) ===== */
+const DOCQ={q:'',c:'',r:null,busy:false,colls:null};
+async function docColls(){try{DOCQ.colls=(await xapi('/api/kb/colls')).items}catch(e){DOCQ.colls=[]}if(view==='kb')kbRender()}
+async function docAsk(){if(!DOCQ.q.trim()||DOCQ.busy)return;DOCQ.busy=true;DOCQ.r=null;kbRender();
+ try{DOCQ.r=await xapi('/api/kb/ask?q='+encodeURIComponent(DOCQ.q)+(DOCQ.c?'&c='+encodeURIComponent(DOCQ.c):''))}catch(e){DOCQ.r={err:e.message}}
+ DOCQ.busy=false;kbRender()}
+async function docPreview(hit,claim){let c;try{c=await xapi('/api/kb/chunk?id='+hit.id+'&claim='+encodeURIComponent(claim||''))}catch(e){xModal(h('h3',{},'Forrás'),h('div',{class:'x-note'},'Nem érhető el: '+e.message));return}
+ const t=c.text||'',a=c.mark[0],b=c.mark[1];
+ const body=h('div',{class:'dq-prev'},c.prev?h('span',{class:'ctx'},'…'+c.prev+'\n\n'):null,
+  b>a?[t.slice(0,a),h('mark',{},t.slice(a,b)),t.slice(b)]:t,c.next?h('span',{class:'ctx'},'\n\n'+c.next+'…'):null);
+ xModal(h('h3',{},'['+hit.n+'] '+c.doc+(c.page?' · '+c.page+'. oldal':' · '+(c.pos+1)+'. rész')),
+  h('div',{class:'x-note'},c.collection+(b>a?' · kiemelve: az állítást alátámasztó mondat':' · az állításhoz nem találtam egyértelmű mondatot')),body)}
+const DSTAT={supported:['ok','alátámasztott'],uncited:['unc','hivatkozás nélkül, de a forrásokban szerepel'],unsupported:['no','nem alátámasztott'],invalid:['no','nem létező forrásra hivatkozik']};
+function docCard(){if(DOCQ.colls===null){DOCQ.colls=[];docColls()}
+ const inp=h('input',{type:'search',value:DOCQ.q,placeholder:'Kérdés a dokumentumaidhoz…','aria-label':'Kérdés a dokumentumaidhoz',autocomplete:'off'});
+ inp.oninput=()=>{DOCQ.q=inp.value};inp.onkeydown=e=>{if(e.key==='Enter')docAsk()};
+ const sel=h('select',{'aria-label':'Gyűjtemény'},h('option',{value:''},'minden gyűjtemény'),...(DOCQ.colls||[]).map(c=>h('option',{value:c.name,selected:DOCQ.c===c.name},c.name+' ('+c.docs+')')));
+ sel.onchange=()=>{DOCQ.c=sel.value};
+ const R=DOCQ.r;let res=null;
+ if(DOCQ.busy)res=h('div',{class:'ans'},'Keresés és válasz…');
+ else if(R&&R.err)res=h('div',{class:'ans'},'Nem sikerült: '+R.err);
+ else if(R){const hits=R.hits||[];const byN={};hits.forEach(x=>byN[x.n]=x);
+  const cite=(n,claim)=>byN[n]?h('button',{class:'cite',title:byN[n].doc+(byN[n].page?', '+byN[n].page+'. oldal':''),onclick:()=>docPreview(byN[n],claim)},String(n)):h('span',{class:'cite'},'?'+n);
+  let ans;
+  if(R.by_model&&R.check&&R.check.items.length){ans=h('div',{class:'ans'},...R.check.items.map(it=>{const st=DSTAT[it.status]||['',''];const txt=it.text.replace(/\s*\[[^\]]*\]/g,'');
+    return h('span',{},h('span',{class:'s '+st[0],title:st[1]},txt),...(it.cites||[]).map(n=>cite(n,it.text)),' ')}));
+   const c=R.check;res=h('div',{},ans,h('div',{class:'legend'},'Ellenőrzés kóddal: '+(c.supported+c.uncited)+'/'+c.total+' mondat alátámasztva. Aláhúzás: zöld = alátámasztott, piros = nem. A számra kattintva látod a forrást, kiemelve.'))}
+  else{res=h('div',{},h('div',{class:'ans'},R.answer||''),h('div',{class:'legend'},R.by_model===false&&hits.length?'Modell nélkül: a legrelevánsabb részek (a számra kattintva a teljes részlet).':''))}
+  res=h('div',{},res,hits.length?h('div',{class:'srcs'},...hits.map(x=>h('button',{onclick:()=>docPreview(x,DOCQ.q)},'['+x.n+'] '+x.doc+(x.page?', '+x.page+'. oldal':'')))):null,
+   h('div',{class:'legend'},R.mode||''))}
+ return h('div',{class:'x-card dq'},h('h3',{},'Kérdezz a dokumentumaidtól'),
+  h('div',{class:'x-note'},'A saját gyűjteményeidből (Gépház → Tudástár) válaszolok, mondatonként forrással. Minden mondatot a kód ellenőriz a forrásrészlet ellen; a modell eszköz nélkül olvas.'),
+  h('div',{class:'row'},inp,sel,xBtn(DOCQ.busy?'…':'Kérdezz',docAsk)),res)}
+(()=>{const _kr=kbRender;kbRender=function(){_kr.apply(this,arguments);const st=$('v-kb')&&$('v-kb').querySelector('.x-stack');if(st&&!st.querySelector('.dq'))st.prepend(docCard())};RENDER.kb=kbRender})();
+'''

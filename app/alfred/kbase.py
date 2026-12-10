@@ -318,10 +318,17 @@ class KnowledgeBase:
 
     def keyword(self, q: str, collection=None, agent=None, k=6) -> list:
         rows = self._rows(self._scope(collection, agent))
-        qt = set(_terms(q))
-        if not rows or not qt:
+        qt0 = set(_terms(q))
+        if not rows or not qt0:
             return []
         sets = [set(r["terms"].split()) for r in rows]
+        if getattr(self, "expand", True):                       # 6.0 (G3): igekötő-levágás + rokon szavak, kisebb súllyal
+            from .rerank60 import expand
+            vocab = set().union(*sets)
+            wq = expand(qt0, vocab)
+        else:
+            wq = {t: 1.0 for t in qt0}
+        qt = set(wq)
         N = len(rows)
         df = {t: sum(1 for s in sets if t in s) for t in qt}
         avg = sum(len(r["terms"]) for r in rows) / N or 1
@@ -334,7 +341,7 @@ class KnowledgeBase:
             for t in qt & s:
                 f = tt.count(t)
                 idf = math.log(1 + (N - df[t] + 0.5) / (df[t] + 0.5))
-                sc += idf * f * 2.2 / (f + 1.2 * (0.25 + 0.75 * len(r["terms"]) / avg))
+                sc += wq[t] * idf * f * 2.2 / (f + 1.2 * (0.25 + 0.75 * len(r["terms"]) / avg))
             scored.append((sc, dict(r)))
         scored.sort(key=lambda x: -x[0])
         return [dict(r, score=round(s, 3)) for s, r in scored[:k]]
@@ -355,14 +362,20 @@ class KnowledgeBase:
         except EmbedError as e:
             sem, note = [], f"{e} – csak kulcsszavas találatok"
         if not sem:
-            return {"hits": kw[:k], "mode": "kulcsszó", "note": note}
-        fused = {}
-        for lst in (kw, sem):
-            for rank, r in enumerate(lst):
-                e = fused.setdefault(r["id"], [0.0, r])
-                e[0] += 1.0 / (60 + rank)
-        hits = [dict(r, score=round(s, 4)) for s, r in sorted(fused.values(), key=lambda x: -x[0])[:k]]
-        return {"hits": hits, "mode": "hibrid (kulcsszó + szemantikus)", "note": note}
+            cand, mode = kw, "kulcsszó"
+        else:
+            fused = {}
+            for lst in (kw, sem):
+                for rank, r in enumerate(lst):
+                    e = fused.setdefault(r["id"], [0.0, r])
+                    e[0] += 1.0 / (60 + rank)
+            cand = [dict(r, score=round(s, 4)) for s, r in sorted(fused.values(), key=lambda x: -x[0])[:20]]
+            mode = "hibrid (kulcsszó + szemantikus)"
+        if getattr(self, "rerank", True) and len(cand) > 1:      # 6.0 (G3): kódos újrarangsorolás az első 20 között
+            from .rerank60 import rerank
+            cand = rerank(q, cand, _terms)
+            mode += " + újrarangsorolás"
+        return {"hits": cand[:k], "mode": mode, "note": note}
 
     @staticmethod
     def label(h) -> str:
@@ -396,12 +409,39 @@ class KnowledgeBase:
             if not ans or not refs or any(x < 1 or x > len(hits) for x in refs):
                 ans = ""
         by_model = bool(ans)
+        raw = ans
+        ver = None
+        if by_model:                                            # 6.0 (G3): mondatonkénti alátámasztás a forrásokkal (kód)
+            from .verify60 import check, label
+            ver = check(ans, {i: h["text"] for i, h in enumerate(hits, 1)})
+            bad = [it for it in ver["items"] if it["status"] in ("unsupported", "invalid")]
+            ans += f"\n\nEllenőrzés: {ver['supported'] + ver['uncited']}/{ver['total']} mondat alátámasztva a forrásokkal."
+            if bad:
+                ans += "\n" + "\n".join(f"⚠ {label(it['status'])}: {it['text'][:160]}" for it in bad[:4])
         if not ans:
             ans = "A legrelevánsabb részek:\n" + "\n".join(f"[{i}] …{self.snip(h['text'], q)}…" for i, h in enumerate(hits[:3], 1))
         tail = f"\n(Keresés: {res['mode']}{'; ' + res['note'] if res['note'] else ''})"
         return {"text": ans + "\n\nForrások:\n" + "\n".join(src) + tail, "sources": src, "answer": ans, "by_model": by_model,
+                "check": ver, "mode": res["mode"], "raw": raw,
                 "hits": [{"n": i, "id": h["id"], "doc": h["doc"], "page": h.get("page") or 0, "text": h["text"]}
                          for i, h in enumerate(hits, 1)]}
+
+    def chunk(self, cid: int, claim: str = "") -> dict:
+        """6.0 (G3): forrás-előnézet – a részlet, a szomszédai, és az állítást alátámasztó mondat helye (kiemeléshez)."""
+        r = self.db.execute("SELECT k.id, k.coll, k.doc, k.pos, k.page, k.text, d.name docname, d.path, c.name collname FROM kb_chunks k "
+                            "JOIN kb_docs d ON d.id=k.doc JOIN kb_coll c ON c.id=k.coll WHERE k.id=?", (int(cid),)).fetchone()
+        if not r:
+            raise KBError("nincs ilyen részlet")
+        nb = {}
+        for key, p in (("prev", r["pos"] - 1), ("next", r["pos"] + 1)):
+            x = self.db.execute("SELECT text FROM kb_chunks WHERE doc=? AND pos=?", (r["doc"], p)).fetchone()
+            nb[key] = x["text"][-600:] if key == "prev" and x else (x["text"][:600] if x else "")
+        span = (0, 0)
+        if claim:
+            from .verify60 import best_span
+            span = best_span(claim, r["text"])
+        return {"id": r["id"], "doc": r["docname"], "path": r["path"], "page": r["page"] or 0, "pos": r["pos"], "collection": r["collname"],
+                "text": r["text"], "prev": nb["prev"], "next": nb["next"], "mark": list(span)}
 
     def audit_sources(self, collection: str = None) -> dict:
         cols = [self.coll(collection)] if collection else [dict(r) for r in self.db.execute("SELECT * FROM kb_coll ORDER BY name").fetchall()]

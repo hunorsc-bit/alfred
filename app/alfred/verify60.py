@@ -93,6 +93,22 @@ def check(answer: str, sources: dict) -> dict:
             "faithful": bool(items) and cnt["unsupported"] == 0 and cnt["invalid"] == 0}
 
 
+def best_span(claim: str, src: str) -> tuple:
+    """A forrásrészlet azon mondata, amely a legjobban alátámasztja az állítást -> (kezdet, vég) karakterhely, vagy (0, 0)."""
+    ct = content_terms(CITE_RE.sub("", claim))
+    cn = numbers(claim)
+    best, span = 0.0, (0, 0)
+    for m in re.finditer(r"[^.!?\n]+[.!?]?", src):
+        s = m.group(0)
+        if len(s.strip()) < 3:
+            continue
+        st = set(_terms(s))
+        sc = (len(ct & st) / len(ct) if ct else 0.0) + (0.5 * len(cn & numbers(s)) / len(cn) if cn else 0.0)
+        if sc > best:
+            best, span = sc, (m.start() + len(s) - len(s.lstrip()), m.end())
+    return span if best >= 0.34 else (0, 0)
+
+
 def label(status: str) -> str:
     return {"supported": "alátámasztott", "unsupported": "hivatkozott, de nem alátámasztott", "uncited": "hivatkozás nélkül",
             "invalid": "nem létező forrásra hivatkozik"}.get(status, status)

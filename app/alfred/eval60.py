@@ -155,6 +155,43 @@ class Merleg:
             self._drop_kb(st, tmp)
         return out
 
+    def chunk_sweep(self, sizes=(120, 250, 450, 900)) -> list:
+        """G3: darabméret-mérés. A minta-szabályzat EGY dokumentumként, különböző darabmérettel. top1 = az ELSŐ részletben
+        benne van-e a válasz összes kulcsszava; top3 = az első háromban; ctx = átlagosan hány karakter menne a modellnek (3 részlet).
+        -> [{size, chunks, top1, top3, ctx}]"""
+        from .kbase import KnowledgeBase
+        from .notebook import chunks, _terms
+        from .store import Store
+        doc = "\n\n".join(G.KB_PAGES)
+        out = []
+        for size in sizes:
+            tmp = tempfile.mkdtemp(prefix="alfred-merleg-")
+            st = Store(os.path.join(tmp, "m.db"), clock=self.clock)
+            try:
+                kb = KnowledgeBase(st, llm=None, embedder=None, clock=self.clock)
+                c = kb.coll("Méret", create=True)
+                did = st.db.execute("INSERT INTO kb_docs(coll,path,name,sha,mtime,kind,pages,chunks,ocr,added) VALUES(?,?,?,?,?,?,?,?,?,?)",
+                                    (c["id"], "merleg:meret", G.KB_NAME, "m", 0, "minta", 1, 0, 0, _iso(self.clock()))).lastrowid
+                parts = _split(doc, size)
+                for pos, part in enumerate(parts):
+                    st.db.execute("INSERT INTO kb_chunks(coll,doc,pos,page,text,terms) VALUES(?,?,?,?,?,?)",
+                                  (c["id"], did, pos, 0, part, " ".join(_terms(part))))
+                st.db.commit()
+                ok1 = ok3 = ctx = 0
+                for q, _p, terms in G.KB_QA:
+                    hits = kb.hybrid(q, "Méret", k=3)["hits"]
+                    has = [all(t.lower() in h["text"].lower() for t in terms) for h in hits]
+                    ok1 += bool(has and has[0])
+                    ok3 += any(has)
+                    ctx += sum(len(h["text"]) for h in hits)
+                n = len(G.KB_QA)
+                out.append({"size": size, "chunks": len(parts), "top1": round(100 * ok1 / n), "top3": round(100 * ok3 / n),
+                            "ctx": round(ctx / n)})
+            finally:
+                st.db.close()
+                shutil.rmtree(tmp, ignore_errors=True)
+        return out
+
     def g_invoice(self):
         from .finance import parse_invoice
         out = []
@@ -519,6 +556,20 @@ def add_tools(tb, mg: Merleg, llm=None):
     tb.merleg = mg
 
 
+def _split(text: str, size: int) -> list:
+    """Mondathatáron darabol kb. `size` karakterre (a mérleghez – a tudástár a notebook.chunks-ot használja)."""
+    sents = re.findall(r"[^.!?]+[.!?]?", text)
+    out, cur = [], ""
+    for s in sents:
+        if len(cur) + len(s) > size and cur.strip():
+            out.append(cur.strip())
+            cur = ""
+        cur += s
+    if cur.strip():
+        out.append(cur.strip())
+    return out
+
+
 def main(argv=None) -> int:
     """python -m alfred.eval60 [--json] – a kódos csoportok ideiglenes adatbázissal (a futtató / frissítő is ezt hívja)."""
     import sys
@@ -534,6 +585,12 @@ def main(argv=None) -> int:
         tb = build_toolbox(st, reports_dir=tmp, office_dir=tmp, voice_dir=tmp)
         reg = Registry(os.path.join(tmp, "agents.d"), tb)
         mg = Merleg(st, __build__, router=Router(reg))
+        if "--chunks" in argv:
+            for x in mg.chunk_sweep():
+                print(f"darabméret ~{x['size']} kar.: {x['chunks']} darab · első találatban {x['top1']}% · első 3-ban {x['top3']}% · "
+                      f"modellnek ~{x['ctx']} karakter")
+            st.db.close()
+            return 0
         r = mg.run(save=False)
         if "--json" in argv:
             print(json.dumps({"version": __build__, "groups": {g: {k: d[k] for k in ("total", "passed", "pct") if k in d}

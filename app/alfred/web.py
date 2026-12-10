@@ -921,6 +921,25 @@ def make_handler(app: WebApp):
                     return self._send(500, {"error": "a csapat nézet nem olvasható: " + str(e)[:120]})
             if u.path == "/api/w13":                          # W13: tudástár, Forge, Scout áttekintés (csak olvas)
                 return self._send(200, app.w13_info())
+            if u.path in ("/api/kb/ask", "/api/kb/chunk", "/api/kb/colls"):   # 6.0 (G3): dokumentum-asszisztens (csak olvas)
+                kb = getattr(app.alfred.toolbox, "kbase", None)
+                if kb is None:
+                    return self._send(404, {"error": "nincs tudástár"})
+                from .kbase import KBError
+                try:
+                    if u.path == "/api/kb/colls":
+                        return self._send(200, {"items": [{"name": c["name"], "docs": c.get("docs", 0), "chunks": c.get("chunks", 0)}
+                                                          for c in kb.collections()]})
+                    if u.path == "/api/kb/chunk":
+                        return self._send(200, kb.chunk(int((q.get("id") or ["0"])[0]), (q.get("claim") or [""])[0][:600]))
+                    qq = (q.get("q") or [""])[0].strip()[:400]
+                    if not qq:
+                        return self._send(400, {"error": "üres kérdés"})
+                    r = kb.cite(qq, (q.get("c") or [""])[0] or None)
+                    return self._send(200, {k: r.get(k) for k in ("answer", "by_model", "check", "hits", "sources", "mode")} |
+                                      {"raw": r.get("raw", "")})
+                except (KBError, ValueError) as e:
+                    return self._send(400, {"error": str(e)})
             if u.path == "/api/invoices":                     # 6.0 (G2): számlasor (csak olvas)
                 return self._send(200, app.invoices_info((q.get("status") or ["vár"])[0]))
             if u.path == "/api/merleg":                       # 6.0 (G1): Alfréd-mérleg (csak olvas)

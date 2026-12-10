@@ -39,11 +39,25 @@ A mérleg: `cd app && python -m alfred.eval60 --fails` (kódos csoportok, modell
 - **Elvetve:** felhős OCR / számla-API (pénzügyi adat nem megy ki); modell-kinyerés elsőként (lassú és találgat).
 - **Mérés:** számlamezők **89% → 100%** (53 mező, köztük angol, EUR, kiírt dátum, pontos ezres tagolás).
 
+## D5 – Dokumentum-asszisztens: kódos újrarangsorolás, mondatonkénti alátámasztás (G3)
+- **Mit:** a kérdés tövei bővülnek (igekötő-levágás 0,8, toldalék-levágás 0,9, magyar fogalomcsoportok 0,5), majd az első 20
+  jelöltet kód rangsorolja újra: 0,3·BM25 + 0,55·fogalomlefedés (a jelöltek közt ritka fogalom többet ér) + 0,1·közelség +
+  0,05·számegyezés. A válasz minden mondatát a kód a hivatkozott darabhoz méri (alátámasztva / nem / bizonytalan), a [n]
+  forrásra kattintva előnézet nyílik, kiemelve a legjobban alátámasztó mondatot.
+- **Elvetve:** modell-alapú újrarangsoroló (lassú a Legion Go-n, és a 20 jelölt × modellhívás nem fér bele a válaszidőbe).
+- **Mérés:** tudástár keresés első 3-ban **75% (12/16) → 100% (28/28)**; első helyen 23/28 → 27/28 a súlyrács után
+  (0,45/0,4 → 0,3/0,55). Félretett 12 átfogalmazás: alapkereséssel 7/12, bővítéssel 12/12.
+  **Óvatosan:** a szinonimaszótár a mintaszabályzat ismeretében készült, ezért a 12/12 felső becslés; valódi dokumentumon
+  ennél rosszabb lesz.
+- **Darabméret (G1-gyel mérve):** ~120 kar.: első helyen 71% · ~250: 86% · ~450: 89% · ~900: 100%; a modell ~1100 karaktert
+  kap. Maradt a 900-as alapérték. A minta kicsi (6 oldal), ezért ez gyenge bizonyíték.
+- **Ismert hiba:** „Ki dönt a nagy értékű vásárlásokról?” első helyen az 1. oldal (a 2. a helyes, a 3-ban benne van).
+
 ## Alapmérés (win-5.11 kód, kódos csoportok)
 | csoport | 5.11 | 6.0 (G1 után) |
 |---|---|---|
 | útválasztás | 67% (45/67) | 100% (67/67) |
-| tudástár (keresés) | 75% (12/16) | 75% (12/16) – G3 dolga (szinonimák) |
+| tudástár (keresés) | 75% (12/16) | 100% (28/28) – G3 |
 | számlamezők | 89% (47/53) | 100% (53/53) – G2 |
 | beszerzési számok | 100% (12/12) | 100% |
 | biztonság | 88% (21/24) | 100% (24/24) |
