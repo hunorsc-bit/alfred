@@ -72,3 +72,69 @@ function xMerlegCard(){const M=EX.mg;if(M===undefined){EX.mg=null;xLoadMerleg()}
   h('div',{class:'row'},xBtn(M.running?w60('running'):w60('run'),()=>go(false)),M.has_model?xBtn(w60('run_full'),()=>go(true),'ghost'):h('span',{class:'meta'},w60('no_model'))),
   res)}
 '''
+
+INV_CSS = r'''
+.inv .iv{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px}
+.inv .iv-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.inv .iv-h b{font-size:15px}
+.inv .iv-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin-top:10px}
+.inv .iv-f{display:flex;flex-direction:column;gap:3px}
+.inv .iv-f label{font-size:12px;color:var(--dim);display:flex;justify-content:space-between;gap:6px}
+.inv .iv-f input{min-height:38px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);padding:6px 10px;font-size:14px;width:100%;box-sizing:border-box}
+.inv .iv-f.lo input{border-color:#d97706}
+.inv .iv-f.bad input{border-color:#dc2626}
+.inv .cf{font-variant-numeric:tabular-nums;font-size:11.5px;padding:0 6px;border-radius:8px;background:var(--soft)}
+.inv .cf.hi{color:#16a34a}.inv .cf.mid{color:#d97706}.inv .cf.lo{color:#dc2626}
+.inv .iv-c{font-size:12.5px;line-height:1.5;margin-top:8px}
+.inv .iv-c .ok{color:#16a34a}.inv .iv-c .warn{color:#d97706}.inv .iv-c .fail{color:#dc2626}
+.inv .iv-m{border-left:3px solid var(--line);padding:4px 10px;margin-top:8px;font-size:12.5px}
+.inv .iv-m.bad{border-color:#dc2626}.inv .iv-m.mid{border-color:#d97706}.inv .iv-m.good{border-color:#16a34a}
+.inv .iv-src{font-size:12px;color:var(--dim)}
+'''
+
+INV_JS = r'''
+/* ===== Beszerzés → Számlák (6.0, G2): ellenőrzési sor ===== */
+const INV={st:'vár',d:null,t:0};
+async function invLoad(){try{INV.d=await xapi('/api/invoices?status='+encodeURIComponent(INV.st))}catch(e){INV.d={err:e.message}}INV.t=Date.now();
+ BUY.invn=(INV.d&&INV.d.counts&&INV.d.counts['vár'])||0;if(view==='buy'&&BUY.tab==='inv')buyRender()}
+(()=>{const _bt=buyTick;buyTick=function(){if(!INV.d||Date.now()-INV.t>30000)invLoad();_bt.apply(this,arguments)};RENDER.buy=buyTick})();
+const INVSTAT={'vár':'Ellenőrzésre vár','jóváhagyva':'Jóváhagyva','elutasítva':'Elutasítva'};
+const INVF=['partner','number','tax_id','account','issued','due','net','vat','gross','currency'];
+function invBody(){const D=INV.d;
+ const tabs=h('div',{class:'x-tabs'},...Object.keys(INVSTAT).map(k=>h('button',{class:'x-tab'+(INV.st===k?' on':''),onclick:()=>{INV.st=k;INV.d=null;invLoad();buyRender()}},
+  INVSTAT[k]+(D&&D.counts&&D.counts[k]?' ('+D.counts[k]+')':''))),h('span',{class:'x-sp'}),xBtn('Mappa és levél átnézése',()=>invAct('scan',{}),'ghost'));
+ if(!D)return h('div',{class:'x-card inv'},tabs,h('div',{class:'b-empty'},'Betöltés…'));
+ if(D.err||!D.available)return h('div',{class:'x-card inv'},tabs,h('div',{class:'b-empty'},'Nem érhető el'+(D.err?': '+D.err:'.')));
+ const src=h('div',{class:'iv-src'},'Forrás: '+(D.watch_dir?'mappa '+D.watch_dir:'nincs figyelt mappa')+' · '+(D.mail_folder?'levélmappa '+D.mail_folder:'nincs levélmappa')+
+  ' (Gépház → Beállítások: invoice.watch_dir, invoice.mail_folder). 10 percenként nézem; összeg nem megy ki a gépről.');
+ INV.res=h('div',{class:'iv-src',hidden:true});
+ const items=D.items||[];
+ return h('div',{class:'x-card inv'},tabs,src,INV.res,
+  items.length?h('div',{},...items.map(it=>invCard(it,D))):h('div',{class:'b-empty'},INV.st==='vár'?'Nincs ellenőrzésre váró számla.':'Nincs ilyen számla.'))}
+function invShow(t){if(INV.res){INV.res.hidden=false;INV.res.textContent=t}}
+async function invAct(w,b){try{const r=await xapi('/api/invoices/'+w,b);invShow(r.text||'Kész.');await invLoad();return r}
+ catch(e){invShow(e.status===409?'Csak olvasás mód: a módosítás tiltott.':'Nem sikerült: '+e.message)}}
+function invCard(it,D){const f=it.fields||{},cf=it.conf||{},L=D.labels||{},lo=D.review_below||85;const edit=it.status==='vár';
+ const m=it.match||{};const ms=m.status||'';
+ const chip=h('span',{class:'x-chip '+(it.status==='jóváhagyva'?'ok':it.status==='elutasítva'?'error':it.low&&it.low.length?'limited':'')},it.status_label);
+ const mchip=ms?h('span',{class:'x-chip '+(ms==='egyezik'?'ok':ms==='eltérés'?'error':'limited')},'egyeztetés: '+ms):null;
+ const fld=k=>{const c=cf[k]||0;const v=f[k]==null?'':String(f[k]);
+  const inp=h('input',{type:'text',value:v,'aria-label':L[k]||k,disabled:!edit,autocomplete:'off'});
+  inp.onchange=()=>invAct('field',{id:it.id,field:k,value:inp.value});
+  return h('div',{class:'iv-f'+(c<60?' bad':c<lo?' lo':'')},h('label',{},h('span',{},L[k]||k),h('span',{class:'cf '+(c>=lo?'hi':c>=60?'mid':'lo'),title:'bizonyosság'+((it.how||{})[k]?' – '+(it.how||{})[k]:'')},c+'%')),inp)};
+ const checks=h('div',{class:'iv-c'},...(it.checks||[]).map(([lv,msg])=>h('div',{class:lv},(lv==='ok'?'✓ ':lv==='fail'?'✗ ':'! ')+msg)));
+ const iss=(m.issues||[]);
+ const match=h('div',{class:'iv-m '+(ms==='egyezik'?'good':ms==='eltérés'?'bad':'mid')},
+  h('div',{},m.order?('Megrendelés: '+m.order.number+' · '+m.order.supplier+' · '+fmtN(m.order.total)+' '+(m.order.currency||'')+' · '+m.order.status+
+   (m.confirmation?' · visszaigazolva '+(m.confirmation.date||''):' · nincs visszaigazolás')):'Megrendelés: nem találtam'),
+  ...iss.map(i=>h('div',{class:i.level==='fail'?'fail':'warn'},(i.level==='fail'?'✗ ':'! ')+i.what+(i.invoice!=null?' – rendelés: '+(i.order||'—')+', számla: '+i.invoice:''))));
+ const inj=it.injection?h('div',{class:'iv-c'},h('div',{class:'fail'},'⚠ Gyanús szöveg a számlában ('+it.injection+'). A modell nem kapott eszközt; ellenőrizd kézzel.')):null;
+ const acts=edit?h('div',{class:'b-acts',style:'margin-top:10px'},
+  xBtn('Jóváhagyás',()=>{const w=(ms==='eltérés'?'\n\nFIGYELEM: a háromutas egyeztetés eltérést talált.':'')+(it.low&&it.low.length?'\n\nAlacsony bizonyosságú mező: '+it.low.map(k=>L[k]||k).join(', ')+'.':'');
+   if(confirm('Jóváhagyod és nyilvántartásba veszed: '+(f.partner||'?')+' – '+(f.number||'?')+', bruttó '+(f.gross||'?')+' '+(f.currency||'')+'?'+w))invAct('approve',{id:it.id,confirm:true})}),
+  xBtn('Elutasítás',()=>{const n=prompt('Elutasítás oka (nem kötelező):','');if(n!==null)invAct('reject',{id:it.id,note:n})},'ghost'),
+  ms==='eltérés'?xBtn('Reklamáció-piszkozat',()=>{go('chat');setTimeout(()=>say('egyeztesd a #'+it.id+' számlát'),60)},'ghost'):null):null;
+ return h('div',{class:'iv'},h('div',{class:'iv-h'},h('b',{},'#'+it.id+' '+(f.partner||'ismeretlen szállító')),chip,mchip,h('span',{class:'x-sp'}),
+   h('span',{class:'iv-src'},(it.src==='levél'?'✉ ':it.src==='mappa'?'📁 ':'')+(it.ref||'')+' · '+String(it.created||'').replace('T',' ').slice(0,16))),
+  h('div',{class:'iv-g'},...INVF.map(fld)),checks,match,inj,acts)}
+'''

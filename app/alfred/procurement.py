@@ -29,6 +29,8 @@ CREATE TABLE IF NOT EXISTS orders(
   due TEXT DEFAULT '', status TEXT NOT NULL DEFAULT 'nyitott', currency TEXT DEFAULT 'HUF', items TEXT NOT NULL DEFAULT '[]',
   total TEXT DEFAULT '0', received TEXT DEFAULT '', note TEXT DEFAULT '', source TEXT DEFAULT 'kézi', file TEXT DEFAULT '');
 CREATE INDEX IF NOT EXISTS orders_due ON orders(due);
+CREATE TABLE IF NOT EXISTS po_confirms(
+  id INTEGER PRIMARY KEY, order_no TEXT NOT NULL, ts TEXT NOT NULL, conf_date TEXT DEFAULT '', issues TEXT NOT NULL DEFAULT '[]');
 CREATE TABLE IF NOT EXISTS rfqs(
   id INTEGER PRIMARY KEY, number TEXT NOT NULL UNIQUE, created TEXT NOT NULL, item TEXT NOT NULL, qty TEXT DEFAULT '',
   unit TEXT DEFAULT '', due TEXT DEFAULT '', lang TEXT DEFAULT 'hu', suppliers TEXT DEFAULT '[]', status TEXT DEFAULT 'kiküldendő');
@@ -180,6 +182,16 @@ LETTERS = {
         "en": ("Volume discount – {item}", "Dear {name},\n\nWe expect to order {item} in quantities above {qty} going forward. "
                "Could you offer a discounted unit price, or tiered pricing, for this volume?\n\nThank you for our cooperation "
                "so far; we look forward to your proposal.\n\nKind regards,\n{me}"),
+    },
+    "invoice_mismatch": {                                     # 6.0 (G2): háromutas egyeztetés – reklamáció a számlára
+        "hu": ("Számla-eltérés – {invoice} ({number} sz. megrendelés)", "Tisztelt {name}!\n\nKöszönjük a {invoice} számú számlát. "
+               "A {number} számú megrendelésünkkel és a visszaigazolással összevetve az alábbi eltéréseket találtuk:\n\n{lines}\n\n"
+               "Kérjük, küldjenek helyesbítő számlát, vagy jelezzék, ha az eltérés indokolt. A számlát addig nem tudjuk "
+               "kifizetésre jóváhagyni.\n\nÜdvözlettel:\n{me}"),
+        "en": ("Invoice discrepancy – {invoice} (PO {number})", "Dear {name},\n\nThank you for invoice {invoice}. Compared with our "
+               "purchase order {number} and your confirmation, we found the following differences:\n\n{lines}\n\nPlease send a "
+               "corrected invoice, or let us know if the difference is justified. We cannot approve the invoice for payment until "
+               "then.\n\nKind regards,\n{me}"),
     },
     "mismatch": {
         "hu": ("Visszaigazolás eltérés – {number}", "Tisztelt {name}!\n\nKöszönjük a {number} számú megrendelés "
@@ -711,7 +723,14 @@ class Procurement:
             conf_date = f"{md.group(1)}-{int(md.group(2)):02d}-{int(md.group(3)):02d}"
             if o["due"] and conf_date > o["due"]:
                 issues.append({"item": "szállítási dátum", "kind": "dátum", "ordered": o["due"], "confirmed": conf_date})
+        self.db.execute("INSERT INTO po_confirms(order_no, ts, conf_date, issues) VALUES(?,?,?,?)",     # 6.0: háromutas egyeztetéshez
+                        (o["number"], self._now(), conf_date, json.dumps(issues, ensure_ascii=False)))
+        self.db.commit()
         return {"order": o, "issues": issues, "date": conf_date}
+
+    def last_confirmation(self, number: str):
+        r = self.db.execute("SELECT * FROM po_confirms WHERE order_no=? ORDER BY id DESC LIMIT 1", (number,)).fetchone()
+        return dict(r, issues=json.loads(r["issues"] or "[]")) if r else None
 
     # ---- összesítő
     def status_summary(self, days=7) -> dict:

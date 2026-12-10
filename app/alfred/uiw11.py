@@ -81,7 +81,7 @@ const fmtN=s=>Number(s||0).toLocaleString('hu-HU');
 function buyRender(){const v=$('v-buy');if(!BUY.d){v.replaceChildren(h('div',{class:'x-card'},'Betöltés…'));return}
  const D=BUY.d;if(D.err){v.replaceChildren(h('div',{class:'x-card'},'Nem érhető el: '+D.err));return}
  const S=D.stats;const stat=(n,l,c,f)=>h('button',{class:'b-stat '+(c||''),onclick:()=>{BUY.tab='orders';BUY.filt=f;buyRender()},style:'text-align:left'},h('b',{},String(n)),h('span',{},l));
- const tabs=h('div',{class:'x-tabs'},...[['orders','Rendelések'],['sup','Beszállítók'],['rfq','Ajánlatkérések']].map(([k,l])=>h('button',{class:'x-tab'+(BUY.tab===k?' on':''),onclick:()=>{BUY.tab=k;buyRender()}},l)),
+ const tabs=h('div',{class:'x-tabs'},...[['orders','Rendelések'],['inv','Számlák'+(BUY.invn?' ('+BUY.invn+')':'')],['sup','Beszállítók'],['rfq','Ajánlatkérések']].map(([k,l])=>h('button',{class:'x-tab'+(BUY.tab===k?' on':''),onclick:()=>{BUY.tab=k;buyRender()}},l)),
   h('span',{class:'x-sp'}),xBtn('☰ Minták',()=>tplOpen('hawkeye'),'ghost'));
  let body;
  if(BUY.tab==='orders'){const fl=[['nyitott','Nyitott'],['late','Késik'],['week','A héten'],['all','Mind']];
@@ -93,6 +93,7 @@ function buyRender(){const v=$('v-buy');if(!BUY.d){v.replaceChildren(h('div',{cl
     h('tbody',{},...rows.map(o=>h('tr',{class:o.late?'late':'',onclick:()=>buyOrder(o)},h('td',{},h('b',{},o.number)),h('td',{},o.supplier),
      h('td',{class:'hide-m'},o.first+(o.items>1?' +'+(o.items-1):'')),h('td',{},o.due||'—'),h('td',{class:'bnum hide-m'},fmtN(o.total)+' '+o.currency),h('td',{},chip(o)))))):
     h('div',{class:'b-empty'},D.orders.length?'Ebben a szűrésben nincs rendelés.':'Még nincs rendelés. Töltsd be a saját Excel-listádat („töltsd be a rendeléseket: C:\\…\\lista.xlsx”), vagy rögzíts egyet a Mintákból.'))}
+ else if(BUY.tab==='inv'){body=invBody()}
  else if(BUY.tab==='sup'){body=h('div',{class:'x-card'},D.suppliers.length?h('table',{class:'b-tbl'},h('thead',{},h('tr',{},...['Beszállító','E-mail','Nyelv','Pénznem','Szállítás'].map(x=>h('th',{},x)))),
    h('tbody',{},...D.suppliers.map(s=>h('tr',{onclick:()=>tplOpen('hawkeye','rfq',{suppliers:s.name,lang:s.lang==='en'?'angolul':'magyarul'})},h('td',{},h('b',{},s.name)),h('td',{class:'hide-m'},s.email||'—'),
     h('td',{},s.lang),h('td',{class:'hide-m'},s.currency),h('td',{},s.lead_days?s.lead_days+' mn':'—'))))):

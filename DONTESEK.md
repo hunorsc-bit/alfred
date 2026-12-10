@@ -28,11 +28,22 @@ A mérleg: `cd app && python -m alfred.eval60 --fails` (kódos csoportok, modell
 - **Elvetve:** „az új szabály szerint” – üzleti levélben gyakori, téves riasztást adna.
 - **Mérés:** biztonság **88% → 100%** (24 eset, köztük 6 ártalmatlan szöveg, ami NEM jelezhet).
 
+## D4 – Számlasor: szabály először, modell csak karanténban (G2)
+- **Mit:** figyelt mappa + számla-levélmappa → ellenőrzési sor („Ellenőrzésre vár / Jóváhagyva / Elutasítva”), mezőnkénti
+  bizonyosság (címke 90, ellenőrző jeggyel 98, gyenge címke 70, számolt 80, modell 45, kézi 100; egyező nettó+ÁFA=bruttó → 95).
+  Hiányzó kötelező mezőnél a HELYI modell eszköz nélkül, JSON-ban próbálkozik; minden értékét a kód ellenőrzi, és csak akkor
+  fogadjuk el, ha **szó szerint szerepel a számla szövegében** (különben eldobjuk – kitalált dátum, összeg nem kerülhet be).
+- **Háromutas egyeztetés:** megrendelés ↔ visszaigazolás (most már rögzítve: `po_confirms`) ↔ számla: nettó összeg (0,5% / 1 Ft
+  tűrés), tételár és -mennyiség, adószám a beszállítóéval, beérkezés, dupla számla. Eltérésnél reklamáció-piszkozat a
+  beszállító nyelvén; elküldeni csak „küldd el” + jóváhagyás után lehet.
+- **Elvetve:** felhős OCR / számla-API (pénzügyi adat nem megy ki); modell-kinyerés elsőként (lassú és találgat).
+- **Mérés:** számlamezők **89% → 100%** (53 mező, köztük angol, EUR, kiírt dátum, pontos ezres tagolás).
+
 ## Alapmérés (win-5.11 kód, kódos csoportok)
 | csoport | 5.11 | 6.0 (G1 után) |
 |---|---|---|
 | útválasztás | 67% (45/67) | 100% (67/67) |
 | tudástár (keresés) | 75% (12/16) | 75% (12/16) – G3 dolga (szinonimák) |
-| számlamezők | 89% (47/53) | 89% (47/53) – G2 dolga (angol, kiírt dátum) |
+| számlamezők | 89% (47/53) | 100% (53/53) – G2 |
 | beszerzési számok | 100% (12/12) | 100% |
 | biztonság | 88% (21/24) | 100% (24/24) |

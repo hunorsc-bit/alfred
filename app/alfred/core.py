@@ -632,7 +632,7 @@ class Alfred:
                 self.slot = {"intent": name, "args": a, "missing": k}
                 return Reply(ask[1] if ask and ask[0] == k else f"Hiányzik: {k}", "question")
         r = self._gated(name, {k: v for k, v in a.items() if k in params})
-        if isinstance(r, dict) and r.get("send") is not None and name.split(".")[0] in self.W11_PREFIXES:
+        if isinstance(r, dict) and r.get("send") is not None and (name.split(".")[0] in self.W11_PREFIXES or name == "invoice.match"):
             self.outbox_letters = list(r["send"])               # W11: a levelet csak a „küldd el” + jóváhagyás küldi el
             if r["send"]:
                 return Reply(r["text"] + f"\n\nKüldés: mondd „küldd el” – {len(r['send'])} levél, mindegyik külön jóváhagyással (Pepper).")

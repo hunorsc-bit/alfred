@@ -288,6 +288,42 @@ class WebApp:
         return 404, {"error": "ismeretlen"}
 
     # ---- 5.0: távfrissítés (Gépház → Frissítés és mentés)
+    def invoices_info(self, status: str = "vár") -> dict:
+        """6.0 (G2): számlasor a felülethez (helyben; a felület csak a saját gépről / párosított eszközről érhető el)."""
+        dk = getattr(self.alfred.toolbox, "invoices", None)
+        if dk is None:
+            return {"available": False}
+        from .invoice60 import LABELS, REVIEW_BELOW, STATUS
+        sg = getattr(self.alfred, "_sget", lambda k: "")
+        st = status if status in STATUS else "vár"
+        return {"available": True, "status": st, "items": dk.queue(st, 60), "counts": dk.counts(), "labels": LABELS,
+                "review_below": REVIEW_BELOW, "watch_dir": sg("invoice.watch_dir") or "", "mail_folder": sg("invoice.mail_folder") or ""}
+
+    def invoices_action(self, what: str, body: dict):
+        dk = getattr(self.alfred.toolbox, "invoices", None)
+        if dk is None:
+            return 404, {"error": "a számlasor nem érhető el"}
+        from .invoice60 import InvoiceError
+        from .finance import FinanceError
+        try:
+            if what == "field":
+                return 200, {"item": dk.set_field(int(body.get("id") or 0), str(body.get("field") or ""), str(body.get("value") or ""))}
+            if what == "approve":
+                if body.get("confirm") is not True:
+                    return 400, {"error": "a jóváhagyáshoz megerősítés kell"}
+                r = dk.approve(int(body.get("id") or 0))
+                return 200, {"ok": True, "invoice_id": r["invoice_id"], "text": f"Jóváhagyva, nyilvántartásban: #{r['invoice_id']}."}
+            if what == "reject":
+                dk.reject(int(body.get("id") or 0), str(body.get("note") or ""))
+                return 200, {"ok": True, "text": "Elutasítva."}
+            if what == "scan":
+                a, b = dk.scan_folder(), dk.scan_mail()
+                return 200, {"ok": True, "new": a["new"] + b["new"], "errors": (a["errors"] + b["errors"])[:5],
+                             "text": f"Új számla: {a['new'] + b['new']}."}
+        except (InvoiceError, FinanceError, ValueError) as e:
+            return 400, {"error": str(e)}
+        return 404, {"error": "ismeretlen"}
+
     def merleg_info(self) -> dict:
         """6.0 (G1): Alfréd-mérleg – legutóbbi eredmény, mutatók, verziónkénti előzmény, visszaesés, napi működés."""
         mg = getattr(self.alfred.toolbox, "merleg", None)
@@ -427,6 +463,18 @@ class WebApp:
                     setattr(self, flag, False)
             threading.Thread(target=run, daemon=True).start()
 
+        dk = getattr(tb, "invoices", None)                    # 6.0 (G2): számlamappa + számla-levélmappa 10 percenként
+        if dk is not None and (sget("invoice.watch_dir") or sget("invoice.mail_folder")) and \
+                now - getattr(self, "_last_inv", -10_000) >= 600:
+            self._last_inv = now
+
+            def _inv_scan():
+                n = dk.scan_folder()["new"] + dk.scan_mail()["new"]
+                nt = getattr(a, "notifier", None)
+                if n and nt is not None:                        # összeg nincs benne – csak a darabszám (Telegramra sem megy)
+                    nt.notify("normal", "kassza", f"{n} új számla vár ellenőrzésre", "Beszerzés → Számlák fül.",
+                              dedupe_key=None, ttl_min=1440, channels=("windows",))
+            bg("_inv_busy", _inv_scan)
         mg = getattr(tb, "merleg", None)                      # 6.0 (G1): új verzió első indulásakor egyszer lefut a mérleg
         if mg is not None and not getattr(self, "_merleg_checked", False) and sget("eval.auto") != "0":
             self._merleg_checked = True
@@ -873,6 +921,8 @@ def make_handler(app: WebApp):
                     return self._send(500, {"error": "a csapat nézet nem olvasható: " + str(e)[:120]})
             if u.path == "/api/w13":                          # W13: tudástár, Forge, Scout áttekintés (csak olvas)
                 return self._send(200, app.w13_info())
+            if u.path == "/api/invoices":                     # 6.0 (G2): számlasor (csak olvas)
+                return self._send(200, app.invoices_info((q.get("status") or ["vár"])[0]))
             if u.path == "/api/merleg":                       # 6.0 (G1): Alfréd-mérleg (csak olvas)
                 return self._send(200, app.merleg_info())
             if u.path == "/api/update":                       # 5.0: távfrissítés állapota (token soha nem jön vissza)
@@ -1089,6 +1139,10 @@ def make_handler(app: WebApp):
                 except (KnowledgeError, OSError) as e:
                     return self._send(400, {"error": str(e)})
                 return self._send(404, {"error": "ismeretlen"})
+            if u.path.startswith("/api/invoices/"):          # 6.0 (G2): mező javítása, jóváhagyás (megerősítéssel), elutasítás, átnézés
+                if app.alfred.read_only():
+                    return self._send(409, {"error": "csak olvasás mód van bekapcsolva – a módosítás tiltott"})
+                return self._send(*app.invoices_action(u.path[14:], body))
             if u.path.startswith("/api/merleg/"):            # 6.0 (G1): mérleg futtatása (háttérben)
                 if app.alfred.read_only():
                     return self._send(409, {"error": "csak olvasás mód van bekapcsolva – a módosítás tiltott"})

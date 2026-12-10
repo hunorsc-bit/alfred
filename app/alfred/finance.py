@@ -35,8 +35,11 @@ class FinanceError(Exception):
 
 
 def _dec(s) -> Decimal:
-    s = str(s).replace(" ", " ").strip()
-    s = re.sub(r"\s*(ft|huf|forint)\.?$", "", s, flags=re.I).strip()
+    s = str(s).replace("\u00a0", " ").replace("\u202f", " ").strip()
+    s = re.sub(r"\s*(ft|huf|forint|eur|usd|chf|gbp|€|\$)\.?$", "", s, flags=re.I).strip()
+    if re.fullmatch(r"\d{1,3}(,\d{3})+(\.\d+)?", s):               # 6.0: angol forma: 1,240.00
+        s = s.replace(",", "")
+        return Decimal(s)
     s = s.replace(" ", "").replace(".", "") if re.fullmatch(r"\d{1,3}([ .]\d{3})+(,\d+)?", s) else s.replace(" ", "")
     s = s.replace(",", ".")
     return Decimal(s)
@@ -134,49 +137,113 @@ def extract_text(path: str) -> str:
 
 
 # ------------------------------------------------------------------ mezők (szabályok)
-_AMT = r"(-?\d{1,3}(?:[ . ]\d{3})+(?:,\d{1,2})?|-?\d+(?:[.,]\d{1,2})?)\s*(?:Ft|HUF|forint)?"
+_AMT = r"(-?\d{1,3}(?:,\d{3})+\.\d{1,2}|-?\d{1,3}(?:[ . ]\d{3})+(?:,\d{1,2})?|-?\d+(?:[.,]\d{1,2})?)\s*(?:Ft|HUF|forint|EUR|USD|€)?"
+_HU_MON = {"jan": 1, "feb": 2, "mar": 3, "már": 3, "apr": 4, "ápr": 4, "maj": 5, "máj": 5, "jun": 6, "jún": 6, "jul": 7, "júl": 7,
+           "aug": 8, "sze": 9, "sep": 9, "okt": 10, "oct": 10, "nov": 11, "dec": 12}
+_MON_RE = r"(jan\w*|feb\w*|m[aá]r\w*|[aá]pr\w*|m[aá]j\w*|may|j[uú]n\w*|j[uú]l\w*|aug\w*|sze\w*|sep\w*|okt\w*|oct\w*|nov\w*|dec\w*)"
 
 
-def _find_amount(text: str, labels: tuple):
-    for lab in labels:
+def _mon(w: str) -> int:
+    w = w.lower()
+    return 5 if w == "may" else _HU_MON.get(w[:3], 0)
+
+
+def _date_any(s: str):
+    """ÉÉÉÉ-HH-NN / ÉÉÉÉ. HH. NN. / 2026. december 5. / 03 Nov 2026 / December 3, 2026 -> ISO vagy None."""
+    for rx, order in ((r"(\d{4})[.\-/ ]\s?(\d{1,2})[.\-/ ]\s?(\d{1,2})", "ymd"),
+                      (r"(\d{4})\.?\s+" + _MON_RE + r"\s+(\d{1,2})\.?", "yMd"),
+                      (r"(\d{1,2})\.?\s+" + _MON_RE + r"\.?\s+(\d{4})", "dMy"),
+                      (_MON_RE + r"\s+(\d{1,2}),?\s+(\d{4})", "Mdy")):
+        m = re.match(r"\s*" + rx, s, re.I)
+        if not m:
+            continue
+        g = m.groups()
+        try:
+            if order == "ymd":
+                y, mo, d = int(g[0]), int(g[1]), int(g[2])
+            elif order == "yMd":
+                y, mo, d = int(g[0]), _mon(g[1]), int(g[2])
+            elif order == "dMy":
+                y, mo, d = int(g[2]), _mon(g[1]), int(g[0])
+            else:
+                y, mo, d = int(g[2]), _mon(g[0]), int(g[1])
+            return date(y, mo, d).isoformat()
+        except ValueError:
+            continue
+    return None
+
+
+def _find_amount(text: str, labels: tuple, how: list = None, weak: int = 1):
+    for i, lab in enumerate(labels):
         m = re.search(lab + r"[^\n\d-]{0,40}" + _AMT, text, re.I)
         if m:
             try:
-                return _dec(m.group(1))
+                v = _dec(m.group(1))
             except Exception:
                 continue
+            if how is not None:
+                how.append("címke" if i < len(labels) - weak else "gyenge címke")
+            return v
     return None
 
 
-def _find_date(text: str, labels: tuple):
-    for lab in labels:
-        m = re.search(lab + r"[^\n\d]{0,30}(\d{4})[.\-/ ]\s?(\d{1,2})[.\-/ ]\s?(\d{1,2})", text, re.I)
-        if m:
-            try:
-                return date(int(m.group(1)), int(m.group(2)), int(m.group(3))).isoformat()
-            except ValueError:
-                continue
+def _find_date(text: str, labels: tuple, how: list = None, weak: int = 2):
+    for i, lab in enumerate(labels):
+        for m in re.finditer(lab + r"[^\n\d]{0,30}?(?=\d|[A-Za-zÁÉÍÓÖŐÚÜŰáéíóöőúüű]{3,}\.?\s+\d)", text, re.I):
+            d = _date_any(text[m.end():m.end() + 40])
+            if d:
+                if how is not None:
+                    how.append("címke" if i < len(labels) - weak else "gyenge címke")
+                return d
     return None
 
 
-def parse_invoice(text: str) -> dict:
+NUM_LABELS = (r"sz[aá]mlasz[aá]m", r"sz[aá]mla sz[aá]ma", r"sz[aá]mla sorsz[aá]ma", r"invoice (?:no\.?|number|#)", r"sorsz[aá]m")
+DUE_LABELS = (r"fizet[eé]si hat[aá]rid[oő]", r"esed[eé]kess[eé]g", r"due date", r"payment due", r"hat[aá]rid[oő]", r"\bdue\b")
+ISSUED_LABELS = (r"(?:sz[aá]mla )?kelte", r"ki[aá]ll[ií]t[aá]s d[aá]tuma", r"invoice date", r"\bdate\b", r"d[aá]tum")
+NET_LABELS = (r"nett[oó] [oö]sszesen", r"nett[oó] (?:[eé]rt[eé]k|[oö]sszeg)", r"subtotal", r"net (?:amount|total)", r"nett[oó]")
+VAT_LABELS = (r"[aá]fa [oö]sszesen", r"[aá]fa \(\d+ ?%\)", r"[aá]fa \d+ ?%", r"\b(?:vat|tax)\b(?! ?(?:id|no|number|sz))", r"[aá]fa")
+GROSS_LABELS = (r"brutt[oó] fizetend[oő]", r"[oö]sszesen fizetend[oő]", r"fizetend[oő]", r"brutt[oó] [oö]sszesen", r"v[eé]g[oö]sszeg",
+                r"total (?:due|amount)", r"(?<!sub)\btotal\b", r"brutt[oó]")
+
+
+def parse_invoice(text: str, how: dict = None) -> dict:
+    """Mezők szabályokkal. `how` (ha megadod): mezőnként honnan jött (címke / gyenge címke / számolt) – a bizonyossághoz."""
     t = text.replace("\r", "")
-    num = re.search(r"(?:sz[aá]mlasz[aá]m|sz[aá]mla sz[aá]ma|invoice no\.?)\s*[:#]?\s*([A-Z0-9][A-Z0-9/\-_.]{2,30})", t, re.I)
-    partner = re.search(r"(?:elad[oó]|sz[aá]ll[ií]t[oó]|kibocs[aá]t[oó])\s*(?:neve)?\s*[:]\s*(.+)", t, re.I)
+    how = how if how is not None else {}
+    num = None
+    for i, lab in enumerate(NUM_LABELS):
+        num = re.search(lab + r"\s*[:#]?\s*(?:no\.?\s*)?[:#]?\s*([A-Z0-9][A-Z0-9/\-_.]{2,30})", t, re.I)
+        if num:
+            how["number"] = "címke" if i < 4 else "gyenge címke"
+            break
+    partner = re.search(r"(?:elad[oó]|sz[aá]ll[ií]t[oó]|kibocs[aá]t[oó]|seller|supplier|vendor)\s*(?:neve)?\s*[:]\s*(.+)", t, re.I)
     tax = re.search(r"\b(\d{8}-\d-\d{2})\b", t)
     iban = re.search(r"\b(HU\s?\d{2}(?:\s?\d{4}){6})\b", t, re.I)
     acc = re.search(r"\b(\d{8}-\d{8}(?:-\d{8})?)\b", t)
+    cur = re.search(r"\b(EUR|USD|CHF|GBP|HUF)\b|(€)|(\bFt\b)", t)
     f = {
         "number": num.group(1).rstrip(".") if num else None,
         "partner": partner.group(1).strip()[:120] if partner else None,
         "tax_id": tax.group(1) if tax else None,
         "account": (re.sub(r"\s", "", iban.group(1)).upper() if iban else (acc.group(1) if acc else None)),
-        "issued": _find_date(t, (r"(?:sz[aá]mla )?kelte", r"ki[aá]ll[ií]t[aá]s d[aá]tuma", r"d[aá]tum")),
-        "due": _find_date(t, (r"fizet[eé]si hat[aá]rid[oő]", r"esed[eé]kess[eé]g", r"hat[aá]rid[oő]")),
-        "net": _find_amount(t, (r"nett[oó] [oö]sszesen", r"nett[oó] [eé]rt[eé]k", r"nett[oó]")),
-        "vat": _find_amount(t, (r"[aá]fa [oö]sszesen", r"[aá]fa \(\d+ ?%\)", r"[aá]fa \d+ ?%", r"[aá]fa")),
-        "gross": _find_amount(t, (r"brutt[oó] fizetend[oő]", r"fizetend[oő]", r"brutt[oó] [oö]sszesen", r"brutt[oó]", r"v[eé]g[oö]sszeg")),
     }
+    for k in ("partner", "tax_id", "account"):
+        if f[k]:
+            how[k] = "címke" if k == "partner" else "minta"
+    for k, labs, fn in (("issued", ISSUED_LABELS, _find_date), ("due", DUE_LABELS, _find_date), ("net", NET_LABELS, _find_amount),
+                        ("vat", VAT_LABELS, _find_amount), ("gross", GROSS_LABELS, _find_amount)):
+        h = []
+        f[k] = fn(t, labs, h)
+        if h:
+            how[k] = h[0]
+    if f["net"] is not None and f["vat"] is not None and f["gross"] is None:
+        f["gross"], how["gross"] = f["net"] + f["vat"], "számolt"
+    elif f["gross"] is not None and f["vat"] is not None and f["net"] is None:
+        f["net"], how["net"] = f["gross"] - f["vat"], "számolt"
+    f["currency"] = ("EUR" if cur.group(2) else ("HUF" if cur.group(3) else cur.group(1).upper())) if cur else "HUF"
+    if cur:
+        how["currency"] = "minta"
     return f
 
 
@@ -249,7 +316,10 @@ class Finance:
         return {"fields": f, "checks": check_invoice(f), "file": path}
 
     def register(self, path: str, add_expense: bool = False) -> dict:
-        a = self.analyze(path)
+        return self.store_invoice(self.analyze(path), add_expense)
+
+    def store_invoice(self, a: dict, add_expense: bool = False) -> dict:
+        """a = {fields, checks, file} – a 6.0-s ellenőrzési sor jóváhagyott (esetleg kézzel javított) mezőivel is."""
         f = a["fields"]
         if any(lv == "fail" for lv, _ in a["checks"]):
             raise FinanceError("a számla ellenőrzése hibát talált – nem veszem nyilvántartásba: " +

@@ -829,6 +829,8 @@ def build_toolbox(store, clock=datetime.now, oracle=None, *, llm=None, bus=None,
     _proc_tools(tb, Procurement(store, tb.office_out, tb.fx, clock, _sget))
     from .analytics import Analytics, add_tools as _an_tools  # W11: Rocket – Elemzések
     _an_tools(tb, Analytics(tb.procurement, tb.fx, tb.office_out))
+    from .invoice60 import InvoiceDesk, add_tools as _inv60_tools   # 6.0 (G2): számlasor, bizonyosság, háromutas egyeztetés
+    _inv60_tools(tb, InvoiceDesk(store, tb.finance, tb.procurement, clock, _sget, llm=llm, mail=tb.mail))
     from .english import English, add_tools as _en_tools      # W11: Shuri – Angol üzleti nyelv
     _en_tools(tb, English(store, llm, clock))
     from .pccontrol import PC, add_tools as _pc_tools         # W11: Jarvis – PC-vezérlés 1. szint

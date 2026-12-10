@@ -30,7 +30,7 @@ def _cur(word: str) -> str:
 def rewrite(text: str, f: str):
     """A kanonikus mondat (vagy ritkán kész Route), ha a kérés ismert parafrázis; különben None."""
     s = f.strip()
-    r = merleg_rules(text, s)
+    r = merleg_rules(text, s) or invoice_rules(text, s)
     if r:
         return r
 
@@ -127,4 +127,27 @@ def merleg_rules(text: str, s: str):
     if m:
         a = {"days": int(m.group(1))} if m.group(1) else ({"days": 7} if s.startswith("heti") else {"days": 1})
         return Route("intent", "eval.observe", a, 1, 0.9)
+    return None
+
+
+def invoice_rules(text: str, s: str):
+    """G2: számlasor (Gecko) – ellenőrzésre vár / jóváhagyás / elutasítás / háromutas egyeztetés."""
+    from .router import Route
+    s = s.strip(" .!?")
+    if re.match(r"^(?:mutasd (?:a )?)?(?:szamlasor\w*|ellenorzesre varo szamla\w*|(?:mely|milyen) szamlak? var\w* (?:ellenorzesre|jovahagyasra))$", s):
+        return Route("intent", "invoice.queue", {"status": "vár"}, 1, 0.9)
+    if re.match(r"^(?:mutasd (?:a )?)?jovahagyott szamla\w*$", s):
+        return Route("intent", "invoice.queue", {"status": "jóváhagyva"}, 1, 0.9)
+    if re.match(r"^(?:mutasd (?:a )?)?elutasitott szamla\w*$", s):
+        return Route("intent", "invoice.queue", {"status": "elutasítva"}, 1, 0.9)
+    if re.match(r"^(?:nezd at|nezd meg|olvasd be|ellenorizd) (?:a )?(?:szamlamappa\w*|szamla-?mappa\w*|beerkezett szamlakat|uj szamlakat)$", s) \
+            or s in ("van uj szamla", "jott uj szamla"):
+        return Route("intent", "invoice.scan", {}, 1, 0.9)
+    m = re.match(r"^(?:tedd|rakd) (?:a )?(?:szamlasorba|sorba) (?:a |ezt a )?(?:szamlat)?\s*:?\s*(.+)$", s)
+    if m:
+        return Route("intent", "invoice.enqueue", {"path": text.strip().strip(" .!?")[m.start(1):m.end(1)]}, 1, 0.9)
+    m = re.match(r"^(hagyd jova|utasitsd el|egyeztesd|vesd ossze) (?:a )?#?(\d+)\.?(?:-e?s)? ?(?:szamla\w*)?$", s)
+    if m:
+        name = {"hagyd jova": "invoice.approve", "utasitsd el": "invoice.reject"}.get(m.group(1), "invoice.match")
+        return Route("intent", name, {"id": int(m.group(2))}, 1, 0.9)
     return None
