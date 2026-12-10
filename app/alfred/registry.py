@@ -50,7 +50,8 @@ BUILTINS = [
               system=("Te a Rose vagy, a kutató. Csak az eszközök által adott forrásokra támaszkodsz, "
                       "forrást soha nem találsz ki."),
               tools=["rose.research", "rose.deep", "rose.research_online", "rose.trend", "rose.compare", "web.read",
-                     "nb.add", "nb.ask", "nb.summary", "nb.list"], builtin=True),
+                     "nb.add", "nb.ask", "nb.summary", "nb.list", "research.start", "research.step", "research.more",
+                     "research.report", "research.list"], builtin=True),
     AgentSpec("szerkeszto", "szövegszerkesztő: gépies fordulatok kiszedése, emberibb magyar szöveg",
               ["szerkeszto"],
               system="Te a Szerkesztő vagy: a szövegeket természetes magyarra írod át, a tartalmat nem változtatod.",

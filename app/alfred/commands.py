@@ -68,6 +68,12 @@ CATALOG = [
     ("rose", "Kutatás", "mély kutatás: <téma>", "mély kutatás: a Duna szabályozása", "Alkérdésekre bontott offline kutatás: Kiwix + a saját dokumentumok, lefedettség-jelzéssel. Hálózatot nem hív.", "rose.deep", "read"),
     ("rose", "Kutatás", "Rose, nézz utána: <téma>", "Rose, nézz utána: a Duna hossza", "Offline kutatás (Kiwix), blokkokban, forráslistával.", "rose.research", "read"),
     ("rose", "Kutatás", "Rose, nézz utána online: <téma>", "Rose, nézz utána online: napelem hatásfok", "Online kutatás – jóváhagyással.", "rose.research_online", "external"),
+    ("rose", "Kutatás", "kutass a weben: <kérdés>", "kutass a weben: mennyi a hőszivattyú élettartama", "Kutatás forrásokkal: tudástár + Kiwix azonnal, a Brave-keresés lépésenként jóváhagyással; legfeljebb 5 forrás, 3 kör. Pénzügyi és beszállítói adat nem megy ki.", "research.start", "read"),
+    ("rose", "Kutatás", "kutass a weben külső AI-val is: <kérdés>", "kutass a weben külső AI-val is: napelem hatásfok télen", "Mint fent, plusz egy külső AI-lépés (szintén külön jóváhagyással); a válasza nem elsődleges forrás.", "research.start", "read"),
+    ("rose", "Kutatás", "kutatás <n> lépés <m>", "kutatás 1 lépés 1", "Egy várakozó kimenő lépés futtatása – előtte megmutatom, pontosan mi megy ki.", "research.step", "external"),
+    ("rose", "Kutatás", "kutatás <n> még egy kör", "kutatás 1 még egy kör", "Új kör a lefedetlen részekre (legfeljebb 3).", "research.more", "read"),
+    ("rose", "Kutatás", "kutatási jelentés <n>", "kutatási jelentés 1", "Jelentés [n] hivatkozással, mondatonkénti ellenőrzéssel, ellentmondás-jelzéssel; MD + DOCX a Kimenet mappába.", "research.report", "write"),
+    ("rose", "Kutatás", "kutatások", "kutatások", "A kutatások listája; „kutatás <n>” az állapotot mutatja.", "research.list", "read"),
     ("rose", "Kutatás", "trend: <téma>", "trend: napelemek", "Elmúlt 30 nap trendje, online – jóváhagyással.", "rose.trend", "external"),
     ("rose", "Olvasás", "olvasd el ezt: <link>", "olvasd el ezt: https://example.com/cikk", "Weboldal beolvasása és összefoglalás – jóváhagyással.", "web.read", "external"),
 

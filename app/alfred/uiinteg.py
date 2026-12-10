@@ -23,10 +23,11 @@ const IG_HELP={
  ical:'Csak olvasás. Google Naptár: Beállítások → a naptár neve → „Titkos cím iCal-formátumban”. Outlook: Naptár → Beállítások → Megosztott naptárak → Naptár közzététele → ICS-link. Több link: soronként egy. A link titok: aki ismeri, látja a naptárat.',
  caldav:'iCloud: cím https://caldav.icloud.com/, felhasználó az Apple ID, jelszó alkalmazásspecifikus jelszó. Nextcloud: https://SAJÁT-SZERVER/remote.php/dav/. Elég a kiszolgáló címe: a naptárat az Alfréd megkeresi. Új esemény csak jóváhagyással.',
  todoist:'Todoist → Beállítások → Integrációk → Fejlesztő → API-token. Projekt-azonosító (opcionális): ide kerülnek az új feladatok.',
- trello:'Kulcs és token: trello.com/power-ups/admin → új Power-Up → API-kulcs, majd a „Token” link. Tábla-azonosító: a tábla címéből (trello.com/b/AZONOSÍTÓ). Lista-azonosító (új kártyákhoz): a kártya JSON-jából (idList).'};
+ trello:'Kulcs és token: trello.com/power-ups/admin → új Power-Up → API-kulcs, majd a „Token” link. Tábla-azonosító: a tábla címéből (trello.com/b/AZONOSÍTÓ). Lista-azonosító (új kártyákhoz): a kártya JSON-jából (idList).',
+ brave:'Webkeresés a Kutatás oldalhoz. Kulcs: api-dashboard.search.brave.com → API Keys (az ingyenes csomag is elég). A kulcs csak ezen a gépen, titkosítva tárolódik; keresés csak lépésenkénti jóváhagyással megy ki, pénzügyi és beszállítói adat soha.'};
 const IG_FIELDS={mail:[['provider','Szolgáltató','select'],['address','E-mail-cím'],['imap','IMAP (kiszolgáló:port)'],['smtp','SMTP (kiszolgáló:port)']],
- ical:[],caldav:[['url','CalDAV-cím'],['user','Felhasználó']],todoist:[['project','Projekt-azonosító (opcionális)']],trello:[['board','Tábla-azonosító'],['list','Lista-azonosító (új kártyákhoz)']]};
-const IG_SECRETS={'mail.password':'Alkalmazásjelszó','ical.urls':'iCal-link(ek)','caldav.password':'Alkalmazásjelszó','todoist.token':'API-token','trello.key':'API-kulcs','trello.token':'Token'};
+ ical:[],caldav:[['url','CalDAV-cím'],['user','Felhasználó']],todoist:[['project','Projekt-azonosító (opcionális)']],trello:[['board','Tábla-azonosító'],['list','Lista-azonosító (új kártyákhoz)']],brave:[]};
+const IG_SECRETS={'mail.password':'Alkalmazásjelszó','ical.urls':'iCal-link(ek)','caldav.password':'Alkalmazásjelszó','todoist.token':'API-token','trello.key':'API-kulcs','trello.token':'Token','brave.key':'API-kulcs'};
 async function xLoadInteg(){try{EX.integ=await xapi('/api/integrations')}catch(e){EX.integ={err:e.message}}if(view==='settings')xSettings(true)}
 function xIntegCard(){const I=EX.integ;if(I===undefined){EX.integ=null;xLoadInteg()}
  if(!I)return h('div',{class:'x-card'},h('h3',{},'Integrációk'),h('div',{class:'x-note'},'Betöltés…'));
@@ -56,7 +57,7 @@ function xIntegCard(){const I=EX.integ;if(I===undefined){EX.integ=null;xLoadInte
    fields,secrets,
    h('div',{class:'acts'},xBtn(s.enabled?'Mentés':'Mentés és bekapcsolás',()=>act('/api/integrations/save',collect(true),'Mentve.')),
     s.enabled?xBtn('Kapcsolat tesztelése',()=>act('/api/integrations/test',{adapter:s.adapter}),'ghost'):null,
-    s.enabled&&s.adapter!=='mail'?xBtn('Szinkron most',()=>act('/api/integrations/sync',{adapter:s.adapter}),'ghost'):null,
+    s.enabled&&s.adapter!=='mail'&&s.adapter!=='brave'?xBtn('Szinkron most',()=>act('/api/integrations/sync',{adapter:s.adapter}),'ghost'):null,
     s.enabled?xBtn('Kikapcsolás',()=>act('/api/integrations/save',Object.assign(collect(false),{secrets:{}}),'Kikapcsolva.'),'ghost'):null,
     (s.enabled||Object.values(s.secrets).some(Boolean))?xBtn('Eltávolítás',()=>{if(confirm('Eltávolítod? A megadott jelszó/token és a letöltött adatok törlődnek a gépről (a szolgáltatásban semmi nem változik).'))act('/api/integrations/remove',{adapter:s.adapter,confirm:true},'Eltávolítva.')},'ghost'):null),
    res,s.last_status?h('div',{class:'x-note'},'Utoljára: '+(s.last_sync||'').replace('T',' ').slice(0,16)+' – '+s.last_status):null))});

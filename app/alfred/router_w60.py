@@ -30,7 +30,7 @@ def _cur(word: str) -> str:
 def rewrite(text: str, f: str):
     """A kanonikus mondat (vagy ritkán kész Route), ha a kérés ismert parafrázis; különben None."""
     s = f.strip()
-    r = merleg_rules(text, s) or invoice_rules(text, s)
+    r = merleg_rules(text, s) or invoice_rules(text, s) or research_rules(text, s)
     if r:
         return r
 
@@ -150,4 +150,38 @@ def invoice_rules(text: str, s: str):
     if m:
         name = {"hagyd jova": "invoice.approve", "utasitsd el": "invoice.reject"}.get(m.group(1), "invoice.match")
         return Route("intent", name, {"id": int(m.group(2))}, 1, 0.9)
+    return None
+
+
+def research_rules(text: str, s: str):
+    """G4: kutatás forrásokkal (Brave + külső AI lépésenkénti jóváhagyással)."""
+    from .router import Route
+    s = s.strip(" .!?")
+    m = re.match(r"^(?:kutass|kutatas|nezz utana)\s+(?:forrasokkal|a weben|weben|a neten|neten|az interneten|interneten)"
+                 r"((?:\s+(?:es|is))?\s+(?:kulso ai-?(?:val|jal)?|oracle-?(?:lel)?)(?:\s+is)?)?\s*:?\s*(.+)$", s)
+    if m:
+        t = text.strip().strip(" .!?")
+        q = t[m.start(2):m.end(2)].strip(" .!?:")
+        urls = " ".join(u for u in re.findall(r"https://\S+", q))
+        q = re.sub(r"\s*https://\S+", "", q).strip(" ,;:")
+        a = {"query": q, "web": 1, "oracle": 1 if m.group(1) else 0}
+        if urls:
+            a["urls"] = urls
+        return Route("intent", "research.start", a, 1, 0.9)
+    m = re.match(r"^kutatas #?(\d+)\.?\s+(?:lepes|lepest)\s+#?(\d+)$", s) or \
+        re.match(r"^(?:futtasd|hagyd jova|mehet) (?:a )?#?(\d+)\.? kutatas \w* ?#?(\d+)\.? lepes\w*$", s)
+    if m:
+        return Route("intent", "research.step", {"job": int(m.group(1)), "step": int(m.group(2))}, 1, 0.9)
+    m = re.match(r"^kutatas(?:i)? #?(\d+)\.?\s+(?:meg egy kor|uj kor|kovetkezo kor|folytasd)$", s)
+    if m:
+        return Route("intent", "research.more", {"job": int(m.group(1))}, 1, 0.9)
+    m = re.match(r"^(?:kesztsd el |keszitsd el |ird meg )?(?:a )?kutatasi jelentes\w* #?(\d+)$", s) or \
+        re.match(r"^(?:keszitsd el|ird meg) (?:a )?#?(\d+)\.? kutatas jelentes\w*$", s)
+    if m:
+        return Route("intent", "research.report", {"job": int(m.group(1))}, 1, 0.9)
+    m = re.match(r"^(?:mutasd (?:a )?)?kutatas #?(\d+)$", s)
+    if m:
+        return Route("intent", "research.list", {"job": int(m.group(1))}, 1, 0.9)
+    if re.match(r"^(?:mutasd (?:a )?)?(?:kutatasok|kutatasaim|futo kutatasok)$", s):
+        return Route("intent", "research.list", {}, 1, 0.9)
     return None

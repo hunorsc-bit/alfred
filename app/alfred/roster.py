@@ -54,7 +54,8 @@ ROSTER = [
           intro_fallback="Jegyzeteid és dokumentumaid helye. Egyelőre üres."),
     Agent("rose", "Rose", "Kutatás", "#fb7185", "offline (Kiwix) és online kutatás, jelentés forráslistával",
           ["rose.research", "rose.research_online", "rose.deep", "rose.compare", "rose.trend", "web.read",
-           "nb.add", "nb.ask", "nb.summary", "nb.list"], "rose",
+           "nb.add", "nb.ask", "nb.summary", "nb.list",
+           "research.start", "research.step", "research.more", "research.report", "research.list"], "rose",
           model="big", intro_fallback="A tudásbázis hozzáadása után kutatok neked."),
     Agent("sherlock", "Vision", "Hírek", "#a78bfa", "magyar hírek, portálok, követés",
           ["news.top", "news.search", "news.portals", "news.status", "news.refresh", "news.follow", "news.unfollow",
@@ -171,7 +172,7 @@ def owner_of(tool: str) -> str:
     if tool in TOOL_OWNER:
         return TOOL_OWNER[tool]
     for pre, ag in (("calendar.", "chronos"), ("reminder.", "chronos"), ("task.", "friday"), ("brief.", "friday"),
-                    ("note.", "archivum"), ("doc.", "archivum"), ("mail.", "pepper"), ("rose.", "rose"),
+                    ("note.", "archivum"), ("doc.", "archivum"), ("mail.", "pepper"), ("rose.", "rose"), ("research.", "rose"),
                     ("news.", "sherlock"), ("oracle.", "oracle"), ("banner.", "banner"), ("model.", "banner"), ("measure.", "banner"), ("eval.", "banner"), ("text.", "szerkeszto")):
         if tool.startswith(pre):
             return ag

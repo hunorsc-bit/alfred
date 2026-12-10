@@ -204,7 +204,8 @@ SCHEMA = {
 }
 
 SECRET_NAMES = ("github.token", "backup.password", "telegram.token", "ntfy.topic", "oracle.key", "mail.password", "google.token",
-                "ical.urls", "caldav.password", "todoist.token", "trello.key", "trello.token")     # W5.9–10
+                "ical.urls", "caldav.password", "todoist.token", "trello.key", "trello.token",     # W5.9–10
+                "brave.key")                                                                        # 6.0 (G4)
 
 
 class Settings:

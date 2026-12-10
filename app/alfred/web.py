@@ -324,6 +324,63 @@ class WebApp:
             return 400, {"error": str(e)}
         return 404, {"error": "ismeretlen"}
 
+    def research_info(self, job: int = 0) -> dict:
+        """6.0 (G4): kutatások – lista, vagy egy kutatás teljes állapota (források, lépések, jelentés)."""
+        rs = getattr(self.alfred.toolbox, "research", None)
+        if rs is None:
+            return {"available": False}
+        from .research60 import ResearchError, MAX_ROUNDS, MAX_SOURCES
+
+        def pub(j, full=False):
+            d = {"id": j["id"], "query": j["query"], "status": j["status"], "round": j["round"], "created": j["created"],
+                 "sources": len(j["pool"]), "waiting": sum(1 for s in j["steps"] if s["status"] == "vár")}
+            if full:
+                d.update(opts={k: j["opts"].get(k) for k in ("web", "oracle", "urls", "blocked")}, steps=j["steps"],
+                         pool=[{"title": s["title"], "url": s.get("url", ""), "origin": s.get("origin", ""),
+                                "injection": s.get("injection", ""), "snippet": " ".join(str(s.get("text", "")).split())[:240]}
+                               for s in j["pool"]],
+                         report={k: v for k, v in (j["report"] or {}).items() if k != "markdown"} or None)
+            return d
+        try:
+            if job:
+                return {"available": True, "job": pub(rs.job(job), True), "max_rounds": MAX_ROUNDS, "max_sources": MAX_SOURCES}
+        except ResearchError as e:
+            return {"available": True, "error": str(e)}
+        svc = rs._oracle_service()
+        return {"available": True, "brave": bool(rs.brave and rs.brave.ready()), "oracle": svc or "",
+                "items": [pub(j) for j in rs.jobs(8)]}
+
+    def research_action(self, what: str, body: dict):
+        rs = getattr(self.alfred.toolbox, "research", None)
+        if rs is None:
+            return 404, {"error": "a kutatás nem érhető el"}
+        from .research60 import ResearchError
+        try:
+            job = int(body.get("job") or 0)
+            if what == "start":
+                urls = [u for u in re.split(r"[\s,;]+", str(body.get("urls") or "")) if u]
+                j = rs.start(str(body.get("query") or ""), urls=urls, web=bool(body.get("web", True)),
+                             oracle=bool(body.get("oracle")))
+                return 200, {"ok": True, "job": j["id"]}
+            if what == "step":
+                if body.get("confirm") is not True:
+                    return 400, {"error": "a kimenő lépéshez megerősítés kell"}
+                self.alfred.store.audit("research_step", {"job": job, "step": int(body.get("step") or 0)}, "user")
+                r = rs.run_step(job, int(body.get("step") or 0))
+                return 200, {"ok": r["step"]["status"] == "kész", "text": f"{r['step']['status']}: {r['step']['note']}"}
+            if what == "skip":
+                rs.skip(job, int(body.get("step") or 0))
+                return 200, {"ok": True}
+            if what == "more":
+                rs.more(job)
+                return 200, {"ok": True}
+            if what == "report":
+                rep = rs.report(job)
+                return 200, {"ok": True, "files": [os.path.basename(p) for p in rep["files"]]}
+        except (ResearchError, ValueError) as e:
+            return 400, {"error": str(e)}
+        return 404, {"error": "ismeretlen"}
+
     def merleg_info(self) -> dict:
         """6.0 (G1): Alfréd-mérleg – legutóbbi eredmény, mutatók, verziónkénti előzmény, visszaesés, napi működés."""
         mg = getattr(self.alfred.toolbox, "merleg", None)
@@ -940,6 +997,14 @@ def make_handler(app: WebApp):
                                       {"raw": r.get("raw", "")})
                 except (KBError, ValueError) as e:
                     return self._send(400, {"error": str(e)})
+            if u.path == "/api/research/describe":            # 6.0 (G4): mi menne ki egy lépésnél (csak olvas)
+                rs = getattr(app.alfred.toolbox, "research", None)
+                try:
+                    return self._send(200, {"text": rs.describe(int((q.get("job") or ["0"])[0]), int((q.get("step") or ["0"])[0]))})
+                except Exception as e:
+                    return self._send(400, {"error": str(e)})
+            if u.path == "/api/research":                     # 6.0 (G4): kutatások (csak olvas)
+                return self._send(200, app.research_info(int((q.get("job") or ["0"])[0] or 0)))
             if u.path == "/api/invoices":                     # 6.0 (G2): számlasor (csak olvas)
                 return self._send(200, app.invoices_info((q.get("status") or ["vár"])[0]))
             if u.path == "/api/merleg":                       # 6.0 (G1): Alfréd-mérleg (csak olvas)
@@ -1158,6 +1223,10 @@ def make_handler(app: WebApp):
                 except (KnowledgeError, OSError) as e:
                     return self._send(400, {"error": str(e)})
                 return self._send(404, {"error": "ismeretlen"})
+            if u.path.startswith("/api/research/"):          # 6.0 (G4): indítás, kimenő lépés (megerősítéssel), kör, jelentés
+                if app.alfred.read_only():
+                    return self._send(409, {"error": "csak olvasás mód van bekapcsolva – a módosítás tiltott"})
+                return self._send(*app.research_action(u.path[14:], body))
             if u.path.startswith("/api/invoices/"):          # 6.0 (G2): mező javítása, jóváhagyás (megerősítéssel), elutasítás, átnézés
                 if app.alfred.read_only():
                     return self._send(409, {"error": "csak olvasás mód van bekapcsolva – a módosítás tiltott"})

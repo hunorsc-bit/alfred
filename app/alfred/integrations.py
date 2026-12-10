@@ -50,8 +50,9 @@ ADAPTERS = {
     "caldav": {"label": "CalDAV-naptár (iCloud, Nextcloud, Fastmail)", "secrets": ["caldav.password"], "fields": ["url", "user"]},
     "todoist": {"label": "Todoist", "secrets": ["todoist.token"], "fields": ["project"]},
     "trello": {"label": "Trello", "secrets": ["trello.key", "trello.token"], "fields": ["board", "list"]},
+    "brave": {"label": "Brave Search (webkeresés a kutatáshoz)", "secrets": ["brave.key"], "fields": []},   # 6.0 (G4)
 }
-SECRET_NAMES = ("mail.password", "ical.urls", "caldav.password", "todoist.token", "trello.key", "trello.token")
+SECRET_NAMES = ("mail.password", "ical.urls", "caldav.password", "todoist.token", "trello.key", "trello.token", "brave.key")
 WINDOW_BACK, WINDOW_FWD = 30, 120          # naptár-szinkron ablak (nap)
 
 
@@ -357,6 +358,10 @@ class Integrations:
                     except Exception:
                         pass
                 text = "Bejelentkezés rendben (IMAP)."
+            elif adapter == "brave":                       # 6.0 (G4): egy semleges próbakeresés
+                from .research60 import BraveClient
+                n = len(BraveClient(lambda: self._secret("brave.key")).search("Budapest", 1))
+                text = f"Brave-kulcs rendben ({n} találat a próbakeresésre)."
             else:
                 text = self.sync(adapter, dry=True)
             self._mark(adapter, True, text)

@@ -53,6 +53,20 @@ A mérleg: `cd app && python -m alfred.eval60 --fails` (kódos csoportok, modell
   kap. Maradt a 900-as alapérték. A minta kicsi (6 oldal), ezért ez gyenge bizonyíték.
 - **Ismert hiba:** „Ki dönt a nagy értékű vásárlásokról?” első helyen az 1. oldal (a 2. a helyes, a 3-ban benne van).
 
+## D6 – Kutatás: helyi források azonnal, minden kimenő lépés külön jóváhagyással (G4)
+- **Mit:** a Rose mellé `research.*`: tudástár + Kiwix azonnal; megadott link, Brave-webkeresés (2 legjobb oldal letöltésével)
+  és külső AI egy-egy lépés, mindegyik előtt látszik a pontos kimenő szöveg. Legfeljebb 5 forrás a jelentésben, 3 kör.
+  Jelentés [n] hivatkozással; a kód mondatonként ellenőriz (verify60), ellentmondást és injekciógyanút jelez; MD + DOCX
+  a Kimenet mappába, a végén „Mi hagyta el a gépet” lista.
+- **Kimenő szűrő:** csak a kérdés megy ki (a helyi dokumentum soha), titokszűréssel; pénzösszeg, IBAN/bankszámla, adószám,
+  számla-/rendelésszám, ismert beszállító- vagy ügyfélnév (cégforma nélkül is) esetén a kimenő lépés létre sem jön.
+- **Brave-kulcs:** Gépház → Integrációk → Brave Search; a titoktárban (Windows: DPAPI) titkosítva, a webes API soha nem adja
+  vissza, a kérésben fejlécben megy (nem az URL-ben).
+- **Elvetve:** automatikus többkörös webkeresés jóváhagyás nélkül (a terv szerint lépésenként kérünk engedélyt); a külső AI
+  válasza elsődleges forrásként (csak jelölt, alacsonyabb rangú forrás).
+- **Ismert korlát:** a valódi Brave API-t ebből a környezetből nem hívtam (nincs kulcs); a kliens a dokumentált
+  `X-Subscription-Token` fejlécet és a `web.results` választ kezeli – a Legion Go-n a „Kapcsolat tesztelése” gomb mutatja meg.
+
 ## Alapmérés (win-5.11 kód, kódos csoportok)
 | csoport | 5.11 | 6.0 (G1 után) |
 |---|---|---|

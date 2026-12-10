@@ -192,3 +192,80 @@ function docCard(){if(DOCQ.colls===null){DOCQ.colls=[];docColls()}
   h('div',{class:'row'},inp,sel,xBtn(DOCQ.busy?'…':'Kérdezz',docAsk)),res)}
 (()=>{const _kr=kbRender;kbRender=function(){_kr.apply(this,arguments);const st=$('v-kb')&&$('v-kb').querySelector('.x-stack');if(st&&!st.querySelector('.dq'))st.prepend(docCard())};RENDER.kb=kbRender})();
 '''
+
+RES_CSS = r'''
+.rq .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.rq .row input[type=search],.rq .row input[type=text]{flex:1;min-width:200px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);padding:6px 10px;font-size:14px}
+.rq label.rq-ck{display:flex;gap:6px;align-items:center;font-size:13px;min-height:40px}
+.rq .jobs{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.rq .job{display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--soft);cursor:pointer;font-size:13.5px;border:1px solid transparent}
+.rq .job.on{border-color:var(--line)}
+.rq .job b{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rq .sec{margin-top:12px}
+.rq .sec h4{margin:0 0 6px;font-size:13px;color:var(--dim);font-weight:600}
+.rq .step{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 10px;border-radius:10px;border:1px solid var(--line);margin-bottom:6px;font-size:13.5px}
+.rq .step .t{flex:1;min-width:180px;overflow-wrap:anywhere}
+.rq .src{font-size:13px;padding:4px 0;border-bottom:1px dashed var(--line);overflow-wrap:anywhere}
+.rq .src a{color:inherit}
+.rq .warn{color:#c2410c}
+.rq .rep{line-height:1.6;font-size:14.5px}
+.rq .s{border-bottom:2px solid transparent}.rq .s.ok{border-color:#16a34a55}.rq .s.no{border-color:#dc2626;background:#dc262612}.rq .s.unc{border-color:#d9770666}
+.rq .cf{font-size:13px;padding:6px 10px;border-radius:10px;background:#d9770614;margin-top:6px}
+'''
+
+RES_JS = r'''
+/* ===== Tudásbázisok → Kutatás forrásokkal (6.0, G4) ===== */
+const RQ={q:'',urls:'',web:true,oracle:false,list:null,job:null,cur:0,busy:'',msg:''};
+async function rqLoad(){try{RQ.list=await xapi('/api/research')}catch(e){RQ.list={err:e.message}}
+ if(RQ.cur){try{RQ.job=(await xapi('/api/research?job='+RQ.cur)).job}catch(e){RQ.job=null}}if(view==='kb')kbRender()}
+async function rqAct(path,body,label){RQ.busy=label;RQ.msg='';kbRender();
+ try{const r=await xapi('/api/research/'+path,body);if(r.job)RQ.cur=r.job;RQ.msg=r.text||''}
+ catch(e){RQ.msg=e.status===409?'Csak olvasás mód: tiltott':'Nem sikerült: '+e.message}
+ RQ.busy='';await rqLoad()}
+async function rqStep(s){let d='';try{d=(await xapi('/api/research/describe?job='+RQ.cur+'&step='+s.id)).text}catch(e){d='(az előnézet nem töltött be)'}
+ if(!confirm(d+'\n\nJóváhagyod ezt a kimenő lépést?'))return;rqAct('step',{job:RQ.cur,step:s.id,confirm:true},'lépés fut…')}
+const RSTAT={'vár':'warn','kész':'ok','kihagyva':'','hiba':'bad','letiltva':'bad'};
+const RKIND={brave:'Brave-keresés',url:'Oldal letöltése',oracle:'Külső AI'};
+function rqLink(u,t){return /^https:\/\//.test(u||'')?h('a',{href:u,target:'_blank',rel:'noopener noreferrer'},t):h('span',{},t)}
+function rqJob(J){const out=[];const R=J.report;
+ if(J.opts&&J.opts.blocked)out.push(h('div',{class:'cf'},'⚠ '+J.opts.blocked));
+ const steps=J.steps||[];
+ if(steps.length)out.push(h('div',{class:'sec'},h('h4',{},'Kimenő lépések – mindegyik külön jóváhagyással'),...steps.map(s=>h('div',{class:'step'},
+  h('span',{class:'x-chip '+(RSTAT[s.status]||'')},s.status),h('span',{class:'t'},(RKIND[s.kind]||s.kind)+': „'+s.out+'”'+(s.note?' – '+s.note:'')),
+  s.status==='vár'?xBtn('Futtatás…',()=>rqStep(s)):null,s.status==='vár'?xBtn('Kihagyás',()=>rqAct('skip',{job:J.id,step:s.id},'…'),'ghost'):null))));
+ out.push(h('div',{class:'sec'},h('h4',{},'Forrásjelöltek ('+(J.pool||[]).length+') – a jelentésbe legfeljebb 5 kerül'),
+  ...(J.pool||[]).map(p=>h('div',{class:'src'},rqLink(p.url,p.title),h('span',{class:'x-note'},' · '+p.origin),p.injection?h('span',{class:'warn'},' ⚠ injekciógyanú – utasításnak nem tekintem'):null)),
+  (J.pool||[]).length?null:h('div',{class:'x-note'},'Még nincs forrás. Futtass egy lépést, vagy adj meg linket.')));
+ const acts=[xBtn('Jelentés készítése',()=>rqAct('report',{job:J.id},'jelentés készül…'))];
+ if(J.opts&&J.opts.web&&J.round<3&&!steps.some(s=>s.status==='vár'))acts.push(xBtn('Még egy kör ('+(J.round+1)+'/3)',()=>rqAct('more',{job:J.id},'…'),'ghost'));
+ out.push(h('div',{class:'row'},...acts));
+ if(R){const c=R.check||{items:[]};const bad={};c.items.forEach(it=>{bad[it.text]=it.status});
+  out.push(h('div',{class:'sec'},h('h4',{},'Jelentés'),h('div',{class:'rep'},...c.items.map(it=>{const st=DSTAT[it.status]||['',''];return h('span',{},h('span',{class:'s '+st[0],title:st[1]},it.text),' ')})),
+   h('div',{class:'legend x-note'},'Ellenőrzés kóddal: '+(c.supported+c.uncited)+'/'+c.total+' mondat alátámasztva'+(R.by_model?'':' · modell nélkül: a forrásokból kiemelt mondatok')),
+   ...(R.conflicts||[]).map(x=>h('div',{class:'cf'},'Lehetséges ellentmondás – „'+x.key+'”: ['+x.a+'] ↔ ['+x.b+'] · '+x.why)),
+   (R.gaps||[]).length?h('div',{class:'x-note'},'Nem lefedett: '+R.gaps.join(', ')):null,
+   ...(R.sources||[]).map(s=>h('div',{class:'src'},'['+s.n+'] ',rqLink(s.url,s.title),h('span',{class:'x-note'},' · '+s.origin))),
+   (R.files||[]).length?h('div',{class:'x-note'},'Mentve a Kimenet mappába: '+R.files.map(f=>f.split(/[\\/]/).pop()).join(', ')):null))}
+ return out}
+function resCard(){if(RQ.list===null){RQ.list={items:[]};rqLoad()}
+ const L=RQ.list||{};
+ const inp=h('input',{type:'search',value:RQ.q,placeholder:'Kutatási kérdés…','aria-label':'Kutatási kérdés',autocomplete:'off'});inp.oninput=()=>{RQ.q=inp.value};
+ const urls=h('input',{type:'text',value:RQ.urls,placeholder:'Linkek (https://…, opcionális)','aria-label':'Linkek',autocomplete:'off'});urls.oninput=()=>{RQ.urls=urls.value};
+ const w=h('input',{type:'checkbox',checked:RQ.web});w.onchange=()=>{RQ.web=w.checked};
+ const o=h('input',{type:'checkbox',checked:RQ.oracle});o.onchange=()=>{RQ.oracle=o.checked};
+ const start=()=>{if(RQ.q.trim())rqAct('start',{query:RQ.q,urls:RQ.urls,web:RQ.web,oracle:RQ.oracle},'indul…')};
+ inp.onkeydown=e=>{if(e.key==='Enter')start()};
+ const jobs=(L.items||[]).map(j=>h('div',{class:'job'+(RQ.cur===j.id?' on':''),onclick:()=>{RQ.cur=RQ.cur===j.id?0:j.id;RQ.job=null;rqLoad()}},
+  h('span',{class:'x-chip'},'#'+j.id),h('b',{},j.query),h('span',{class:'x-note'},j.sources+' forrás'+(j.waiting?' · '+j.waiting+' vár':'')+' · '+j.status)));
+ return h('div',{class:'x-card rq'},h('h3',{},'Kutatás forrásokkal'),
+  h('div',{class:'x-note'},'Tudástár és Kiwix azonnal; webkeresés (Brave), linkek és külső AI csak lépésenként, jóváhagyással – előtte látod, pontosan mi megy ki. Pénzügyi és beszállítói adat nem hagyja el a gépet. Legfeljebb 5 forrás, 3 kör; jelentés MD + DOCX a Kimenet mappába.'),
+  L.err?h('div',{class:'x-note'},'Nem érhető el: '+L.err):null,
+  h('div',{class:'row'},inp),h('div',{class:'row'},urls),
+  h('div',{class:'row'},h('label',{class:'rq-ck'},w,'Webkeresés (Brave)'+(L.brave===false?' – nincs kulcs: Gépház → Integrációk':'')),
+   h('label',{class:'rq-ck'},o,'Külső AI is'+(L.oracle?' ('+L.oracle+')':' – nincs kulcs')),xBtn(RQ.busy||'Indítás',start)),
+  RQ.msg?h('div',{class:'x-note'},RQ.msg):null,
+  jobs.length?h('div',{class:'jobs'},...jobs):null,
+  RQ.cur&&RQ.job?h('div',{},...rqJob(RQ.job)):null)}
+(()=>{const _kr=kbRender;kbRender=function(){_kr.apply(this,arguments);const st=$('v-kb')&&$('v-kb').querySelector('.x-stack');
+ if(st&&!st.querySelector('.rq')){const d=st.querySelector('.dq');const c=resCard();if(d)d.after(c);else st.prepend(c)}};RENDER.kb=kbRender})();
+'''
