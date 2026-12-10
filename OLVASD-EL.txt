@@ -1,3 +1,44 @@
+ALFRED 6.0 (win-6.00) - OT AI-RENDSZER: MERLEG, SZAMLASOR, DOKUMENTUM-ASSZISZTENS, KUTATAS, HANG 2.0
+
+TAVFRISSITESSEL: Gephaz -> "win-6.00 var telepitesre" -> Telepites. Kezzel: alfred-win-6.00.zip + .sha256 a
+  Letoltesekbe -> C:\Alfred\frissites.cmd. Visszalepes: frissites.cmd -Vissza.
+
+ALFRED-MERLEG (G1)
+- "futtasd a merleget" / "teljes merleg" (modellel is) / "merleg eredmeny". Gephaz -> Alfred-merleg kartya.
+- Rogzitett magyar keszlet: utvalasztas, tudastar, szamlamezok, beszerzes, biztonsag. Verziokent tarolva; ha egy csoport
+  3 pontnal tobbet romlik, ertesites (visszalepes: frissites.cmd -Vissza).
+- "merd ossze a modelleket: A es B", "merd ossze a promptot: ...", "napi mukodes".
+- 6.0-s eredmeny: utvalasztas 100%, tudastar 100%, szamlamezok 100%, beszerzes 100%, biztonsag 100%.
+
+SZAMLASOR (G2)
+- Beszerzes -> Szamlasor: a figyelt mappa es a szamla-levelmappa szamlai ide kerulnek (Ellenorzesre var / Jovahagyva /
+  Elutasitva). Mezonkent bizonyossag; a helyi modell csak hianyzo mezot potol, es csak ha az ertek szo szerint a szamlan van.
+- Haromutas egyeztetes: megrendeles - visszaigazolas - szamla (osszeg, tetelar, mennyiseg, adoszam, dupla szamla).
+  Elteresnel reklamacio-piszkozat; elkuldeni csak "kuldd el" + jovahagyas utan.
+- "szamlasor", "hagyd jova a #3 szamlat", "egyeztesd a #3 szamlat", "nezd at a szamlamappat".
+
+DOKUMENTUM-ASSZISZTENS (G3)
+- Tudastar -> "Kerdezz a dokumentumaidtol": valasz [n] forrassal; a kod mondatonkent ellenorzi (alatamasztva / nem /
+  bizonytalan), a forrasra koppintva elonezet a kiemelt mondattal. Pontosabb kereses (tovek, toldalekok, ujrarangsorolas).
+
+KUTATAS FORRASOKKAL (G4)
+- Tudastar -> "Kutatas forrasokkal", vagy "kutass a weben: <kerdes>" ("kutass a weben kulso AI-val is: ...").
+- Elobb a helyi forrasok (tudastar, Kiwix). Minden kimeno lepes (megadott link, Brave-kereses, kulso AI) kulon gomb:
+  latod, pontosan mi megy ki, es te inditod. Csak a kerdes megy ki; penzosszeg, bankszamla, adoszam, szamla-/rendelesszam,
+  beszallito- vagy ugyfelnev eseten kimeno lepes nem jon letre.
+- Jelentes (MD + DOCX a Kimenet mappaba): osszefoglalo [n] hivatkozassal, ellentmondasok, nem lefedett reszek, forrasok,
+  "Mi hagyta el a gepet". "kutatas 1 lepes 1", "kutatas 1 meg egy kor", "kutatasi jelentes 1".
+- Brave-kulcs: Gephaz -> Integraciok -> Brave Search -> API-kulcs -> Mentes -> Kapcsolat tesztelese. Titkositva tarolva.
+
+HANG 2.0 (G5)
+- "van szabad idopontom kedden?" -> a naptar, a terv es a kulso naptar alapjan szabad savok. "mikor vagyok szabad holnap
+  delutan 2 orara?".
+- "foglald le kedden 10-re: megbeszeles Peterrel" -> utkozesnel alternativat mond; foglalni csak koppintassal lehet
+  (hangbol kimondott "igen" nem eleg). Telefonon felul jovahagyo sav jelenik meg.
+- Felolvasas kozben a hanggomb megnyomasa felbeszakitja a felolvasast.
+- Ha a felismeres bizonytalan, visszakerdez ("Jol ertettem: ...?"); telefonon a szoveg a beviteli mezobe kerul, kuldes
+  elott javithato.
+
 ALFRED 5.11 (win-5.11) - JAVITAS: a win-5.10 egy tesztje (test_no_names_no_pin) Tailscale-lel telepitett gepen
   hibasan bukott (a gep valodi Tailscale-jet kerdezte). Mas valtozas nincs; a lenti 5.1-es leiras ervenyes.
   Kezzel: alfred-win-5.11.zip + .sha256 a Letoltesekbe -> C:\Alfred\frissites.cmd.

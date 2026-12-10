@@ -1,34 +1,36 @@
-TESZTKARTYA win-5.11 (TESZTFAZIS; az 5.10 tartalma + tesztjavitas) - pontonkent: MUKODIK / HIBAS / NEM PROBALTAM + megjegyzes
-Hibanal: kepernyokep + mit irtal + kb. mikor. menu D = diagnosztikai csomag. Ha elakad: frissites.cmd -Vissza (5.00).
+TESZTKARTYA win-6.00 (TESZTFAZIS) - pontonkent: MUKODIK / HIBAS / NEM PROBALTAM + megjegyzes
+Hibanal: kepernyokep + mit irtal + kb. mikor. menu D = diagnosztikai csomag. Ha elakad: frissites.cmd -Vissza (5.11).
 
-1. Frissites -> 5.11 - 5 perc
-   [ ] Gephaz: "win-5.11 var telepitesre" -> Telepites -> megerosites; ~2 perc mulva "Utolso telepites: win-5.11 - sikeres".
-       (vagy kezzel frissites.cmd: hash egyezik, ~1070 teszt, 0 hiba). menu fejlec: "Alfred 5.11 (win-5.11)", van R sor.
+1. Frissites -> 6.00 - 5 perc
+   [ ] Gephaz: "win-6.00 var telepitesre" -> Telepites -> ~2 perc mulva "Utolso telepites: win-6.00 - sikeres".
+       (vagy kezzel frissites.cmd: hash egyezik, ~1190 teszt, 0 hiba). menu fejlec: "Alfred 6.0 (win-6.00)".
 
-2. Meresek - 15 perc
-   [ ] "merd meg a modelleket" -> modellenkent pontszam + mp (par perc). Ujra "meresek" -> a meres latszik.
-   [ ] Gephaz -> Modellek: model.auto = be, Alfred ujrainditas -> a Gephazban a legjobb mert modell az alap.
-   [ ] Tapellatas nelkul 1 ora hasznalat, aztan "mennyit bir az akku" -> %/ora (jatek kozben mert kulon sor).
-   [ ] Par hangparancs utan "meresek" -> hang: felismeres/felolvasas atlag mp.
-   [ ] "kesz-e a kiadas" -> win-5.11: napok, fordulok, hibak; 2 nap utan KESZ (ha 0 hiba).
+2. Alfred-merleg (G1) - 10 perc
+   [ ] "futtasd a merleget" -> csoportonkent %; mind 100% kozeleben. Gephaz -> Alfred-merleg kartyan ugyanez latszik.
+   [ ] "teljes merleg" (modellel, par perc) -> huseg/relevancia pontok is. "napi mukodes" -> valaszol.
 
-3. Ugynok-varazslo 2.0 - 10 perc
-   [ ] "uj ugynok" -> nev, leiras ("receptek es bevasarlolista") -> eszkoz-lepes: "javasolt" -> az elonezetben (n/15) es kockazat.
-   [ ] Masodszor "mint Jarvis" -> Jarvis eszkozei; 16+ eszkoz listaval -> 15-re vagva.
-   [ ] "szerkeszd a <sajat ugynok> ugynokot" -> leiras "-" (marad), eszkoz "mind" -> mentve. Beepitett ugynokre -> elutasitva.
+3. Szamlasor (G2) - 15 perc
+   [ ] Tegyel egy valodi PDF-szamlat a figyelt szamlamappaba -> "nezd at a szamlamappat" -> Beszerzes -> Szamlasor:
+       megjelenik, mezok bizonyossaggal. Hibas mezo javithato, jovahagyas -> "Jovahagyva".
+   [ ] Ha van hozza megrendeles: "egyeztesd a #<n> szamlat" -> egyezik / elteres + reklamacio-piszkozat (NEM kuldi el).
 
-4. Pendrive-mentes + visszaallitas - 15 perc (ELOTTE: friss pendrive-mentes!)
-   [ ] "ments a pendrive-ra" -> AlfredMentes-ben alfred-....amb ES alfred-....key.amb.
-   [ ] menu R -> a mentes listazva -> valasztas -> I -> az Alfred leall -> jelszo -> "KESZ: visszaallitva (N feladat, M naplobejegyzes, a hash-lanc ep)" + hol a regi adatbazis.
-       Rossz jelszo -> "NEM sikerult ... a mostani adatok valtozatlanok". Utana Alfred indul, a feladatok/naplo megvannak.
+4. Dokumentum-asszisztens (G3) - 10 perc
+   [ ] Tudastar -> "Kerdezz a dokumentumaidtol": kerdes egy sajat dokumentumrol -> valasz [n] forrassal; a mondatok
+       alatamasztva/nem jelolve; [n]-re koppintva elonezet kiemelt mondattal.
 
-5. Telepito pendrive-ra - 10 perc (menu S kell hozza: Inno Setup)
-   [ ] menu S -> pendrive: Alfred-Setup-*.exe + .sha256 + ellenorzes.cmd + TELEPITES-PENDRIVEROL.txt; Ollama-modellek: i/n.
-   [ ] A pendrive-on ellenorzes.cmd -> "A hash egyezik" -> telepito indul. (Szandekosan rontott .sha256 -> ELTERES, nem indul.)
+5. Kutatas + Brave (G4) - 15 perc
+   [ ] Gephaz -> Integraciok -> Brave Search -> API-kulcs -> Mentes -> Kapcsolat tesztelese -> OK (nem 401/403/429).
+   [ ] Tudastar -> "Kutatas forrasokkal": "hogyan mukodik a hoszivattyu telen?" -> helyi forrasok azonnal; a Brave-lepesnel
+       Futtatas... -> a parbeszedben pontosan a kerdes all -> OK -> forrasok jonnek. Jelentes -> MD + DOCX a Kimenet mappaban.
+   [ ] "kutass a weben: mennyit fizettunk a Gepalkatresz Kft-nek 120 000 Ft-ot?" -> NINCS kimeno lepes (blokkolva, ok kiirva).
 
-6. Angol felulet - 5 perc (gepen es telefonon)
-   [ ] Gephaz: ui.lang = en -> menu, Fooldal, Tervezo (napok: Mon/Tue..), Sasfeszek, Gephaz angolul; nincs kilogo szoveg.
-   [ ] Angol modban magyar parancs ("mi a mai program?") mukodik. ui.lang = hu -> minden magyar.
+6. Hang 2.0 (G5) - 15 perc (AirPods vagy beepitett mikrofon)
+   [ ] Hangon: "van szabad idopontom kedden?" -> kedd szabad savjai (a naptar es a terv alapjan helyesek?).
+   [ ] Hangon: "foglald le kedden 10-re: proba" -> NEM foglal, jovahagyast ker; telefonon felul jovahagyo sav ->
+       "Igen, jovahagyom" -> az esemeny a naptarban. Kimondott "igen" -> nem eleg (koppintast ker).
+   [ ] Hosszu felolvasas kozben a hanggomb (gepen es telefonon) -> a felolvasas azonnal leall.
+   [ ] Motyogj vagy suttogj valamit -> "Jol ertettem: ...?" visszakerdezes; telefonon a szoveg a beviteli mezoben, javithato.
+       (Ha soha nem kerdez vissza, kuldd el a menu D csomagot: a whisper -ojf kimenetet ott tudom ellenorizni.)
 
 "KESZ" = ket nap sajat hasznalat hiba nelkul (es a teljes tesztcsomag zold).
 
