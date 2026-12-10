@@ -358,7 +358,12 @@ def add_tools(tb, fx: FX, settings_get=lambda k: ""):
         try:
             return date.fromisoformat(s.replace(".", "-").strip("-")[:10])
         except ValueError:
-            raise CalcError("dátum: ÉÉÉÉ-HH-NN, „ma”, „30 napja”")
+            pass
+        from .dateparse import parse as _dparse                 # 6.0: „december 1”, „jan. 15”
+        p = _dparse(s, datetime.combine(today, datetime.min.time()))
+        if p.has_date and not p.rest.strip(" .,"):
+            return p.when.date()
+        raise CalcError("dátum: ÉÉÉÉ-HH-NN, „ma”, „30 napja”, „december 1”")
 
     def t_rate(currency="EUR", day=""):
         on = _day(day)
@@ -386,8 +391,15 @@ def add_tools(tb, fx: FX, settings_get=lambda k: ""):
     def t_unit(value, frm, to):
         return {"text": f"{fmt(dec(value), 4)} {_unit(frm)} = {fmt(convert_unit(value, frm, to), 4)} {_unit(to)}"}
 
-    def t_workday(days, start=""):
+    def t_workday(days=0, start="", end=""):
         swaps = parse_swaps(settings_get("calendar.workday_swaps"))
+        if end:                                                 # 6.0: két dátum közötti munkanapok
+            a, b = _day(start) or fx.clock().date(), _day(end)
+            if a > b and not re.match(r"\d{4}", str(start)):     # „december 1 és január 15”: a kezdet tavalyi
+                a = a.replace(year=a.year - 1)
+            n = workdays_between(a, b, swaps)
+            return {"text": f"{a.isoformat()} és {b.isoformat()} között {n} munkanap ({(b - a).days} naptári nap, "
+                            f"a kezdőnapot nem, a végnapot beleszámolva). (Áthelyezett munkanapok: Gépház → calendar.workday_swaps.)"}
         s = _day(start) or fx.clock().date()
         d = add_workdays(s, int(days), swaps)
         wd = ["hétfő", "kedd", "szerda", "csütörtök", "péntek", "szombat", "vasárnap"][d.weekday()]
@@ -416,8 +428,8 @@ def add_tools(tb, fx: FX, settings_get=lambda k: ""):
                 {"amount": (str, True), "rate": (str, False), "gross": (int, False)}, guard(t_vat)))
     tb.add(Tool("unit.convert", "mértékegység-váltás (value, frm, to): tömeg, hossz, térfogat, terület, darab", "read",
                 {"value": (str, True), "frm": (str, True), "to": (str, True)}, guard(t_unit)))
-    tb.add(Tool("workday.calc", "munkanap-számítás magyar ünnepekkel (days: +/- munkanap, start?: dátum, alap: ma)", "read",
-                {"days": (int, True), "start": (str, False)}, guard(t_workday)))
+    tb.add(Tool("workday.calc", "munkanap-számítás magyar ünnepekkel (days: +/- munkanap, start?: dátum, alap: ma; end?: két dátum közötti munkanapok)", "read",
+                {"days": (int, False), "start": (str, False), "end": (str, False)}, guard(t_workday)))
     tb.add(Tool("taxid.check", "magyar / közösségi adószám formai ellenőrzése (ellenőrző számjegy, ÁFA-kód, területi kód)", "read",
                 {"number": (str, True)}, guard(t_tax)))
     tb.add(Tool("iban.check", "IBAN vagy magyar bankszámlaszám formai ellenőrzése", "read", {"number": (str, True)}, guard(t_iban)))

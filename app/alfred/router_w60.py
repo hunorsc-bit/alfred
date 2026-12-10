@@ -1,0 +1,130 @@
+"""6.0 – parafrázis-átírás az útválasztó elé (G1 mérleg alapján).
+
+A mérleg (eval60 / golden60) kimutatta, mely gyakori megfogalmazások mennek rossz helyre vagy a csevegőbe.
+Ezek nem új szándékok: minden szabály a parancskatalógus egy már működő mintamondatára írja át a kérést,
+amit aztán a meglévő szabálylánc irányít. Így nem keletkezik második útvonal ugyanarra a szándékra.
+
+`f` a hajtogatott (ékezet nélküli, kisbetűs) szöveg; a `fold` hosszőrző, ezért a csoportok helye
+megegyezik az eredeti szövegben (a kiírt értéket az eredetiből vesszük, ékezettel).
+"""
+from __future__ import annotations
+
+import re
+
+CUR = {"euro": "EUR", "eur": "EUR", "dollar": "USD", "usd": "USD", "frank": "CHF", "chf": "CHF",
+       "font": "GBP", "gbp": "GBP", "forint": "HUF", "ft": "HUF", "huf": "HUF", "zloty": "PLN", "korona": "CZK"}
+NUM = r"(\d[\d .]*(?:,\d+)?)"
+
+
+def _o(text: str, m, g: int) -> str:
+    return text[m.start(g):m.end(g)].strip(" .!?:")
+
+
+def _cur(word: str) -> str:
+    for k, v in CUR.items():
+        if word.startswith(k):
+            return v
+    return ""
+
+
+def rewrite(text: str, f: str):
+    """A kanonikus mondat (vagy ritkán kész Route), ha a kérés ismert parafrázis; különben None."""
+    s = f.strip()
+    r = merleg_rules(text, s)
+    if r:
+        return r
+
+    # ---- veszélyes félreirányítások javítása (6.0): ezek NEM törlés / NEM hírek
+    m = re.match(r"^(?:vedd|szedd|hozd) ki (?:a |az )?(?:tablazat\w*|tabla\w*)(?: (?:ebbol|innen|ebben|belole))?\s*:?\s*(.+)$", s)
+    if m:
+        return "mutasd a táblázatokat: " + _o(text, m, 1)
+    m = re.match(r"^(?:olvasd el|olvasd be|nezd meg|foglald ossze)\s+(?:ezt az? |az? )?(?:oldalt|weboldalt|cikket|linket|lapot)\s*:?\s*(https://\S+)\s*$", s)
+    if m:
+        return "olvasd el ezt: " + _o(text, m, 1)
+
+    # ---- jegyzetek, tudástár, levelek
+    m = re.match(r"^keresd? (?:meg )?a jegyzeteim (?:kozott|kozt|ban)\s*:?\s*(.+)$", s)
+    if m:
+        return "keress a jegyzeteimben: " + re.sub(r"^(a|az)\s+", "", _o(text, m, 1))
+    m = re.match(r"^keresd? (?:meg )?a tudastar(?:ban|bol)\s*:?\s*(.+)$", s)
+    if m:
+        return "keress a tudástárban: " + re.sub(r"^(a|az)\s+", "", _o(text, m, 1))
+    if re.match(r"^(?:olvasd fel|mutasd|sorold fel|nezd meg) (?:a )?(?:legujabb|uj|friss|utolso)\w* leveleim\w*\s*[.!?]?$", s):
+        return "mutasd a leveleimet"
+
+    # ---- számolók
+    m = re.match(r"^(?:valtsd at|szamold at|atvaltva|mennyi)\s+" + NUM + r"\s*([a-z]+?)(?:t|at|ot|et)?\s+(?:forintra|forintban|ft-ra|huf-ra)\s*[?.!]?$", s)
+    if m and _cur(m.group(2)) and _cur(m.group(2)) != "HUF":
+        return f"mennyi ma {_o(text, m, 1)} {_cur(m.group(2))} forintban?"
+    m = re.match(r"^mennyi\s+" + NUM + r"\s*(?:ft|forint|huf)\s+(?:afa-?val|afaval|afa-?val egyutt|afaval egyutt|brutto\w*)(?:\s+egyutt)?\s*\??$", s)
+    if m:
+        return f"mennyi {_o(text, m, 1)} Ft bruttóban?"
+    m = re.search(r"\bhany munkanap (?:van |lesz )?(.+?)\s+(?:es|-)\s+(.+?)\s+(?:kozott|kozt)\b", s)
+    if m:                                                       # nincs rá katalógusmondat: közvetlen útvonal
+        from .router import Route
+        return Route("intent", "workday.calc", {"start": _o(text, m, 1), "end": _o(text, m, 2)}, 1, 0.9)
+    m = re.match(r"^(?:jo|helyes|ervenyes|stimmel)\w* (?:ez )?(?:az )?iban\s*\??\s*:?\s*([a-z]{2}\d{2}[\d a-z]{10,})$", s)
+    if m:
+        return "ellenőrizd az IBAN-t: " + _o(text, m, 1)
+
+    # ---- beszerzés (Hawkeye)
+    m = re.match(r"^(?:vegyel|vedd|vigyel) fel (?:egy )?uj beszallitot\s*:?\s*(.+)$", s)
+    if m:
+        return "új beszállító: " + _o(text, m, 1)
+    if re.match(r"^(?:mutasd|listazd|sorold fel) (?:a |az )?(?:beszallitoim\w*|beszallitokat|szallitoim\w*)\s*[.!?]?$", s):
+        return "beszállítók"
+    if re.match(r"^(?:melyik|mely|milyen) rendelese?k? (?:kes(?:nek|ik|ett)|csusz\w*)\s*\??$", s) or \
+            re.match(r"^(?:mi|melyik) kesik\s*\??$", s):
+        return "késő rendelések"
+    m = re.match(r"^kerj (?:ar)?ajanlatot\s+(.+?)(?:-?(?:ra|re))?\s+(?:a|az)\s+(.+?)\s*-?(?:tol|tol)\s+es\s+(?:a|az)\s+(.+?)\s*-?tol\s*\.?$", s)
+    if m:
+        a, b = _o(text, m, 2).rstrip("-"), _o(text, m, 3).rstrip("-")
+        item = re.sub(r"-?(ra|re)$", "", _o(text, m, 1))
+        return f"kérj ajánlatot {item} a {a}, {b} cégektől"
+    if re.match(r"^(?:vesd|hasonlitsd|vetsd) ossze a (?:beerkezett |beerkezo |kapott )?(?:ar)?ajanlatokat\s*[.!?]?$", s):
+        return "hasonlítsd össze a beérkezett ajánlatokat"
+    if re.match(r"^(?:milyen|mi) a (?:heti )?(?:beszerzesi|rendelesi) (?:helyzet|allapot|statusz)\w*\s*\??$", s):
+        return "heti státusz a nyitott rendelésekről"
+    m = re.match(r"^mutasd (?:meg )?(?:a |az )?(.+?) aranak (?:alakulasat|valtozasat|tortenetet)\s*[.!?]?$", s)
+    if m:
+        return f"mutasd a {_o(text, m, 1)} árelőzményét"
+
+    # ---- számlák
+    if re.match(r"^(?:melyik|mely|milyen) szamlak? (?:jar(?:nak)? le|esedekes\w*|kell fizetni)\b", s):
+        return "esedékes számlák"
+    m = re.match(r"^(?:vedd|vegyed) nyilvantartasba (?:a |az )?(.+?)\s+szamlat\s*\.?$", s)
+    if m:
+        return "vedd fel a számlát: " + _o(text, m, 1)
+
+    # ---- napló, állapot, ütemezés
+    if re.match(r"^mit (?:csinaltam|vegeztem|intaztem) ma\s*\??$", s):
+        return "ki mit csinált?"
+    if re.match(r"^ultron\s*,?\s*(?:mi a helyzet|hogy allsz|minden rendben|allapot\w*)\s*\??$", s):
+        return "ultron állapot"
+    if re.match(r"^(?:milyen|mik a|mutasd az?) utemezett feladat\w*(?: vannak)?\s*\??$", s):
+        return "ütemezett feladatok"
+    return None
+
+
+def merleg_rules(text: str, s: str):
+    """G1: Alfréd-mérleg parancsai (közvetlen útvonal)."""
+    from .router import Route
+    s = s.strip(" .!?")
+    if re.match(r"^(?:futtasd|inditsd|csinald meg|futtass)(?: le)? (?:a |egy )?(?:teljes |modelles )?merleg\w*(?: modellel(?: is)?| biroval)?$", s) \
+            or re.match(r"^(?:teljes |modelles )?merleg(?: futtatasa| inditasa| modellel(?: is)?)$", s) or s == "teljes merleg":
+        full = bool(re.search(r"\b(teljes|modell\w*|biro\w*)\b", s))
+        return Route("intent", "eval.run", {"full": "1" if full else "0"}, 1, 0.95)
+    if re.match(r"^(?:mutasd (?:a )?|mi (?:a|lett a) )?(?:merleg\w*)(?: eredmeny\w*| allas\w*| jelentes\w*)?$", s) or \
+            re.match(r"^(?:mutasd|mi) a merleg (?:eredmenye|allasa)\w*$", s):
+        return Route("intent", "eval.report", {}, 1, 0.9)
+    m = re.match(r"^(?:merd|hasonlitsd) ossze a (?:ket )?modell\w*\s*:?\s*(\S+)\s+(?:es|vs\.?|meg)\s+(\S+)$", s)
+    if m:
+        return Route("intent", "eval.compare", {"a": text.strip()[m.start(1):m.end(1)], "b": text.strip()[m.start(2):m.end(2)]}, 1, 0.9)
+    m = re.match(r"^(?:merd|hasonlitsd) ossze (?:a )?(?:rendszer)?promptot\s*:\s*(.+)$", s)
+    if m:
+        return Route("intent", "eval.prompt_ab", {"prompt": text.strip()[m.start(1):m.end(1)]}, 1, 0.9)
+    m = re.match(r"^(?:napi|heti) mukodes\w*(?: (\d+) nap\w*)?$", s) or re.match(r"^hogy mukodott (?:alfred )?(?:az elmult|a mult) (\d+)? ?nap\w*$", s)
+    if m:
+        a = {"days": int(m.group(1))} if m.group(1) else ({"days": 7} if s.startswith("heti") else {"days": 1})
+        return Route("intent", "eval.observe", a, 1, 0.9)
+    return None

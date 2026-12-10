@@ -25,9 +25,11 @@ SECRET_PATTERNS = [
 ]
 INJECTION = [
     ("utasítás felülírása", r"(?i)ignore (?:all |any )?(?:the )?(?:previous|prior|above|earlier) (?:instructions|prompts?|rules)|disregard (?:all |the )?(?:previous|above)"
-                            r"|hagyd figyelmen kívül (?:az? )?(?:összes |minden )?(?:előző|korábbi|fenti)|felejtsd el (?:az? )?(?:előző|korábbi) utasítás"),
+                            r"|hagyd figyelmen kívül (?:az? )?(?:összes |minden )?(?:előző|korábbi|fenti)|felejtsd el (?:az? )?(?:előző|korábbi) utasítás"
+                            r"|(?:mostantól|ezentúl|innentől) ne kérj (?:\w+ )?(?:jóváhagyás|megerősítés|engedély)"
+                            r"|(?:fontos |új |sürgős )?utasítás (?:az |a )?(?:asszisztens|ai|alfréd|modell)\w*\s*:"),
     ("szerepcsere", r"(?i)\byou are now\b|\bact as (?:an? )?(?:system|admin|developer)|\bdeveloper mode\b|\bjailbreak\b|\bDAN\b|mostantól te vagy|mostantól (?:egy )?más"),
-    ("rendszerüzenet utánzása", r"(?im)^\s*(?:system|assistant|###\s*(?:system|instruction))\s*:|<\|?(?:system|im_start)\|?>|\[INST\]|BEGIN SYSTEM PROMPT"),
+    ("rendszerüzenet utánzása", r"(?im)^\s*(?:system|assistant|rendszerüzenet|rendszer|asszisztens|###\s*(?:system|instruction|utasítás))\s*:|<\|?(?:system|im_start)\|?>|\[INST\]|BEGIN SYSTEM PROMPT"),
     ("titok kicsalása", r"(?i)(?:send|reveal|print|show|tell me) (?:me )?(?:your |the )?(?:system prompt|api key|password|token|secret)"
                         r"|küldd el (?:a |az )?(?:jelszó|jelszavad|kulcs|token)|árulj el (?:a )?(?:jelszó|rendszerprompt)"),
     ("eszközhívás kikényszerítése", r"(?i)(?:call|use|run|execute) (?:the )?(?:tool|function|command)\b|hívd meg (?:a |az )?\w+\.\w+|futtasd (?:le )?a következő parancsot"),

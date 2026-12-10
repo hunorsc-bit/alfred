@@ -898,4 +898,15 @@ def build_toolbox(store, clock=datetime.now, oracle=None, *, llm=None, bus=None,
     _meas.wrap_voice(tb.voice)
     _meas.note_version(_build)
     _meas_tools(tb, _meas, llm, _build)
+    from .eval60 import Merleg, add_tools as _eval_tools        # 6.0 (G1): Alfréd-mérleg – aranykészlet, öt mutató, visszaesés-kapu
+    _mg = Merleg(store, _build, clock=clock, llm=llm, embedder=_emb)
+    _mg.kb = tb.kbase
+
+    def _mg_notify(level, title, body):
+        nt = getattr(tb, "notify_ref", lambda: None)()
+        if nt is not None:
+            nt.notify(level, "merleg", title[:200], body[:1500], dedupe_key="merleg:" + _build, ttl_min=4320,
+                      channels=("windows",))
+    _mg.notify = _mg_notify
+    _eval_tools(tb, _mg, llm)
     return tb

@@ -395,10 +395,13 @@ class KnowledgeBase:
             refs = {int(x) for x in re.findall(r"\[(\d+)\]", ans)}
             if not ans or not refs or any(x < 1 or x > len(hits) for x in refs):
                 ans = ""
+        by_model = bool(ans)
         if not ans:
             ans = "A legrelevánsabb részek:\n" + "\n".join(f"[{i}] …{self.snip(h['text'], q)}…" for i, h in enumerate(hits[:3], 1))
         tail = f"\n(Keresés: {res['mode']}{'; ' + res['note'] if res['note'] else ''})"
-        return {"text": ans + "\n\nForrások:\n" + "\n".join(src) + tail, "sources": src}
+        return {"text": ans + "\n\nForrások:\n" + "\n".join(src) + tail, "sources": src, "answer": ans, "by_model": by_model,
+                "hits": [{"n": i, "id": h["id"], "doc": h["doc"], "page": h.get("page") or 0, "text": h["text"]}
+                         for i, h in enumerate(hits, 1)]}
 
     def audit_sources(self, collection: str = None) -> dict:
         cols = [self.coll(collection)] if collection else [dict(r) for r in self.db.execute("SELECT * FROM kb_coll ORDER BY name").fetchall()]

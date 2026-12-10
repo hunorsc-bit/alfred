@@ -288,6 +288,46 @@ class WebApp:
         return 404, {"error": "ismeretlen"}
 
     # ---- 5.0: távfrissítés (Gépház → Frissítés és mentés)
+    def merleg_info(self) -> dict:
+        """6.0 (G1): Alfréd-mérleg – legutóbbi eredmény, mutatók, verziónkénti előzmény, visszaesés, napi működés."""
+        mg = getattr(self.alfred.toolbox, "merleg", None)
+        if mg is None:
+            return {"available": False}
+        from .eval60 import GROUP_NAMES
+        cur = mg.latest()
+        if not cur and mg.versions():                       # ennek a verziónak még nincs eredménye: a legutóbbi
+            cur = mg.latest(mg.versions()[-1])
+        res = {g: {k: d[k] for k in ("total", "passed", "pct") if k in d} for g, d in cur.items()}
+        return {"available": True, "version": mg.version, "groups": res, "names": GROUP_NAMES,
+                "metrics": mg.metrics(res) if res else {}, "history": mg.history()[-12:], "regression": mg.regression(),
+                "observe": mg.observe(7), "running": bool(getattr(self, "_merleg_run", False)),
+                "last_error": getattr(self, "_merleg_err", ""),
+                "has_model": getattr(self.alfred, "llm", None) is not None}
+
+    def merleg_action(self, what: str, body: dict):
+        mg = getattr(self.alfred.toolbox, "merleg", None)
+        if mg is None:
+            return 404, {"error": "a mérleg nem érhető el"}
+        if what != "run":
+            return 404, {"error": "ismeretlen"}
+        if getattr(self, "_merleg_run", False):
+            return 409, {"error": "a mérleg már fut"}
+        full = str(body.get("full") or "0") == "1"
+        llm = getattr(self.alfred, "llm", None)
+        if full and llm is None:
+            return 400, {"error": "a modelles csoportokhoz a helyi modell kell"}
+        self._merleg_run, self._merleg_err = True, ""
+
+        def run():
+            try:
+                mg.run(model_groups=full, llm=llm if full else None)
+            except Exception as e:
+                self._merleg_err = str(e)[:200]
+            finally:
+                self._merleg_run = False
+        threading.Thread(target=run, daemon=True).start()
+        return 202, {"ok": True, "started": True, "full": full}
+
     def update_info(self) -> dict:
         ul = getattr(self.alfred.toolbox, "ultron", None)
         up = getattr(ul, "updater", None) if ul else None
@@ -387,6 +427,10 @@ class WebApp:
                     setattr(self, flag, False)
             threading.Thread(target=run, daemon=True).start()
 
+        mg = getattr(tb, "merleg", None)                      # 6.0 (G1): új verzió első indulásakor egyszer lefut a mérleg
+        if mg is not None and not getattr(self, "_merleg_checked", False) and sget("eval.auto") != "0":
+            self._merleg_checked = True
+            bg("_merleg_busy", mg.auto_check)
         fg = getattr(tb, "forge", None)
         if fg is not None and sget("forge.enabled") != "0" and now - getattr(self, "_last_forge", -10_000) >= 60:
             self._last_forge = now
@@ -829,6 +873,8 @@ def make_handler(app: WebApp):
                     return self._send(500, {"error": "a csapat nézet nem olvasható: " + str(e)[:120]})
             if u.path == "/api/w13":                          # W13: tudástár, Forge, Scout áttekintés (csak olvas)
                 return self._send(200, app.w13_info())
+            if u.path == "/api/merleg":                       # 6.0 (G1): Alfréd-mérleg (csak olvas)
+                return self._send(200, app.merleg_info())
             if u.path == "/api/update":                       # 5.0: távfrissítés állapota (token soha nem jön vissza)
                 return self._send(200, app.update_info())
             if u.path == "/api/team/plan":
@@ -1043,6 +1089,10 @@ def make_handler(app: WebApp):
                 except (KnowledgeError, OSError) as e:
                     return self._send(400, {"error": str(e)})
                 return self._send(404, {"error": "ismeretlen"})
+            if u.path.startswith("/api/merleg/"):            # 6.0 (G1): mérleg futtatása (háttérben)
+                if app.alfred.read_only():
+                    return self._send(409, {"error": "csak olvasás mód van bekapcsolva – a módosítás tiltott"})
+                return self._send(*app.merleg_action(u.path[12:], body))
             if u.path.startswith("/api/update/"):            # 5.0: repó, token, jelszó, keresés, TELEPÍTÉS (megerősítéssel), pendrive
                 if app.alfred.read_only():
                     return self._send(409, {"error": "csak olvasás mód"})

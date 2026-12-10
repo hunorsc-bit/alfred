@@ -461,6 +461,19 @@ class Router:
     # ---- 1. szabályok
     def _rules(self, text: str):
         f = fold(text)
+        if not getattr(self, "_w60_in", False):                 # 6.0: parafrázis → katalógusmondat (egyszer)
+            from .router_w60 import rewrite
+            nt = rewrite(text, f)
+            if isinstance(nt, Route):
+                return nt
+            if nt:
+                self._w60_in = True
+                try:
+                    r = self._rules(nt)
+                finally:
+                    self._w60_in = False
+                if r:
+                    return r
         toks = _toks(text)
         m = NOTE_SEARCH_RE.match(f)
         if m:
@@ -573,6 +586,7 @@ class Router:
 
     def _news_rules(self, text: str, f: str):
         """SHERLOCK: hírek. Csak akkor, ha egyértelműen hírekről van szó (a „jegyezd meg ezt a hírt” jegyzet marad)."""
+        f = re.sub(r"https?://\S+", lambda m: " " * len(m.group(0)), f)   # 6.0: a link szövege („/hir”) nem hírkérés
         if not (NEWS_WORD.search(f) or re.search(r"\bmi ujsag\b", f)):
             return None
         sher = f.strip().startswith("sherlock") or "sherlock" in f

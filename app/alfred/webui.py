@@ -752,6 +752,7 @@ from .uiplanner import PLAN_CSS, PLAN_JS  # noqa: E402
 from .uiinteg import INTEG_CSS, INTEG_JS  # noqa: E402
 from .uiw13 import W13_CSS, W13_JS  # noqa: E402
 from .uiw14 import W14_CSS, W14_JS  # noqa: E402
+from .uiw60 import W60_CSS, W60_JS  # noqa: E402
 from .uiw3 import W3_CSS, W3_JS  # noqa: E402
 from .uiw11 import W11_CSS, W11_JS  # noqa: E402
 from .uiw11b import W11B_CSS, W11B_JS  # noqa: E402
@@ -759,4 +760,4 @@ from .uiw12 import W12_CSS, W12_JS  # noqa: E402
 from .ui_en import EN_JS  # noqa: E402
 
 INDEX_HTML = (INDEX_HTML.replace("/*@@HUD_CSS@@*/", HUD_CSS).replace("/*@@HUD_JS@@*/", HUD_JS)
-              .replace("/*@@EXT_CSS@@*/", EXT_CSS + UNI_CSS + PLAN_CSS + INTEG_CSS + W3_CSS + W11_CSS + W11B_CSS + W12_CSS + W13_CSS + W14_CSS).replace("/*@@EXT_JS@@*/", EXT_JS + EN_JS + INTEG_JS + PLAN_JS + UNI_JS + W3_JS + W11_JS + W11B_JS + W12_JS + W13_JS + W14_JS))
+              .replace("/*@@EXT_CSS@@*/", EXT_CSS + UNI_CSS + PLAN_CSS + INTEG_CSS + W3_CSS + W11_CSS + W11B_CSS + W12_CSS + W13_CSS + W14_CSS + W60_CSS).replace("/*@@EXT_JS@@*/", EXT_JS + EN_JS + INTEG_JS + PLAN_JS + UNI_JS + W3_JS + W11_JS + W11B_JS + W12_JS + W13_JS + W14_JS + W60_JS))

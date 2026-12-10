@@ -173,9 +173,10 @@ BUILTINS = [
                       "Fiókba nem jelentkezel be, ismeretlen stream-címet magadtól nem adsz hozzá."),
               tools=["music.play", "music.pause", "music.next", "music.prev", "music.stop", "music.moods", "radio.list", "radio.play",
                      "radio.add", "radio.remove"], builtin=True),
-    AgentSpec("banner", "rendszerfelügyelet: CPU-hő, memória, modell-állapot, vészleállító",
-              ["banner"],
-              tools=["banner.status", "banner.stop", "banner.unload", "model.bench", "measure.report"], builtin=True),
+    AgentSpec("banner", "rendszerfelügyelet: CPU-hő, memória, modell-állapot, vészleállító, Alfréd-mérleg (6.0)",
+              ["banner", "merleg", "mérleg"],
+              tools=["banner.status", "banner.stop", "banner.unload", "model.bench", "measure.report",
+                     "eval.run", "eval.report", "eval.compare", "eval.prompt_ab", "eval.observe"], builtin=True),
 ]
 
 

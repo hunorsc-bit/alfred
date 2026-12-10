@@ -108,6 +108,8 @@ class Alfred:
         toolbox.perms = self.perms                            # W13: Sentinel/Forge olvassa
         toolbox.notify_ref = lambda: getattr(self, "notifier", None)
         self.router.kb_names = lambda: [c["name"] for c in self.toolbox.kbase.collections()] if getattr(self.toolbox, "kbase", None) else []
+        if getattr(toolbox, "merleg", None) is not None:      # 6.0 (G1): a mérleg ugyanazt az útválasztót méri
+            toolbox.merleg.router = self.router
         self._hulk_tools()
         if self.bus:
             self.bus.subscribe(self._news_event, "news.")
@@ -582,7 +584,7 @@ class Alfred:
                     "vocab", "quiz", "code", "app", "file", "sys", "screen", "memory", "decision", "trend", "asf", "nb",
                     "report", "agents", "focus", "polish", "activity", "outbox", "nb", "beszamolo", "kiosk")
     W11_NAMES = ("doc.convert", "price.history", "text.polish", "mail.themes")
-    W13_PREFIXES = ("kb", "security", "browser", "forge", "ultron", "music", "radio", "vision", "tool", "pkg", "model", "measure")
+    W13_PREFIXES = ("kb", "security", "browser", "forge", "ultron", "music", "radio", "vision", "tool", "pkg", "model", "measure", "eval")
     W13_NAMES = ("doc.ocr", "doc.extract_fields", "doc.table_extract", "doc.classify", "doc.dedupe", "doc.redact", "doc.index",
                  "doc.compare")
 

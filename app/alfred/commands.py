@@ -121,6 +121,12 @@ CATALOG = [
     # ------------------------------------------------------------------ BANNER
     ("banner", "Rendszer", "modellmérés", "mérd meg a modelleket", "A helyi modellek magyar hibaszáma és válaszideje; a legjobbat ajánlja.", "model.bench", "write"),
     ("banner", "Rendszer", "mérések összesítője", "mérések", "Modellek, tudástár-minőség, hang, akku, saját használat napjai.", "measure.report", "read"),
+    ("banner", "Mérleg", "Alfréd-mérleg futtatása", "futtasd a mérleget", "Aranykészlet: útválasztás, tudástár, számlák, beszerzés, biztonság – verziónként tárolva.", "eval.run", "write"),
+    ("banner", "Mérleg", "mérleg modellel is", "teljes mérleg", "A bíró-modelles csoportokkal együtt (szabad szöveg, tudástár-hűség) – több perc.", "eval.run", "write"),
+    ("banner", "Mérleg", "a mérleg eredménye", "mérleg eredmény", "Öt mutató és visszaesés az előző verzióhoz képest.", "eval.report", "read"),
+    ("banner", "Mérleg", "két modell összevetése", "mérd össze a modelleket: qwen2.5:7b és llama3.1:8b", "Ugyanaz az aranykészlet mindkét helyi modellel.", "eval.compare", "write"),
+    ("banner", "Mérleg", "rendszerprompt összevetése", "mérd össze a promptot: Rövid, tegező válaszokat adj.", "Az alap és az új prompt válaszait a bíró vakon hasonlítja.", "eval.prompt_ab", "write"),
+    ("banner", "Mérleg", "napi működés", "napi működés", "Kérések, hibák, válaszidők, leggyakoribb eszközök a naplóból.", "eval.observe", "read"),
     ("banner", "Rendszer", "rendszerállapot", "rendszerállapot", "CPU-hő, memória, modell, szint (ok / figyelmeztetés / kritikus).", "banner.status", "read"),
     ("banner", "Rendszer", "ürítsd ki a modellt", "ürítsd ki a modellt", "A modell kiürül a memóriából.", "banner.unload", "write"),
     ("banner", "Vészhelyzet", "vészleállítás", "vészleállítás", "Azonnal megállítja a futó generálást és kiüríti a modellt.", "banner.stop", "write"),
