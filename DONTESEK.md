@@ -67,6 +67,24 @@ A mérleg: `cd app && python -m alfred.eval60 --fails` (kódos csoportok, modell
 - **Ismert korlát:** a valódi Brave API-t ebből a környezetből nem hívtam (nincs kulcs); a kliens a dokumentált
   `X-Subscription-Token` fejlécet és a `web.results` választ kezeli – a Legion Go-n a „Kapcsolat tesztelése” gomb mutatja meg.
 
+## D7 – Hang: szabad időpont, koppintásos foglalás, gombos félbeszakítás, visszakérdezés (G5)
+- **Szabad időpont:** `calendar.free` – munkaidő 8–18, a naptár, a Tervező blokkjai és a külső naptár (iCal/CalDAV) uniója;
+  „egy órára”, „délelőtt/délután” szűkít; ma a következő negyedórától. Rövid, felolvasható mondat.
+- **Foglalás:** `calendar.book` – mindig előnézet + jóváhagyás (confirm), ütközésnél a legközelebbi szabad sávot ajánlja.
+  Hangból a „igen” nem hagy jóvá (W6 óta); új: a felületen jóváhagyó sáv jelenik meg bármelyik nézetben, a telefon értesítést
+  kap (részletek nélkül). Az „Foglalj … fókuszidőt” továbbra is a fókuszőré.
+- **Félbeszakítás csak gombbal:** fülhallgató-gomb felolvasás közben = elhallgat (nem indít új felvételt); a felületen a
+  mikrofongomb / F9 / kontroller-gomb ugyanígy. Felolvasás közben nincs hangra figyelés (szándékosan: a zajos „barge-in”
+  félrehallásból indítana parancsot).
+- **Visszakérdezés:** a whisper `-ojf` token-valószínűségeiből átlagos bizonyosság; 60% alatt, tipikus félrehallásnál
+  („Feliratok…”, [ZENE]), túl rövid vagy ismétlődő szövegnél nem hajtjuk végre: a fülhallgatón „így értetted? – igen/nem”,
+  a felületen a szöveg javításra a beviteli mezőbe kerül. Régebbi whisper (nincs -ojf) esetén egyszer visszaesik a sima
+  átírásra, és onnantól csak a szöveges jelek számítanak.
+- **Elvetve:** hangos jóváhagyás PIN-nel vagy hangazonosítással (félrehallás és visszajátszás kockázata); folyamatos
+  figyelés felolvasás közben.
+- **Nem próbált:** Windows-oldali lejátszás-megszakítás (winsound SND_ASYNC + PlaySound(None)) és a valódi whisper `-ojf`
+  kimenete – ezek a Legion Go-n tesztelendők (TESZTKARTYA).
+
 ## Alapmérés (win-5.11 kód, kódos csoportok)
 | csoport | 5.11 | 6.0 (G1 után) |
 |---|---|---|

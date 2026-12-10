@@ -463,7 +463,7 @@ class Router:
         f = fold(text)
         if not getattr(self, "_w60_in", False):                 # 6.0: parafrázis → katalógusmondat (egyszer)
             from .router_w60 import rewrite
-            nt = rewrite(text, f)
+            nt = rewrite(text, f, self.clock())
             if isinstance(nt, Route):
                 return nt
             if nt:

@@ -27,10 +27,10 @@ def _cur(word: str) -> str:
     return ""
 
 
-def rewrite(text: str, f: str):
+def rewrite(text: str, f: str, now=None):
     """A kanonikus mondat (vagy ritkán kész Route), ha a kérés ismert parafrázis; különben None."""
     s = f.strip()
-    r = merleg_rules(text, s) or invoice_rules(text, s) or research_rules(text, s)
+    r = merleg_rules(text, s) or invoice_rules(text, s) or research_rules(text, s) or calendar_rules(text, s, now)
     if r:
         return r
 
@@ -184,4 +184,58 @@ def research_rules(text: str, s: str):
         return Route("intent", "research.list", {"job": int(m.group(1))}, 1, 0.9)
     if re.match(r"^(?:mutasd (?:a )?)?(?:kutatasok|kutatasaim|futo kutatasok)$", s):
         return Route("intent", "research.list", {}, 1, 0.9)
+    return None
+
+
+def calendar_rules(text: str, s: str, now=None):
+    """G5: szabad időpont (olvas) és foglalás (mindig jóváhagyással, hangból csak koppintással)."""
+    from .router import Route
+    from .voice60 import parse_minutes, DAYPART
+    from .dateparse import parse
+    s = s.strip(" .!?")
+    free = re.search(r"\bszabad (?:idopont|helyem|helyed|savom|sav|oram|orat|perc|napom|delelott|delutan|vagyok|leszek)\w*|"
+                     r"\bvan (?:meg )?(?:egy |ket |fel )?(?:szabad|ures) \w+|\bmikor (?:vagyok|leszek|erek ra) (?:szabad|raer)\w*|"
+                     r"\braerek\b|\bmikor erek ra\b|\bures (?:idopont|sav|ora)\w*", s)
+    if free and not re.search(r"szabadits|memoria|vram|szabadsag", s):
+        a = {}
+        p = parse(text, now)
+        if p.found:
+            a["day"] = p.when.date().isoformat()
+        mins = parse_minutes(s)
+        if mins:
+            a["minutes"] = mins
+        for k in DAYPART:
+            if re.search(r"\b" + k, s):
+                a["part"] = k
+                break
+        return Route("intent", "calendar.free", a, 1, 0.9)
+    m = re.match(r"^(?:foglald le|foglalj(?: le)?|foglalnal|foglaljunk(?: le)?|foglalj nekem)\b\s*(.*)$", s)
+    if m and not re.search(r"fokusz", s):                  # a fókuszidő a fókuszőré (W11)
+        t = text.strip().strip(" .!?")
+        rest_o = t[m.start(1):m.end(1)]
+        f = s[m.start(1):m.end(1)]
+        a = {}
+        rng = re.search(r"\b(\d{1,2})(?:[:.](\d{2}))?\s*(?:-|–|tol)\s*(\d{1,2})(?:[:.](\d{2}))?(?:-?ig)?\b(?:\s*kozott)?", f)
+        if rng:
+            a["end"] = f"{int(rng.group(3)):02d}:{int(rng.group(4) or 0):02d}"
+            f = f[:rng.start()] + f"{rng.group(1)}:{rng.group(2) or '00'}-kor" + f[rng.end():]
+            rest_o = rest_o[:rng.start()] + " " + rest_o[rng.end():]
+        p = parse(f, now)
+        if not (p.found and p.has_time):
+            return None                                     # idő nélkül a régi útvonal kérdez vissza
+        a["day"] = p.when.date().isoformat()
+        a["start"] = p.when.strftime("%H:%M")
+        mins = parse_minutes(f)
+        if mins and "end" not in a:
+            a["minutes"] = mins
+        # cím: a dátum/idő és a töltelékszavak nélkül, az eredeti írásmóddal
+        pr = parse(rest_o, now)
+        title = pr.rest if pr.found else rest_o
+        title = re.sub(r"(?i)\b(?:egy|egyet|időpontot|idopontot|helyet|nekem|a naptárba|a naptarba|be|órára|orara|percre|"
+                       r"\d+\s*(?:órás|oras|perces))\b", " ", title)
+        title = re.sub(r"(?i)\b(?:fél|fel|másfél|masfel|\d+)\s*$", " ", title)
+        title = " ".join(title.replace(":", " ").split()).strip(" ,;-–")
+        if title:
+            a["title"] = title[0].upper() + title[1:]
+        return Route("intent", "calendar.book", a, 1, 0.9)
     return None

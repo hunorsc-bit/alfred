@@ -814,6 +814,8 @@ def build_toolbox(store, clock=datetime.now, oracle=None, *, llm=None, bus=None,
     tb.knowledge.dl = Downloader(tb.knowledge)
     from .planner import Planner                              # 3.3 (A29): Tervező – időblokkok, követők, visszavonás
     tb.planner = Planner(store, clock, tb)
+    from .voice60 import Calendar60, add_tools as _cal60_tools  # 6.0 (G5): szabad időpont + foglalás (jóváhagyással)
+    _cal60_tools(tb, Calendar60(tb.planner, clock), clock)
     def _sget(k):                                               # W11: beállítás olvasása a toolboxból (alapértékkel)
         from .settings import SCHEMA as _SCH
         try:

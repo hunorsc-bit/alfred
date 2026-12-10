@@ -708,7 +708,8 @@ function wavEncode(chunks,rate){let n=0;for(const c of chunks)n+=c.length;const 
  for(let i=0;i<len;i++){const a=Math.floor(i*ratio),b=Math.min(n,Math.floor((i+1)*ratio));let s=0;for(let k=a;k<b;k++)s+=all[k];s=b>a?s/(b-a):0;
   s=Math.max(-1,Math.min(1,s));dv.setInt16(44+i*2,s<0?s*32768:s*32767,true)}
  return new Blob([buf],{type:'audio/wav'})}
-async function recStart(){if(VO.rec||busy||!VO.stt)return;const m=$('mic');
+async function recStart(){if(spkAudio&&!spkAudio.paused&&!spkAudio.ended){spkAudio.pause();toast('Felolvasás megszakítva.');return}
+ if(VO.rec||busy||!VO.stt)return;const m=$('mic');
  try{const st=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true}});
   const ac=new (window.AudioContext||window.webkitAudioContext)(),src=ac.createMediaStreamSource(st),pr=ac.createScriptProcessor(4096,1,1),chunks=[];
   pr.onaudioprocess=e=>{chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));if(chunks.length*4096/ac.sampleRate>59)recStop()};
@@ -721,6 +722,7 @@ async function recStop(){const r=VO.rec;if(!r)return;VO.rec=null;const m=$('mic'
   const res=await fetch('/api/voice/stt',{method:'POST',headers:{'Content-Type':'audio/wav'},body:wavEncode(r.chunks,rate)});
   const j=await res.json();if(!res.ok){toast(j.error||'A beszédfelismerés nem sikerült','warn');return}
   if(!j.text){toast('Nem értettem – próbáld újra.');return}
+  if(j.unsure){const i=$('cmd-in');if(i){i.value=j.text;i.focus()}toast('Nem vagyok biztos benne, hogy jól értettem ('+j.why+') – nézd át, javítsd, és Enterrel küldd el.','warn');return}
   go('chat');say(j.text,{voice:true})}
  catch(e){toast('Hang: '+e,'warn')}finally{if(m)m.classList.remove('wait')}}
 let spkAudio=null;
@@ -752,7 +754,7 @@ from .uiplanner import PLAN_CSS, PLAN_JS  # noqa: E402
 from .uiinteg import INTEG_CSS, INTEG_JS  # noqa: E402
 from .uiw13 import W13_CSS, W13_JS  # noqa: E402
 from .uiw14 import W14_CSS, W14_JS  # noqa: E402
-from .uiw60 import W60_CSS, W60_JS, INV_CSS, INV_JS, DOC_CSS, DOC_JS, RES_CSS, RES_JS  # noqa: E402
+from .uiw60 import W60_CSS, W60_JS, INV_CSS, INV_JS, DOC_CSS, DOC_JS, RES_CSS, RES_JS, VOX_CSS, VOX_JS  # noqa: E402
 from .uiw3 import W3_CSS, W3_JS  # noqa: E402
 from .uiw11 import W11_CSS, W11_JS  # noqa: E402
 from .uiw11b import W11B_CSS, W11B_JS  # noqa: E402
@@ -760,4 +762,4 @@ from .uiw12 import W12_CSS, W12_JS  # noqa: E402
 from .ui_en import EN_JS  # noqa: E402
 
 INDEX_HTML = (INDEX_HTML.replace("/*@@HUD_CSS@@*/", HUD_CSS).replace("/*@@HUD_JS@@*/", HUD_JS)
-              .replace("/*@@EXT_CSS@@*/", EXT_CSS + UNI_CSS + PLAN_CSS + INTEG_CSS + W3_CSS + W11_CSS + W11B_CSS + W12_CSS + W13_CSS + W14_CSS + W60_CSS + INV_CSS + DOC_CSS + RES_CSS).replace("/*@@EXT_JS@@*/", EXT_JS + EN_JS + INTEG_JS + PLAN_JS + UNI_JS + W3_JS + W11_JS + W11B_JS + W12_JS + W13_JS + W14_JS + W60_JS + INV_JS + DOC_JS + RES_JS))
+              .replace("/*@@EXT_CSS@@*/", EXT_CSS + UNI_CSS + PLAN_CSS + INTEG_CSS + W3_CSS + W11_CSS + W11B_CSS + W12_CSS + W13_CSS + W14_CSS + W60_CSS + INV_CSS + DOC_CSS + RES_CSS + VOX_CSS).replace("/*@@EXT_JS@@*/", EXT_JS + EN_JS + INTEG_JS + PLAN_JS + UNI_JS + W3_JS + W11_JS + W11B_JS + W12_JS + W13_JS + W14_JS + W60_JS + INV_JS + DOC_JS + RES_JS + VOX_JS))

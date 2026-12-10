@@ -41,7 +41,7 @@ ROSTER = [
           "chronos", model="none", memory=("general", "work"), intro_fallback="Készen állok a napirendedre."),
     Agent("chronos", "Chronos", "Naptár", "#38bdf8", "naptár, emlékeztető, időzítő, ütközés",
           ["calendar.add", "calendar.list", "calendar.delete", "reminder.add", "reminder.list", "reminder.delete",
-           "digest.status", "digest.set", "ext.calendar", "ext.event_add"], "chronos", model="none", intro_fallback="Naptár és emlékeztetők készen."),
+           "digest.status", "digest.set", "ext.calendar", "ext.event_add", "calendar.free", "calendar.book"], "chronos", model="none", intro_fallback="Naptár és emlékeztetők készen."),
     Agent("kassza", "Gecko", "Pénz", "#f59e0b", "kiadás, havi összegzés, számlasor (bizonyosság, háromutas egyeztetés) – csak helyben, külső AI-nak soha; rögzítés jóváhagyással",
           ["kassza.add", "kassza.month", "invoice.queue", "invoice.scan", "invoice.enqueue", "invoice.approve", "invoice.reject", "invoice.match"], "", memory=("finance",),
           intro_fallback="A kiadásaidat itt tartom, csak helyben. Mondd: „kiadás 4500 Ft étterem”."),

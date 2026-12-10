@@ -269,3 +269,26 @@ function resCard(){if(RQ.list===null){RQ.list={items:[]};rqLoad()}
 (()=>{const _kr=kbRender;kbRender=function(){_kr.apply(this,arguments);const st=$('v-kb')&&$('v-kb').querySelector('.x-stack');
  if(st&&!st.querySelector('.rq')){const d=st.querySelector('.dq');const c=resCard();if(d)d.after(c);else st.prepend(c)}};RENDER.kb=kbRender})();
 '''
+
+VOX_CSS = r'''
+.apbar{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:60;width:min(640px,calc(100% - 32px));background:var(--card,#fff);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px #0003;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.apbar .ap-sum{font-size:14px;white-space:pre-wrap;line-height:1.45;max-height:30vh;overflow:auto}
+.apbar .ap-bt{display:flex;gap:8px;flex-wrap:wrap}
+.apbar .ap-h{font-size:12.5px;color:var(--dim);font-weight:600}
+@media(min-width:900px){.apbar{bottom:24px}}
+'''
+
+VOX_JS = r'''
+/* ===== Jóváhagyó sáv (6.0, G5): a hangból / máshonnan indított jóváhagyás koppintással ===== */
+(()=>{let shown='';
+ let ST={};
+ async function poll(){try{const r=await fetch('/api/state');if(r.ok)ST=await r.json()}catch(e){}}
+ function bar(){const st=ST||{};let el=document.querySelector('.apbar');
+  const want=st.pending&&st.pending_summary&&view!=='chat'?st.pending_summary:'';
+  if(!want){if(el)el.remove();shown='';return}
+  if(el&&shown===want)return;if(el)el.remove();shown=want;
+  el=h('div',{class:'apbar',role:'alertdialog','aria-label':'Jóváhagyásra vár'},h('b',{class:'ap-h'},'Jóváhagyásra vár'),h('div',{class:'ap-sum'},want),
+   h('div',{class:'ap-bt'},xBtn('Igen, jóváhagyom',()=>{el.remove();shown='';go('chat');say('igen')}),xBtn('Nem',()=>{el.remove();shown='';go('chat');say('nem')},'ghost')));
+  document.body.appendChild(el)}
+ setInterval(async()=>{if(document.hidden)return;await poll();bar()},2000)})();
+'''

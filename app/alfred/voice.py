@@ -65,6 +65,27 @@ def clean_transcript(out: str) -> str:
     return " ".join(" ".join(lines).split())[:2000]
 
 
+def token_confidence(path: str):
+    """whisper.cpp -ojf kimenet: a szöveges tokenek átlagos valószínűsége (a [_BEG_] stb. speciális tokenek nélkül)."""
+    import json
+    try:
+        with open(path, encoding="utf-8", errors="replace") as f:
+            data = json.load(f)
+    except (OSError, ValueError):
+        return None
+    ps = []
+    for seg in data.get("transcription") or []:
+        for t in seg.get("tokens") or []:
+            txt = str(t.get("text") or "")
+            if txt.startswith("[_") or not txt.strip() or "p" not in t:
+                continue
+            try:
+                ps.append(float(t["p"]))
+            except (TypeError, ValueError):
+                continue
+    return round(sum(ps) / len(ps), 3) if ps else None
+
+
 def tts_text(text: str) -> str:
     """Felolvasható szöveg: jelölések, URL-ek, emojik nélkül, legfeljebb 600 karakter, mondathatáron vágva."""
     t = re.sub(r"https?://\S+", " link ", str(text or ""))
@@ -161,6 +182,42 @@ class Voice:
             if r.returncode != 0:
                 raise VoiceError(f"a beszédfelismerés hibával állt le (kód {r.returncode})")
             return clean_transcript(r.stdout.decode("utf-8", "replace"))
+        except subprocess.TimeoutExpired:
+            raise VoiceError("a beszédfelismerés túl sokáig tartott")
+        finally:
+            for x in os.listdir(d):
+                try:
+                    os.remove(os.path.join(d, x))
+                except OSError:
+                    pass
+            try:
+                os.rmdir(d)
+            except OSError:
+                pass
+
+    json_ok = True                      # 6.0 (G5): a whisper tud-e token-valószínűséget adni (-ojf); hibánál kikapcsol
+
+    def transcribe_ex(self, wav: bytes, timeout: int = 120, max_sec: int = None) -> dict:
+        """Átírás + felismerési bizonyosság (a tokenek átlagos valószínűsége, 0–1; None, ha a whisper nem adja)."""
+        w, m = self.whisper(), self.model()
+        if not (w and m):
+            raise VoiceError("a beszédfelismerés nincs telepítve (menu.cmd → Hang telepítése)")
+        if not self.json_ok:
+            return {"text": self.transcribe(wav, timeout, max_sec), "conf": None}
+        check_wav(wav, max_sec)
+        d = tempfile.mkdtemp(prefix="alfred-hang-")
+        p = os.path.join(d, "be.wav")
+        base = os.path.join(d, "ki")
+        try:
+            with open(p, "wb") as f:
+                f.write(wav)
+            r = self.run([w, "-m", m, "-f", p, "-l", "hu", "-nt", "-np", "-t", str(self.threads), "-ojf", "-of", base],
+                         capture_output=True, timeout=timeout)
+            if r.returncode != 0:
+                self.json_ok = False            # régebbi whisper: nincs -ojf → a sima átírás
+                return {"text": self.transcribe(wav, timeout, max_sec), "conf": None}
+            text = clean_transcript(r.stdout.decode("utf-8", "replace"))
+            return {"text": text, "conf": token_confidence(base + ".json")}
         except subprocess.TimeoutExpired:
             raise VoiceError("a beszédfelismerés túl sokáig tartott")
         finally:

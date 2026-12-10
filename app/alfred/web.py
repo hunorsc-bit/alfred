@@ -690,6 +690,7 @@ class WebApp:
     def state(self) -> dict:
         a = self.alfred
         st = {"version": __version__, "busy": a.busy, "pending": bool(a.pending), "closed": a.closed,
+              "pending_summary": str((a.pending or {}).get("summary") or "")[:400] if a.pending else "",
               "short": bool(getattr(a.toolbox, "style", {}).get("short"))}
         sm = a.sysmon
         if sm:
@@ -1478,13 +1479,20 @@ def make_handler(app: WebApp):
                 return self._send(503, {"error": "a hang ebben a telepítésben nincs bekötve"})
             if not app.lock.acquire(blocking=False):
                 return self._send(409, {"error": "az Alfréd éppen dolgozik – várd meg, vagy nyomd a STOP-ot"})
+            conf = None
             try:
-                text = v.transcribe(data)
+                if hasattr(v, "transcribe_ex"):
+                    r = v.transcribe_ex(data)
+                    text, conf = r["text"], r.get("conf")
+                else:
+                    text = v.transcribe(data)
             except VoiceError as e:
                 return self._send(422, {"error": str(e)})
             finally:
                 app.lock.release()
-            return self._send(200, {"text": text})
+            from .voice60 import assess                     # 6.0 (G5): bizonytalan felismerésnél a felület visszakérdez
+            bad, why = assess(text, conf) if text else (False, "")
+            return self._send(200, {"text": text, "conf": conf, "unsure": bad, "why": why})
 
         def _tts(self, text: str):
             from .voice import VoiceError

@@ -111,6 +111,14 @@ def tone(freqs=(880,), ms=110, vol=0.25) -> bytes:
     return to_wav(bytes(pcm))
 
 
+def wav_seconds(wav: bytes) -> float:
+    try:
+        with wave.open(io.BytesIO(wav)) as w:
+            return w.getnframes() / float(w.getframerate() or RATE)
+    except Exception:
+        return 0.0
+
+
 CUES = {"listen": tone((660, 990)), "ok": tone((990,), 70), "error": tone((440, 330)), "end": tone((990, 660, 440), 90)}
 
 
@@ -158,14 +166,34 @@ class Headset:
                 pass
         return to_wav(pcm) if pcm else b""
 
-    def play(self, wav: bytes):
+    def play(self, wav: bytes, stop=None):
+        """Lejátszás; `stop` (threading.Event) beállításakor azonnal elhallgat (6.0 G5: félbeszakítás gombbal)."""
         if self.player is not None:
-            return self.player(wav)
+            return self.player(wav, stop) if stop is not None and getattr(self.player, "takes_stop", False) else self.player(wav)
         try:
             import winsound
         except ImportError:
             return None
-        winsound.PlaySound(wav, winsound.SND_MEMORY)
+        if stop is None:
+            winsound.PlaySound(wav, winsound.SND_MEMORY)
+            return None
+        import os
+        import tempfile
+        fd, path = tempfile.mkstemp(prefix="alfred-hang-", suffix=".wav")     # SND_ASYNC csak fájlból megy
+        try:
+            with os.fdopen(fd, "wb") as f:
+                f.write(wav)
+            winsound.PlaySound(path, winsound.SND_FILENAME | winsound.SND_ASYNC)
+            end = time.monotonic() + wav_seconds(wav) + 0.2
+            while time.monotonic() < end:
+                if stop.wait(0.05):
+                    winsound.PlaySound(None, 0)                  # azonnali elhallgatás
+                    break
+        finally:
+            try:
+                os.remove(path)
+            except OSError:
+                pass
 
 
 class VoiceMode:
@@ -182,6 +210,9 @@ class VoiceMode:
         self.reason = ""
         self.listen_thread = None
         self._lock = threading.Lock()
+        self.speaking = False              # 6.0 (G5): felolvasás közben a gomb félbeszakít
+        self._stop_speech = threading.Event()
+        self.unsure = None                 # 6.0 (G5): bizonytalanul felismert mondat – visszakérdezés után fut
 
     @property
     def a(self):
@@ -250,11 +281,32 @@ class VoiceMode:
             return False
         finally:
             self.app.lock.release()
-        self._play(wav)
+        self._stop_speech.clear()
+        self.speaking = True
+        try:
+            try:
+                self.hs.play(wav, self._stop_speech)
+            except TypeError:                              # régi lejátszó: nem félbeszakítható
+                self.hs.play(wav)
+        except Exception:
+            pass
+        finally:
+            self.speaking = False
+        return True
+
+    def interrupt(self, source="gomb") -> bool:
+        """Félbeszakítás – CSAK gombbal (fülhallgató-gomb, koppintás); hangra figyelés felolvasás közben nincs."""
+        if not self.speaking:
+            return False
+        self._stop_speech.set()
+        self.a.store.audit("voice_interrupt", {"source": source}, "user")
+        self._note("sys", "Félbeszakítva (gomb).")
         return True
 
     def press(self, source="gomb") -> dict:
         """Gombnyomás: felvétel → átírás → válasz a fülhallgatóban. Háttérszálon; azonnal visszatér."""
+        if self.interrupt(source):
+            return {"ok": True, "text": "félbeszakítva"}
         with self._lock:
             if self.busy:
                 return {"ok": False, "text": "már figyelek / dolgozom"}
@@ -287,19 +339,24 @@ class VoiceMode:
             if not self.app.lock.acquire(timeout=60):
                 self._play(CUES["error"])
                 return
+            conf = None
             try:
-                text = v.transcribe(wav)
+                if hasattr(v, "transcribe_ex"):
+                    r = v.transcribe_ex(wav)
+                    text, conf = r["text"], r.get("conf")
+                else:
+                    text = v.transcribe(wav)
             except Exception as e:
                 self._note("sys", f"beszédfelismerés: {e}")
                 self._play(CUES["error"])
                 return
             finally:
                 self.app.lock.release()
-            self.handle_text(text, source)
+            self.handle_text(text, source, conf=conf)
         finally:
             self.busy = False
 
-    def handle_text(self, text: str, source="gomb") -> str:
+    def handle_text(self, text: str, source="gomb", conf=None) -> str:
         """Az átírt mondat feldolgozása (külön is hívható: tesztek, folyamatos figyelés)."""
         text = (text or "").strip()
         if not text:
@@ -307,6 +364,24 @@ class VoiceMode:
         self._note("me", text)
         self.last = self.clock()
         f = re.sub(r"[^a-z ,]", "", _fold(text))
+        # 6.0 (G5): visszakérdezés – a bizonytalanul hallott mondat csak megerősítés után fut
+        if self.unsure is not None:
+            prev, self.unsure = self.unsure, None
+            if f.strip(" ,") in ("igen", "igen jo", "jo", "pontosan", "igen pontosan", "aha", "persze", "jol"):
+                text, f, conf = prev, re.sub(r"[^a-z ,]", "", _fold(prev)), None
+            elif f.strip(" ,") in ("nem", "nem jo", "megse", "hagyd", "rossz"):
+                out = "Rendben, elvetettem. Nyomd meg a gombot, és mondd újra."
+                self._reply(out)
+                return out
+        from .voice60 import assess
+        bad, why = assess(text, conf)
+        if bad and not is_wake_phrase(text) and not END.search(f):
+            self.unsure = text if len(re.sub(r"[^a-z]", "", _fold(text))) >= 3 else None
+            out = (f"Nem vagyok biztos benne, hogy jól értettem ({why}): „{text[:160]}”. Ha így van, nyomd meg a gombot és mondd: "
+                   "igen. Ha nem, mondd újra." if self.unsure else "Nem értettem. Nyomd meg a gombot, és mondd újra.")
+            self.a.store.audit("voice_unsure", {"why": why}, "user")
+            self._reply(out)
+            return out
         wk = getattr(self.app, "wake", None)
         if is_wake_phrase(text):
             if not self.active:
@@ -334,6 +409,16 @@ class VoiceMode:
         try:
             r = self.a.handle(text[:2000], channel="voice")
             out = r.text
+            if getattr(r, "kind", "") == "approval":       # 6.0 (G5): jóváhagyás csak koppintással – jelzés a felületre/telefonra
+                out = out.split("Jóváhagyod?")[0].rstrip() + ("\nJóváhagyni csak koppintással lehet: a felületen és a "
+                                                              "telefonon megjelent az „Igen, jóváhagyom” gomb.")
+                nt = getattr(self.a, "notifier", None)
+                if nt is not None:
+                    try:
+                        nt.notify("info", "herald", "Jóváhagyásra vár (hangmód)", "Koppints az Alfréd felületén: Igen / Nem.",
+                                  dedupe_key="voice-approval", ttl_min=10)
+                    except Exception:
+                        pass
         except Exception as e:
             out = f"Hiba történt: {type(e).__name__}."
         finally:
