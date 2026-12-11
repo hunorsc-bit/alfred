@@ -2,13 +2,16 @@
 
 | Fájl | Miről szól |
 |---|---|
+| [FEJLESZTESI-TERV.md](FEJLESZTESI-TERV.md) | **az élő fejlesztési terv**: szakaszok, munkacsomagok, kész-kritériumok |
 | [architektura.md](architektura.md) | felépítés: egy kérés útja, jóváhagyó kapu, modellek, felület, tárolás |
 | [ugynokok.md](ugynokok.md) | mind a 31 ügynök és az összes eszköz kockázati szinttel (generált) |
 | [PERMISSIONS.md](PERMISSIONS.md) | jogosultság-mátrix: melyik eszköz önálló, értesít vagy jóváhagyást kér |
 | [DONTESEK.md](DONTESEK.md) | döntésnapló: mit, miért, mit vetettünk el, mérések |
 | [VALTOZASOK.md](VALTOZASOK.md) | verziók és fő tartalmuk |
 | [terv/7.0-terv.md](terv/7.0-terv.md) | a következő nagy verzió terve: csempés Dashboard, új ügynökök, integrációk |
-| [terv/W13-TERV.txt](terv/W13-TERV.txt) | korábbi (4.1) terv, archív |
+| [terv/6.2-nyitott-teruletek.md](terv/6.2-nyitott-teruletek.md) | állapotfelmérés a 6.1 után: nyitott területek, Windowson ki nem próbált részek, döntések |
+| [terv/6.0-terv.md](terv/6.0-terv.md) | a 6.0 terve (öt AI-rendszer), archív |
+| [terv/W13-TERV.txt](terv/W13-TERV.txt) | a 4.1 terve, archív |
 | `kepek/` | a README és a tervek képei |
 
 A `docs/` mappa nem kerül a kiadási zipbe (`.gitattributes`). A felhasználói jegyzetek a gyökérben vannak:

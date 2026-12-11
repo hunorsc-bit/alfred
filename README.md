@@ -299,6 +299,7 @@ A szabály: **a gyökérben csak az van, ami a felhasználó gépén a csomagban
 
 | Fájl | Miről szól |
 |---|---|
+| [docs/FEJLESZTESI-TERV.md](docs/FEJLESZTESI-TERV.md) | **az élő fejlesztési terv**: szakaszok, munkacsomagok, kész-kritériumok |
 | [docs/architektura.md](docs/architektura.md) | egy kérés útja, jóváhagyó kapu, modellek, felület, tárolás (ábrával) |
 | [docs/ugynokok.md](docs/ugynokok.md) | mind a 31 ügynök és mind a 251 eszköz kockázati szinttel – a kódból generálva |
 | [docs/PERMISSIONS.md](docs/PERMISSIONS.md) | jogosultság-mátrix |
@@ -348,6 +349,8 @@ python -m alfred.docgen ../docs/ugynokok.md    # ügynök- és eszközlista fris
   xlsx-diagram, kódeszközök, terv mód, ütemezés mondatból.
 - **7.2 – fiókos integrációk:** Google Naptár és Workspace, Todoist, Home Assistant – először csak olvasva,
   egyenként bekapcsolva.
+
+Munkacsomagonként: [docs/FEJLESZTESI-TERV.md](docs/FEJLESZTESI-TERV.md).
 
 Nem lesz: WhatsApp-kapcsolat, kriptokereskedés, n8n. A részletes terv és a 36 megvizsgált nyílt forrású projekt:
 [docs/terv/7.0-terv.md](docs/terv/7.0-terv.md). A döntések indoklása: [docs/DONTESEK.md](docs/DONTESEK.md).
