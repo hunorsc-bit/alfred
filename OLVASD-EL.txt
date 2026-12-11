@@ -457,7 +457,7 @@ MI UJ (3.00 -> 3.01)
 MI UJ (2.03 -> 3.0)
 - JOGOSULTSAGOK (Gephaz -> Jogosultsagok): minden eszkoz besorolva: 1 onallo / 2 ertesit / 3 jovahagyas / tiltva.
   Torles, kuldes, kulso AI es penzugyi muvelet MINDIG 3 (szaballyal csak tilthato). Szabalyok visszavonhatok, naplozottak.
-  A teljes matrix: PERMISSIONS.md.
+  A teljes matrix: Gephaz -> Jogosultsagok -> Matrix gomb (a GitHubon: docs/PERMISSIONS.md).
 - TITKOSITAS (Gephaz -> Biztonsag, alapbol KI): jegyzetek, memoria, naplo-reszletek AES-256-GCM-mel, a kulcsot a
   Windows (DPAPI) vedi. Bekapcsolaskor EGYSZER kapsz egy helyreallito kodot: ird le papirra! Ha a Windows-fiok elveszik,
   csak ezzel: python -m alfred --helyreallitas KOD. Bekapcsolas elott mentes keszul.

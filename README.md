@@ -9,7 +9,7 @@ Telefonról Tailscale-en vagy Telegramon érhető el.
 ![Platform](https://img.shields.io/badge/Windows%2011-Legion%20Go-0b5cad)
 ![Python](https://img.shields.io/badge/Python-3.13%20stdlib-3776ab)
 ![Modell](https://img.shields.io/badge/modell-qwen3%204B%20%2F%208B%20(Ollama)-555)
-![Tesztek](https://img.shields.io/badge/tesztek-1228%20z%C3%B6ld-2ea44f)
+![Tesztek](https://img.shields.io/badge/tesztek-1230%20z%C3%B6ld-2ea44f)
 ![Nyelv](https://img.shields.io/badge/fel%C3%BClet-magyar%20%2F%20angol-c0392b)
 
 > **Állapot:** a 6.1-es kiadás (win-6.10) fut éles használatban. A **6.3** (áttekintő főoldal három témával, időjárás,
@@ -28,6 +28,7 @@ Telefonról Tailscale-en vagy Telegramon érhető el.
 - [Telepítés](#telepítés)
 - [Használat](#használat)
 - [Felépítés](#felépítés)
+- [Dokumentáció](#dokumentáció)
 - [Fejlesztés és tesztelés](#fejlesztés-és-tesztelés)
 - [Kiadás](#kiadás)
 - [Ütemterv](#ütemterv)
@@ -255,21 +256,27 @@ futtasd a mérleget
 
 ```
 alfred/
-├── app/
+├── app/                 a program
 │   ├── alfred/          a mag: útválasztó, ügynökök, eszközök, tárolás, webfelület (Python stdlib)
 │   ├── _vendor/         rögzített SHA-256-ú függőségek (cryptography, pdfminer.six …)
-│   └── tests/           1228 egységteszt (Linux és Windows CI)
-├── frissito/            frissites.cmd / .ps1 – ellenőrzött telepítés és visszaállás
-├── installer/           Inno Setup-szkript, pendrive-telepítés
-├── docs/kepek/          a README képei (a kiadási zipbe nem kerülnek)
-├── menu.cmd             telepítő- és indítómenü
-├── alfred-win.ps1       Windows-oldali telepítés és indítás
-├── alfred-tray.ps1      tálcaikon és háttér mód
-├── DONTESEK.md          döntésnapló (mit, miért, mit vetettünk el, mérés)
-├── PERMISSIONS.md       jogosultsági mátrix
-├── OLVASD-EL.txt        kiadási jegyzetek
-└── TESZTKARTYA.txt      kézi tesztlista a célgépen
+│   └── tests/           egységtesztek (Linux és Windows CI)
+├── docs/                fejlesztői dokumentáció, tervek, képek (a kiadási zipbe nem kerül)
+├── frissito/            ellenőrzött frissítés és visszaállás
+├── installer/           Inno Setup-telepítő, pendrive-telepítés
+├── .github/             CI, kiadás, hibabejelentő sablonok
+├── menu.cmd             telepítő- és indítómenü          ┐
+├── alfred-win.ps1       Windows-telepítés és indítás      │ a gyökérben maradnak: a telepített gép
+├── alfred-tray.ps1      tálcaikon, háttér mód             │ parancsikonjai, a frissítő és a telepítő
+├── inditas-alfred.vbs   rejtett indítás                   │ ezekre a helyekre hivatkoznak
+├── alfred*.ico          ikonok                            ┘
+├── OLVASD-EL.txt        kiadási jegyzetek (a zipben is)
+├── TESZTKARTYA.txt      kézi tesztlista a célgépen
+├── HARMADIK-FELEK.txt   harmadik felek licencei (a zipben is)
+└── README.md
 ```
+
+A szabály: **a gyökérben csak az van, ami a felhasználó gépén a csomagban kell**. Minden fejlesztői anyag a
+`docs/` alatt van.
 
 ### Fő fájlok
 
@@ -288,6 +295,19 @@ alfred/
 
 ---
 
+## Dokumentáció
+
+| Fájl | Miről szól |
+|---|---|
+| [docs/architektura.md](docs/architektura.md) | egy kérés útja, jóváhagyó kapu, modellek, felület, tárolás (ábrával) |
+| [docs/ugynokok.md](docs/ugynokok.md) | mind a 31 ügynök és mind a 251 eszköz kockázati szinttel – a kódból generálva |
+| [docs/PERMISSIONS.md](docs/PERMISSIONS.md) | jogosultság-mátrix |
+| [docs/DONTESEK.md](docs/DONTESEK.md) | döntésnapló és mérések |
+| [docs/VALTOZASOK.md](docs/VALTOZASOK.md) | verziók és fő tartalmuk |
+| [docs/terv/7.0-terv.md](docs/terv/7.0-terv.md) | a 7.0 terve: csempés Dashboard, új ügynökök, integrációk |
+
+---
+
 ## Fejlesztés és tesztelés
 
 ```bash
@@ -295,6 +315,7 @@ cd app
 python -m unittest discover -s tests -t .      # teljes tesztcsomag
 python -m alfred.eval60 --fails                # Alfréd-mérleg (kódos csoportok, modell nélkül)
 python -m alfred.secretscan ..                 # titokkeresés
+python -m alfred.docgen ../docs/ugynokok.md    # ügynök- és eszközlista frissítése
 ```
 
 - **CI** (`.github/workflows/tesztek.yml`): minden feltöltéskor titokkeresés, valamint tesztek `windows-latest` és
@@ -316,13 +337,20 @@ python -m alfred.secretscan ..                 # titokkeresés
 
 ## Ütemterv
 
-- **6.2 megbízhatóság:** valós mérés a kérdésnaplóból, Windows-tesztek a CI-ban.
-- **6.3 kinézet:** áttekintő főoldal három témával, hírtérkép, oldalankénti újratervezés és élő tesztelés, teljes
-  magyar–angol felület.
-- **Tudástár javítása** valós mérés alapján.
-- **7.0 OCR:** Windows OCR, tartalékként Tesseract.
+![7.0 ütemterv](docs/kepek/7.0-utemterv.png)
 
-A döntések indoklása: [DONTESEK.md](DONTESEK.md).
+- **6.3 lezárása:** a nyitott javítások, majd a win-6.30 kiadás.
+- **7.0-A – csempe-keret:** egységes csempék (`/api/tiles`), húzással átrendezhetők, valós állapotjelzéssel; helyi
+  csempék: Napom, Szokások, Napló, Háttérmunkák, Gép állapota.
+- **7.0-B – új ügynökök:** **Fury** (Kapcsolatok, személyes CRM), **Storm** (Időjárás), **Hercules** felébred
+  (Életmód: szokások, napló, hangulat); csempék: Ki kell hívni, Időjárás+, Árfolyam (MNB), Hírtérkép-mini.
+- **7.1 – bővítés:** RSS és világhírek, levél-triázs, tőzsdei/kripto figyelőlista csak nyilvános árakkal,
+  xlsx-diagram, kódeszközök, terv mód, ütemezés mondatból.
+- **7.2 – fiókos integrációk:** Google Naptár és Workspace, Todoist, Home Assistant – először csak olvasva,
+  egyenként bekapcsolva.
+
+Nem lesz: WhatsApp-kapcsolat, kriptokereskedés, n8n. A részletes terv és a 36 megvizsgált nyílt forrású projekt:
+[docs/terv/7.0-terv.md](docs/terv/7.0-terv.md). A döntések indoklása: [docs/DONTESEK.md](docs/DONTESEK.md).
 
 ---
 
@@ -330,7 +358,8 @@ A döntések indoklása: [DONTESEK.md](DONTESEK.md).
 
 A beépített és a telepítéskor letöltött összetevők licencei a [HARMADIK-FELEK.txt](HARMADIK-FELEK.txt) fájlban
 vannak. A hírtérkép ötlete az [intellAgents](https://github.com/Nikfahama/intellAgents) nyílt forrású
-OSINT-irányítópultból származik; kódot nem vettünk át belőle. A térképadat a Natural Earth (közkincs) és a
+OSINT-irányítópultból származik; kódot nem vettünk át belőle. A 7.0 tervhez megvizsgált projektek listája licenccel a
+[7.0 tervben](docs/terv/7.0-terv.md) van; ezekből is csak ötletet veszünk át. A térképadat a Natural Earth (közkincs) és a
 world-atlas (ISC) csomagból származik.
 
 **Licenc:** privát projekt, licenc még nincs megadva.
