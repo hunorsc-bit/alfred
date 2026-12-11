@@ -468,8 +468,28 @@ class Sherlock:
         with self.lock:
             if self._topcache is not None:
                 return self._topcache
+            self._topcache = self._group(MAX_AGE_H)
+            return self._topcache
+
+    def ranked_window(self, hours: int) -> list:
+        """6.3 hírtérkép: ugyanaz a csoportosítás tetszőleges ablakra (legfeljebb a tár KEEP_AGE_H órája)."""
+        hours = max(1, min(int(hours), KEEP_AGE_H))
+        if hours == MAX_AGE_H:
+            return self._ranked()
+        with self.lock:
+            if self._topcache is None:                    # a frissítés ezt nullázza -> az ablak-tár is érvénytelen
+                self._topcache = self._group(MAX_AGE_H)
+            c = getattr(self, "_wcache", None)
+            if c and c[0] == hours and c[2] is self._topcache:
+                return c[1]
+            out = self._group(hours)
+            self._wcache = (hours, out, self._topcache)
+            return out
+
+    def _group(self, max_age_h: float) -> list:
+        with self.lock:
             now = self.clock().timestamp()
-            pool = [dict(v, id=k) for k, v in self.items.items() if now - v["ts"] <= MAX_AGE_H * 3600]
+            pool = [dict(v, id=k) for k, v in self.items.items() if now - v["ts"] <= max_age_h * 3600]
             pool.sort(key=lambda i: -i["ts"])
             for it in pool:
                 it["tok"] = tokens(it["title"])
@@ -507,7 +527,6 @@ class Sherlock:
                             "ts": newest, "age_min": int((now - newest) // 60), "coverage": cov,
                             "portals": portals[:8], "summary": best["summary"], "score": round(score, 3)})
             out.sort(key=lambda x: (-x["score"], -x["ts"]))
-            self._topcache = out
             return out
 
     def top(self, n: int = 50, portal: str = "", query: str = "") -> list:

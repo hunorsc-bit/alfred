@@ -761,6 +761,8 @@ from .uiw11b import W11B_CSS, W11B_JS  # noqa: E402
 from .uiw12 import W12_CSS, W12_JS  # noqa: E402
 from .ui_en import EN_JS  # noqa: E402
 from .uiw61 import NAV61_CSS, NAV61_JS  # noqa: E402
+from .uiw63 import O63_CSS, O63_JS  # noqa: E402
+from .uinews63 import N63_CSS, N63_JS  # noqa: E402
 
 INDEX_HTML = (INDEX_HTML.replace("/*@@HUD_CSS@@*/", HUD_CSS).replace("/*@@HUD_JS@@*/", HUD_JS)
-              .replace("/*@@EXT_CSS@@*/", EXT_CSS + UNI_CSS + PLAN_CSS + INTEG_CSS + W3_CSS + W11_CSS + W11B_CSS + W12_CSS + W13_CSS + W14_CSS + W60_CSS + INV_CSS + DOC_CSS + RES_CSS + VOX_CSS + NAV61_CSS).replace("/*@@EXT_JS@@*/", EXT_JS + EN_JS + INTEG_JS + PLAN_JS + UNI_JS + W3_JS + W11_JS + W11B_JS + W12_JS + W13_JS + W14_JS + W60_JS + INV_JS + DOC_JS + RES_JS + VOX_JS + NAV61_JS))
+              .replace("/*@@EXT_CSS@@*/", EXT_CSS + UNI_CSS + PLAN_CSS + INTEG_CSS + W3_CSS + W11_CSS + W11B_CSS + W12_CSS + W13_CSS + W14_CSS + W60_CSS + INV_CSS + DOC_CSS + RES_CSS + VOX_CSS + NAV61_CSS + O63_CSS + N63_CSS).replace("/*@@EXT_JS@@*/", EXT_JS + EN_JS + INTEG_JS + PLAN_JS + UNI_JS + W3_JS + W11_JS + W11B_JS + W12_JS + W13_JS + W14_JS + W60_JS + INV_JS + DOC_JS + RES_JS + VOX_JS + NAV61_JS + O63_JS + N63_JS))

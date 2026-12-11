@@ -599,6 +599,15 @@ class Router:
                           r"rss|feed|csatorn\w*|hirforras\w*|kovesd|kerlek|kérlek|nevu|néven|nev)\b", " ", text)
             return Route("intent", "news.add_feed", {"url": um.group(0).rstrip(".,;"),
                                                       "name": " ".join(name.split()).strip(" ,.;:-–")}, 1, 0.9)
+        if re.search(r"\b(foglald? ossze|osszefoglal\w*|hirosszefoglal\w*)", f) and not um:   # 6.3 hírtérkép
+            colon = re.search(r"(?<!\d):|:(?!\d)", text)
+            args = {}
+            if colon and text[colon.end():].strip(" .?!"):
+                args["topic"] = " ".join(text[colon.end():].split()).strip(" .?!")[:80]
+            hm = re.search(r"\b(6|24|48|72) ?ora", f)
+            if hm:
+                args["hours"] = int(hm.group(1))
+            return Route("intent", "news.brief", args, 1, 0.88)
         if NEWS_UNFOLLOW.search(f):
             return Route("intent", "news.unfollow", {}, 1, 0.9)
         if NEWS_FOLLOW.search(f) and not um:

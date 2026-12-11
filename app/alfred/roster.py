@@ -59,7 +59,7 @@ ROSTER = [
           model="big", intro_fallback="A tudásbázis hozzáadása után kutatok neked."),
     Agent("sherlock", "Vision", "Hírek", "#a78bfa", "magyar hírek, portálok, követés",
           ["news.top", "news.search", "news.portals", "news.status", "news.refresh", "news.follow", "news.unfollow",
-           "news.add_feed"], "sherlock", offline=False, intro_fallback="A híreket a következő kapcsolódáskor hozom."),
+           "news.add_feed", "news.brief"], "sherlock", offline=False, intro_fallback="A híreket a következő kapcsolódáskor hozom."),
     Agent("szerkeszto", "Veronica", "Szövegek", "#ef4444", "átfogalmazás, rövidítés, emberibb magyar szöveg",
           ["text.humanize", "text.polish", "polish.measure"], "szerkeszto", model="normal", intro_fallback="Szövegeidet emberibbé teszem. Add át, mit írjak át."),
     Agent("oracle", "Oracle", "Külső AI", "#2dd4bf", "külső AI-k hídja (csak kérésre), hálózat- és csatornaállapot",

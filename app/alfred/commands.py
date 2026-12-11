@@ -119,6 +119,7 @@ CATALOG = [
     ("sherlock", "Hírek", "top 10 hír", "top 10 hír", "A darabszám megadható.", "news.top", "read"),
     ("sherlock", "Hírek", "hírek az Indexen", "hírek az Indexen", "Egy portál hírei.", "news.top", "read"),
     ("sherlock", "Hírek", "keress a hírek között: <szó>", "keress a hírek között: benzinár", "Keresés a letöltött hírekben.", "news.search", "read"),
+    ("sherlock", "Hírek", "foglald össze a híreket: <hely vagy téma>", "foglald össze a híreket: Ukrajna", "Összefoglaló a letöltött hírekből (helyi modell, forrásszámokkal); a Hírek → Térkép fülről is.", "news.brief", "read"),
     ("sherlock", "Portálok és csatornák", "Top 25 hírportál", "Top 25 hírportál", "A portálok listája (népszerűség = becslés).", "news.portals", "read"),
     ("sherlock", "Portálok és csatornák", "hírkövetés állapota", "hírkövetés állapota", "Hány csatorna működik, mikor frissült.", "news.status", "read"),
     ("sherlock", "Portálok és csatornák", "frissítsd a híreket", "frissítsd a híreket", "Letöltés a csatornákról – jóváhagyással.", "news.refresh", "external"),

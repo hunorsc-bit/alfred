@@ -642,6 +642,18 @@ class WebApp:
             a.world = World(None, a.clock, allowed=(lambda: not st.flag("world.offline")) if st else None)
         return a.world
 
+    def weather(self):
+        """6.3: időjárás az Áttekintéshez (Open-Meteo; csak beállított városnál kér le)."""
+        a = self.alfred
+        if getattr(a, "weather", None) is None:
+            from .weather import Weather
+            from .terminal import data_dir
+            st = getattr(a, "settings", None)
+            a.weather = Weather(city=(lambda: st.get("weather.city")) if st else (lambda: ""),
+                                cache_path=os.path.join(data_dir(), "weather.json"), clock=a.clock,
+                                allowed=(lambda: not st.flag("world.offline")) if st else None)
+        return a.weather
+
     def telegram(self):
         return getattr(self.alfred, "telegram", None)
 
@@ -969,6 +981,23 @@ def make_handler(app: WebApp):
                 return self._send(200, dict(pm.policy()) if pm else {})
             if u.path == "/api/world":
                 return self._send(200, app.world().view((q.get("type") or [""])[0], (q.get("sev") or [""])[0]))
+            if u.path in ("/api/news/intel", "/api/news/map"):  # 6.3 hírtérkép: csak olvas, hálózat nélkül
+                from .newsintel import NewsIntel, map_view
+                if u.path == "/api/news/map":
+                    return self._send(200, map_view())
+                ns = getattr(app.alfred.toolbox, "news", None)
+                if not ns:
+                    return self._send(404, {"error": "a hírolvasó nincs bekötve"})
+                try:
+                    hours = int((q.get("h") or ["24"])[0])
+                except ValueError:
+                    hours = 24
+                return self._send(200, NewsIntel(ns).view(hours))
+            if u.path == "/api/weather":                      # 6.3: csak olvas; elavult adatnál háttérfrissítés
+                w = app.weather()
+                if not app.alfred.read_only():
+                    w.kick()
+                return self._send(200, w.view())
             if u.path == "/api/telegram":
                 tg = app.telegram()
                 return self._send(200, tg.status() if tg else {"mode": "off", "has_token": False, "allow": [], "pairing": {"active": False, "pending": []}})

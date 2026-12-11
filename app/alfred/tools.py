@@ -658,6 +658,15 @@ def build_toolbox(store, clock=datetime.now, oracle=None, *, llm=None, bus=None,
     tb.add(Tool("news.add_feed", "saját RSS/Atom csatorna felvétele (url, name?; jóváhagyás kell)", "external",
                 {"url": (str, True), "name": (str, False)}, n_add, prepare=n_add_prep))
 
+    # 6.3 hírtérkép: összefoglaló a már letöltött hírekből (helyi modell ESZKÖZ NÉLKÜL; modell nélkül címlista)
+    def n_brief(topic=None, hours=None):
+        from .newsintel import NewsIntel
+        r = NewsIntel(tb.news).brief(topic or "", int(hours or 24), llm=llm)
+        return {"text": r["text"], "untrusted_external": True}
+
+    tb.add(Tool("news.brief", "a letöltött hírek összefoglalása témára, helyre vagy kategóriára (topic?, hours? 6|24|48|72)",
+                "read", {"topic": (str, False), "hours": (int, False)}, n_brief, untrusted_output=True))
+
     # ---- CHRONOS: külső MCP-eszközök (csak a mcp.toml allow-listáján lévők)
     if mcp:
         from .chronos import McpError

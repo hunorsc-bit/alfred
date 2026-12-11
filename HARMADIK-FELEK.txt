@@ -7,6 +7,11 @@ Beepitve (app\_vendor, a rogzitett SHA-256-u Windows wheel-ekbol kibontva; a tel
 - pdfminer.six 20260107 MIT (W11: PDF-olvasó)           wheel SHA-256 366585ba97e80dffa8f00cebe303d2f381884d8637af4ce422f1df3ef38111a9
 - charset-normalizer 3.5.3 MIT (a pdfminer függősége)  wheel SHA-256 96e268b0cbda016ac519513294fcd17032264085b600abaac58b93049477e132
 
+Beepitett adat (6.3 hirterkep, app\alfred\newsmap_data.py, generalt, egyszerusitett SVG-utvonal):
+- Natural Earth 1:50m orszaghatarok 4.1.0 (kozkincs, naturalearthdata.com)
+- world-atlas 2.0.2 TopoJSON-csomagolas (ISC licenc, (c) 2013-2019 Michael Bostock)
+- A Hirek terkep otlete az intellAgents (GPL-3.0) projektbol szarmazik; kodot NEM vettunk at belole.
+
 Telepiteskor letoltve (nem resze a zip-nek; csak a kiado altal kozzetett ellenorzoosszeggel egyezo fajl kerul fel):
 - Python 3.13.17 embeddable (PSF-licenc), rogzitett SHA-256
 - whisper.cpp (MIT) + ggml-small-q5_1 modell (MIT, OpenAI Whisper)   menu 9
