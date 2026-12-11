@@ -127,6 +127,16 @@ def _iso_ts(v):
     return v
 
 
+def _tiles(v):
+    """7.0-A: az Áttekintés csempéinek elrendezése – [{"id", "size", "on"}, …]; a valós csempékre a TileHub igazítja."""
+    import json as _j
+    from .tiles import parse_layout
+    try:
+        return _j.dumps(parse_layout(v if v not in (None, "") else "[]"), ensure_ascii=False)
+    except ValueError as e:
+        raise SettingError(str(e))
+
+
 # kulcs: (alapérték, ellenőrző, leírás)
 SCHEMA = {
     "ui.lang": ("hu", _choice("hu", "en"), "felület nyelve"),
@@ -136,6 +146,7 @@ SCHEMA = {
     "ui.onboarded": ("0", _bool, "az első indítási varázsló lefutott"),
     "ui.theme": ("alap", _choice("alap", "jarvis", "fekete"), "az Áttekintés témája: alap (zöld) / jarvis / fekete (fekete lyuk)"),
     "weather.city": ("", _text(60), "időjárás városa az Áttekintésen (üres = nincs; a név és a koordináta az Open-Meteo-hoz megy)"),
+    "ui.tiles": ("[]", _tiles, "az Áttekintés csempéinek sorrendje, mérete, be/ki (7.0)"),
     "ui.favs": ("{}", _favs, "kedvenc gyorsparancsok ügynökönként (legfeljebb 5)"),
     "ui.last_seen": ("", _iso_ts, "az Univerzum utolsó megnyitása (belső)"),
     "notify.quiet.enabled": ("1", _bool, "csendes órák"),

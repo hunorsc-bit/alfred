@@ -52,6 +52,8 @@ class WebApp:
         from .shell import ShellQueue
         self.shell = ShellQueue()                  # W4.1: tálca – Windows-értesítések sora (csak háttér módban bekötve)
         self.dash = Dashboard(alfred)
+        from .tiles import TileHub
+        self.tilehub = TileHub(self, settings=lambda: getattr(alfred, "settings", None))   # 7.0-A: csempe-keret
         from .telemetry import Telemetry
         self.tele = Telemetry(getattr(alfred, "sysmon", None), disk_path=getattr(alfred, "data", None) or os.path.expanduser("~"))
         from .wake import Wake
@@ -993,6 +995,13 @@ def make_handler(app: WebApp):
                 except ValueError:
                     hours = 24
                 return self._send(200, NewsIntel(ns).view(hours))
+            if u.path == "/api/tiles":                        # 7.0-A: csempék listája + elrendezés (csak olvas)
+                return self._send(200, app.tilehub.list_view())
+            if u.path.startswith("/api/tiles/"):              # 7.0-A: egy csempe adata (gyorsítótárral; a hiba csak azt a csempét érinti)
+                try:
+                    return self._send(200, app.tilehub.one(u.path[len("/api/tiles/"):]))
+                except KeyError:
+                    return self._send(404, {"error": "ismeretlen csempe"})
             if u.path == "/api/weather":                      # 6.3: csak olvas; elavult adatnál háttérfrissítés
                 w = app.weather()
                 if not app.alfred.read_only():
@@ -1218,6 +1227,15 @@ def make_handler(app: WebApp):
                         return self._send(400, {"error": str(e)})
                     raise
                 return self._send(404, {"error": "ismeretlen"})
+            if u.path == "/api/tiles/layout":                 # 7.0-A: elrendezés mentése (a gépen, a beállításokban)
+                if app.alfred.read_only():
+                    return self._send(409, {"error": "csak olvasás mód van bekapcsolva – a módosítás tiltott"})
+                try:
+                    lay = app.tilehub.save_layout(body.get("layout"))
+                except ValueError as e:
+                    return self._send(400, {"error": str(e)[:200]})
+                app.alfred.store.audit("tiles_layout", {"n": len(lay)}, "user")
+                return self._send(200, {"layout": lay})
             if u.path.startswith("/api/knowledge/"):          # W3.4: hozzáadás / eltávolítás / indítás
                 if app.alfred.read_only():
                     return self._send(409, {"error": "csak olvasás mód van bekapcsolva – a módosítás tiltott"})
