@@ -3,3 +3,5 @@
 .gitignore export-ignore
 .gitattributes export-ignore
 CLAUDE.md export-ignore
+# a README képei csak a GitHub-oldalhoz kellenek, a kiadási zipbe nem kerülnek
+docs/ export-ignore

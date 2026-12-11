@@ -1,0 +1,336 @@
+# Alfréd – helyben futó magyar AI-asszisztens
+
+Magyarul beszélő, saját gépen futó személyi és irodai asszisztens **Windows 11-re** (célgép: Lenovo Legion Go).
+A modell helyben fut (Ollama), az adatok a gépen maradnak. A munkát 31 szakosodott ügynök végzi
+(29 aktív, 2 alszik), és minden külső vagy visszafordíthatatlan lépés előtt jóváhagyást kérnek.
+Telefonról Tailscale-en vagy Telegramon érhető el.
+
+![Verzió](https://img.shields.io/badge/verzi%C3%B3-6.1%20(win--6.10)-1f6b4f)
+![Platform](https://img.shields.io/badge/Windows%2011-Legion%20Go-0b5cad)
+![Python](https://img.shields.io/badge/Python-3.13%20stdlib-3776ab)
+![Modell](https://img.shields.io/badge/modell-qwen3%204B%20%2F%208B%20(Ollama)-555)
+![Tesztek](https://img.shields.io/badge/tesztek-1228%20z%C3%B6ld-2ea44f)
+![Nyelv](https://img.shields.io/badge/fel%C3%BClet-magyar%20%2F%20angol-c0392b)
+
+> **Állapot:** a 6.1-es kiadás (win-6.10) fut éles használatban. A **6.3** (áttekintő főoldal három témával, időjárás,
+> gyorsgombok, hírtérkép) fejlesztés alatt áll, és még nincs kiadva. A képernyőképek mintaadattal készültek.
+
+![Főoldal – Alap téma](docs/kepek/fooldal-alap.png)
+
+---
+
+## Tartalom
+
+- [Képességek](#képességek)
+- [Ügynökök](#ügynökök)
+- [Biztonsági elvek](#biztonsági-elvek)
+- [Képernyőképek](#képernyőképek)
+- [Telepítés](#telepítés)
+- [Használat](#használat)
+- [Felépítés](#felépítés)
+- [Fejlesztés és tesztelés](#fejlesztés-és-tesztelés)
+- [Kiadás](#kiadás)
+- [Ütemterv](#ütemterv)
+- [Harmadik felek](#harmadik-felek)
+
+---
+
+## Képességek
+
+A felület öt területre tagolódik: **Ma · Beszélgetés · Munka · Tudás · Gép és ügynökök**. Mellettük van a **Rád vár**
+döntési sor. Bármelyik oldal vagy parancs elérhető a `Ctrl K` billentyűvel.
+
+### Ma – áttekintés
+- **Főoldal (6.3, fejlesztés alatt).** Egy képernyőn mutatja a rendszer állapotát, a teendőket, a mai naptárat, az
+  emlékeztetőket, az időjárást és a friss híreket. Három témája van:
+  - **Alap:** zöld üveghatás, a teljes áttekintés.
+  - **Jarvis:** HUD-stílusú gömb, ügynökök, hírek és gyorsgombok.
+  - **Fekete lyuk:** az ügynökök a fekete lyuk körül keringenek.
+- **Gyorsgombok:** keresés ChatGPT-vel (jóváhagyással), webes kutatás, reggeli összefoglaló, szabad időpont,
+  számla-ellenőrzés, Kijelző mód.
+- **Időjárás:** Open-Meteo, kulcs nélkül. Csak akkor kérdez le, ha megadsz egy várost; 30 percig tárolja az adatot, és
+  ha a szolgáltatás hibát ad, a régi adat marad látható.
+- **Teendők, naptár és tervező:** az időblokkok húzással mozgathatók. Ütközésfigyelés, szabad időpont keresése, heti
+  export.
+- **Brief:** reggeli, esti és heti összefoglaló, kérésre hangosan is, számokkal és az előző héttel összevetve.
+- **Alvó mód („megjött apu”):** bejelentkezéskor csak a könnyű mag indul. A teljes rendszer (modell, tudásbázis,
+  szinkron, Telegram) egy paranccsal, töltőképernyővel indul.
+
+### Rád vár – döntési sor
+- Ami döntésre vár, egy helyen látszik: függő jóváhagyások, ellenőrzésre váró számlák, kutatási lépések és
+  telepítésre váró frissítések.
+- Minden kártya jelzi, hogy az adat **helyben marad** vagy **elhagyja a gépet**. Jóváhagyni csak gombbal lehet.
+
+### Beszélgetés és hang
+- **Magyar útválasztó:** szabályalapú; a modelles útválasztó csak tartalék. A mérésen az útválasztás 100%-os.
+- **Hang:** beszédátírás whisper.cpp-vel, felolvasás magyar Piper-hangokkal. Nyomógombos beszéd, a felolvasás
+  félbeszakítható, AirPods-hangmód.
+- **Hangos időpontfoglalás:** szabad időt keres, és a foglalást koppintással kell jóváhagyni. Ha a felismerés
+  bizonytalan, Alfréd visszakérdez.
+- **Telegram:** csak zárt parancskészlet; szabad szöveg nem jut el az útválasztóhoz.
+- **Alfréd-stílus:** választható hangnem (formális inas, barátságos társ, tömör munkatárs) és rövid válasz mód.
+
+### Munka – iroda és beszerzés
+- **Beszerzés (Hawkeye):** beszállítók, ajánlatkérés és ajánlatok összevetése, megrendelés, visszaigazolás,
+  késésfigyelés, partnerlevelek magyarul és angolul.
+- **Számlasor (Gecko):** a figyelt mappából és a levélmellékletekből érkező számlák. Minden mezőnek van bizonyossága.
+  **Háromutas egyeztetés:** megrendelés – visszaigazolás – számla (összeg, tételár, mennyiség, adószám, duplikált
+  számla).
+- **Iroda (Stark):** Word, Excel, PowerPoint és PDF. Mindig új fájlba ír, előnézettel és jóváhagyással.
+- **Ügyfelek és ajánlatok (Zeus):** az összegeket és az ÁFA-t a kód számolja, nem a modell.
+- **Elemzések (Rocket):** költés beszállító és kategória szerint, árelőzmény, ABC-elemzés, megtakarítás.
+- **Számolók és ellenőrzők:** MNB-árfolyam, ÁFA, mértékegység, munkanap a magyar ünnepekkel, adószám, IBAN,
+  Incoterms.
+- **Szerződések (Spectre):** beszállítói ÁSZF-ellenőrzőlista. Kiemel és kérdést javasol, de nem ad jogi tanácsot.
+- **Angol üzleti nyelv (Shuri):** levél-ellenőrzés, fordítás, szókártyák.
+- **Kódolás (Steve):** Python-szkript helyi kódmodellel (terv → kód → teszt). A futtatás csak jóváhagyással, külön
+  munkamappában és hálózat nélkül történik.
+
+### Tudás
+- **Tudástár:** jegyzetek, dokumentumok, levelek és mentett weboldalak. Hibrid keresés (szöveges és szemantikus,
+  helyi beágyazással), forrásmegjelölés és alátámasztás-ellenőrzés.
+- **Dokumentumok (DocOps):** OCR, mezőkinyerés, táblázat, besorolás, duplikátumkeresés, kitakarás előnézettel,
+  összevetés.
+- **Kutatás (Rose):** offline (Kiwix, Wikipédia) és online kutatás (Brave Search; külső AI csak jóváhagyással).
+  Jelentés forráslistával és ellentmondás-jelzéssel.
+- **Hírek (Vision / Sherlock):** a top 25 magyar hírportál RSS-csatornái, a top 50 hír, valamint a több portálon
+  megjelenő hírek összevonása és folyamatos követése.
+- **Hírtérkép (6.3, fejlesztés alatt):**
+  - **Térkép:** 2D világtérkép (Natural Earth), helyenként egy pötty a hírek számával. Húzással és nagyítással
+    mozgatható, és három nézete van: Világ, Európa, Magyarország.
+  - **12 kategória:** háború, politika, gazdaság, tőzsde, katasztrófa és időjárás, bűnügy, közlekedés, egészség,
+    tudomány, sport, kultúra, általános. Egy hír több kategóriába is tartozhat.
+  - **Szűrők:** idő (6, 24, 48 vagy 72 óra), hely és szó szerint.
+  - **Helynévtár:** országok, fővárosok és magyar városok, a ragozott alakokat is felismeri („Pécsett”,
+    „Kijevben”, „USA-ban”).
+  - **Nincs kitalált koordináta:** ha egy hír nem nevez meg helyet, nem kerül a térképre.
+  - **Összefoglalás:** kérésre a helyi modell foglalja össze, eszköz nélkül, forrásszámokkal. A hírszöveg adatnak
+    számít, utasításnak soha.
+- **Trendek (Atlas):** a követett témák említései a hírekben, heti összevetéssel.
+- **Emlékek:** a „Rólam” adatok és az ügynökönkénti emlékezet. Mentés jóváhagyással, ellentmondás-figyeléssel.
+
+### Gép és ügynökök
+- **Gépház:** beállítások, jogosultsági mátrix, integrációk (IMAP/SMTP, iCal, CalDAV, Todoist, Trello) és titkok.
+  A titkok mezőszinten titkosítva vannak tárolva.
+- **Eszköztár:** a 251 eszköz kiosztása az ügynökök között, ügynökönként legfeljebb 15.
+- **Ütemezés (Forge):** csak olvasó eszközök futnak ütemezve, és az eredmény a Postaládába kerül.
+- **Háttérmunkák (Ultron):** szigorú engedélylista. Figyel, újrafuttat, ment, és a frissítést letölti, de nem
+  telepíti.
+- **Biztonság (Sentinel):** titokkeresés, promptinjekció-szűrés (magyar mintákkal), naplókeresés, homokozó.
+- **Webfelderítés (Scout):** csak olvas (Edge, külön profil), csak https-en.
+- **PC-vezérlés (Jarvis):** program vagy fájl megnyitása, fájlkeresés, hangerő, fényerő, képernyőkép.
+- **Univerzum és Kijelző mód:** 3D-s tudástérkép és teljes képernyős állapotkijelző monitorra vagy TV-re.
+- **Alfréd-mérleg:** saját értékelőrendszer rögzített magyar kérdéskészlettel és verziónkénti visszaesés-kapuval.
+  A 6.0-s eredmény öt csoportban 100%.
+
+### Telefon és Windows-héj
+- **Telefon:** Tailscale Serve (HTTPS) vagy HTTP + PIN. Alsó sáv nagy hanggombbal.
+- **Windows-héj:** tálcaikon, háttér mód, `Ctrl+Alt+A` és `Ctrl+Alt+P` (vágólap-csiszoló), Windows-értesítés,
+  egypéldányos futás, automatikus indítás.
+- **Frissítés:** ellenőrzött zip `.sha256`-tal, visszaállás egy paranccsal (`frissites.cmd -Vissza`).
+
+---
+
+## Ügynökök
+
+| Ügynök | Terület | Mit csinál |
+|---|---|---|
+| **Alfréd** | Főszervező | útválasztás, beszélgetés, jóváhagyó kapu |
+| **Friday** | Teendők | teendők, listák, napirend, esti zárás |
+| **Chronos** | Naptár | naptár, emlékeztető, időzítő, ütközés |
+| **Gecko** | Pénz | kiadás, havi összegzés, számlasor, háromutas egyeztetés; csak helyben, külső AI-nak soha |
+| **Pepper** | Levelezés | olvasás, fogalmazás; küldés csak jóváhagyással |
+| **Dr. Strange** | Tudástár | jegyzet, dokumentum, emlékezet, egységes keresés |
+| **Rose** | Kutatás | offline (Kiwix) és online kutatás, jelentés forráslistával |
+| **Vision** | Hírek | magyar hírek, portálok, követés, hírtérkép, összefoglaló |
+| **Veronica** | Szövegek | átfogalmazás, rövidítés, emberibb magyar szöveg |
+| **Oracle** | Külső AI | Claude / ChatGPT / Gemini híd, csak kérésre és jóváhagyással |
+| **Banner** | Rendszer | gép, modell, energia, mérés, vészleállítás (STOP) |
+| **Hulk** | Karbantartás | mentés, diagnosztika |
+| **Stark** | Iroda | Word, Excel, PowerPoint, PDF |
+| **Zeus** | Ügyfelek | ügyfelek, árlista, ajánlat |
+| **Athena** | Folyamatok | számla, esedékesség, fájlrendezés, riport, láncok |
+| **Hawkeye** | Beszerzés | beszállítók, ajánlatkérés, megrendelés, visszaigazolás |
+| **Rocket** | Elemzések | költés, árelőzmény, ABC-elemzés, megtakarítás |
+| **Shuri** | Angol | üzleti angol: ellenőrzés, fordítás, szókártyák |
+| **Jarvis** | Gép | PC-vezérlés 1. szint |
+| **Steve** | Kódolás | Python-szkript helyi kódmodellel |
+| **Atlas** | Trendek | témák említései a hírekben, heti összegzés |
+| **Spectre** | Szerződések | beszállítói ÁSZF-ellenőrzőlista |
+| **DocOps** | Dokumentumok | OCR, mezők, táblázat, kitakarás, összevetés |
+| **Sentinel** | Biztonság | szabályellenőrzés, titok- és injekciókeresés (csak olvas) |
+| **Scout** | Webfelderítés | weboldal olvasása, adatkinyerés, változásfigyelés |
+| **Forge** | Ütemezés | csak olvasó eszközök ütemezett futtatása |
+| **Ultron** | Háttérmunkák | felügyelet engedélylistával, mentés, frissítés letöltése |
+| **Jerome** | Zene | helyi zenefájlok és saját rádiólista |
+| **Herald** | Hang | beszédátírás és felolvasás, helyben |
+| *Thor* | Ötletek | alszik (nincs eszköze és modellje) |
+| *Hercules* | Egészség | alszik (nincs eszköze és modellje) |
+
+Az ügynökök állapota valós adatból jön: **KÉSZ**, **KORLÁTOZVA** vagy **ALSZIK**.
+
+---
+
+## Biztonsági elvek
+
+Ezek a szabályok a kódban és a tesztekben is rögzítve vannak:
+
+- **Jóváhagyás:** törlés, küldés és külső művelet csak kifejezett jóváhagyással történhet. Hangból és Telegramról
+  pusztító művelet soha nem indítható.
+- **Pénzügyi adat** külső AI-hoz és Telegramra soha nem kerül. Ha a munkamenetben személyes adat van, a külső AI-hívás
+  le van tiltva.
+- **Idegen tartalom** (levél, web, dokumentum, hír) olvasásakor a modellhívásnak nincs eszköze. Az ilyen szöveg
+  adatnak számít, utasításnak soha.
+- **Olvasás módban** (biztonságos mód) minden új, nem olvasó végpont `409`-et ad.
+- **A felületen** a külső szöveg csak `textContent`-tel jelenik meg (`innerHTML` nincs), külső link csak https lehet,
+  és CDN-t nem használunk.
+- **Ügynökönként** legfeljebb 15 eszköz lehet; az alvó ügynöknek nincs eszköze és modellje.
+- **Nincs hamis adat** az éles felületen. Ami nem mért, az „becslés”-ként jelenik meg.
+- **A repóba soha** nem kerül személyes adat, adatbázis, token, jelszó vagy PIN. Ezt a CI titokkeresője minden
+  feltöltésnél ellenőrzi.
+
+---
+
+## Képernyőképek
+
+| Jarvis téma | Fekete lyuk téma |
+|---|---|
+| ![Jarvis](docs/kepek/fooldal-jarvis.png) | ![Fekete lyuk](docs/kepek/fooldal-fekete-lyuk.png) |
+
+| Hírtérkép – Magyarország nézet | Telefon (390 px) |
+|---|---|
+| ![Hírtérkép](docs/kepek/hirterkep.png) | <img src="docs/kepek/telefon.png" width="260" alt="Telefon"> |
+
+---
+
+## Telepítés
+
+### Követelmények
+- Windows 11 (Legion Go-n tesztelve; AMD integrált GPU-hoz az `OLLAMA_VULKAN=1` és az `OLLAMA_IGPU_ENABLE=1` kell)
+- [Ollama](https://ollama.com) a `qwen3:4b` (gyors és normál) és a `qwen3:8b` (nagy) modellel
+- Opcionális: Tailscale (telefonos eléréshez), Kiwix (offline tudásbázis), whisper.cpp + Piper (hang)
+
+### Lépések
+1. Töltsd le a legfrissebb kiadásból az `alfred-win-X.XX.zip` és az `alfred-win-X.XX.zip.sha256` fájlt.
+2. Csomagold ki, és indítsd el a `menu.cmd`-t. A beágyazott Python ellenőrzött letöltéssel települ.
+3. A menü fő pontjai:
+
+   | Pont | Mit csinál |
+   |---|---|
+   | `4` | helyi indítás (Edge-ablak) |
+   | `H` | indítás a háttérben (tálca, `Ctrl+Alt+A` nyitja) |
+   | `1` / `5` / `6` | Tailscale telepítése / telefon HTTPS-en / telefon HTTP + PIN-nel |
+   | `7` | Ollama: integrált GPU bekapcsolása |
+   | `9` | hang telepítése (whisper.cpp, Piper, ffmpeg, ellenőrzött letöltéssel) |
+   | `K` / `E` / `V` / `C` | Kiwix / beágyazó modell / képmodell / Steve kódmodellje |
+   | `D` / `B` / `X` | diagnosztikai csomag / biztonságos mód (csak olvasás) / eltávolítás |
+   | `S` | telepítő készítése (Inno Setup) |
+   | `R` | visszaállítás titkosított pendrive-mentésből |
+
+### Frissítés
+- **Kézzel:** tedd a zipet és a `.sha256` fájlt a Letöltések mappába, majd futtasd: `C:\Alfred\frissites.cmd`.
+- **Visszalépés:** `frissites.cmd -Vissza`
+- A Gépházban látszik, ha új kiadás vár telepítésre. A telepítést mindig te indítod.
+
+---
+
+## Használat
+
+Néhány példa a chatből (a teljes lista a **Parancstárban** van):
+
+```
+mutasd a híreket
+foglald össze a híreket: Ukrajna
+mikor érek rá ma?
+reggeli összefoglaló
+kutass a weben: alumínium árak 2026
+kérdezd meg a ChatGPT-t: ...            (jóváhagyást kér)
+ellenőrizd a számlákat
+futtasd a mérleget
+```
+
+---
+
+## Felépítés
+
+```
+alfred/
+├── app/
+│   ├── alfred/          a mag: útválasztó, ügynökök, eszközök, tárolás, webfelület (Python stdlib)
+│   ├── _vendor/         rögzített SHA-256-ú függőségek (cryptography, pdfminer.six …)
+│   └── tests/           1228 egységteszt (Linux és Windows CI)
+├── frissito/            frissites.cmd / .ps1 – ellenőrzött telepítés és visszaállás
+├── installer/           Inno Setup-szkript, pendrive-telepítés
+├── docs/kepek/          a README képei (a kiadási zipbe nem kerülnek)
+├── menu.cmd             telepítő- és indítómenü
+├── alfred-win.ps1       Windows-oldali telepítés és indítás
+├── alfred-tray.ps1      tálcaikon és háttér mód
+├── DONTESEK.md          döntésnapló (mit, miért, mit vetettünk el, mérés)
+├── PERMISSIONS.md       jogosultsági mátrix
+├── OLVASD-EL.txt        kiadási jegyzetek
+└── TESZTKARTYA.txt      kézi tesztlista a célgépen
+```
+
+### Fő fájlok
+
+| Fájl | Szerep |
+|---|---|
+| `app/alfred/core.py` | a fő ciklus: útválasztás, jóváhagyó kapu, eszközhívás, naplózás |
+| `app/alfred/router*.py` | magyar szabályalapú útválasztó (+ modelles tartalék) |
+| `app/alfred/tools.py` | az eszközök (251) és kockázati szintjük: `read`, `write`, `external`, `destructive` |
+| `app/alfred/roster.py`, `registry.py` | ügynökök, eszközkiosztás (max. 15 / ügynök) |
+| `app/alfred/web.py`, `webui.py`, `ui*.py` | helyi webszerver és a felület (vanilla JS, `h()` segéd, CDN nélkül) |
+| `app/alfred/sherlock.py` | hírgyűjtő: RSS/Atom, portálrangsor, csoportosítás |
+| `app/alfred/newsintel.py` | hírtérkép: kategória, helynévtár, vetület, összefoglaló (6.3) |
+| `app/alfred/weather.py` | időjárás (Open-Meteo, opt-in, gyorsítótárral) (6.3) |
+| `app/alfred/eval60.py`, `golden60.py` | Alfréd-mérleg és aranykészlet |
+| `app/alfred/secretscan.py` | titokkereső (CI és kiadás előtt) |
+
+---
+
+## Fejlesztés és tesztelés
+
+```bash
+cd app
+python -m unittest discover -s tests -t .      # teljes tesztcsomag
+python -m alfred.eval60 --fails                # Alfréd-mérleg (kódos csoportok, modell nélkül)
+python -m alfred.secretscan ..                 # titokkeresés
+```
+
+- **CI** (`.github/workflows/tesztek.yml`): minden feltöltéskor titokkeresés, valamint tesztek `windows-latest` és
+  `ubuntu-latest` gépen.
+- **Felületi változásnál** képernyőkép készül 390×844 és 1280×800 méretben.
+- **Windows-teszt** soha nem nyúl a gép valódi programjaihoz (Tailscale, Ollama stb.); ezeket mindig mockoljuk.
+
+---
+
+## Kiadás
+
+1. Verziószám frissítése: `app/alfred/__init__.py` (`__version__`, `__build__`), a `menu.cmd` és az `alfred-win.ps1`
+   fejléce, `OLVASD-EL.txt`, `TESZTKARTYA.txt`.
+2. A **Kiadás** munkafolyamat (`kiadas.yml`) a `win-X.XX` címkéből elkészíti a zipet és a `.sha256` fájlt, Windows
+   gépen lefuttatja a teljes tesztcsomagot, és GitHub Release-t készít.
+3. A kiadás akkor **KÉSZ**, ha a TESZTKARTYA a célgépen zöld, és 2 napig nem jelentkezik hiba.
+
+---
+
+## Ütemterv
+
+- **6.2 megbízhatóság:** valós mérés a kérdésnaplóból, Windows-tesztek a CI-ban.
+- **6.3 kinézet:** áttekintő főoldal három témával, hírtérkép, oldalankénti újratervezés és élő tesztelés, teljes
+  magyar–angol felület.
+- **Tudástár javítása** valós mérés alapján.
+- **7.0 OCR:** Windows OCR, tartalékként Tesseract.
+
+A döntések indoklása: [DONTESEK.md](DONTESEK.md).
+
+---
+
+## Harmadik felek
+
+A beépített és a telepítéskor letöltött összetevők licencei a [HARMADIK-FELEK.txt](HARMADIK-FELEK.txt) fájlban
+vannak. A hírtérkép ötlete az [intellAgents](https://github.com/Nikfahama/intellAgents) nyílt forrású
+OSINT-irányítópultból származik; kódot nem vettünk át belőle. A térképadat a Natural Earth (közkincs) és a
+world-atlas (ISC) csomagból származik.
+
+**Licenc:** privát projekt, licenc még nincs megadva.
