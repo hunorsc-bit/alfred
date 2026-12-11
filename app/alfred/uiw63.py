@@ -142,14 +142,14 @@ function o63Weather(){const w=O63.w;const box=[];
   box.push(h('div',{style:'display:flex;align-items:center;gap:12px'},h('span',{style:'flex:none'},o63Svg(n.kind,44)),
    h('div',{},h('div',{style:'font-size:30px;font-weight:700'},n.temp+' °C'),h('div',{class:'dim',style:'font-size:13px'},n.text+(n.wind!=null?' · szél '+n.wind+' km/h':'')))));
   box.push(h('div',{style:'display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;font-size:12px;text-align:center'},
-   w.days.filter(d=>d.dow!=='Ma').slice(0,3).map(d=>h('div',{class:'o63-row',style:'display:block;padding:7px 4px'},h('div',{},d.dow),h('b',{},d.max+'° / '+d.min+'°')))));
+   w.days.filter(d=>d.dow!=='Ma').slice(0,3).map(d=>h('div',{class:'o63-row',style:'display:block;padding:7px 4px'},h('div',{},o63Dow(d.dow)),h('b',{},d.max+'° / '+d.min+'°')))));
   box.push(h('div',{class:'dim',style:'font-size:11px'},'Open-Meteo · '+(w.age_min!=null?(w.age_min<1?'most':w.age_min+' perce'):'?')+(w.stale?' · régi adat':'')))}
  return h('section',{class:'g',style:'display:flex;flex-direction:column;gap:10px'},
   h('div',{style:'display:flex;justify-content:space-between;align-items:center;gap:8px'},h('span',{class:'o63-lbl'},'Időjárás'),
    w&&w.configured?h('button',{class:'dim',style:'border:0;background:none;font:inherit;font-size:12px;cursor:pointer;min-height:32px',onclick:()=>{O63.edit=!O63.edit;o63Draw()}},(w.place||w.city)+' ✎'):null),box)}
 function o63Alap(){const c=D.counts||{today:0,today_done:0,overdue:0},total=c.today+c.today_done,pct=total?Math.round(c.today_done/total*100):0;
  const items=D.items||[],ag=o63AgSum(),rad=(typeof RAD!=='undefined'&&RAD.n)||0;
- const head=c.overdue?['Van ',h('em',{},'lejárt'),' teendőd']:c.today?['Mára ',h('em',{},String(c.today)),' tétel vár']:['Egy ',h('em',{},'nyugodt'),' nap előtted'];
+ const EN=EX.lang==='en',head=c.overdue?(EN?['You have ',h('em',{},'overdue'),' tasks']:['Van ',h('em',{},'lejárt'),' teendőd']):c.today?(EN?[h('em',{},String(c.today)),' items waiting today']:['Mára ',h('em',{},String(c.today)),' tétel vár']):(EN?['A ',h('em',{},'calm'),' day ahead']:['Egy ',h('em',{},'nyugodt'),' nap előtted']);
  const sub=(rad?rad+' döntés vár rád':'Nincs rád váró döntés')+' · '+(O63.team?ag.ok+' ügynök kész'+(ag.lim?', '+ag.lim+' korlátozva':''):'ügynökállapot betöltése…');
  const hero=h('section',{class:'hero s3'},h('div',{style:'flex:1;min-width:0'},h('span',{class:'pill'},total?'Ma '+total+' tételből '+c.today_done+' kész':'Mára nincs ütemezett tétel'),
    h('h2',{},head),h('p',{},sub),
@@ -159,7 +159,7 @@ function o63Alap(){const c=D.counts||{today:0,today_done:0,overdue:0},total=c.to
  const tw=(D.week||[]).find(w=>w.today),todayIt=items.filter(i=>i.bucket==='today'&&i.type!=='reminder'&&i.type!=='task').slice(0,4);
  const cal=h('section',{class:'g',style:'display:flex;flex-direction:column;gap:10px'},
   h('div',{style:'display:flex;align-items:baseline;gap:8px'},h('span',{style:'font-size:32px;font-weight:700;color:#1f6b4f'},String(tw?tw.day:new Date().getDate())),h('span',{class:'dim',style:'font-size:13px'},D.date_label||'')),
-  h('div',{class:'wk'},(D.week||[]).map(w=>h('div',{class:w.today?'on':''},w.dow,h('b',{},String(w.day))))),
+  h('div',{class:'wk'},(D.week||[]).map(w=>h('div',{class:w.today?'on':''},o63Dow(w.dow),h('b',{},String(w.day))))),
   todayIt.length?todayIt.map(i=>h('div',{class:'o63-row'},h('b',{},fmtItem(i)||'egész nap'),h('span',{},i.title))):h('div',{class:'o63-empty dim'},'Mára nincs naptárbejegyzés.'),
   h('button',{class:'o63-qb',style:'justify-content:center',onclick:()=>go('calendar')},'Naptár'));
  const sys=o63Sys();
@@ -217,6 +217,8 @@ function o63Fekete(){const sys=o63Sys(),rad=(typeof RAD!=='undefined'&&RAD.n)||0
     h('button',{class:'gl',style:'padding:8px 14px;border-radius:20px;color:inherit;font:inherit;cursor:pointer',onclick:()=>go('rad')},'Rád vár: ',h('b',{style:'color:#ffcf9a'},String(rad))),o63Seg())),
   h('div',{class:'o63g f2',style:'margin-bottom:16px'},sky,news),
   h('section',{class:'gl',style:'border-radius:30px'},o63Quick(['gpt','web','news','brief','agents','kiosk'])))}
+const O63DOW={H:'Mo',K:'Tu',Sze:'We',Cs:'Th',P:'Fr',Szo:'Sa',V:'Su'};
+function o63Dow(d){return EX.lang==='en'?(O63DOW[d]||d):d}
 function o63Draw(){const v=$('v-home');if(!v||!D)return;v.classList.add('o63');
  const body=O63.theme==='jarvis'?o63Jarvis():O63.theme==='fekete'?o63Fekete():o63Alap();
  const keep=[...v.querySelectorAll(':scope>.w11-strip,:scope>.w12-sleep')];v.replaceChildren(...keep.filter(x=>x.classList.contains('w12-sleep')),body,...keep.filter(x=>x.classList.contains('w11-strip')))}

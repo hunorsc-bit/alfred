@@ -144,8 +144,19 @@ class WebTests(unittest.TestCase):
         q = self.srv.app.add_client()            # előbb feliratkozás: a háttérszál is elsütheti az emlékeztetőt
         self.clock.t = datetime(2026, 11, 20, 10, 11)
         self.srv.app.tick(False)
-        ev = q.get(timeout=2)
-        self.assertEqual(ev["topic"], "reminder.fired")
+        # 6.3 / 0.2: a háttérszál közben más eseményt is küldhet (állapot, szívverés) – az emlékeztetőt keressük,
+        # nem azt várjuk, hogy az első legyen; terhelt gépen (teljes csomag) a 2 mp kevés volt.
+        import queue as _q, time as _t
+        topics, end = [], _t.monotonic() + 10
+        while _t.monotonic() < end:
+            try:
+                ev = q.get(timeout=max(0.05, end - _t.monotonic()))
+            except _q.Empty:
+                break
+            topics.append(ev.get("topic"))
+            if ev.get("topic") == "reminder.fired":
+                break
+        self.assertIn("reminder.fired", topics)
 
     def test_end_shuts_down(self):
         code, msgs = self.say("end")
