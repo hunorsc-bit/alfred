@@ -93,3 +93,13 @@ A mérleg: `cd app && python -m alfred.eval60 --fails` (kódos csoportok, modell
 | számlamezők | 89% (47/53) | 100% (53/53) – G2 |
 | beszerzési számok | 100% (12/12) | 100% |
 | biztonság | 88% (21/24) | 100% (24/24) |
+
+## D8 – Áttekinthető felület: öt terület, Rád vár, telefonos alsó sáv (6.1)
+- **Mit:** a 22 oldal öt feliratos területbe került (Ma, Beszélgetés, Munka, Tudás, Gép és ügynökök) + külön „Rád vár”
+  döntési sor. Laptopon az oldalsáv a terület oldalait listázza; 821–1100 px-en ikonsáv + fülek; telefonon alsó sáv:
+  Ma, Rád vár, nagy hanggomb (nyomva tartva beszél, felolvasás közben koppintásra leállít), Tudás, Több (minden oldal).
+- **Rád vár:** valós forrásokból (függő jóváhagyás, ellenőrzésre váró számlák, jóváhagyásra váró kutatási lépések,
+  telepítésre váró frissítés); minden kártyán jelölve, hogy helyben marad vagy elhagyja a gépet. Üresen: „Nincs rád váró döntés.”
+- **Miért:** 17 felirat nélküli ikon volt; a felhasználó az 5 ötletes vászonból (2026-12-11) a 2-es, 3-as és 5-ös ötletet választotta.
+- **Elvetve:** a régi oldalak összevonása vagy törlése (minden oldal megmaradt, a teszt ellenőrzi, hogy mindegyik egy területen
+  szerepel); húzásos jóváhagyás telefonon (csak gomb).

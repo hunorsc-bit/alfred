@@ -284,7 +284,7 @@ VOX_JS = r'''
  let ST={};
  async function poll(){try{const r=await fetch('/api/state');if(r.ok)ST=await r.json()}catch(e){}}
  function bar(){const st=ST||{};let el=document.querySelector('.apbar');
-  const want=st.pending&&st.pending_summary&&view!=='chat'?st.pending_summary:'';
+  const want=st.pending&&st.pending_summary&&view!=='chat'&&view!=='rad'?st.pending_summary:'';
   if(!want){if(el)el.remove();shown='';return}
   if(el&&shown===want)return;if(el)el.remove();shown=want;
   el=h('div',{class:'apbar',role:'alertdialog','aria-label':'Jóváhagyásra vár'},h('b',{class:'ap-h'},'Jóváhagyásra vár'),h('div',{class:'ap-sum'},want),
