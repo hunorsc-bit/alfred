@@ -1,3 +1,17 @@
+ALFRED 6.1 (win-6.10) - ATTEKINTHETO FELULET: OT TERULET, RAD VAR, TELEFONOS ALSO SAV
+
+TAVFRISSITESSEL: Gephaz -> "win-6.10 var telepitesre" -> Telepites. Kezzel: alfred-win-6.10.zip + .sha256 a
+  Letoltesekbe -> C:\Alfred\frissites.cmd. Visszalepes: frissites.cmd -Vissza.
+
+- Oldalsav feliratokkal: Ma, Rad var, Beszelgetes, Munka, Tudas, Gep es ugynokok. A kivalasztott terulet alatt az
+  oldalai (pl. Munka: Beszerzes, Teendok, Jelentesek). Keskeny ablakban ikonsav + fulek a fejlec alatt.
+- RAD VAR: minden, ami donteste var, egy helyen: fuggo jovahagyas, ellenorzesre varo szamlak, kutatasi lepesek,
+  telepitesre varo frissites. Minden kartyan: helyben marad vagy elhagyja a gepet. Jovahagyas csak gombbal.
+- Telefon: also sav Ma / Rad var / nagy hanggomb / Tudas / Tobb. A hanggombot nyomva tartva beszelsz; felolvasas
+  kozben egy koppintas leallitja. "Tobb" = minden oldal teruletek szerint.
+- Minden regi oldal megmaradt (Gephaz, Sasfeszek, Univerzum, Kijelzo mod...), csak mas helyen vannak a menuben.
+  Ctrl K tovabbra is barmelyik oldalt vagy parancsot megnyitja.
+
 ALFRED 6.0 (win-6.00) - OT AI-RENDSZER: MERLEG, SZAMLASOR, DOKUMENTUM-ASSZISZTENS, KUTATAS, HANG 2.0
 
 TAVFRISSITESSEL: Gephaz -> "win-6.00 var telepitesre" -> Telepites. Kezzel: alfred-win-6.00.zip + .sha256 a

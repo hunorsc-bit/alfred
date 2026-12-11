@@ -1,3 +1,24 @@
+TESZTKARTYA win-6.10 (TESZTFAZIS; a 6.00 tartalma + uj menu) - pontonkent: MUKODIK / HIBAS / NEM PROBALTAM + megjegyzes
+Hibanal: kepernyokep + mit irtal + kb. mikor. menu D = diagnosztikai csomag. Ha elakad: frissites.cmd -Vissza (6.00).
+
+1. Frissites -> 6.10 - 5 perc
+   [ ] Gephaz: "win-6.10 var telepitesre" -> Telepites -> "Utolso telepites: win-6.10 - sikeres". menu fejlec: "Alfred 6.1 (win-6.10)".
+
+2. Uj menu a gepen - 10 perc
+   [ ] Oldalsav: Ma, Rad var, Beszelgetes, Munka, Tudas, Gep es ugynokok feliratokkal; a kivalasztott alatt az oldalai.
+   [ ] Minden regi oldal megtalalhato (Gephaz, Sasfeszek, Univerzum, Kijelzo mod, Toltokepernyo...). Ctrl K mukodik.
+   [ ] Ablak keskenyre huzva: ikonsav, a fejlec alatt fulek. Kontroller (D-pad) tovabbra is lapoz.
+
+3. Rad var - 10 perc
+   [ ] Hangon: "foglald le kedden 10-re: proba" -> Rad var szamlalo 1 -> a kartyan "Jovahagyom" -> az esemeny a naptarban, a szamlalo 0.
+   [ ] "kutass a weben: hoszivattyu elettartama" -> Rad var: "KIMENO" kartya -> Megnyitas -> a kutatas lepesei.
+   [ ] Ures allapot: "Nincs rad varo dontes."
+
+4. Telefon - 10 perc
+   [ ] Also sav: Ma, Rad var, piros hanggomb, Tudas, Tobb. "Tobb" -> minden oldal teruletenkent.
+   [ ] Hanggomb nyomva tartva -> beszed -> valasz; hosszu felolvasas kozben koppintas -> leall.
+   [ ] Jovahagyo sav rovid (a teljes szoveg a Rad var oldalon).
+
 TESZTKARTYA win-6.00 (TESZTFAZIS) - pontonkent: MUKODIK / HIBAS / NEM PROBALTAM + megjegyzes
 Hibanal: kepernyokep + mit irtal + kb. mikor. menu D = diagnosztikai csomag. Ha elakad: frissites.cmd -Vissza (5.11).
 
