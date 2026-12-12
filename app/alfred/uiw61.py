@@ -90,10 +90,10 @@ const AREAS=[
  {id:'talk',hu:'Beszélgetés',en:'Conversation',ic:'chat',views:['chat','inbox']},
  {id:'work',hu:'Munka',en:'Work',ic:'work',views:['buy','reports']},
  {id:'know',hu:'Tudás',en:'Knowledge',ic:'know',views:['kb','notes','mem','news','world']},
- {id:'sys',hu:'Gép és ügynökök',en:'Machine & agents',ic:'sys',views:['settings','agents','team','tools','kiosk','hud','universe','boot']}];
+ {id:'sys',hu:'Gép és ügynökök',en:'Machine & agents',ic:'sys',views:['settings','agents','team','tools','kiosk','hud','universe','boot','soon']}];
 /* 6.3: összevont párok (egy menüpont, két fül) és menüből rejtett oldalak (a HUD és az Univerzum az Áttekintés témája lett) */
 const PAIR63={calendar:'planner',agents:'team',news:'world'},SUB63=Object.fromEntries(Object.entries(PAIR63).map(([a,b])=>[b,a]));
-const HIDE63=['planner','team','world','hud','universe','boot'];
+const HIDE63=['planner','team','world','hud','universe','boot','soon'];
 const mView=a=>a.views.filter(id=>!HIDE63.includes(id));
 const isOn=id=>id===view||SUB63[view]===id;
 const aLbl=a=>EX.lang==='en'?a.en:a.hu;

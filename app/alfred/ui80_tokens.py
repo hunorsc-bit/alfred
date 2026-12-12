@@ -456,7 +456,7 @@ def _js_themes():
     import json
     rows = [{"id": t["id"], "label": t["label"], "dark": is_dark(t), "bg": SOLID_BG.get(t["id"], t["bg"]), "surf": t["surf"],
              "text": t["text"], "muted": t["muted"], "acc": t["acc"], "onAcc": t["onAcc"], "font": t["font"], "head": t["head"],
-             "r": t["rs"], "purpose": t["purpose"]} for t in THEMES]
+             "r": t["rs"], "purpose": t["purpose"], "layout": t["layout"]} for t in THEMES]
     return json.dumps(rows, ensure_ascii=False)
 
 
@@ -469,7 +469,7 @@ const T80={mq:matchMedia('(prefers-color-scheme:dark)')};
 function t80Resolve(v){v=LEGACY80[v]||v;if(THEMES80.some(t=>t.id===v))return v;return T80.mq.matches?'grafitmenta':'mica'}
 function t80Pref(){let v=null;try{v=localStorage.getItem('alfred_theme')}catch(e){}return v&&(LEGACY80[v]||THEMES80.some(t=>t.id===v))?(LEGACY80[v]||v):'auto'}
 setTheme=function(v){const id=t80Resolve(v),t=THEMES80.find(x=>x.id===id),de=document.documentElement;
- de.dataset.theme=id;de.dataset.mode=t.dark?'dark':'light';
+ de.dataset.theme=id;de.dataset.mode=t.dark?'dark':'light';de.dataset.layout=t.layout;
  const b=$('b-theme');if(b)b.replaceChildren(ico(t.dark?'sun':'moon',19));
  try{localStorage.setItem('alfred_theme',v==='auto'?'auto':id)}catch(e){}
  document.querySelectorAll('.t80-opt').forEach(o=>o.setAttribute('aria-pressed',String(o.dataset.t===(v==='auto'?'auto':id))))};

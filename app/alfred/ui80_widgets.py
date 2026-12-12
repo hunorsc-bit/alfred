@@ -26,7 +26,8 @@ W80_CSS = r"""
 #v-widgets .w80-top p{margin:4px 0 0;font-size:14px}
 #v-widgets .w80-q{min-height:44px;min-width:min(320px,100%);padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--surf,var(--card));color:var(--ink)}
 .w80-agent{background:var(--surf,var(--card));border:1px solid var(--line);border-radius:var(--r,16px);padding:16px}
-.w80-agent>header{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.w80-agent>header{display:flex;gap:12px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.w80-agent>header>div{flex:1 1 220px}
 .w80-agent>header h3{margin:0;font-size:16px}
 .w80-agent>header .dim{font-size:13px}
 .w80-agent>header .chip{margin-left:auto;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--surf2,var(--soft));white-space:nowrap}
