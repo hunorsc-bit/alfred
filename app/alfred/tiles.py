@@ -326,6 +326,33 @@ def _kihivni(ctx):
             "birthdays": [{k: x[k] for k in ("name", "date", "in_days", "age")} for x in b[:3]]}
 
 
+def _hirterkep(ctx):
+    """7.0-B5: Hírtérkép-mini – a 6.3 hírtérkép adatából (24 óra) a 3 leggyakoribb helyszín, mindhez a legtöbbet írt cím.
+    Nem tölt le semmit: a már betöltött hírekből számol (a letöltés a Hírek oldalon, jóváhagyással)."""
+    ns = getattr(ctx.alfred.toolbox, "news", None)
+    if ns is None:
+        raise TileLimited("a hírolvasó (Sherlock) nincs bekötve")
+    from .newsintel import NewsIntel
+    v = NewsIntel(ns).view(24)
+    items = {i["id"]: i for i in v["items"]}
+    cats = {c["id"]: c for c in v["cats"]}
+    top = []
+    for p in v["places"][:3]:
+        its = sorted((i for i in items.values() if p["id"] in i["places"]), key=lambda i: (-(i.get("coverage") or 1), i.get("age_min") or 0))
+        h = its[0] if its else {}
+        c = cats.get(p["top"], {})
+        top.append({"id": p["id"], "name": p["name"], "country": p["country"], "hu": p["hu"], "n": p["n"],
+                    "cat": c.get("label", ""), "color": c.get("color", "#888"),
+                    "title": h.get("title", ""), "link": h.get("link", ""), "source": h.get("source", "")})
+    out = {"top": top, "items": len(items), "placed": v["placed"], "places": len(v["places"]),
+           "cats": [{k: c[k] for k in ("id", "label", "color", "n")} for c in v["cats"] if c["n"]][:4]}
+    if not items:
+        raise TileLimited("még nincs betöltött hír", out)
+    if not top:
+        raise TileLimited("a mai hírek nem köthetők helyszínhez", out)
+    return out
+
+
 FX_TILE = ("EUR", "USD", "CHF")
 
 
@@ -462,5 +489,6 @@ def default_tiles() -> list:
         Tile("arfolyam", "Árfolyam", "Exchange rates", "kassza", "nyilvános", 600, _arfolyam, ("1x1", "2x1"), "2x1"),
         Tile("kihivni", "Ki kell hívni", "Who to call", "fury", "helyi", 60, _kihivni, ("1x1", "2x1")),
         Tile("hatter", "Háttérmunkák", "Background jobs", "forge", "helyi", 60, _hatter, ("1x1", "2x1")),
+        Tile("hirterkep", "Hírtérkép", "News map", "sherlock", "nyilvános", 300, _hirterkep, ("1x1", "2x1"), "2x1"),
         Tile("hirek", "Hírek", "News", "sherlock", "nyilvános", 300, _hirek, ("1x1", "2x1", "2x2"), "2x1"),
     ]

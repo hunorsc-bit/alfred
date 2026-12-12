@@ -124,6 +124,16 @@ const T70R={
    h('div',{style:'display:grid;grid-template-columns:repeat('+D7.length+',minmax(0,1fr));gap:4px;font-size:11px;text-align:center'},
     D7.map(x=>h('div',{class:'o63-row',style:'display:block;padding:6px 2px'},h('div',{},o63Dow(x.dow)),h('span',{style:'display:block'},o63Svg(x.kind,18)),h('b',{},x.max+'°'),h('div',{class:'dim'},x.min+'°')))),
    ...t70Lines(L),h('div',{class:'dim',style:'font-size:11px'},'Open-Meteo · '+(d.age_min!=null?(d.age_min<1?'most':d.age_min+' perce'):'?')+(d.alerts&&d.alerts.length?' · saját küszöbök, nem hivatalos':''))]}},
+ hirterkep(d,sz,t){const T=d.top||[];
+  if(!T.length)return {body:[h('div',{class:'o63-empty dim'},t.state==='limited'&&t.reason?t.reason.charAt(0).toUpperCase()+t.reason.slice(1)+'.':'Még nincs betöltött hír.'),
+   h('button',{class:'o63-qb',style:'align-self:flex-start',onclick:()=>go('news')},'Hírek →')],noState:true};
+  const open=pid=>{if(typeof N63!=='undefined'){N63.tab='map';N63.place=pid}go('news')};
+  const L=T.slice(0,sz==='1x1'?2:3).map(p=>h('button',{class:'o63-row',style:'display:flex;gap:8px;align-items:flex-start;text-align:left;font:inherit;color:inherit;border:0;cursor:pointer;width:100%;padding:6px 8px','aria-label':'Térképen: '+p.name,onclick:()=>open(p.id)},
+   h('i',{style:'flex:none;width:10px;height:10px;border-radius:50%;margin-top:5px;background:'+(/^#[0-9a-fA-F]{3,8}$/.test(p.color)?p.color:'#888')}),
+   h('div',{style:'min-width:0'},h('div',{},h('b',{},p.name),h('span',{class:'dim',style:'font-size:12px'},' · '+p.n+' hír'+(p.cat?' · '+p.cat:''))),
+    sz==='1x1'||!p.title?null:h('div',{class:'dim',style:'font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'},p.title))));
+  return {head:h('span',{class:'dim',style:'font-size:11px'},'24 óra · '+d.placed+'/'+d.items+' helyhez kötve'),body:[h('div',{style:'display:flex;flex-direction:column;gap:4px'},L),
+   h('button',{class:'o63-qb',style:'align-self:flex-start;min-height:38px;margin-top:auto',onclick:()=>open('')},'Térkép →')]}},
  hirek(d,sz,t){const it=(d&&d.items)||[],st=(d&&d.status)||{};
   const hd=h('span',{class:'dim',style:'font-size:11px'},st.last_age?'frissítve '+st.last_age:(st.feeds?'még nem frissült':''));
   if(!it.length)return {head:hd,body:[h('div',{class:'o63-empty dim'},t.state==='limited'&&/nincs bekötve/.test(t.reason)?'A hírolvasó (Sherlock) nincs bekötve.':'Még nincs betöltött hír. A lekérés a hírportálok szervereit érinti, ezért jóváhagyást kér.'),
