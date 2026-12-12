@@ -2,13 +2,16 @@
 
 | Fájl | Miről szól |
 |---|---|
+| [ROADMAP.md](ROADMAP.md) | **útiterv a mesterprompt céljáig**: a 14 alapelv állapota, hiányok, szakaszok, döntések |
 | [FEJLESZTESI-TERV.md](FEJLESZTESI-TERV.md) | **az élő fejlesztési terv**: szakaszok, munkacsomagok, kész-kritériumok |
+| [technologiai-specifikacio.md](technologiai-specifikacio.md) | architektúra, technológia, könyvtárszerkezet, adathelyek, telepítés, modul- és önfejlesztési terv |
 | [architektura.md](architektura.md) | felépítés: egy kérés útja, jóváhagyó kapu, modellek, felület, tárolás |
 | [ugynokok.md](ugynokok.md) | mind a 31 ügynök és az összes eszköz kockázati szinttel (generált) |
 | [PERMISSIONS.md](PERMISSIONS.md) | jogosultság-mátrix: melyik eszköz önálló, értesít vagy jóváhagyást kér |
 | [DONTESEK.md](DONTESEK.md) | döntésnapló: mit, miért, mit vetettünk el, mérések |
 | [VALTOZASOK.md](VALTOZASOK.md) | verziók és fő tartalmuk |
 | [arculat/README.md](arculat/README.md) | a medve-logó: öt változat, melyik fájl hova (ICO, PNG, SVG, manifest, ASCII) |
+| [terv/mesterprompt.md](terv/mesterprompt.md) | a mesterprompt szó szerint: a hosszú távú cél és a 14 alapelv |
 | [terv/7.0-terv.md](terv/7.0-terv.md) | a következő nagy verzió terve: csempés Dashboard, új ügynökök, integrációk |
 | [terv/6.2-nyitott-teruletek.md](terv/6.2-nyitott-teruletek.md) | állapotfelmérés a 6.1 után: nyitott területek, Windowson ki nem próbált részek, döntések |
 | [terv/6.0-terv.md](terv/6.0-terv.md) | a 6.0 terve (öt AI-rendszer), archív |

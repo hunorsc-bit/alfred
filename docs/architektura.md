@@ -4,6 +4,9 @@ Alfréd egyetlen Python-folyamat a saját gépeden. Csak a standard könyvtárat
 csomagot használ. A nyelvi modell helyben fut (Ollama). A felület egy helyi weboldal, amely a `127.0.0.1:8787` címen
 érhető el.
 
+A tervezett bővítések (hordozható mód, modulrendszer, ellenőrzött önfejlesztés):
+[technologiai-specifikacio.md](technologiai-specifikacio.md) és [ROADMAP.md](ROADMAP.md).
+
 ```mermaid
 flowchart LR
     subgraph Be["Bemenet"]

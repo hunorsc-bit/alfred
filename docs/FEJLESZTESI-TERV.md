@@ -2,12 +2,14 @@
 
 Ez az élő terv: a munkacsomagok sorrendben, mindegyiknél azzal, mitől számít késznek. A hátteret és az indoklást
 a [terv/7.0-terv.md](terv/7.0-terv.md) és a [terv/6.2-nyitott-teruletek.md](terv/6.2-nyitott-teruletek.md) adja.
-A GitHubon minden szakasz egy mérföldkő, minden munkacsomag egy issue.
+A GitHubon minden szakasz egy mérföldkő, minden munkacsomag egy issue. A nagy kép – a mesterprompt
+14 alapelve, mi kész és mi hiányzik – a [ROADMAP.md](ROADMAP.md)-ben van.
 
-**Állapot (2026-12-11):**
+**Állapot (2026-12-12):**
 - A Legion Gón a 6.1 (win-6.10) fut.
 - A 6.3 a mainen van, de még nincs kiadva.
-- A 7.0 tervezése lezárult.
+- A 7.0-A1–A4 kész (csempe-keret, csemperács), és kész a medve-logó is.
+- Új szakaszok a mesterprompt alapján: M1–M6 (lent).
 
 ## Közös szabályok minden munkacsomaghoz
 
@@ -41,14 +43,18 @@ A GitHubon minden szakasz egy mérföldkő, minden munkacsomag egy issue.
 
 | # | Munkacsomag | Kész, ha |
 |---|---|---|
-| A1 | `tiles.py` – csempe-szerződés: `id`, cím, gazda-ügynök, forrás (helyi / nyilvános / fiókos), frissítési idő, `data()`, `state()` | egységteszt minden állapotra: KÉSZ / KORLÁTOZVA / ALSZIK / HIBA |
-| A2 | `GET /api/tiles` (lista + elrendezés) és `GET /api/tiles/<id>` (adat), gyorsítótárral | csak olvas; ismeretlen azonosító esetén 404; a hiba nem dönti el a többit |
-| A3 | Elrendezés mentése: sorrend, méret (1×1, 2×1, 2×2), ki/be – `POST /api/tiles/layout` | olvasás módban 409; a beállítás a gépen, a `settings`-ben |
-| A4 | Felület: a 6.3 Áttekintés csemperácsra áll át; húzás, méretváltás, „Csempék szerkesztése” mód | 390 és 1280 px képernyőkép; billentyűzettel és kontrollerrel is kezelhető |
+| A1 ✅ | `tiles.py` – csempe-szerződés: `id`, cím, gazda-ügynök, forrás (helyi / nyilvános / fiókos), frissítési idő, `data()`, `state()` | egységteszt minden állapotra: KÉSZ / KORLÁTOZVA / ALSZIK / HIBA |
+| A2 ✅ | `GET /api/tiles` (lista + elrendezés) és `GET /api/tiles/<id>` (adat), gyorsítótárral | csak olvas; ismeretlen azonosító esetén 404; a hiba nem dönti el a többit |
+| A3 ✅ | Elrendezés mentése: sorrend, méret (1×1, 2×1, 2×2), ki/be – `POST /api/tiles/layout` | olvasás módban 409; a beállítás a gépen, a `settings`-ben |
+| A4 ✅ | Felület: a 6.3 Áttekintés csemperácsra áll át; húzás, méretváltás, „Csempék szerkesztése” mód | 390 és 1280 px képernyőkép; billentyűzettel és kontrollerrel is kezelhető |
 | A5 | Helyi csempék: **Napom** (napló + teendők + emlékeztetők egy sávban), **Háttérmunkák** (Forge/Ultron), **Gép állapota** (Banner) | valós adat; üresen a valós üres állapotot mutatja |
 | A6 | **Szokások** és **Napló** csempe – a Hercules ébresztéséig a tároló és az alap eszközök is itt készülnek | `habit.*`, `journal.*` táblák migrációval és visszagörgetéssel |
 
 ## 2. szakasz – 7.0-B: új ügynökök → kiadás: 7.0
+
+> **Döntésre vár.** A mesterprompt szerint 31 ügynök van, ebből 29 aktív és 2 alvó. Ha Fury és Storm új ügynökként
+> jön, 33 lesz. A javaslat az, hogy a 31 maradjon: a Storm-feladatok Alfrédnál maradnak csempeként, a
+> Fury-feladatok Pepperhez kerülnek. Részletek: [ROADMAP.md](ROADMAP.md#döntést-igényel).
 
 | # | Munkacsomag | Kész, ha |
 |---|---|---|
@@ -83,6 +89,19 @@ A GitHubon minden szakasz egy mérföldkő, minden munkacsomag egy issue.
 | D4 | Todoist (Friday), Home Assistant (Jarvis: `home.state`) – opcionális csempékkel |
 
 Mindegyik csak a Gépházban bekapcsolva működik. Az írás külön jóváhagyás, és hangból soha nem fut.
+
+## 5–10. szakasz – a mesterprompt hiányai (M1–M6)
+
+A sorrend és a „Kész, ha” feltételek a [ROADMAP.md](ROADMAP.md#szakaszok)-ben vannak. A mérföldkövek:
+
+| Szakasz | Mérföldkő | Mikor |
+|---|---|---|
+| M1 | Hordozható változat (adat és modellek a külső meghajtón) | 7.1 |
+| M5 | Első telepítés végig, tiszta Windows 11-en | 7.1 |
+| M6 | Magyar nyelv audit | 7.1 |
+| M2 | Modulrendszer: telepít, eltávolít, kikapcsol; első modul: Zeus Ügyfelek | 8.0 |
+| M3 | Tanulás és javaslatok mérése | 8.0 |
+| M4 | Ellenőrzött önfejlesztés: folt → tesztek → jóváhagyás → visszavonás | 8.0 |
 
 ## Folyamatos munka
 

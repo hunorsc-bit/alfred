@@ -14,7 +14,7 @@ Telefonról Tailscale-en vagy Telegramon érhető el.
 ![Platform](https://img.shields.io/badge/Windows%2011-Legion%20Go-0b5cad)
 ![Python](https://img.shields.io/badge/Python-3.13%20stdlib-3776ab)
 ![Modell](https://img.shields.io/badge/modell-qwen3%204B%20%2F%208B%20(Ollama)-555)
-![Tesztek](https://img.shields.io/badge/tesztek-1230%20z%C3%B6ld-2ea44f)
+![Tesztek](https://img.shields.io/badge/tesztek-1257%20z%C3%B6ld-2ea44f)
 ![Nyelv](https://img.shields.io/badge/fel%C3%BClet-magyar%20%2F%20angol-c0392b)
 
 > **Állapot:** a 6.1-es kiadás (win-6.10) fut éles használatban. A **6.3** (áttekintő főoldal három témával, időjárás,
@@ -346,14 +346,24 @@ python -m alfred.docgen ../docs/ugynokok.md    # ügynök- és eszközlista fris
 ![7.0 ütemterv](docs/kepek/7.0-utemterv.png)
 
 - **6.3 lezárása:** a nyitott javítások, majd a win-6.30 kiadás.
-- **7.0-A – csempe-keret:** egységes csempék (`/api/tiles`), húzással átrendezhetők, valós állapotjelzéssel; helyi
+A hosszú távú cél egy helyben futó, tanítható, magyar személyi AI-rendszer (lásd
+[docs/terv/mesterprompt.md](docs/terv/mesterprompt.md)). Az útiterv a 14 alapelv állapotával és a hiányokkal:
+**[docs/ROADMAP.md](docs/ROADMAP.md)**. A technológiai specifikáció:
+[docs/technologiai-specifikacio.md](docs/technologiai-specifikacio.md).
+
+- **7.0-A – csempe-keret:** ✅ A1–A4 kész. Egységes csempék (`/api/tiles`), húzással átrendezhetők, valós állapotjelzéssel; helyi
   csempék: Napom, Szokások, Napló, Háttérmunkák, Gép állapota.
-- **7.0-B – új ügynökök:** **Fury** (Kapcsolatok, személyes CRM), **Storm** (Időjárás), **Hercules** felébred
+- **7.0-B – új ügynökök** *(döntésre vár: a 31 ügynök maradjon-e)*: **Fury** (Kapcsolatok, személyes CRM), **Storm** (Időjárás), **Hercules** felébred
   (Életmód: szokások, napló, hangulat); csempék: Ki kell hívni, Időjárás+, Árfolyam (MNB), Hírtérkép-mini.
 - **7.1 – bővítés:** RSS és világhírek, levél-triázs, tőzsdei/kripto figyelőlista csak nyilvános árakkal,
   xlsx-diagram, kódeszközök, terv mód, ütemezés mondatból.
 - **7.2 – fiókos integrációk:** Google Naptár és Workspace, Todoist, Home Assistant – először csak olvasva,
   egyenként bekapcsolva.
+- **A mesterprompt hiányai:**
+  - 7.1: **hordozható változat** (adat és modellek a külső meghajtón), **első telepítés végigtesztelve**,
+    **magyar nyelv audit**;
+  - 8.0: **modulrendszer** (telepít, eltávolít, kikapcsol), **tanulás mérése**, **ellenőrzött önfejlesztés**
+    (folt → tesztek → jóváhagyás → visszavonás).
 
 Munkacsomagonként: [docs/FEJLESZTESI-TERV.md](docs/FEJLESZTESI-TERV.md).
 
