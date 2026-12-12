@@ -141,7 +141,8 @@ function padMove(dx,dy){const els=padFocusables();if(!els.length)return;const a=
 function padView(d){const ids=VIEWS.map(v=>v[0]);const i=ids.indexOf(view);go(ids[(i+d+ids.length)%ids.length])}
 function padScroller(){let e=document.querySelector('.view.on');while(e&&e!==document.body){const cs=getComputedStyle(e);if(/(auto|scroll)/.test(cs.overflowY)&&e.scrollHeight>e.clientHeight+4)return e;e=e.parentElement}return document.scrollingElement}
 function padPick(){const pads=[...navigator.getGamepads()].filter(g=>g&&g.connected!==false&&g.mapping==='standard');return pads.find(g=>g.buttons.some(x=>x.pressed))||pads[0]||null}
-setInterval(()=>{if(!navigator.getGamepads||document.hidden)return;const g=padPick();if(!g)return;
+setInterval(()=>{if(!navigator.getGamepads||document.hidden||view==='squad')return;const g=padPick();   // a Csapatszoba saját kiosztást használ
+if(!g)return;
  const R=PADN.rest[g.index+g.id]||(PADN.rest[g.index+g.id]=[...(g.axes||[])].map(v=>Math.abs(v)>.3?v:0));   // nyugalmi helyzet (kalibrálás)
  const ax=[...(g.axes||[])].map((v,i)=>v-(R[i]||0)),b=i=>!!(g.buttons[i]&&g.buttons[i].pressed);const now=performance.now();
  const st={up:b(12)||ax[1]<-.6,down:b(13)||ax[1]>.6,left:b(14)||ax[0]<-.6,right:b(15)||ax[0]>.6,a:b(0),bb:b(1),lb:b(4),rb:b(5)};

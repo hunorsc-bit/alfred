@@ -30,12 +30,15 @@ class Nav80Data(unittest.TestCase):
 
     def test_plan_tabs_kept(self):
         plan = {(m["id"], i["label"]): i["tabs"] for m in _plan_menu() for g in m["groups"] for i in g["items"]}
-        extra = {"Widgetek", "Kijelző mód"}                                  # Áttekintés: kért Widgetek + 6.4 hud
+        extra = {"Widgetek", "Kijelző mód", "Csapatszoba", "Napilap", "Lista"}   # Áttekintés: kért Widgetek + 6.4 hud; F6 nézetmódok
+        extra_talk = {"Beszélgetés", "Beszélgetés-első"}                     # F6: Beszélgetés › Alfréd
         for m in N.NAV80:
             for i in (i for g in m["groups"] for i in g["items"]):
                 labels = [t["label"] for t in i["tabs"]]
-                self.assertEqual([x for x in labels if x not in extra or m["id"] != "ma"], plan[(m["id"], i["label"])], i["id"])
-        self.assertEqual(sum(len(i["tabs"]) for i in N.items()), 223 + 2)
+                ex = extra if m["id"] == "ma" else extra_talk if i["id"] == "beszelgetes.alfred" else \
+                    {"Holografikus HUD"} if i["id"] == "gep.megjelenites" else set()
+                self.assertEqual([x for x in labels if x not in ex], plan[(m["id"], i["label"])], i["id"])
+        self.assertEqual(sum(len(i["tabs"]) for i in N.items()), 223 + 2 + 6)
 
     def test_every_old_view_reachable(self):
         """Elfogadás: minden régi nézet elérhető a menüből (menüpont vagy fül)."""
@@ -45,15 +48,15 @@ class Nav80Data(unittest.TestCase):
 
     def test_mapping_follows_6_4(self):
         by = {(i["id"].split(".")[0], i["label"]): i for i in N.items()}
-        for (m, lab), v in {("ma", "Áttekintés"): "home", ("ma", "Teendők"): "tasks", ("ma", "Naptár"): "calendar",
-                            ("ma", "Összefoglalók"): "brief", ("rad-var", "Minden döntés"): "rad", ("beszelgetes", "Alfréd"): "chat",
+        for (m, lab), v in {("ma", "Áttekintés"): "hud80", ("ma", "Teendők"): "tasks", ("ma", "Naptár"): "calendar",   # F6 / A3: HUD
+                            ("ma", "Összefoglalók"): "paper", ("rad-var", "Minden döntés"): "rad", ("beszelgetes", "Alfréd"): "chat",
                             ("beszelgetes", "Postaláda"): "inbox", ("munka", "Beszerzés"): "buy", ("munka", "Jelentések"): "reports",
                             ("tudas", "Tudásbázisok"): "kb", ("tudas", "Jegyzetek"): "notes", ("tudas", "Emlékek"): "mem",
                             ("tudas", "Hírek"): "news", ("gep", "Beállítások"): "settings", ("gep", "Ügynökök"): "agents",
                             ("gep", "Eszköztár"): "tools", ("gep", "Megjelenítés"): "kiosk"}.items():
             self.assertEqual(by[(m, lab)].get("view"), v, lab)
         tabs = {t.get("view") for i in N.items() for t in i["tabs"]}
-        self.assertTrue({"planner", "world", "team", "universe", "boot", "hud", "widgets"} <= tabs)
+        self.assertTrue({"planner", "world", "team", "universe", "boot", "hud", "widgets", "home", "brief", "talk", "squad"} <= tabs)
 
     def test_unique_ids(self):
         ids = [i["id"] for i in N.items()]

@@ -1033,6 +1033,13 @@ def make_handler(app: WebApp):
             if u.path == "/api/telegram":
                 tg = app.telegram()
                 return self._send(200, tg.status() if tg else {"mode": "off", "has_token": False, "allow": [], "pairing": {"active": False, "pending": []}})
+            if u.path == "/api/route80":                      # UI-80 F6: áttekintő kártya küldés előtt (csak olvas, modell nélkül)
+                try:
+                    from .ui80_modes import route_preview
+                    q = (urllib.parse.parse_qs(u.query).get("q") or [""])[0]
+                    return self._send(200, route_preview(app, q))
+                except Exception as e:
+                    return self._send(500, {"error": "az előnézet nem készült el: " + str(e)[:120]})
             if u.path == "/api/agents80":                     # UI-80 F4: Gép › Ügynökök (csak olvas)
                 try:
                     from .ui80_agents import state as _ag80
