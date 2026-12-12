@@ -160,3 +160,15 @@ A mérleg: `cd app && python -m alfred.eval60 --fails` (kódos csoportok, modell
   - **10.0** – KÉSZ-kritérium (14 alapelv ✅, TESZTKARTYA zöld, 2 hét hibamentes használat), kézikönyv, win-10.00.
 - **Miért így:** előbb a működés (ügynökök, eszközök, biztonság), utána egyben a megjelenés – így a dizájnrendszer a végleges funkciókészletre épül, és nem kell kétszer átrajzolni.
 - **GitHub:** mérföldkövek 11–13, issue-k #65–#85, áttekintés: #64.
+
+## D14 – UI-80 külön ágon a 7.x után; 37 ügynök a 9.x-ben (2026-12-12)
+- **Mit:** a felhasználó UI/UX-segédletet adott: [terv/8.0-ui-ux-terv.md](terv/8.0-ui-ux-terv.md) (F0–F9 fázisok, 10 téma,
+  8 főpont / 71 menüpont, 37 ügynök három kategóriában, 20 UX-szabály) és a képi mintát:
+  [terv/ui-vaszon-5-stilusirany.html](terv/ui-vaszon-5-stilusirany.html) (Bento, Jarvis HUD, Napilap, Beszélgetés-első, Csapatszoba).
+- **Ütemezés:** az UI-átalakítás a 7.x után **azonnal** indul, külön `ui-80` ágon, a 8.0 mellett párhuzamosan; a mainbe
+  csak jóváhagyással olvad be. A 9.51–9.99 erre épít (márkakönyv, véglegesítés, használhatósági teszt). GitHub: UI-80 mérföldkő, #86–#95.
+- **Ügynökszám: 37** (a D9 33-a felülírva). Négy új állandó figyelő a 9.00–9.50-ben (#68): Quicksilver (levél), Falcon
+  (árfolyam), Wong (naptár-szinkron), Ant-Man (beérkező számlák). Csak olvasnak; döntésnél a Rád vár sorba tesznek kártyát.
+  Amíg a háttérkód nincs kész, a felületen valós állapottal, „hamarosan” jelzéssel látszanak – kitalált adat nincs.
+- **Nyitott (a terv A. fejezete):** A2 Életem külön főpont, A3 alap főoldal, A4 alap téma, A5 külső könyvtárak – a fázis előtt kérdezünk.
+- **CLAUDE.md:** UI/UX-munkánál ez a terv az irányadó, fázisonként, jóváhagyással.

@@ -25,3 +25,5 @@ A felhasználóval magyarul, tömören; cmd-t használ. Kérdést kiválaszthat�
 - Verzió: `app/alfred/__init__.py` (`__version__`, `__build__`), `menu.cmd` és `alfred-win.ps1` fejléce, `OLVASD-EL.txt`, `TESZTKARTYA.txt`.
 - Csomag: `win-X.XX` címke feltöltése → a Kiadás munkafolyamat elkészíti a zipet és a .sha256-ot (GitHub Release).
 - Köztes csomag csak a felhasználó kérésére.
+
+UI/UX-munkánál a terv: docs/terv/8.0-ui-ux-terv.md (fázisonként, jóváhagyással).

@@ -13,9 +13,10 @@ A cél leírása: [terv/mesterprompt.md](terv/mesterprompt.md). A munkacsomagok 
 | Verzió | Mi készül |
 |---|---|
 | 7.x | 7.1 bővítés, hordozható változat (M1), első telepítés végig (M5), magyar nyelv audit (M6); 7.2 fiókos integrációk |
+| **UI-80** (a 7.x után, `ui-80` ág) | **UI/UX-átalakítás** a [terv](terv/8.0-ui-ux-terv.md) F0–F9 fázisaival: tokenek, 10 téma, 8 főpontos navigáció, 37 ügynök a felületen, dashboard, nézetmódok; párhuzamosan a 8.0-val (D14) |
 | 8.0 | modulrendszer (M2), tanulás mérése (M3), ellenőrzött önfejlesztés (M4) |
-| **9.00–9.50** | **új ügynökök és eszközök** (Thor ébred, hézagelemzés, új ügynökök döntés szerint, ügynökönként legfeljebb 15 eszköz) |
-| **9.51–9.99** | **márka, megjelenés, témák; a teljes UI és UX átdolgozása telefonra és webre** |
+| **9.00–9.50** | **új ügynökök és eszközök** – 37 ügynök: Quicksilver, Falcon, Wong, Ant-Man (D14); Thor ébred, hézagelemzés, ügynökönként legfeljebb 15 eszköz |
+| **9.51–9.99** | **márkakönyv és véglegesítés** az UI-80 alapján: a 37 ügynök felülete, témák finomhangolása, telefon és web, használhatósági teszt |
 | **10.0** | **KÉSZ-kritérium:** mind a 14 alapelv ✅, minden TESZTKARTYA zöld, 2 hét hibamentes használat, magyar kézikönyv; win-10.00 |
 
 ![Útiterv](kepek/utemterv.png)
@@ -41,7 +42,7 @@ Jelölés: ✅ kész és tesztelt · 🟡 részben · ❌ hiányzik
 | 1 | Helyben fut | ✅ | `data_dir()` = `ALFRED_DATA`; a szerver csak `127.0.0.1`-en vagy Tailscale-en figyel | – |
 | 2 | Helyi Ollama-modellek | ✅ | `modelroute.py`: qwen3:4b / 8b, nomic-embed-text; külső AI (Oracle) csak kérésre | – |
 | 3 | Az adat a gépen marad | ✅ | pénzügyi adat külső AI-hoz soha (teszt); mezőszintű titkosítás (`cryptobox.py`, DPAPI) | – |
-| 4 | 33 ügynök: 32 aktív, 1 alvó | ✅ | `roster.py`; Thor alszik; az alvónak nincs eszköze és modellje | a 9.x-ben Thor ébred, új ügynökök az E0 döntése szerint |
+| 4 | 33 ügynök: 32 aktív, 1 alvó | ✅ | `roster.py`; Thor alszik; az alvónak nincs eszköze és modellje | cél: 37 (D14) – a 9.x-ben 4 új figyelő, Thor ébred |
 | 5 | Központi koordinátor | ✅ | Alfréd útválasztó → ügynök → eszköz; `Team.summary()` | – |
 | 6 | Jóváhagyás külső és visszafordíthatatlan műveletnél | ✅ | jóváhagyó kapu, [PERMISSIONS.md](PERMISSIONS.md); hangból és Telegramról pusztító művelet soha | – |
 | 7 | Tudásbázis | ✅ | tudástár, szemantikus keresés, Kiwix/ZIM, dokumentumok | – |
@@ -64,7 +65,7 @@ Jelölés: ✅ kész és tesztelt · 🟡 részben · ❌ hiányzik
 
 ## Szakaszok
 
-Minden szakasz egy GitHub-mérföldkő, minden sor egy issue: M1–M6 → #41–#61; 9.00–9.50 → #65–#72; 9.51–9.99 → #73–#82; 10.0 → #83–#85. A két döntés (#62, #63) lezárva. Áttekintő issue jelölőnégyzetekkel: #64. Kiadás csak a szakasz végén, és csak kérésre.
+Minden szakasz egy GitHub-mérföldkő, minden sor egy issue: M1–M6 → #41–#61; UI-80 → #86–#95; 9.00–9.50 → #65–#72; 9.51–9.99 → #73–#82; 10.0 → #83–#85. A két döntés (#62, #63) lezárva. Áttekintő issue jelölőnégyzetekkel: #64. Kiadás csak a szakasz végén, és csak kérésre.
 
 | Sorrend | Szakasz | Cél | Verzió |
 |---|---|---|---|
@@ -79,7 +80,8 @@ Minden szakasz egy GitHub-mérföldkő, minden sor egy issue: M1–M6 → #41–
 | **8** | **M2 – Modulrendszer** | modul = csomag manifesttel; telepít, eltávolít, kikapcsol, verzió | 8.0 |
 | **9** | **M3 – Tanulás mérése** | a javaslatok és a tanulás hatása mérve, rangsorolva | 8.0 |
 | **10** | **M4 – Ellenőrzött önfejlesztés** | javaslat → folt homokozóban → tesztek → diff → jóváhagyás → visszagörgetés | 8.0 |
-| **11** | **E – Ügynökök és eszközök** | Thor ébred, eszköz-hézagelemzés, új ügynökök (döntés: #65), többügynökös kérések, eszközminőség-kapu | 9.00–9.50 |
+| **UI-80** | **UI/UX-átalakítás** (`ui-80` ág) | F0 előkészítés · F1 tokenek, 10 téma · F2 ikonok · F3 navigáció · F4 ügynökfelület · F5 dashboard · F6 nézetmódok · F7 mozgás, a11y, telefon · F8 régi rétegek ki · F9 átadás | a 7.x után, a 8.0 mellett |
+| **11** | **E – Ügynökök és eszközök** | 4 új figyelő (Quicksilver, Falcon, Wong, Ant-Man → 37), Thor ébred, eszköz-hézagelemzés, többügynökös kérések, eszközminőség-kapu | 9.00–9.50 |
 | **12** | **U – Márka és UI/UX** | márkakönyv, dizájnrendszer, témák, információs architektúra, telefonos és webes felület teljes átdolgozása, akadálymentesség | 9.51–9.99 |
 | **13** | **Z – 10.0 alapfunkciók kész** | KÉSZ-kritérium, kézikönyv, tiszta telepítés, win-10.00 | 10.0 |
 
@@ -87,16 +89,18 @@ Minden szakasz egy GitHub-mérföldkő, minden sor egy issue: M1–M6 → #41–
 
 | # | Munkacsomag | Kész, ha |
 |---|---|---|
-| E0 | Döntés: ügynökszám és új ügynökök (a D9 felülvizsgálata) | a döntés a DONTESEK-ben, a felhasználó jóváhagyta |
+| E0 ✅ | Döntés: 37 ügynök (D14) | eldöntve 2026-12-12 |
 | E1 | Thor ébred – Ötletek: ötletnapló, ötlet → teendő/terv, Ötletek csempe | ≤15 eszköz, tesztek, mérleg-mondatok, képernyőkép |
 | E2 | Eszköz-hézagelemzés ügynökönként | rangsorolt hiánylista (`docs/eszkoz-hianylista.md`) |
-| E3 | Új ügynökök az E0 szerint | valós állapot, tesztek zöldek |
+| E3 | Új figyelők: Quicksilver (levél), Falcon (árfolyam), Wong (naptár-szinkron), Ant-Man (beérkező számlák) | 37 ügynök, valós állapot, tesztek zöldek |
 | E4 | Meglévő ügynökök eszközbővítése (9.1–9.4) | a hiánylista sorai kipipálva, egyik ügynök sem lépi át a 15-öt |
 | E5 | Több ügynököt érintő kérések (a 7.1 Terv módra építve) | 10 többlépéses mérleg-mondat zöld |
 | E6 | Eszközminőség-kapu a CI-ban | piros, ha egy eszköznek nincs tesztje, szintje, példája |
 | E7 | 9.50 zárás | TESZTKARTYA 9.50 zöld a Legion Gón |
 
 ### U – Márka, megjelenés, UI/UX (9.51–9.99)
+
+Az alap az UI-80 ágon készül ([terv](terv/8.0-ui-ux-terv.md), #86–#95); itt a véglegesítés és a 37 ügynökre való kiterjesztés.
 
 | # | Munkacsomag | Kész, ha |
 |---|---|---|
