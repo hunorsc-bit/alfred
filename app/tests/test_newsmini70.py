@@ -27,7 +27,7 @@ class NewsMiniTile(unittest.TestCase):
                          ("Kijevben áramszünet van", "HVG", 30), ("Debrecenben új gyár épül", "Portfolio", 40),
                          ("Debrecenben dugó az M35-ön", "Telex", 50), ("Koncertsorozat indul Bécsben", "Index", 60),
                          ("Szoboszlai gólt lőtt", "Nemzeti Sport", 70), ("Vihar Pécsett", "HVG", 80)])
-        self.assertTrue(next(x for x in hub.layout() if x["id"] == "hirterkep")["on"])
+        self.assertIn("hirterkep", [x["id"] for x in hub.layout()])   # UI-80 F5 (terv 6.6): alapból ki, bekapcsolható
         t = hub.one("hirterkep")
         self.assertEqual(t["state"], "ok", t)
         top = t["data"]["top"]

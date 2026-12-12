@@ -245,11 +245,18 @@ def _items(o, pred, n):
     return [{k: i.get(k) for k in _ITEM_KEYS} for i in (o.get("items") or []) if pred(i)][:n]
 
 
+def _open_tasks(o) -> list:
+    """UI-80 F5: a teendőszám EGY forrása – mára esedékes és lejárt teendők (a Napom és a Teendők csempe is ezt mutatja)."""
+    return _items(o, lambda i: i.get("type") == "task" and i.get("bucket") in ("today", "overdue"), 50)
+
+
 def _napom(ctx):
     o = _overview(ctx)
     c = o.get("counts") or {}
+    t = _open_tasks(o)
     return {"counts": {k: c.get(k, 0) for k in ("overdue", "today", "today_done", "upcoming")},
             "items": _items(o, lambda i: i.get("bucket") in ("overdue", "today"), 6),
+            "tasks": {"n": len(t), "overdue": sum(1 for i in t if i["bucket"] == "overdue")},
             "date_label": o.get("date_label", ""), "greeting": o.get("greeting", ""), "life": _journal_line(ctx)}
 
 
@@ -296,7 +303,7 @@ def _naptar(ctx):
 
 def _teendok(ctx):
     o = _overview(ctx)
-    t = _items(o, lambda i: i.get("type") == "task" and i.get("bucket") in ("today", "overdue"), 50)
+    t = _open_tasks(o)
     return {"n": len(t), "overdue": sum(1 for i in t if i["bucket"] == "overdue"), "items": t[:4]}
 
 
@@ -315,7 +322,34 @@ def _radvar(ctx):
 
 
 def _ugynokok(ctx):
-    return dict(ctx.team().summary())
+    """Összesítő + „Ügynökök most” (UI-80 F5): ki dolgozik épp – a futó kérésből, kitalált haladás nélkül."""
+    from .ui80_agents import AGENTS80, _now
+    d = dict(ctx.team().summary())
+    names = {a["id"]: a["name"] for a in AGENTS80}
+    d["now"] = [{"id": k, "name": names.get(k, k), "title": v["title"], "since": v["since"]} for k, v in _now(ctx.alfred).items()]
+    return d
+
+
+def _levelek(ctx):
+    """Levelek (Quicksilver, UI-80 F5): a levélfigyelő a 9.x-ben készül – addig csak a postafiók valós állapota."""
+    m = getattr(ctx.alfred.toolbox, "mail", None)
+    ok = bool(m is not None and _safe_call(m.configured))
+    if not ok:
+        raise TileLimited("nincs bekötött postafiók (Gépház → Integrációk)", {"configured": False})
+    raise TileLimited("a levélfigyelő (Quicksilver) hamarosan – addig a Levelezés oldalon olvashatsz", {"configured": True})
+
+
+def _figyelok(ctx):
+    """Figyelők (Forge, UI-80 F5): a 10 állandó ügynök frissessége a valós ütemezésből."""
+    from .ui80_agents import watchers
+    return {"items": watchers(ctx.alfred)}
+
+
+def _safe_call(fn, default=False):
+    try:
+        return fn()
+    except Exception:
+        return default
 
 
 def _idojaras(ctx):
@@ -486,24 +520,26 @@ def _hatter(ctx):
 
 
 def default_tiles() -> list:
-    """Alapsorrend: a Napom után a négy élő alapcsempe (árfolyam, időjárás, hírek, gépállapot – UI-80), majd a többi;
-    a végén az ügynök-widgetek (tiles80), alapból kikapcsolva – a Widgetek fülön kapcsolhatók be."""
+    """Alapsorrend (UI-80 F5, terv 6.6): Rád vár 2×2, Ügynökök most 2×1, Napom, Időjárás, Árfolyam, Levelek, Figyelők 2×1,
+    majd a gépállapot és a hírek (UI-80 élő alapcsempék), utána a többi; a végén az ügynök-widgetek (tiles80), alapból kikapcsolva."""
     from .tiles80 import agent_tiles
     return [
-        Tile("napom", "Napom", "My day", "friday", "helyi", 60, _napom, ("2x1", "2x2"), "2x1"),
-        Tile("arfolyam", "Árfolyam", "Exchange rates", "kassza", "nyilvános", 600, _arfolyam, ("1x1", "2x1"), "2x1"),
+        Tile("radvar", "Rád vár", "Waiting for you", "alfred", "helyi", 15, _radvar, ("1x1", "2x1", "2x2"), "2x2"),
+        Tile("ugynokok", "Ügynökök most", "Agents now", "alfred", "helyi", 60, _ugynokok, ("1x1", "2x1"), "2x1"),
+        Tile("napom", "Napom", "My day", "friday", "helyi", 60, _napom, ("1x1", "2x1", "2x2"), "1x1"),
         Tile("idojaras", "Időjárás", "Weather", "alfred", "nyilvános", 300, _idojaras, ("1x1", "2x1")),
+        Tile("arfolyam", "Árfolyam", "Exchange rates", "kassza", "nyilvános", 600, _arfolyam, ("1x1", "2x1"), "1x1"),
+        Tile("levelek", "Levelek", "Mail", "pepper", "fiókos", 60, _levelek, ("1x1", "2x1")),   # Quicksilver (levélfigyelő) még nincs: addig Pepperé
+        Tile("figyelok", "Figyelők", "Watchers", "forge", "helyi", 60, _figyelok, ("2x1", "1x1"), "2x1"),
         Tile("gep", "Gép állapota", "Machine status", "banner", "helyi", 10, _gep, ("1x1", "2x1")),
         Tile("hirek", "Hírek", "News", "sherlock", "nyilvános", 300, _hirek, ("1x1", "2x1", "2x2"), "2x1"),
-        Tile("naptar", "Naptár", "Calendar", "chronos", "helyi", 120, _naptar, ("1x1", "2x1")),
+        Tile("naptar", "Naptár", "Calendar", "chronos", "helyi", 120, _naptar, ("1x1", "2x1"), on=False),
         Tile("idojarasplusz", "Időjárás+", "Weather+", "storm", "nyilvános", 300, _idojaras_plusz, ("2x1", "2x2"), "2x1", on=False),
-        Tile("ugynokok", "Ügynökök", "Agents", "alfred", "helyi", 60, _ugynokok, ("1x1",)),
-        Tile("radvar", "Rád vár", "Waiting for you", "alfred", "helyi", 15, _radvar, ("1x1", "2x1")),
-        Tile("teendok", "Teendők ma", "Tasks today", "friday", "helyi", 30, _teendok, ("1x1", "2x1")),
-        Tile("emlekeztetok", "Emlékeztetők", "Reminders", "chronos", "helyi", 30, _emlekeztetok, ("1x1", "2x1")),
-        Tile("szokasok", "Szokások", "Habits", "hercules", "helyi", 60, _szokasok, ("1x1", "2x1")),
-        Tile("naplo", "Napló", "Journal", "hercules", "helyi", 60, _naplo, ("1x1", "2x1")),
-        Tile("kihivni", "Ki kell hívni", "Who to call", "fury", "helyi", 60, _kihivni, ("1x1", "2x1")),
-        Tile("hatter", "Háttérmunkák", "Background jobs", "forge", "helyi", 60, _hatter, ("1x1", "2x1")),
-        Tile("hirterkep", "Hírtérkép", "News map", "sherlock", "nyilvános", 300, _hirterkep, ("1x1", "2x1"), "2x1"),
+        Tile("teendok", "Teendők ma", "Tasks today", "friday", "helyi", 30, _teendok, ("1x1", "2x1"), on=False),
+        Tile("emlekeztetok", "Emlékeztetők", "Reminders", "chronos", "helyi", 30, _emlekeztetok, ("1x1", "2x1"), on=False),
+        Tile("szokasok", "Szokások", "Habits", "hercules", "helyi", 60, _szokasok, ("1x1", "2x1"), on=False),
+        Tile("naplo", "Napló", "Journal", "hercules", "helyi", 60, _naplo, ("1x1", "2x1"), on=False),
+        Tile("kihivni", "Ki kell hívni", "Who to call", "fury", "helyi", 60, _kihivni, ("1x1", "2x1"), on=False),
+        Tile("hatter", "Háttérmunkák", "Background jobs", "forge", "helyi", 60, _hatter, ("1x1", "2x1"), on=False),
+        Tile("hirterkep", "Hírtérkép", "News map", "sherlock", "nyilvános", 300, _hirterkep, ("1x1", "2x1"), "2x1", on=False),
     ] + agent_tiles()

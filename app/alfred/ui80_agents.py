@@ -330,6 +330,48 @@ def _standing(aid, a, jobs, sget):
     return {"last": last, "next": nxt, "sched": sched, "on": on}
 
 
+WATCH = ("fresh", "stale", "error", "paused", "soon", "nodata")
+
+
+def watchers(a) -> list:
+    """A 10 állandó ügynök (Figyelők csempe) állapota a valós ütemezésből – kitalált frissesség nincs.
+    fresh: van utolsó futás, és nem maradt le esedékes futás; stale: a következő futás több mint 10 perce elmaradt;
+    error: a legutóbbi futás hibás; paused: ki van kapcsolva / minden feladata szünetel; soon: a 9.x-ben készül; nodata: nincs mit mérni."""
+    from .roster import owner_of
+    from .tiles80 import FUTURE
+    tb = a.toolbox
+    sget = getattr(a, "_sget", lambda k: "")
+    fg = getattr(tb, "forge", None)
+    jobs = (_safe(lambda: fg.jobs(), []) or []) if fg is not None else []
+    now = a.clock().isoformat(timespec="seconds")
+    late = (a.clock() - timedelta(minutes=10)).isoformat(timespec="seconds")
+    out = []
+    for e in AGENTS80:
+        if e["cat"] != "allando":
+            continue
+        aid = e["id"]
+        x = {"id": aid, "name": e["name"], "role": e["role"], "last": None, "next": None}
+        if aid in FUTURE:
+            x["state"] = "soon"
+            out.append(x)
+            continue
+        mine = list(jobs) if aid == "forge" else [j for j in jobs if owner_of(j.get("tool") or "") == aid]
+        st = _standing(aid, a, mine, sget)
+        x.update(last=st["last"], next=st["next"])
+        if st["on"] is False or (mine and not any(j.get("enabled") for j in mine)):
+            x["state"] = "paused"
+        elif any(j.get("enabled") and j.get("last_run") and j.get("last_ok") == 0 for j in mine):
+            x["state"] = "error"
+        elif st["next"] and st["next"] < late:
+            x["state"] = "stale"
+        elif st["last"] and st["last"] <= now:
+            x["state"] = "fresh"
+        else:
+            x["state"] = "nodata"
+        out.append(x)
+    return out
+
+
 def state(app) -> dict:
     """A Gép › Ügynökök oldal adatai (GET /api/agents80, csak olvas)."""
     from .roster import owner_of

@@ -277,4 +277,5 @@ class TileUiTests(unittest.TestCase):
             self.assertTrue(re.fullmatch(r"[a-z0-9_-]{1,30}", t.id))
             if t.id.startswith("w-"):                 # közös W80-megjelenítő (ui80_widgets.w80R) kapja meg
                 continue
-            self.assertIn(t.id + "(", uiw70.T70_JS.replace(" ", ""), "nincs felülete: " + t.id)
+            from alfred.ui80_home import H80_JS       # UI-80 F5: az új főoldali csempék megjelenítője
+            self.assertIn(t.id + "(", (uiw70.T70_JS + H80_JS).replace(" ", ""), "nincs felülete: " + t.id)

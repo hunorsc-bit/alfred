@@ -180,7 +180,7 @@ class FuryWiring(unittest.TestCase):
     def test_tile(self):
         from types import SimpleNamespace
         from alfred import tiles
-        self.assertIn("kihivni", [t.id for t in tiles.default_tiles() if t.on])
+        self.assertIn("kihivni", [t.id for t in tiles.default_tiles()])   # UI-80 F5 (terv 6.6): alapból ki, a szerkesztőben bekapcsolható
         ctx = SimpleNamespace(alfred=self.a)
         self.assertEqual(tiles._kihivni(ctx)["contacts"], 0)
         self.tb.fury.add("Kati", every="hetente", birthday="november 29")      # a teszt órája: 2026-11-20

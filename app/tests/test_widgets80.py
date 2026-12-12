@@ -71,8 +71,9 @@ class WidgetTests(unittest.TestCase):
 
     def test_core_tiles_first_and_on(self):
         lay = self.hub.layout()
-        self.assertEqual([x["id"] for x in lay[:5]], ["napom", "arfolyam", "idojaras", "gep", "hirek"])
-        self.assertTrue(all(x["on"] for x in lay[:5]))
+        on = [x["id"] for x in lay if x["on"]]                    # UI-80 F5 (terv 6.6): az új alap főoldal
+        self.assertEqual(on, ["radvar", "ugynokok", "napom", "idojaras", "arfolyam", "levelek", "figyelok", "gep", "hirek"])
+        self.assertEqual([x["id"] for x in lay[:len(on)]], on)
         self.assertFalse(any(x["on"] for x in lay if x["id"].startswith("w-")))
         self.assertLessEqual(len(lay), 60)                        # parse_layout korlátja
 
