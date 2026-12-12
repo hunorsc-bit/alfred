@@ -427,6 +427,8 @@ def _font_faces():
                    for fam, name, w, sub in font_files())
 
 
+META_BG = "#000000"          # böngészősáv / PWA-háttér (manifest, meta theme-color)
+
 BASE_CSS = """:root{--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:40px;
 --fs-xs:12px;--fs-s:13px;--fs-m:14px;--fs-l:16px;--fs-xl:20px;--fs-2xl:24px;--fs-3xl:30px;--fs-4xl:40px;--lh:1.45;--target:44px;
 --ease-out:cubic-bezier(0.23,1,0.32,1);--t-in:250ms;--t-out:200ms;--t-press:120ms;--stagger:40ms;--stop-bg:#c52a30;--pad-a:#237032;--pad-b:#c2410c;--pad-x:#1971c2;--pad-y:#8a6a00;
@@ -435,7 +437,8 @@ BASE_CSS = """:root{--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--
 --hud-c:#3ee6ff;--hud-g:#4dffb0;--hud-a:#ffb347;--hud-r:#ff6b78;--hud-t:#d6f3ff;--hud-dim:#8fb6c8;--hud-on:#02141c;--hud-bg0:#0b2230;--hud-bg1:#05121b;--hud-bg2:#02080d;
 --boot-bg:#05070c;--boot-ink:#cfe3ff;--boot-dim:#7f9cc9;--boot-track:#111a2b;--boot-ok:#22c55e;--boot-line:#142036;--boot-panel:#0a101c;--boot-acc:#2a6fb0;--boot-warn:#f0a020;--boot-fail:#ef4444;--boot-wait:#4b5d7a;--boot-ink2:#9fb6d9;--boot-ms:#4f6a93;--boot-log:#8aa3c8;--boot-btn:#0d1a2e;--boot-main:#1d4ed8;--boot-say:#d9f7e4;
 --ks-bg0:#0b1730;--ks-bg1:#04070f;--ks-ink:#dbe7ff;--ks-dim:#8fb3ff;--ks-bad:#ff8a8a;--ks-foot:#6f8fc9;--ks-up:#bfe9ff;--map-sea:#0f1d2a;--map-land:#1e3346;--map-coast:#36536b;--map-hu:#2f5f49;--map-hu-line:#7fd1a8;--map-ink:#e8eef3;--map-dim:#b6c4cf;
---jv-c:#7fe3ff;--jv-ink:#e6faff;--jv-dim:#9fd8ea;--jv-bg:#02080f;--jv-m:#7fa9ba;--jv-glow:#0c3550;--fk-ink:#f1eaff;--fk-gold:#ffcf9a;--fk-lbl:#c9b8e8;--fk-dim:#b3a6c9;--fk-h3:#ffd9a0;--fk-h4:#ffc46b;--fk-h2:#ff9a3d;--fk-h5:#b8458a;--fk-h1:#2a0d05;--fk-bg0:#1b1030;--fk-on:#1a0f05;--fk-bg1:#05030a;--fk-h0:#000000}
+--jv-c:#7fe3ff;--jv-ink:#e6faff;--jv-dim:#9fd8ea;--jv-bg:#02080f;--jv-m:#7fa9ba;--jv-glow:#0c3550;--fk-ink:#f1eaff;--fk-gold:#ffcf9a;--fk-lbl:#c9b8e8;--fk-dim:#b3a6c9;--fk-h3:#ffd9a0;--fk-h4:#ffc46b;--fk-h2:#ff9a3d;--fk-h5:#b8458a;--fk-h1:#2a0d05;--fk-bg0:#1b1030;--fk-on:#1a0f05;--fk-bg1:#05030a;
+--uni-00:#000000;--uni-09:#191919;--uni-10:#1c1c1c;--uni-13:#232323;--uni-14:#262626;--uni-16:#2a2a2a;--uni-39:#666666;--uni-44:#727272;--uni-46:#777777;--uni-47:#7b7b7b;--uni-48:#7d7d7d;--uni-52:#888888;--uni-53:#8a8a8a;--uni-59:#9a9a9a;--uni-60:#9d9d9d;--uni-66:#aaaaaa;--uni-72:#bbbbbb;--uni-78:#c9c9c9;--uni-80:#cfcfcf;--uni-82:#d5d5d5;--uni-83:#d8d8d8;--uni-84:#d9d9d9;--uni-85:#dddddd;--uni-87:#e2e2e2;--uni-90:#e9e9e9;--uni-91:#ececec;--uni-92:#eeeeee;--uni-93:#f2f2f2;--uni-94:#f3f3f3;--uni-95:#f5f5f5;--uni-97:#fafafa;--uni-99:#ffffff;--uni-blue:#3b82f6;--uni-due:#e39a55;--uni-green:#22c55e;--uni-late:#ef6b55;--uni-link:#7fcf9f;--uni-link-hi:#a8f0c4;--uni-orange:#f97316;--uni-purple:#a855f7;--uni-violet:#8b5cf6;--fk-h0:#000000}
 html[data-theme] body{font-family:var(--font)}
 html[data-theme] h1,html[data-theme] h2,html[data-theme] h3{font-family:var(--font-head);font-weight:var(--hw);text-transform:var(--case)}
 html[data-theme] code,html[data-theme] kbd,html[data-theme] pre{font-family:var(--font-mono)}

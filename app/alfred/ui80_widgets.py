@@ -45,7 +45,7 @@ W80_CSS = r"""
 W80_JS = r"""
 /* ---------- UI-80: ügynök-widgetek + Widgetek fül ---------- */
 const W80={q:'',busy:false,ag:null,err:''};
-const w80Col=c=>/^#[0-9a-fA-F]{3,8}$/.test(c||'')?c:'#7d8a90';
+const w80Col=c=>/^#[0-9a-fA-F]{3,8}$/.test(c||'')?c:'var(--dim)';
 function w80Body(d){const a=d.act||{};
  return [h('div',{class:'w80-big'},h('b',{},String(d.big===undefined||d.big===null?'–':d.big)),h('span',{class:'dim'},d.cap||'')),
   (d.rows||[]).length?h('div',{class:'w80-rows'},(d.rows||[]).map(r=>h('div',{class:'o63-row'},h('span',{},r.t),r.v?h('b',{},r.v):null))):null,

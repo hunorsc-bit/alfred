@@ -1,13 +1,14 @@
 """A böngészős felület statikus részei (2.3: irányítópult, egyetlen oldal, külső függőség nélkül).
 Minden szöveg textContent-tel kerül az oldalra – a külső tartalom (untrusted) soha nem HTML-ként.
 Az ikonok createElementNS-sel épülnek, nincs innerHTML."""
+from .ui80_tokens import META_BG  # UI-80 F8: a böngészősáv színe is a tokenekből
 
 MANIFEST = '''{"name":"Alfréd","short_name":"Alfréd","start_url":"/","display":"standalone",
-"background_color":"#000000","theme_color":"#000000",
+"background_color":"@@BG@@","theme_color":"@@BG@@",
 "icons":[{"src":"/brand/ikon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"},
 {"src":"/brand/ikon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
 {"src":"/brand/ikon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
-{"src":"/brand/ikon-maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}'''
+{"src":"/brand/ikon-maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}'''.replace("@@BG@@", META_BG)
 
 SERVICE_WORKER = "self.addEventListener('fetch', () => {});"
 
@@ -20,7 +21,7 @@ with open(_os.path.join(BRAND_DIR, "ikon.svg"), encoding="utf-8") as _f:      # 
 INDEX_HTML = r'''<!doctype html>
 <html lang="hu"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="@@BG@@">
 <link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/brand/ikon.svg" type="image/svg+xml"><link rel="icon" href="/brand/favicon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="/brand/favicon-16.png" sizes="16x16" type="image/png"><link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
 <title>Alfréd</title>
 <style>
@@ -458,7 +459,7 @@ function hotCard(){const c=D.counts,mx=Math.max(1,c.overdue,c.today,c.upcoming);
   h('div',{class:'num'},String(c.overdue)),h('div',{class:'lab'},c.overdue?'lejárt tétel':'nincs lejárt tétel'),
   h('div',{class:'bars'},bar('Lejárt',c.overdue),bar('Ma',c.today),bar('Közelgő',c.upcoming)),
   nextUp(),
-  D.pending?h('button',{class:'pill',style:'margin-top:14px;background:#fff;color:var(--acc)',onclick:()=>go('chat')},ico('alert',15),'Jóváhagyásra vár valami'):null)}
+  D.pending?h('button',{class:'pill',style:'margin-top:14px;background:var(--on-acc);color:var(--acc)',onclick:()=>go('chat')},ico('alert',15),'Jóváhagyásra vár valami'):null)}
 function nextUp(){const n=D.items.filter(i=>i.bucket==='upcoming'||i.bucket==='today').filter(i=>!i.time||i.due>D.now).slice(0,2);
  if(!n.length)return null;
  return h('div',{style:'margin-top:16px'},h('div',{class:'lab',style:'margin-bottom:6px'},'Következő'),
@@ -773,7 +774,7 @@ from .ui80_modes import M80_CSS, M80_JS  # noqa: E402  (UI-80 F6: nézetmódok)
 from .ui80_a11y import A11Y_CSS, A11Y_JS, hover_guard, motion_guard  # noqa: E402  (UI-80 F7)
 from .ui80_icons import ICON80_CSS, ICON80_JS  # noqa: E402  (UI-80 F2: egységes ikoncsalád)
 
-INDEX_HTML = (INDEX_HTML.replace("/*@@HUD_CSS@@*/", HUD_CSS).replace("/*@@HUD_JS@@*/", HUD_JS)
+INDEX_HTML = (INDEX_HTML.replace("@@BG@@", META_BG).replace("/*@@HUD_CSS@@*/", HUD_CSS).replace("/*@@HUD_JS@@*/", HUD_JS)
               .replace("/*@@EXT_CSS@@*/", EXT_CSS + UNI_CSS + PLAN_CSS + INTEG_CSS + W3_CSS + W11_CSS + W11B_CSS + W12_CSS + W13_CSS + W14_CSS + W60_CSS + INV_CSS + DOC_CSS + RES_CSS + VOX_CSS + NAV61_CSS + O63_CSS + N63_CSS + T70_CSS + W80_CSS + ICON80_CSS + NAV80_CSS + AG80_CSS + H80_CSS + M80_CSS + T80_CSS + A11Y_CSS).replace("/*@@EXT_JS@@*/", EXT_JS + EN_JS + INTEG_JS + PLAN_JS + UNI_JS + W3_JS + W11_JS + W11B_JS + W12_JS + W13_JS + W14_JS + W60_JS + INV_JS + DOC_JS + RES_JS + VOX_JS + NAV61_JS + O63_JS + N63_JS + T70_JS + W80_JS + T80_JS + NAV80_JS + AG80_JS + H80_JS + M80_JS + A11Y_JS)
               # UI-80 F1: a régi sötét szabályok a téma világos/sötét módjához kötődnek (data-mode), nem a téma nevéhez
               .replace("[data-theme=dark]", "[data-mode=dark]")
