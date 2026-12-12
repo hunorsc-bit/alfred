@@ -18,6 +18,7 @@ W80_CSS = r"""
 .w80-rows .o63-row{gap:8px;align-items:flex-start}
 .w80-act{font-size:12px;margin-top:10px}
 .w80-ag{display:inline-flex;gap:6px;align-items:center;font-size:12px}
+.w80-av{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,currentColor 14%,transparent)}
 .w80-ag i{width:8px;height:8px;border-radius:50%;display:inline-block}
 #v-widgets .w80-wrap{display:flex;flex-direction:column;gap:16px;padding-bottom:24px}
 #v-widgets .w80-top{display:flex;gap:12px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}
@@ -26,7 +27,6 @@ W80_CSS = r"""
 #v-widgets .w80-q{min-height:44px;min-width:min(320px,100%);padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--surf,var(--card));color:var(--ink)}
 .w80-agent{background:var(--surf,var(--card));border:1px solid var(--line);border-radius:var(--r,16px);padding:16px}
 .w80-agent>header{display:flex;gap:12px;align-items:center;margin-bottom:12px}
-.w80-agent>header .dot{width:12px;height:12px;border-radius:50%;flex:none}
 .w80-agent>header h3{margin:0;font-size:16px}
 .w80-agent>header .dim{font-size:13px}
 .w80-agent>header .chip{margin-left:auto;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--surf2,var(--soft));white-space:nowrap}
@@ -79,7 +79,7 @@ function w80Agent(a){const ms=Object.values(T70.meta).filter(m=>m.agent===a.id);
    m.sizes.length>1?h('button',{'data-w80f':m.id+':s','aria-label':'Méret: '+T70SZ[x.size]+' – '+t70T(m),onclick:()=>w80Size(m.id)},'Méret: '+T70SZ[x.size]):null));
   return el});
  return h('section',{class:'w80-agent','data-agent':a.id},
-  h('header',{},h('span',{class:'dot',style:'background:'+w80Col(a.color)}),h('div',{style:'min-width:0'},h('h3',{},a.name),h('div',{class:'dim'},a.role)),
+  h('header',{},h('span',{class:'w80-av',style:'color:'+w80Col(a.color)},ico80('ag-'+a.id,22)),h('div',{style:'min-width:0'},h('h3',{},a.name),h('div',{class:'dim'},a.role)),
    h('span',{class:'chip'},(W80ST[a.state]||a.state)+(onN?' · '+onN+' a kezdőlapon':''))),
   h('div',{class:'o63w alap w80-host'},h('div',{class:'o63g t70g'},cells)))}
 function w80List(){const box=$('w80-list');if(!box)return;
