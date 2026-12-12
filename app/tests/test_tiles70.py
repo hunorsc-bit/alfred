@@ -98,6 +98,20 @@ class TileContractTests(unittest.TestCase):
         clk.t += 25
         self.assertEqual(hub.one("f")["state"], "ok")          # 30 mp után újrapróbál
 
+    def test_limited_retries_soon(self):                     # 6.3 kódátnézés: a KORLÁTOZOTT állapot se ragadjon 5 percig
+        n = {"i": 0}
+
+        def lim(ctx):
+            n["i"] += 1
+            if n["i"] == 1:
+                raise TileLimited("még nincs betöltött hír", {})
+            return {"i": n["i"]}
+        clk = Clock()
+        hub = TileHub(None, [Tile("h", "H", "H", "alfred", "helyi", 300, lim)], clock=clk)
+        self.assertEqual(hub.one("h")["state"], "limited")
+        clk.t += 31
+        self.assertEqual(hub.one("h")["state"], "ok")
+
     def test_error_isolation_in_list(self):
         def boom(ctx):
             raise ValueError("x")
@@ -208,6 +222,7 @@ class TileWebTests(unittest.TestCase):
         self.assertEqual(d["layout"][0], {"id": "hirek", "size": "2x2", "on": True})
         self.assertEqual(self.req("/api/tiles")[1]["layout"][0]["id"], "hirek")
         self.assertEqual(self.req("/api/tiles/layout", {"layout": [{"id": "nincs"}]})[0], 400)
+        self.assertEqual(self.req("/api/tiles/layout", {})[0], 400)          # hiányzó kulcs nem nullázza az elrendezést
         self.a.settings.set("mode.readonly", "1")
         code, d = self.req("/api/tiles/layout", {"layout": []})
         self.assertEqual(code, 409)

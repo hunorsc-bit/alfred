@@ -171,7 +171,7 @@ class TileHub:
         with self.lock:
             c = self.cache.get(tid)
         if c and not force:
-            ttl = ERROR_RETRY_S if c["state"] == "error" else t.refresh
+            ttl = ERROR_RETRY_S if c["state"] in ("error", "limited") else t.refresh   # a KORLÁTOZOTT hamar újrapróbál
             if now - c["at"] < ttl:
                 return self._out(t, c["state"], c["reason"], c["data"], now - c["at"])
         try:

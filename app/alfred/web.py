@@ -1238,6 +1238,8 @@ def make_handler(app: WebApp):
             if u.path == "/api/tiles/layout":                 # 7.0-A: elrendezés mentése (a gépen, a beállításokban)
                 if app.alfred.read_only():
                     return self._send(409, {"error": "csak olvasás mód van bekapcsolva – a módosítás tiltott"})
+                if not isinstance(body.get("layout"), list):
+                    return self._send(400, {"error": "hiányzik az elrendezés (layout lista)"})
                 try:
                     lay = app.tilehub.save_layout(body.get("layout"))
                 except ValueError as e:

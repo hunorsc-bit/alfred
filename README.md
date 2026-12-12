@@ -18,7 +18,7 @@ A cél egy hosszú távon fejleszthető, önállóan működő és tanítható s
 A teljes irányelv a [mesterpromptban](docs/terv/mesterprompt.md) van. Hogy ebből mi kész és mi hiányzik még, azt az
 [útiterv](docs/ROADMAP.md) mutatja.
 
-![Verzió](https://img.shields.io/badge/verzi%C3%B3-6.1%20(win--6.10)-1f6b4f)
+![Verzió](https://img.shields.io/badge/verzi%C3%B3-6.3%20(win--6.30)-1f6b4f)
 ![Platform](https://img.shields.io/badge/Windows%2011-Legion%20Go-0b5cad)
 ![Python](https://img.shields.io/badge/Python-3.13%20stdlib-3776ab)
 ![Modell](https://img.shields.io/badge/modell-qwen3%204B%20%2F%208B%20(Ollama)-555)
@@ -26,9 +26,9 @@ A teljes irányelv a [mesterpromptban](docs/terv/mesterprompt.md) van. Hogy ebb�
 ![Nyelv](https://img.shields.io/badge/fel%C3%BClet-magyar%20%2F%20angol-c0392b)
 
 > **Állapot (2026-12-12):**
-> - Éles használatban a 6.1-es kiadás fut (win-6.10).
-> - A **6.3** (áttekintő főoldal három témával, időjárás, gyorsgombok, hírtérkép) és a **7.0-A** (csempés áttekintés,
->   medve-logó) a mainen van, de még nincs kiadva.
+> - A legfrissebb kiadás a **6.3 (win-6.30)**: áttekintő főoldal három témával, szerkeszthető csempék, időjárás,
+>   gyorsgombok, hírtérkép és az új medve-logó. A célgépen még a 6.1 fut, a 6.3 kipróbálása a TESZTKARTYA szerint következik.
+> - Fejlesztés alatt: **7.0-B** (Fury, Storm, Hercules) és a helyi csempék (A5–A6).
 > - Ami még **nincs kész**: a hordozható változat, a modulrendszer és az ellenőrzött önfejlesztés. Ezek ütemezését az
 >   [útiterv](docs/ROADMAP.md) tartalmazza.
 > - A képernyőképek mintaadattal készültek.
@@ -82,7 +82,7 @@ A felület öt területre tagolódik: **Ma · Beszélgetés · Munka · Tudás �
 döntési sor. Bármelyik oldal vagy parancs elérhető a `Ctrl K` billentyűvel.
 
 ### Ma – áttekintés
-- **Főoldal (6.3, fejlesztés alatt).** Egy képernyőn mutatja a rendszer állapotát, a teendőket, a mai naptárat, az
+- **Főoldal (6.3).** Egy képernyőn mutatja a rendszer állapotát, a teendőket, a mai naptárat, az
   emlékeztetőket, az időjárást és a friss híreket. Három témája van:
   - **Alap:** zöld üveghatás, a teljes áttekintés.
   - **Jarvis:** HUD-stílusú gömb, ügynökök, hírek és gyorsgombok.
@@ -136,7 +136,7 @@ döntési sor. Bármelyik oldal vagy parancs elérhető a `Ctrl K` billentyűvel
   Jelentés forráslistával és ellentmondás-jelzéssel.
 - **Hírek (Vision / Sherlock):** a top 25 magyar hírportál RSS-csatornái, a top 50 hír, valamint a több portálon
   megjelenő hírek összevonása és folyamatos követése.
-- **Hírtérkép (6.3, fejlesztés alatt):**
+- **Hírtérkép (6.3):**
   - **Térkép:** 2D világtérkép (Natural Earth), helyenként egy pötty a hírek számával. Húzással és nagyítással
     mozgatható, és három nézete van: Világ, Európa, Magyarország.
   - **12 kategória:** háború, politika, gazdaság, tőzsde, katasztrófa és időjárás, bűnügy, közlekedés, egészség,
@@ -402,7 +402,7 @@ python -m alfred.docgen ../docs/ugynokok.md    # ügynök- és eszközlista fris
 
 ![Útiterv](docs/kepek/utemterv.png)
 
-- **6.3 lezárása:** a nyitott javítások, majd a win-6.30 kiadás.
+- **6.3 lezárása:** ✅ kódátnézés és javítások, win-6.30 kiadva; a célgépen kipróbálásra vár.
 A hosszú távú cél egy helyben futó, tanítható, magyar személyi AI-rendszer (lásd
 [docs/terv/mesterprompt.md](docs/terv/mesterprompt.md)). Az útiterv a 14 alapelv állapotával és a hiányokkal:
 **[docs/ROADMAP.md](docs/ROADMAP.md)**. A technológiai specifikáció:

@@ -180,8 +180,8 @@ SUMMARY_RE = re.compile(r"\b(foglald\w*|osszefoglal\w*|lenyeg\w*|mirol szol)\b")
 HUM_RE = re.compile(r"\b(humaniz\w*|emberibb\w*|emberibe\w*|termeszetesebb\w*|gepies\w*|gepszag\w*|ai[- ]?szag\w*)")
 TREND_RE = re.compile(r"\b(trend\w*|elmult (30|harminc) nap\w*|elmult (egy )?honap\w*|utobbi (30|harminc) nap\w*|last30\w*)\b")
 # SHERLOCK: magyar hírek
-NEWS_WORD = re.compile(r"\b(sherlock\w*|hirek\w*|hir|hirt|hirei\w*|hirkovet\w*|hirportal\w*|hirolvas\w*|hirfolyam\w*|hirfeed\w*|"
-                       r"rss\w*|feed\w*|csatorna\w*|hirforras\w*)")
+NEWS_WORD = re.compile(r"\b(sherlock\w*|hirek\w*|hir(?!lev|det)\w*|hirei\w*|hirkovet\w*|hirportal\w*|hirolvas\w*|hirfolyam\w*|hirfeed\w*|hirosszefoglal\w*|hirado\w*|"
+                       r"rss\w*|feed(?!back)\w*|csatorna\w*|hirforras\w*)\b")   # hírlevél, feedback nem hír
 NEWS_NOTE_VERB = re.compile(r"\b(jegyez\w*|ments\w*|emlekeztess\w*|ird fel|irj fel)\b")
 NEWS_UNFOLLOW = re.compile(r"\b(ne kovesd|ne kovess|hagyd abba|allitsd le|allj le|kapcsold ki|kikapcsol\w*|leallit\w*)\b.*"
                            r"\b(kovet\w*|hirkovet\w*|hirek\w*|sherlock\w*|hirfolyam\w*)|\b(kovetes\w* (le|ki)|kovetes\w* leallit\w*)\b")
@@ -602,9 +602,14 @@ class Router:
         if re.search(r"\b(foglald? ossze|osszefoglal\w*|hirosszefoglal\w*)", f) and not um:   # 6.3 hírtérkép
             colon = re.search(r"(?<!\d):|:(?!\d)", text)
             args = {}
-            if colon and text[colon.end():].strip(" .?!"):
-                args["topic"] = " ".join(text[colon.end():].split()).strip(" .?!")[:80]
             hm = re.search(r"\b(6|24|48|72) ?ora", f)
+            if colon and text[colon.end():].strip(" .?!"):
+                tp = text[colon.end():]
+                if hm:                                  # az órák ne maradjanak a témában („Kijev 6 óra”)
+                    tp = re.sub(r"(?i)\b(az? )?(elmúlt |utolsó )?(6|24|48|72) ?ór\w*", " ", tp)
+                tp = " ".join(tp.split()).strip(" .?!,")
+                if tp:
+                    args["topic"] = tp[:80]
             if hm:
                 args["hours"] = int(hm.group(1))
             return Route("intent", "news.brief", args, 1, 0.88)

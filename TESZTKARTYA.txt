@@ -1,3 +1,26 @@
+TESZTKARTYA win-6.30 (a 6.10 tartalma + attekintes, hirterkep, csempek, logo) - pontonkent: MUKODIK / HIBAS / NEM PROBALTAM
+Hibanal: kepernyokep + mit irtal + kb. mikor. menu D = diagnosztikai csomag. Ha elakad: frissites.cmd -Vissza (6.10).
+
+1. Frissites -> 6.30 - 5 perc
+   [ ] alfred-win-6.30.zip + .sha256 a Letoltesekbe -> C:\Alfred\frissites.cmd: hash egyezik, ~1260 teszt, 0 hiba.
+   [ ] menu fejlec: "Alfred 6.3 (win-6.30)". Az asztali ikon es a talcaikon a medve (a talcaikon kis szines pottyel).
+
+2. Fooldal es csempek - 10 perc
+   [ ] Ma -> Fooldal: Alap / Jarvis / Fekete lyuk valtas; ujrainditas utan az utoljara valasztott tema marad.
+   [ ] Alap: a csempek valos adatot mutatnak (teendok, naptar, emlekeztetok); ures allapotban a valos ures szoveg.
+   [ ] "Csempek szerkesztese": egy csempe athuzasa, meretvaltas, Elrejt, majd Kesz -> ujratoltes utan is igy marad.
+   [ ] Ugyanez kontrollerrel (D-pad + A) es billentyuzettel (Tab + Enter).
+   [ ] Idojaras csempe: ceruza -> varos (pl. Budapest) -> homerseklet es 3 nap.
+   [ ] Telefonon (390 px) a csempek egy oszlopban, vizszintes gorgetes nelkul.
+
+3. Hirterkep es osszefoglalo - 10 perc
+   [ ] "frissitsd a hireket" (jovahagyas) -> Tudas -> Hirek -> Terkep: pottyok, kategoria- es idoszuro mukodik.
+   [ ] "foglald ossze a hireket: Ukrajna" -> rovid osszefoglalo [n] forrasokkal.
+   [ ] "foglald ossze a hirlevelet" -> NEM hirosszefoglalo.
+
+4. Hang - 5 perc
+   [ ] AirPods csatlakoztatva, hangmod: a gomb mukodik (alapbeallitas most "AirPods"). Ha nem: Gephaz -> voice.device.
+
 TESZTKARTYA win-6.10 (TESZTFAZIS; a 6.00 tartalma + uj menu) - pontonkent: MUKODIK / HIBAS / NEM PROBALTAM + megjegyzes
 Hibanal: kepernyokep + mit irtal + kb. mikor. menu D = diagnosztikai csomag. Ha elakad: frissites.cmd -Vissza (6.00).
 
@@ -78,7 +101,6 @@ Hibanal: kepernyokep + mit irtal + kb. mikor. menu D = diagnosztikai csomag. Ha 
    [ ] Gephaz: "win-5.01 var telepitesre", sha256 eleje, meret. Telepites -> megerosites -> az Alfred leall, ~2 perc mulva
        ujraindul; Gephaz: "Utolso telepites: win-5.01 - sikeres". frissites-jelentes.txt a C:\Alfred-ban.
    [ ] Telegramrol "telepitsd" vagy hasonlo -> NEM telepit (zart parancskeszlet).
-   [ ] (ha van sajat futtato) LEGION_RUNNER=1 mellett a kartyan: "A futtato tesztjei zoldek: ...".
 
 4. Pendrive-mentes - 5 perc
    [ ] Pendrive gyokereben ures ALFRED-MENTES.txt. Gephaz: mentesi jelszo (IRD FEL). Bedugaskor ertesites: "Mentesi pendrive bedugva".

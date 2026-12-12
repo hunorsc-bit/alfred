@@ -1,3 +1,24 @@
+ALFRED 6.3 (win-6.30) - ATTEKINTES, HIRTERKEP, CSEMPEK, MEDVE-LOGO
+
+KEZZEL: alfred-win-6.30.zip + .sha256 a Letoltesekbe -> C:\Alfred\frissites.cmd. Visszalepes: frissites.cmd -Vissza (6.10).
+
+- FOOLDAL (Ma -> Fooldal): harom tema a fejlecben: Alap (zold), Jarvis (HUD-gomb), Fekete lyuk (kering ugynokok).
+- CSEMPEK az Alap temaban: Napom, Naptar, Idojaras, Gep allapota, Ugynokok, Rad var, Teendok, Emlekeztetok, Hirek.
+  "Csempek szerkesztese": sorrend (huzassal vagy a nyilakkal), meret (1x1, 2x1, 2x2), elrejtes, Alaphelyzet. Kontrollerrel
+  es billentyuzettel is megy. Az elrendezes a gepen marad (Gephaz beallitas: ui.tiles). Olvasas modban nem mentheto.
+  Minden csempe valos allapotot mutat: KESZ / KORLATOZVA / ALSZIK / HIBA; egy csempe hibaja nem dont el masikat.
+- IDOJARAS: Open-Meteo, kulcs nelkul; csak ha megadsz egy varost (a csempen a ceruza). 30 percig tarolja; hibanal a regi adat marad.
+- GYORSGOMBOK: Kereses ChatGPT-vel (jovahagyassal), Webkereses, Reggeli osszefoglalo, Szabad idopont, Szamla ellenorzese, Kijelzo mod.
+- HIRTERKEP (Tudas -> Hirek -> Terkep): vilag / Europa / Magyarorszag nezet, 12 kategoria, 6-72 oras ablak, hely- es szoszuro.
+  Hely nelkuli hir nem kerul a terkepre. "foglald ossze a hireket: Ukrajna" / "hirosszefoglalo 48 ora: gazdasag" - a helyi
+  modell foglal ossze, forrasszammal, eszkoz nelkul.
+- MEDVE-LOGO: uj ikon az asztalon, a talcan (allapotszinnel: kesz, dolgozik, jovahagyasra var, riasztas, nem fut), a
+  bongeszolapon, a telefonon (kezdokepernyo-ikon) es a konzolon. A nev Alfred marad.
+- Hangmod: a fulhallgato alapbeallitasa most "AirPods" (barmelyik AirPods). Ha mast hasznalsz: Gephaz -> voice.device.
+- Javitva (kodatnezes): a csempek szerkesztese mentes-hiba utan nem ragad "betoltes"-en; a hircsempe a betoltes utan 30 mp-en
+  belul frissul; serult idojaras-gyorsitotar nem okoz hibat; "hirlevel" es "feedback" mar nem hirkeres; "Kijev 6 ora" helyesen.
+- A sajat GitHub-futtato (LEGION_RUNNER) megszunt; a Windows-tesztek a GitHub windows-latest gepen futnak.
+
 ALFRED 6.1 (win-6.10) - ATTEKINTHETO FELULET: OT TERULET, RAD VAR, TELEFONOS ALSO SAV
 
 TAVFRISSITESSEL: Gephaz -> "win-6.10 var telepitesre" -> Telepites. Kezzel: alfred-win-6.10.zip + .sha256 a
@@ -105,9 +126,7 @@ TAVFRISSITES (F1) - Gephaz -> "Frissites es mentes"
 - Telepites: CSAK a Gephazban, a "Telepites" gombbal + megerosites (hangbol, Telegramrol soha). Egyszer hasznalhato,
   15 percig ervenyes jovahagyas-fajl -> frissites.ps1 -Telepit: hash ujra, teljes tesztcsomag, csere, ujrainditas, es ha az
   uj verzio 120 mp alatt nem valaszol: VISSZAALL az elozore. Az eredmeny a Gephazban latszik ("Utolso telepites").
-- Sajat futtato (nem kotelezo): ha a Legion Go-n GitHub self-hosted runner fut (cimkek: self-hosted, windows, legion) es a
-  repoban LEGION_RUNNER = 1 valtozo van, kiadaskor a futtato letolti, ellenorzi es leteszteli a csomagot (-Elokeszit), a
-  Gephaz mutatja: "a futtato tesztjei zoldek". Cserelni ekkor is csak a Telepites gomb cserel.
+- Sajat futtato: 6.3-tol megszunt (a Windows-tesztek a GitHub windows-latest gepen futnak).
 - Kiadas mobilrol: GitHub -> Actions -> Kiadas -> Run workflow, verzio = win-X.XX (egyeznie kell a __build__ ertekkel).
 - CI: minden feltoltesnel Sentinel-titokkereses (token, kulcs, adatbazis a repoban) - a talalat maszkolva.
 

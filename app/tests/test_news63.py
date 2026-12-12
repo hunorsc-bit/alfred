@@ -140,6 +140,16 @@ class IntelTests(unittest.TestCase):
         self.assertIn("ne kövesd", call["messages"][0]["content"])
         self.assertNotIn("tools", call)
 
+    def test_short_topic_is_not_a_category(self):          # 6.3 kódátnézés: „ár” nem Katasztrófa, „port” nem Sport
+        n = N.NewsIntel(self.s)
+        for t in ("ár", "port", "a"):
+            self.assertNotIn(n.select(t)[0], [N.CAT_LABEL[c] for c in N.CAT_IDS], t)
+        self.assertEqual(n.select("sport")[0], N.CAT_LABEL["sport"])
+
+    def test_brief_reports_the_window_it_used(self):
+        r = N.NewsIntel(self.s).brief("nincsilyen", 12)
+        self.assertIn("24 órában", r["text"])
+
     def test_model_failure_falls_back(self):
         r = N.NewsIntel(self.s).brief("", 24, llm=FakeLLM(fail=True))
         self.assertFalse(r["by_model"])
@@ -157,6 +167,13 @@ class ToolAndRouterTests(unittest.TestCase):
         for text, (intent, args) in exp.items():
             r = a.router.route(text)
             self.assertEqual((r.name, r.args), (intent, args), text)
+
+    def test_router_review_fixes(self):                  # 6.3 kódátnézés
+        a = make()[0]
+        r = a.router.route("foglald össze a híreket: Kijev 6 óra")
+        self.assertEqual((r.name, r.args), ("news.brief", {"topic": "Kijev", "hours": 6}))
+        for t in ("foglald össze a hírlevelet", "foglald össze a feedbacket a csapattól"):
+            self.assertNotEqual(a.router.route(t).name, "news.brief", t)
 
     def test_tool_is_read_only_and_untrusted(self):
         a = make()[0]

@@ -181,14 +181,18 @@ class Weather:
     def kick(self, sync: bool = False):
         """Frissítés, ha elavult (30 perc) és nem próbáltuk az utolsó 5 percben. Alapból háttérszálon."""
         q = (self.city() or "").strip()
-        if not q or self.running:
+        if not q:
             return
         now = self.clock()
-        fresh = self.d.get("query") == q and self.d.get("fetched") and \
-            now - datetime.fromisoformat(self.d["fetched"]) < STALE
-        if fresh or (self.tried and self.tried_q == q and now - self.tried < RETRY):
-            return
-        self.running = True
+        try:
+            fresh = self.d.get("query") == q and bool(self.d.get("fetched")) and \
+                now - datetime.fromisoformat(self.d["fetched"]) < STALE
+        except (ValueError, TypeError):            # sérült gyorsítótár: elavultnak vesszük
+            fresh = False
+        with self.lock:                            # két párhuzamos kérés ne indítson két frissítést
+            if self.running or fresh or (self.tried and self.tried_q == q and now - self.tried < RETRY):
+                return
+            self.running = True
         if sync:
             self._bg()
         else:

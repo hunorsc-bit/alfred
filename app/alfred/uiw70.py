@@ -33,10 +33,11 @@ T70_JS = r"""
 const T70={meta:null,lay:null,data:{},at:{},edit:false,drag:null,mt:0,focus:null,loading:false};
 const T70SZ={'1x1':'1×1','2x1':'2×1','2x2':'2×2'};
 const t70T=m=>EX.lang==='en'?(m.title_en||m.title):m.title;
-async function t70Meta(){T70.mt=Date.now();try{const d=await xapi('/api/tiles');T70.meta=Object.fromEntries(d.tiles.map(t=>[t.id,t]));if(!T70.edit)T70.lay=d.layout}catch(e){T70.err=e.message}}
+async function t70Meta(){T70.mt=Date.now();try{const d=await xapi('/api/tiles');T70.meta=Object.fromEntries(d.tiles.map(t=>[t.id,t]));T70.err='';if(!T70.edit||!T70.lay)T70.lay=d.layout}catch(e){T70.err=e.message}}
 async function t70Refresh(force){if(T70.loading)return;T70.loading=true;
- try{if(!T70.meta||Date.now()-T70.mt>300000)await t70Meta();if(!T70.lay){return}
-  const due=T70.lay.filter(x=>x.on&&T70.meta[x.id]&&(force||!T70.data[x.id]||Date.now()-(T70.at[x.id]||0)>T70.meta[x.id].refresh*1000));
+ try{if(!T70.meta||Date.now()-T70.mt>300000)await t70Meta();
+  const ttl=x=>{const s=T70.data[x.id]&&T70.data[x.id].state;return (s==='limited'||s==='error'?30:T70.meta[x.id].refresh)*1000};
+  const due=T70.lay?T70.lay.filter(x=>x.on&&T70.meta[x.id]&&(force||!T70.data[x.id]||Date.now()-(T70.at[x.id]||0)>ttl(x))):[];
   await Promise.all(due.map(async x=>{T70.at[x.id]=Date.now();try{T70.data[x.id]=await xapi('/api/tiles/'+encodeURIComponent(x.id))}catch(e){T70.data[x.id]={state:'error',label:'HIBA',reason:e.message}}}))
  }finally{T70.loading=false}if(view==='home'&&O63.theme==='alap')o63Draw()}
 setInterval(()=>{if(view==='home'&&O63.theme==='alap'&&!T70.edit&&!document.hidden)t70Refresh()},15000);

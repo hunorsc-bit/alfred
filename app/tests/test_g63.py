@@ -128,6 +128,13 @@ class WeatherTests(unittest.TestCase):
         w2 = W.Weather(city=lambda: "Budapest", cache_path=w.cache_path, clock=self.clock, http_get=FakeNet())
         self.assertTrue(w2.view()["ok"])
 
+    def test_corrupt_cache_does_not_crash(self):          # 6.3 kódátnézés: hibás „fetched” → elavult, újratölt
+        w = self.mk()
+        w.d = {"query": "Budapest", "fetched": "szemét"}
+        w.kick(sync=True)
+        self.assertTrue(self.net.urls)
+        self.assertTrue(w.view()["ok"])
+
 
 class SettingsTests(unittest.TestCase):
     def test_new_settings(self):

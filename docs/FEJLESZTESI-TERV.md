@@ -7,7 +7,7 @@ A GitHubon minden szakasz egy mérföldkő, minden munkacsomag egy issue. A nagy
 
 **Állapot (2026-12-12):**
 - A Legion Gón a 6.1 (win-6.10) fut.
-- A 6.3 a mainen van, de még nincs kiadva.
+- A 6.3 kódátnézése kész, a talált hibák javítva; kiadás: win-6.30.
 - A 7.0-A1–A4 kész (csempe-keret, csemperács), és kész a medve-logó is.
 - Új szakaszok a mesterprompt alapján: M1–M6 (lent).
 
@@ -33,11 +33,11 @@ A GitHubon minden szakasz egy mérföldkő, minden munkacsomag egy issue. A nagy
 
 | # | Munkacsomag | Kész, ha |
 |---|---|---|
-| 0.1 | A 6.3 javításai a képernyőképek alapján (a listát a felhasználó adja) | a felsorolt pontok javítva, új képernyőképek |
-| 0.2 | Ingadozó teszt: `test_web.test_state_and_reminder_push` | 20 egymás utáni futásból 20 zöld |
-| 0.3 | A 6.3 új feliratainak angol párja (Áttekintés, időjárás, hírtérkép) | angol felületen nincs magyar felirat ezeken az oldalakon |
-| 0.4 | Független kódátnézés a 6.0–6.3 változásaira | a talált hibák javítva vagy indokoltan elvetve, a DONTESEK-ben rögzítve |
-| 0.5 | Kiadás: win-6.30 | a TESZTKARTYA 6.3-as pontjai a Legion Gón zöldek |
+| 0.1 ✅ | A 6.3 javításai a képernyőképek alapján (a listát a felhasználó adja) | a felsorolt pontok javítva, új képernyőképek |
+| 0.2 ✅ | Ingadozó teszt: `test_web.test_state_and_reminder_push` | 20 egymás utáni futásból 20 zöld |
+| 0.3 ✅ | A 6.3 új feliratainak angol párja (Áttekintés, időjárás, hírtérkép) | angol felületen nincs magyar felirat ezeken az oldalakon |
+| 0.4 ✅ | Független kódátnézés a 6.0–6.3 változásaira | a talált hibák javítva vagy indokoltan elvetve, a DONTESEK-ben rögzítve |
+| 0.5 | Kiadás: win-6.30 (kiadva, a Legion Gón kipróbálásra vár) | a TESZTKARTYA 6.3-as pontjai a Legion Gón zöldek |
 
 ## 1. szakasz – 7.0-A: csempe-keret
 
@@ -57,9 +57,9 @@ A GitHubon minden szakasz egy mérföldkő, minden munkacsomag egy issue. A nagy
 
 | # | Munkacsomag | Kész, ha |
 |---|---|---|
-| B1 | **Hercules ébred – Életmód:** `habit.add/check/streak`, `journal.add/search/onthisday`, `mood.log`, `checkin.evening` | útválasztó-szabályok magyarul, Parancstár-bejegyzés, mérleg-kérdések |
+| B1 | **Hercules ébred – Életmód:** `habit.add/check/streak`, `journal.add/search/onthisday`, `mood.log`, `checkin.evening` (csak kérésre, magától nem szól) | útválasztó-szabályok magyarul, Parancstár-bejegyzés, mérleg-kérdések |
 | B2 | **Storm – Időjárás:** a `weather.py`-ra épül; `weather.now/forecast/air/alerts/history/outfit` | Open-Meteo engedélylistán, mockolt tesztek; **Időjárás+** csempe |
-| B3 | **Fury – Kapcsolatok:** `contact.*`, `birthday.upcoming`, `gift.idea`, `debt.note` (pénzügyi: helyben, Telegram és Oracle tiltva) | külön tábla Zeus ügyfeleitől; import vcf/csv-ből; **Ki kell hívni** csempe |
+| B3 | **Fury – Kapcsolatok:** `contact.*`, `birthday.upcoming`, `gift.idea`, `debt.note` (pénzügyi: helyben, Telegram és Oracle tiltva) | külön tábla Zeus ügyfeleitől; felvétel kézzel és csevegésből, jóváhagyással (import nincs); **Ki kell hívni** csempe |
 | B4 | **Árfolyam** csempe (Gecko: `fx.rate/convert/history`, MNB) | 30 napos trend; hálózat nélkül KORLÁTOZVA az utolsó adattal |
 | B5 | **Hírtérkép-mini** csempe | a 6.3 hírtérkép adatából, top 3 eseménnyel |
 | B6 | Zárás: `docs/ugynokok.md` frissítése, mérleg, OLVASD-EL, TESZTKARTYA, kiadás **win-7.00** | a 7.0 KÉSZ-kritériuma (lásd lent) |

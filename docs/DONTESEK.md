@@ -134,3 +134,19 @@ A mérleg: `cd app && python -m alfred.eval60 --fails` (kódos csoportok, modell
   - MIT és GPL-3.0 – később bármikor lazítható;
   - az előzmény átírása (force push) – a korábbi commitokban még szerepel egy keresztnév és egy Tailscale-belső
     cím. Ezek a tailneten kívülről nem érhetők el, és a keresztnév a felhasználónévből is látszik.
+
+## D12 – A 6.3 lezárása kódátnézéssel (2026-12-12)
+- **Mit:** külön javításlista helyett független kódátnézés a win-6.10 óta változott kódra (6.3 + 7.0-A1–A4 + logó). Hat valódi
+  hibát talált, és mind javítva van, teszttel együtt:
+  - a csempeszerkesztés mentéshibája után a rács 5 percig „betöltés”-en ragadt;
+  - a /api/tiles hibáját a rács nem mutatta;
+  - a KORLÁTOZOTT csempe (pl. „még nincs hír”) 5 percig nem frissült;
+  - a sérült időjárás-gyorsítótár 500-as hibát okozott;
+  - rövid témaszó („ár”) rossz hírkategóriát választott;
+  - „Kijev 6 óra” témaként a „6 óra” is benne maradt.
+- **Kisebb javítások:**
+  - a „hírlevél” és a „feedback” már nem számít hírszónak;
+  - az időjárás-frissítés két párhuzamos kérésre sem indul el kétszer;
+  - a `news.brief` a valóban használt időablakot írja ki;
+  - a hiányzó `layout` kulcs 400-at ad, nem nullázza az elrendezést.
+- **Kiadás:** win-6.30, a felhasználó kérésére („Előbb win-6.30”).
