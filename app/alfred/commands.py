@@ -209,6 +209,7 @@ CATALOG = [
     ("hawkeye", "Papírok", "töltsd ki a szállítólevelet / CMR-adatlapot a <szám> alapján", "töltsd ki a cmr-adatlapot a 4512 alapján", "Szállítólevél, rakodási lista vagy CMR-adatlap DOCX-ben.", "shipdoc.fill", "write"),
     # ------------------------------------------------------------------ Közös számolók, ellenőrzők, dokumentumok (W11)
     ("alfred", "Számolók", "mennyi <összeg> <pénznem> forintban", "mennyi ma 12 500 EUR forintban?", "MNB-árfolyamon, 30 napos összevetéssel.", "fx.convert", "read"),
+    ("kassza", "Pénz", "hogyan alakult az <pénznem>", "hogyan alakult az euró az elmúlt 30 napban?", "MNB-árfolyam trendje: változás %, legalacsonyabb, legmagasabb (7.0).", "fx.history", "read"),
     ("alfred", "Számolók", "mennyi az euró árfolyam", "mennyi az euró árfolyam", "MNB hivatalos árfolyam (offline: a legutóbbi tárolt).", "fx.rate", "read"),
     ("alfred", "Számolók", "mennyi <összeg> bruttóban", "mennyi 10000 Ft bruttóban?", "ÁFA: nettó→bruttó, vagy „bruttó nettója”.", "vat.calc", "read"),
     ("alfred", "Számolók", "<érték> <egység> <egység>-ban", "2,5 t kg-ban", "Mértékegység-váltás.", "unit.convert", "read"),

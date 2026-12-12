@@ -326,6 +326,44 @@ def _kihivni(ctx):
             "birthdays": [{k: x[k] for k in ("name", "date", "in_days", "age")} for x in b[:3]]}
 
 
+FX_TILE = ("EUR", "USD", "CHF")
+
+
+def _arfolyam(ctx):
+    """7.0-B4: MNB-árfolyam 30 napos trenddel (Gecko). Csak a helyben tárolt sorból rajzol; a hiányt háttérben pótolja."""
+    fx = getattr(ctx.alfred.toolbox, "fx", None)
+    if fx is None:
+        raise TileLimited("az árfolyam-modul nincs bekötve")
+    sget = getattr(ctx.alfred, "_sget", lambda k: "")
+    offline = sget("world.offline") == "1"
+    if not offline and not ctx.alfred.read_only():
+        fx.kick(FX_TILE)
+    rows, last = [], ""
+    for c in FX_TILE:
+        s = fx.series(c, 30)
+        if not s:
+            continue
+        a, b = s[0][1], s[-1][1]
+        prev = s[-2][1] if len(s) > 1 else b
+        rows.append({"curr": c, "rate": round(float(b), 2), "day": s[-1][0],
+                     "d1": round(float((b - prev) / prev * 100), 2) if prev else 0.0,
+                     "d30": round(float((b - a) / a * 100), 2) if a else 0.0,
+                     "series": [round(float(r), 3) for _, r in s]})
+        last = max(last, s[-1][0])
+    today = fx.clock().date()
+    out = {"rows": rows, "last": last, "source": "MNB", "refreshing": bool(fx.running)}
+    if not rows:
+        raise TileLimited("offline mód, nincs tárolt árfolyam (Gépház → world.offline)" if offline else
+                          ("lekérés folyamatban" if fx.running else (fx.range_err or "még nincs árfolyam-adat")), out)
+    from datetime import date as _date
+    old = (today - _date.fromisoformat(last)).days > 4
+    if offline:
+        raise TileLimited(f"offline mód – utolsó adat: {last}", out)
+    if old:
+        raise TileLimited(f"{fx.range_err or 'nem frissült'} – utolsó adat: {last}", out)
+    return out
+
+
 def _idojaras_plusz(ctx):
     sm = getattr(ctx.alfred.toolbox, "storm", None)
     if sm is None:
@@ -421,6 +459,7 @@ def default_tiles() -> list:
         Tile("emlekeztetok", "Emlékeztetők", "Reminders", "chronos", "helyi", 30, _emlekeztetok, ("1x1", "2x1")),
         Tile("szokasok", "Szokások", "Habits", "hercules", "helyi", 60, _szokasok, ("1x1", "2x1")),
         Tile("naplo", "Napló", "Journal", "hercules", "helyi", 60, _naplo, ("1x1", "2x1")),
+        Tile("arfolyam", "Árfolyam", "Exchange rates", "kassza", "nyilvános", 600, _arfolyam, ("1x1", "2x1"), "2x1"),
         Tile("kihivni", "Ki kell hívni", "Who to call", "fury", "helyi", 60, _kihivni, ("1x1", "2x1")),
         Tile("hatter", "Háttérmunkák", "Background jobs", "forge", "helyi", 60, _hatter, ("1x1", "2x1")),
         Tile("hirek", "Hírek", "News", "sherlock", "nyilvános", 300, _hirek, ("1x1", "2x1", "2x2"), "2x1"),

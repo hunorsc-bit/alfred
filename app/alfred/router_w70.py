@@ -234,3 +234,34 @@ def fury_rules(text: str, s: str):
     if m:
         return R("contact.merge", {"keep": _o(text, m, 1), "drop": _o(text, m, 2)})
     return None
+
+
+# ---------------------------------------------------------------- 7.0-B4: árfolyam-trend (Gecko, fx.history)
+_CUR = r"(euro|eur|dollar|usd|frank|chf|font|gbp|zloty|pln|korona|czk|lej|ron)"
+_G = r"(?:gecko,?\s*)?"
+
+
+def fx_rules(text: str, s: str):
+    from .router import Route
+    from .router_w11 import _cur
+    s = s.strip()
+
+    def R(c, n):
+        a = {"currency": _cur(c) if c else "EUR"}
+        if n:
+            a["days"] = int(n)
+        return Route("intent", "fx.history", a, 1, 0.92)
+
+    pats = (
+        r"^" + _G + r"(?:hogy(?:an)?|mikent)? ?alakult (?:az? )?" + _CUR + r"\w*(?: arfolyam\w*)?(?: az? (?:elmult|utolso) (\d+) nap\w*)?\s*[?.!]*$",
+        r"^" + _G + r"(?:mutasd (?:meg )?)?(?:az? )?" + _CUR + r"\w* ?arfolyam\w* (?:alakulas\w*|trend\w*|valtozas\w*)(?: az? (?:elmult|utolso) (\d+) nap\w*)?\s*[?.!]*$",
+        r"^" + _G + r"(?:mutasd (?:meg )?)?(?:az? )?" + _CUR + r"\w* az? (?:elmult|utolso) (\d+) nap\w*\s*[?.!]*$",
+    )
+    for p in pats:
+        m = re.match(p, s)
+        if m:
+            return R(m.group(1), m.group(2))
+    m = re.match(r"^" + _G + r"arfolyam-? ?trend(?: " + _CUR + r"\w*)?(?: (\d+) nap\w*)?\s*[?.!]*$", s)
+    if m:
+        return R(m.group(1), m.group(2))
+    return None

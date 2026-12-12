@@ -89,6 +89,9 @@ class FX:
         store.db.executescript(SCHEMA)
         store.db.commit()
         self.last_try = None
+        self.range_try = None                                   # 7.0-B4: a 30 napos sor háttérlekérése
+        self.range_err = ""
+        self.running = False
 
     def _save(self, days: dict):
         db = self.store.db
@@ -122,6 +125,54 @@ class FX:
         if days:
             self._save(days)
         return bool(days)
+
+    # ---------------------------------------------------------------- 7.0-B4: trend (Árfolyam csempe, fx.history)
+    def series(self, c: str, days: int = 30, on: date = None) -> list:
+        """-> [(nap, Decimal)] a helyben tárolt árfolyamokból, [on-days, on] között, időrendben."""
+        c, on = curr(c), on or self.clock().date()
+        q = "SELECT day, rate FROM fx_rates WHERE curr=? AND day>=? AND day<=? ORDER BY day"
+        return [(d, Decimal(r)) for d, r in self.store.db.execute(q, (c, (on - timedelta(days=days)).isoformat(), on.isoformat()))]
+
+    @staticmethod
+    def last_workday(d: date) -> date:
+        while d.weekday() >= 5:
+            d -= timedelta(days=1)
+        return d
+
+    def needs_range(self, currs=("EUR", "USD", "CHF"), days: int = 30) -> bool:
+        today = self.clock().date()
+        for c in currs:
+            s = self.series(c, days)
+            if len(s) < days // 3 or s[-1][0] < self.last_workday(today).isoformat():
+                return True
+        return False
+
+    def ensure_range(self, currs=("EUR", "USD", "CHF"), days: int = 30, force=False) -> bool:
+        """Ha hiányos a sor, egy lekérés (óránként legfeljebb egy). True: volt sikeres lekérés."""
+        now = self.clock()
+        if not force and self.range_try and now - self.range_try < timedelta(hours=1):
+            return False
+        if not self.needs_range(currs, days):
+            return False
+        self.range_try = now
+        today = now.date()
+        ok = self.fetch_range(today - timedelta(days=days + 1), today, tuple(currs))
+        self.range_err = "" if ok else "az MNB nem érhető el"
+        return ok
+
+    def kick(self, currs=("EUR", "USD", "CHF"), days: int = 30):
+        """Háttérben pótolja a 30 napos sort (a csempe nem vár a hálózatra)."""
+        if self.running or (self.range_try and self.clock() - self.range_try < timedelta(hours=1)) or not self.needs_range(currs, days):
+            return
+        import threading
+        self.running = True
+
+        def bg():
+            try:
+                self.ensure_range(currs, days)
+            finally:
+                self.running = False
+        threading.Thread(target=bg, daemon=True, name="fx-range").start()
 
     def rate(self, c: str, on: date = None) -> tuple:
         """-> (Decimal HUF/egység, nap) – a megadott napon vagy előtte utoljára közzétett árfolyam."""
@@ -384,6 +435,24 @@ def add_tools(tb, fx: FX, settings_get=lambda k: ""):
                 pass
         return {"text": txt}
 
+    def t_history(currency="EUR", days=30):
+        c, n = curr(currency), max(7, min(365, int(days or 30)))
+        if c == "HUF":
+            raise CalcError("a forint árfolyama forintban mindig 1")
+        if settings_get("world.offline") != "1":
+            fx.ensure_range((c,), n)
+        s = fx.series(c, n)
+        if not s:
+            raise CalcError(f"nincs tárolt {c} árfolyam az elmúlt {n} napra (az MNB most nem érhető el, vagy offline mód)")
+        (d0, a), (d1, b) = s[0], s[-1]
+        lo, hi = min(s, key=lambda x: x[1]), max(s, key=lambda x: x[1])
+        ch = (b - a) / a * 100 if a else Decimal(0)
+        txt = (f"{c} az elmúlt {n} napban (MNB, {len(s)} közzétett nap): {d0}: {fmt(a, 2)} Ft → {d1}: {fmt(b, 2)} Ft "
+               f"({'+' if ch >= 0 else ''}{fmt(ch, 1)}%). Legalacsonyabb {fmt(lo[1], 2)} ({lo[0]}), legmagasabb {fmt(hi[1], 2)} ({hi[0]}).")
+        if (fx.clock().date() - date.fromisoformat(d1)).days > 4:
+            txt += f" Figyelem: a legutóbbi adat {d1}-i (nem frissült)."
+        return {"text": txt}
+
     def t_vat(amount, rate=27, gross=0):
         r = vat(amount, rate, bool(gross))
         return {"text": f"nettó {fmt(r['net'])} + ÁFA {fmt(r['rate'], 0)}% {fmt(r['vat'])} = bruttó {fmt(r['gross'])}"}
@@ -424,6 +493,8 @@ def add_tools(tb, fx: FX, settings_get=lambda k: ""):
                 {"currency": (str, False), "day": (str, False)}, guard(t_rate)))
     tb.add(Tool("fx.convert", "pénznem-átváltás MNB-árfolyamon (amount, frm, to?=HUF, day?) – 30 napos összevetéssel", "read",
                 {"amount": (str, True), "frm": (str, True), "to": (str, False), "day": (str, False)}, guard(t_convert)))
+    tb.add(Tool("fx.history", "MNB-árfolyam alakulása (currency: EUR/USD/…, days?=30): első/utolsó, változás %, min/max – 7.0", "read",
+                {"currency": (str, False), "days": (int, False)}, guard(t_history)))
     tb.add(Tool("vat.calc", "ÁFA-számítás: nettó→bruttó vagy gross=1 esetén bruttó→nettó (amount, rate?=27)", "read",
                 {"amount": (str, True), "rate": (str, False), "gross": (int, False)}, guard(t_vat)))
     tb.add(Tool("unit.convert", "mértékegység-váltás (value, frm, to): tömeg, hossz, térfogat, terület, darab", "read",

@@ -34,6 +34,11 @@ def make(replies=None, clock=None, fail=False, agents_dir=None, oracle=None, *, 
     bus = EventBus(clock=clock) if bus is True else bus
     tb = build_toolbox(store, clock, oracle or no_oracle(), llm=llm, bus=bus, sysmon=sysmon,
                        kiwix=kiwix, mcp=mcp, reports_dir=reports_dir, webreader=webreader, news=news, docs=docs, mail=mail)
+    fx = getattr(tb, "fx", None)                     # 7.0-B4: tesztben az MNB-t soha nem hívjuk valóban
+    if fx is not None and getattr(fx.fetch, "__name__", "") == "_soap":
+        def _no_mnb(method, body=""):
+            raise OSError("teszt: nincs hálózat")
+        fx.fetch = _no_mnb
     d = agents_dir or tempfile.mkdtemp()
     reg = Registry(d, tb)
     a = Alfred(store, llm, tb, reg, b"s" * 32, clock, bus=bus, sysmon=sysmon)

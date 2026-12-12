@@ -1,7 +1,7 @@
 # Ügynökök és eszközök
 
 > Ezt a fájlt az `app/alfred/docgen.py` állítja elő a `roster.py` és a `tools.py` alapján – kézzel ne szerkeszd.
-> Verzió: 6.4 · 33 ügynök (32 aktív) · 284 kiosztott eszköz.
+> Verzió: 6.4 · 33 ügynök (32 aktív) · 285 kiosztott eszköz.
 
 Kockázati szintek: **olvas** – nem változtat semmit · **ír** – helyi adatot módosít · **külső** – a gépen kívülre szól · **pusztító** – töröl vagy felülír. A nem olvasó eszköz a jóváhagyó kapun megy át.
 
@@ -12,7 +12,7 @@ Kockázati szintek: **olvas** – nem változtat semmit · **ír** – helyi ada
 | [Alfréd](#alfred) | Alfréd | főszervező: útválasztás, beszélgetés, jóváhagyó kapu | 15 | aktív |
 | [Friday](#friday) | Teendők | teendők, listák, napirend, esti zárás | 12 | aktív |
 | [Chronos](#chronos) | Naptár | naptár, emlékeztető, időzítő, ütközés | 12 | aktív |
-| [Gecko](#kassza) | Pénz | kiadás, havi összegzés, számlasor (bizonyosság, háromutas egyeztetés) – csak helyben, külső AI-nak soha; rögzítés jóváhagyással | 8 | aktív |
+| [Gecko](#kassza) | Pénz | kiadás, havi összegzés, számlasor (bizonyosság, háromutas egyeztetés), árfolyam-trend (MNB) – csak helyben, külső AI-nak soha; rögzítés jóváhagyással | 9 | aktív |
 | [Pepper](#pepper) | Levelezés | Gmail: olvasás, fogalmazás, küldés CSAK jóváhagyással | 8 | aktív |
 | [Dr. Strange](#archivum) | Tudástár | jegyzet, dokumentum, emlékezet, egységes keresés | 14 | aktív |
 | [Rose](#rose) | Kutatás | offline (Kiwix) és online kutatás, jelentés forráslistával | 15 | aktív |
@@ -113,7 +113,7 @@ naptár, emlékeztető, időzítő, ütközés
 
 ## Gecko – Pénz
 
-kiadás, havi összegzés, számlasor (bizonyosság, háromutas egyeztetés) – csak helyben, külső AI-nak soha; rögzítés jóváhagyással
+kiadás, havi összegzés, számlasor (bizonyosság, háromutas egyeztetés), árfolyam-trend (MNB) – csak helyben, külső AI-nak soha; rögzítés jóváhagyással
 
 | Eszköz | Kockázat | Mit csinál |
 |---|---|---|
@@ -125,6 +125,7 @@ kiadás, havi összegzés, számlasor (bizonyosság, háromutas egyeztetés) –
 | `invoice.approve` | ír | egy sorban álló számla jóváhagyása és nyilvántartásba vétele (id) |
 | `invoice.reject` | ír | egy sorban álló számla elutasítása (id, note?) |
 | `invoice.match` | olvas | háromutas egyeztetés: megrendelés ↔ visszaigazolás ↔ számla, eltérésnél reklamáció-piszkozat (id) |
+| `fx.history` | olvas | MNB-árfolyam alakulása (currency: EUR/USD/…, days?=30): első/utolsó, változás %, min/max – 7.0 |
 
 <a id="pepper"></a>
 

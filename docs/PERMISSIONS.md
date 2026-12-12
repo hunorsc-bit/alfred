@@ -110,6 +110,7 @@ A pusztító, külső és pénzügyi eszköz mindig 3 (szabállyal csak tilthat�
 | `forge.resume` | szüneteltetett feladat folytatása (name) | write | 2 értesít | – | **értesít** |
 | `forge.run` | ütemezett feladat futtatása most (name) | read | 1 önálló | – | **önálló** |
 | `fx.convert` | pénznem-átváltás MNB-árfolyamon (amount, frm, to?=HUF, day?) – 30 napos összevetéssel | read | 1 önálló | – | **önálló** |
+| `fx.history` | MNB-árfolyam alakulása (currency: EUR/USD/…, days?=30): első/utolsó, változás %, min/max – 7.0 | read | 1 önálló | – | **önálló** |
 | `fx.rate` | MNB hivatalos árfolyam (currency: EUR/USD/…, day?: ÉÉÉÉ-HH-NN vagy „30 napja”) | read | 1 önálló | – | **önálló** |
 | `gift.idea` | ajándékötlet feljegyzése (name, idea) | write | 2 értesít | – | **értesít** |
 | `gift.list` | ajándékötletek (name?) | read | 1 önálló | – | **önálló** |

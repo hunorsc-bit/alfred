@@ -87,6 +87,18 @@ const T70R={
   const bars=sz==='2x1'&&M.some(v=>v!=null)?h('div',{role:'img','aria-label':'Hangulat az elmúlt 7 napban',style:'display:flex;gap:4px;align-items:flex-end;height:28px'},M.map(v=>h('div',{style:'flex:1;border-radius:3px;background:'+(v==null?'rgba(127,127,127,.2)':'#84cc16')+';height:'+(v==null?4:Math.round(v/5*28))+'px'}))):null;
   const moods=sz==='2x1'?h('div',{style:'display:flex;gap:4px'},[1,2,3,4,5].map(n=>h('button',{class:'o63-qb',style:'flex:1;min-height:34px;justify-content:center;padding:0','aria-label':'Hangulat: '+n,onclick:()=>ask('hangulat: '+n)},String(n)))):null;
   return {body:[...t70Lines(L),bars,moods,h('button',{class:'o63-qb',style:'justify-content:center;margin-top:auto',onclick:()=>prefill('napló: ','pl. jó nap volt, sokat sétáltam')},'+ Napló')]}},
+ arfolyam(d,sz,t){const R=d.rows||[];
+  if(!R.length)return {body:[h('div',{class:'o63-empty dim'},t.state==='limited'&&t.reason?t.reason.charAt(0).toUpperCase()+t.reason.slice(1)+'.':'Még nincs árfolyam-adat.')],noState:true};
+  const fmt=v=>v.toFixed(2).replace('.',','),pc=v=>(v>0?'+':v<0?'−':'±')+Math.abs(v).toFixed(1).replace('.',',')+'%';
+  const spark=(S,up)=>{const NS='http://www.w3.org/2000/svg',W=120,H=28,mn=Math.min(...S),mx=Math.max(...S),k=mx-mn||1;
+   const v=document.createElementNS(NS,'svg');for(const [a,b] of Object.entries({viewBox:'0 0 '+W+' '+H,width:W,height:H,role:'img','aria-label':'30 napos trend',style:'flex:none;max-width:40%'}))v.setAttribute(a,b);
+   const p=document.createElementNS(NS,'polyline');p.setAttribute('points',S.map((y,i)=>(S.length>1?i/(S.length-1)*W:0).toFixed(1)+','+(H-2-(y-mn)/k*(H-4)).toFixed(1)).join(' '));
+   p.setAttribute('fill','none');p.setAttribute('stroke',up?'#d97706':'#16a34a');p.setAttribute('stroke-width','1.8');p.setAttribute('stroke-linejoin','round');v.appendChild(p);return v};
+  const rows=R.slice(0,sz==='1x1'?2:3).map(r=>h('div',{style:'display:flex;align-items:center;gap:8px;justify-content:space-between'},
+   h('div',{style:'min-width:0'},h('div',{},h('b',{},r.curr),' '+fmt(r.rate)+' Ft'),h('div',{class:'dim',style:'font-size:11px'},'1 nap '+pc(r.d1)+' · 30 nap '+pc(r.d30))),
+   sz==='1x1'?null:spark(r.series||[],r.d30>0)));
+  return {head:h('span',{class:'dim',style:'font-size:11px'},'MNB · '+(d.last||'').slice(5).replace('-','. ')+'.'),body:[h('div',{style:'display:flex;flex-direction:column;gap:6px'},rows),
+   h('button',{class:'o63-qb',style:'justify-content:center;margin-top:auto',onclick:()=>prefill('mennyi 100 EUR forintban?','pl. mennyi 250 USD forintban?')},'Átváltás')]}},
  kihivni(d,sz){const D=d.due||[],B=d.birthdays||[];
   if(!d.contacts)return {body:[h('div',{class:'o63-empty dim'},'Még nincs kapcsolatod.'),h('button',{class:'o63-qb',style:'justify-content:center;margin-top:auto',onclick:()=>prefill('új kapcsolat: ','pl. Kati (barát)')},'+ Kapcsolat')]};
   const bl=x=>'🎂 '+x.name+' – '+(x.in_days===0?'ma':x.in_days===1?'holnap':x.in_days+' nap múlva')+(x.age?' ('+x.age+')':'');
