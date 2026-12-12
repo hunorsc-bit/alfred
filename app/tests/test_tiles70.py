@@ -217,3 +217,22 @@ class TileWebTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TileUiTests(unittest.TestCase):
+    """A4: a csemperács a lapon van, nem használ innerHTML-t, és minden felirata angolul is megvan."""
+
+    def test_page_has_grid_and_en_labels(self):
+        import re
+        from alfred import uiw70
+        from alfred.ui_en import UI_EN
+        from alfred.webui import INDEX_HTML as html
+        for k in ("t70Refresh", "/api/tiles/layout", "Csempék szerkesztése", ".t70-2x2"):
+            self.assertIn(k, html)
+        self.assertNotIn("innerHTML", uiw70.T70_JS)
+        for s in ("Csempék szerkesztése", "Elrejt", "Rejtett csempék", "Alaphelyzet", "Kész", "Újra", "Csempék betöltése…",
+                  "Minden csempe el van rejtve.", "NINCS ADAT"):
+            self.assertIn(s, UI_EN, s)
+        for t in default_tiles():
+            self.assertTrue(re.fullmatch(r"[a-z0-9_-]{1,30}", t.id))
+            self.assertIn(t.id + "(", uiw70.T70_JS.replace(" ", ""), "nincs felülete: " + t.id)

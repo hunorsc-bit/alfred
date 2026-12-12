@@ -209,25 +209,64 @@ class TileHub:
 
 # ---------------------------------------------------------------- az első csempék (meglévő adatra épülnek)
 
+_OV = {"at": -1e9, "ctx": None, "data": None}
+_OV_LOCK = threading.Lock()
+
+
 def _overview(ctx):
-    return ctx.dash.overview(ctx.state())
+    """Az áttekintő adat – egy oldalbetöltés csempéi (2 mp-en belül) egyszer számolják."""
+    with _OV_LOCK:
+        if _OV["ctx"] is ctx and time.monotonic() - _OV["at"] < 2.0:
+            return _OV["data"]
+    d = ctx.dash.overview(ctx.state())
+    with _OV_LOCK:
+        _OV.update(at=time.monotonic(), ctx=ctx, data=d)
+    return d
+
+
+_ITEM_KEYS = ("id", "type", "title", "due", "time", "bucket")
+
+
+def _items(o, pred, n):
+    return [{k: i.get(k) for k in _ITEM_KEYS} for i in (o.get("items") or []) if pred(i)][:n]
 
 
 def _napom(ctx):
     o = _overview(ctx)
     c = o.get("counts") or {}
-    open_items = [i for i in o.get("items") or [] if i.get("bucket") in ("overdue", "today")]
     return {"counts": {k: c.get(k, 0) for k in ("overdue", "today", "today_done", "upcoming")},
-            "items": [{k: i.get(k) for k in ("id", "type", "title", "time", "bucket")} for i in open_items[:6]],
-            "week": o.get("week") or [], "date_label": o.get("date_label", "")}
+            "items": _items(o, lambda i: i.get("bucket") in ("overdue", "today"), 6),
+            "date_label": o.get("date_label", ""), "greeting": o.get("greeting", "")}
+
+
+def _naptar(ctx):
+    o = _overview(ctx)
+    return {"week": o.get("week") or [], "date_label": o.get("date_label", ""),
+            "items": _items(o, lambda i: i.get("bucket") == "today" and i.get("type") not in ("task", "reminder"), 4)}
+
+
+def _teendok(ctx):
+    o = _overview(ctx)
+    t = _items(o, lambda i: i.get("type") == "task" and i.get("bucket") in ("today", "overdue"), 50)
+    return {"n": len(t), "overdue": sum(1 for i in t if i["bucket"] == "overdue"), "items": t[:4]}
+
+
+def _emlekeztetok(ctx):
+    o = _overview(ctx)
+    r = _items(o, lambda i: i.get("type") == "reminder" and i.get("bucket") != "done", 200)
+    r.sort(key=lambda i: i.get("due") or "9")
+    return {"n": len(r), "items": r[:3]}
 
 
 def _radvar(ctx):
     st = ctx.state()
-    o = _overview(ctx)
-    c = o.get("counts") or {}
+    c = _overview(ctx).get("counts") or {}
     return {"pending": bool(st.get("pending")), "pending_summary": st.get("pending_summary", ""),
             "overdue": c.get("overdue", 0), "today": c.get("today", 0)}
+
+
+def _ugynokok(ctx):
+    return dict(ctx.team().summary())
 
 
 def _idojaras(ctx):
@@ -236,9 +275,9 @@ def _idojaras(ctx):
         w.kick()
     v = w.view()
     if not v.get("configured"):
-        raise TileLimited("nincs beállítva város (Gépház → weather.city)", v)
+        raise TileLimited("nincs beállítva város", v)
     if not v.get("ok"):
-        raise TileLimited(v.get("error") or "még nincs időjárás-adat", v)
+        raise TileLimited(v.get("error") or ("lekérés folyamatban" if v.get("refreshing") else "még nincs időjárás-adat"), v)
     return v
 
 
@@ -249,10 +288,13 @@ def _gep(ctx):
     ram = None
     if mem.get("total"):
         ram = round((1 - mem.get("available", 0) / mem["total"]) * 100, 1)
-    disk = n.get("disk") or {}
-    out = {"cpu": n.get("cpu"), "temp": n.get("temp"), "ram_pct": ram, "load_pct": n.get("load_pct"),
-           "disk": disk, "uptime_s": n.get("uptime_s"), "series": {"cpu": (s.get("series") or {}).get("cpu", [])[-30:]}}
-    if out["cpu"] is None and ram is None:
+    b = ctx.state().get("banner") or {}
+    out = {"level": b.get("level"), "why": b.get("why", ""), "model": b.get("model"),
+           "temp": b.get("temp") if b.get("temp") is not None else n.get("temp"),
+           "ram_free_gb": b.get("ram_free_gb"), "ram_total_gb": b.get("ram_total_gb"),
+           "cpu": n.get("cpu"), "ram_pct": ram, "load_pct": n.get("load_pct"), "disk": n.get("disk") or {},
+           "uptime_s": n.get("uptime_s"), "series": {"cpu": (s.get("series") or {}).get("cpu", [])[-30:]}}
+    if not b and out["cpu"] is None and ram is None:
         raise TileLimited("ezen a gépen nincs olvasható mérőszám", out)
     return out
 
@@ -260,21 +302,26 @@ def _gep(ctx):
 def _hirek(ctx):
     n = ctx.dash.news()
     if not n:
-        raise TileLimited("a hírolvasó nincs bekötve")
+        raise TileLimited("a hírolvasó (Sherlock) nincs bekötve")
     items = n.get("top") or []
     st = n.get("status") or {}
-    out = {"items": [{k: x.get(k) for k in ("id", "title", "link", "portal", "ago")} for x in items[:5]],
-           "status": {k: st.get(k) for k in ("feeds", "ok", "failed", "last_age", "items")}}
+    out = {"items": [{k: x.get(k) for k in ("id", "title", "link", "source", "ago", "coverage")} for x in items[:5]],
+           "status": {k: st.get(k) for k in ("feeds", "ok", "failed", "last_age", "items", "following")}}
     if not items:
-        raise TileLimited("még nincs hír (a hírek frissítése után jelenik meg)", out)
+        raise TileLimited("még nincs betöltött hír", out)
     return out
 
 
 def default_tiles() -> list:
+    """Az alapsorrend a 6.3 Áttekintés (Alap téma) elrendezését követi."""
     return [
-        Tile("napom", "Napom", "My day", "friday", "helyi", 60, _napom, ("1x1", "2x1", "2x2"), "2x1"),
-        Tile("radvar", "Rád vár", "Waiting for you", "alfred", "helyi", 15, _radvar, ("1x1", "2x1")),
+        Tile("napom", "Napom", "My day", "friday", "helyi", 60, _napom, ("2x1", "2x2"), "2x1"),
+        Tile("naptar", "Naptár", "Calendar", "chronos", "helyi", 120, _naptar, ("1x1", "2x1")),
         Tile("idojaras", "Időjárás", "Weather", "alfred", "nyilvános", 300, _idojaras, ("1x1", "2x1")),
         Tile("gep", "Gép állapota", "Machine status", "banner", "helyi", 10, _gep, ("1x1", "2x1")),
+        Tile("ugynokok", "Ügynökök", "Agents", "alfred", "helyi", 60, _ugynokok, ("1x1",)),
+        Tile("radvar", "Rád vár", "Waiting for you", "alfred", "helyi", 15, _radvar, ("1x1", "2x1")),
+        Tile("teendok", "Teendők ma", "Tasks today", "friday", "helyi", 30, _teendok, ("1x1", "2x1")),
+        Tile("emlekeztetok", "Emlékeztetők", "Reminders", "chronos", "helyi", 30, _emlekeztetok, ("1x1", "2x1")),
         Tile("hirek", "Hírek", "News", "sherlock", "nyilvános", 300, _hirek, ("1x1", "2x1", "2x2"), "2x1"),
     ]

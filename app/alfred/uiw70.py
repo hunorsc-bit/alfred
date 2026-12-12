@@ -1,0 +1,143 @@
+"""7.0-A4: az Áttekintés (Alap téma) csemperácsa.
+
+A csempék listája, sorrendje, mérete és be/ki állapota a szerverről jön (`GET /api/tiles`), az adatuk
+csempénként (`GET /api/tiles/<id>`). „Csempék szerkesztése” módban: húzás egérrel, ◀ ▶ gombok
+(billentyűzet, kontroller), méretváltás, elrejtés/visszarakás, alaphelyzet – mentés: `POST /api/tiles/layout`.
+Az állapot valós: KORLÁTOZVA / HIBA / ALSZIK jelzés a csempén, az okkal.
+"""
+
+T70_CSS = r"""
+.o63g.t70g{grid-auto-flow:row dense}
+.o63 .t70-1x1{grid-column:span 1}.o63 .t70-2x1{grid-column:span 2}.o63 .t70-2x2{grid-column:span 2;grid-row:span 2}
+.t70{position:relative;display:flex;flex-direction:column;gap:8px}
+.t70.nav{cursor:pointer}
+.t70-st{align-self:flex-start;font-size:11px;font-weight:700;letter-spacing:.06em;padding:2px 8px;border-radius:6px;background:rgba(0,0,0,.06)}
+.t70-why{font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.t70-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px;margin:-4px -6px 4px;border-radius:12px;background:rgba(20,35,29,.08)}
+.t70-bar b{font-size:12px;margin-right:auto;padding-left:4px}
+.t70-bar button,.t70-hid button{min-height:36px;min-width:36px;padding:0 10px;border-radius:10px;border:1px solid rgba(20,35,29,.25);background:#fff;color:#14231d;font:600 13px inherit;cursor:pointer}
+.t70-bar button:disabled{opacity:.4;cursor:default}
+.t70-edit .t70{outline:2px dashed rgba(31,107,79,.45);outline-offset:2px}
+.t70-edit .t70[draggable=true]{cursor:grab}
+.t70.drag{opacity:.45}.t70.over{outline:3px solid #1f6b4f}
+.t70-hid{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hero.t70{flex-direction:row}
+.hero.t70 .t70-bar{background:rgba(255,255,255,.16);flex-basis:100%}.t70-edit .hero.t70{flex-wrap:wrap}.hero.t70 .t70-bar b{color:#fff}
+.t70-2x2 .o63-news>div{padding:12px 14px}
+@media (max-width:1100px){.o63 .t70-2x1,.o63 .t70-2x2{grid-column:1/-1}}
+@media (max-width:640px){.o63 .t70-1x1,.o63 .t70-2x1,.o63 .t70-2x2{grid-column:auto;grid-row:auto}.hero.t70{flex-wrap:wrap}}
+"""
+
+T70_JS = r"""
+/* ---------- 7.0-A4: csemperács ---------- */
+const T70={meta:null,lay:null,data:{},at:{},edit:false,drag:null,mt:0,focus:null,loading:false};
+const T70SZ={'1x1':'1×1','2x1':'2×1','2x2':'2×2'};
+const t70T=m=>EX.lang==='en'?(m.title_en||m.title):m.title;
+async function t70Meta(){T70.mt=Date.now();try{const d=await xapi('/api/tiles');T70.meta=Object.fromEntries(d.tiles.map(t=>[t.id,t]));if(!T70.edit)T70.lay=d.layout}catch(e){T70.err=e.message}}
+async function t70Refresh(force){if(T70.loading)return;T70.loading=true;
+ try{if(!T70.meta||Date.now()-T70.mt>300000)await t70Meta();if(!T70.lay){return}
+  const due=T70.lay.filter(x=>x.on&&T70.meta[x.id]&&(force||!T70.data[x.id]||Date.now()-(T70.at[x.id]||0)>T70.meta[x.id].refresh*1000));
+  await Promise.all(due.map(async x=>{T70.at[x.id]=Date.now();try{T70.data[x.id]=await xapi('/api/tiles/'+encodeURIComponent(x.id))}catch(e){T70.data[x.id]={state:'error',label:'HIBA',reason:e.message}}}))
+ }finally{T70.loading=false}if(view==='home'&&O63.theme==='alap')o63Draw()}
+setInterval(()=>{if(view==='home'&&O63.theme==='alap'&&!T70.edit&&!document.hidden)t70Refresh()},15000);
+/* --- tartalom csempénként (csak a csempe saját adatából; Rád vár/Ügynökök a már élő ügyfél-állapotot is nézi) --- */
+function t70Lines(a){return a.map(l=>h('div',{class:'dim',style:'font-size:12px;line-height:1.6;overflow-wrap:anywhere'},l))}
+const T70R={
+ napom(d,sz){const c=(d.counts)||{today:0,today_done:0,overdue:0},total=c.today+c.today_done,pct=total?Math.round(c.today_done/total*100):0;
+  const ag=o63AgSum(),rad=(typeof RAD!=='undefined'&&RAD.n)||0,EN=EX.lang==='en';
+  const head=c.overdue?(EN?['You have ',h('em',{},'overdue'),' tasks']:['Van ',h('em',{},'lejárt'),' teendőd']):c.today?(EN?[h('em',{},String(c.today)),' items waiting today']:['Mára ',h('em',{},String(c.today)),' tétel vár']):(EN?['A ',h('em',{},'calm'),' day ahead']:['Egy ',h('em',{},'nyugodt'),' nap előtted']);
+  const sub=(rad?rad+' döntés vár rád':'Nincs rád váró döntés')+' · '+(O63.team?ag.ok+' ügynök kész'+(ag.lim?', '+ag.lim+' korlátozva':''):'ügynökállapot betöltése…');
+  const list=sz==='2x2'?h('div',{style:'display:flex;flex-direction:column;gap:6px;margin-top:14px'},(d.items||[]).map(i=>h('div',{class:'o63-row',style:'background:rgba(255,255,255,.14)'},h('b',{style:'color:#fff'},fmtItem(i)||'–'),h('span',{},i.title)))):null;
+  return {cls:'hero',body:[h('div',{style:'flex:1;min-width:0'},h('span',{class:'pill'},total?'Ma '+total+' tételből '+c.today_done+' kész':'Mára nincs ütemezett tétel'),h('h2',{},head),h('p',{},sub),
+    h('div',{class:'acts',style:'display:flex;gap:10px;margin-top:16px;flex-wrap:wrap'},h('button',{class:'hb',onclick:()=>go('rad')},'Rád vár megnyitása'),h('button',{class:'hb gh',onclick:()=>go('tasks')},'Teendők')),list),
+   h('div',{class:'ring',role:'img','aria-label':'A mai tételek '+pct+'%-a kész',style:'background:conic-gradient(#fff 0 '+pct+'%,rgba(255,255,255,.2) '+pct+'% 100%)'},
+    h('div',{},h('div',{},h('div',{class:'pc',style:'font-size:26px;font-weight:700'},pct+'%'),h('div',{style:'font-size:11px;opacity:.85'},'kész ma'))))]}},
+ naptar(d){const tw=(d.week||[]).find(w=>w.today),it=d.items||[];
+  return {body:[h('div',{style:'display:flex;align-items:baseline;gap:8px'},h('span',{style:'font-size:32px;font-weight:700;color:#1f6b4f'},String(tw?tw.day:new Date().getDate())),h('span',{class:'dim',style:'font-size:13px'},d.date_label||'')),
+   h('div',{class:'wk'},(d.week||[]).map(w=>h('div',{class:w.today?'on':''},o63Dow(w.dow),h('b',{},String(w.day))))),
+   it.length?it.map(i=>h('div',{class:'o63-row'},h('b',{},fmtItem(i)||'egész nap'),h('span',{},i.title))):h('div',{class:'o63-empty dim'},'Mára nincs naptárbejegyzés.'),
+   h('button',{class:'o63-qb',style:'justify-content:center',onclick:()=>go('calendar')},'Naptár')]}},
+ gep(d){const lv=d.level,L={ok:['KÉSZ','#2fbf71'],warn:['FIGYELMEZTETÉS','#f0b44a'],critical:['KRITIKUS','#ef6b6b']}[lv]||(lv?[lv,'#7d8a90']:['NINCS ADAT','#7d8a90']);
+  const used=d.ram_total_gb&&d.ram_free_gb!=null?(d.ram_total_gb-d.ram_free_gb).toFixed(1).replace('.',',')+' / '+d.ram_total_gb+' GB':(d.ram_pct!=null?Math.round(d.ram_pct)+'%':null);
+  return {to:'settings',body:[h('div',{class:'big'},h('span',{class:'dot',style:'background:'+L[1]}),L[0]),
+   ...t70Lines(['Modell: '+(d.model||'nincs betöltve'),[d.temp!=null?'CPU '+Math.round(d.temp)+' °C':null,d.cpu!=null?'terhelés '+Math.round(d.cpu)+'%':null,used?'memória '+used:null].filter(Boolean).join(' · ')||'—'])]}},
+ ugynokok(d){const sl=d.sleeping||0,lim=(d.limited||0)+(d.error||0);
+  return {to:'agents',body:[h('div',{class:'big'},(d.ok||0)+' kész'),...t70Lines([lim+' korlátozva · '+sl+' alszik'])]}},
+ radvar(d){const rad=(typeof RAD!=='undefined'&&RAD.n)||0;
+  const L=(typeof radItems==='function'?radItems():[]).slice(0,2).map(x=>x.k==='appr'?'Jóváhagyás: '+String(x.sum||'').slice(0,60):x.k==='res'?'Kutatási lépés vár':x.k==='inv'?'Számla ellenőrzése · helyben marad':x.k==='upd'?'Frissítés telepítése':'döntés');
+  if(!L.length&&d.pending)L.push('Jóváhagyás: '+String(d.pending_summary||'').slice(0,60));
+  const n=rad||(d.pending?1:0);
+  return {to:'rad',body:[h('div',{class:'big',style:n?'color:#1f6b4f':''},n?n+' döntés':'Nincs döntés'),...t70Lines(L.length?L:['Minden rendben.'])]}},
+ teendok(d){return {to:'tasks',body:[h('div',{class:'big',style:d.overdue?'color:#a1261b':''},d.n?d.n+' hátra':'Nincs hátra'),
+   ...t70Lines((d.items||[]).slice(0,2).map(i=>i.title+(i.bucket==='overdue'?' (lejárt)':'')))]}},
+ emlekeztetok(d){const r=d.items||[];
+  return {body:[r.length?r.map(i=>h('div',{class:'o63-row',style:'display:block'},h('b',{style:'display:block'},fmtItem(i)||''),h('span',{},i.title))):h('div',{class:'o63-empty dim'},'Nincs függő emlékeztető.'),
+   h('button',{class:'o63-qb',style:'justify-content:center;margin-top:auto',onclick:()=>prefill('emlékeztess ','pl. holnap 9-kor, hogy hívjam Pétert')},'+ Emlékeztető')]}},
+ idojaras(){const s=o63Weather();return {el:s}},
+ hirek(d,sz,t){const it=(d&&d.items)||[],st=(d&&d.status)||{};
+  const hd=h('span',{class:'dim',style:'font-size:11px'},st.last_age?'frissítve '+st.last_age:(st.feeds?'még nem frissült':''));
+  if(!it.length)return {head:hd,body:[h('div',{class:'o63-empty dim'},t.state==='limited'&&/nincs bekötve/.test(t.reason)?'A hírolvasó (Sherlock) nincs bekötve.':'Még nincs betöltött hír. A lekérés a hírportálok szervereit érinti, ezért jóváhagyást kér.'),
+   t.reason&&/nincs bekötve/.test(t.reason)?null:h('button',{class:'o63-qb',style:'align-self:flex-start',onclick:()=>{go('chat');say('frissítsd a híreket')}},'Hírek betöltése')],noState:true};
+  return {head:hd,body:[h('div',{class:'o63-news',style:'display:flex;flex-direction:column;gap:8px'},it.slice(0,sz==='1x1'?2:sz==='2x2'?5:3).map(r=>h('div',{},newsLink(r,'tt'),h('div',{class:'m'},newsMeta(r))))),
+   h('button',{class:'o63-qb',style:'align-self:flex-start;min-height:38px',onclick:()=>go('news')},'Összes hír →')]}}};
+/* --- szerkesztés --- */
+function t70Move(id,to){const L=T70.lay,i=L.findIndex(x=>x.id===id);if(i<0)return;const [x]=L.splice(i,1);L.splice(Math.max(0,Math.min(L.length,to)),0,x)}
+function t70Step(id,d){const vis=T70.lay.filter(x=>x.on),i=vis.findIndex(x=>x.id===id),j=i+d;if(i<0||j<0||j>=vis.length)return;
+ const tgt=T70.lay.indexOf(vis[j]);t70Move(id,d<0?tgt:tgt);T70.focus=id+(d<0?':l':':r');t70Save()}
+function t70Size(id){const x=T70.lay.find(x=>x.id===id),m=T70.meta[id];if(!x||!m)return;const s=m.sizes,i=s.indexOf(x.size);x.size=s[(i+1)%s.length];T70.focus=id+':s';t70Save()}
+function t70Show(id,on){const x=T70.lay.find(x=>x.id===id);if(!x)return;x.on=on;T70.focus=on?id+':s':'t70-done';if(on){T70.data[id]=null;t70Refresh()}t70Save()}
+async function t70Save(reset){const f=T70.focus;o63Draw();T70.focus=f;
+ try{const r=await xapi('/api/tiles/layout',{layout:reset?[]:T70.lay});T70.lay=r.layout;if(reset){T70.data={};await t70Refresh(true)}}
+ catch(e){toast('Az elrendezés nem mentődött: '+e.message,'warn');T70.mt=0;T70.lay=null;await t70Meta()}
+ if(view==='home')o63Draw();else T70.focus=null}
+function t70Bar(x,m,first,last){const k=a=>({'data-t70f':x.id+':'+a});
+ return h('div',{class:'t70-bar'},x.id==='napom'?h('b',{},t70T(m)):h('span',{style:'margin-right:auto'}),
+  h('button',{...k('l'),'aria-label':'Előre: '+t70T(m),title:'Előre',disabled:first,onclick:()=>t70Step(x.id,-1)},'◀'),
+  h('button',{...k('r'),'aria-label':'Hátra: '+t70T(m),title:'Hátra',disabled:last,onclick:()=>t70Step(x.id,1)},'▶'),
+  m.sizes.length>1?h('button',{...k('s'),'aria-label':'Méret: '+T70SZ[x.size],title:'Méret váltása',onclick:()=>t70Size(x.id)},T70SZ[x.size]):null,
+  h('button',{...k('h'),'aria-label':'Elrejt: '+t70T(m),onclick:()=>t70Show(x.id,false)},'Elrejt'))}
+function t70Tile(x,first,last){const m=T70.meta[x.id],t=T70.data[x.id];const R=T70R[x.id];
+ let r={body:[h('div',{class:'o63-empty dim'},'Betöltés…')]};
+ if(t&&t.state==='sleeping')r={body:[h('div',{class:'t70-why dim'},t.reason||'')]};
+ else if(t&&t.state==='error')r={body:[h('div',{class:'t70-why dim'},'Ez a csempe most nem tölthető be: '+(t.reason||'ismeretlen hiba')),
+  h('button',{class:'o63-qb',style:'align-self:flex-start;min-height:38px',onclick:()=>{T70.at[x.id]=0;t70Refresh()}},'Újra')]};
+ else if(t&&R&&(t.data||x.id==='idojaras'))r=R(t.data||{},x.size,t);
+ else if(t&&t.state==='limited')r={body:[h('div',{class:'t70-why dim'},t.reason||'')]};
+ if(!R&&t&&t.state==='ok')r={body:[h('div',{class:'dim'},'Ehhez a csempéhez még nincs felület.')]};
+ let el=r.el;
+ if(!el){const nav=!T70.edit&&r.to;
+  el=h('section',{class:(r.cls||'g')+(nav?' nav':''),...(nav?{role:'link',tabindex:'0',onclick:e=>{if(!e.target.closest('button,a,input'))go(r.to)},onkeydown:e=>{if(e.key==='Enter'&&e.target===e.currentTarget)go(r.to)}}:{})},
+   r.cls==='hero'?null:h('div',{style:'display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline'},h('span',{class:'o63-lbl'},t70T(m)),r.head||null),
+   t&&t.state&&t.state!=='ok'&&!r.noState&&x.id!=='idojaras'?h('span',{class:'t70-st',style:'color:'+((O63ST[t.state]||[])[1]||'#7d8a90')},t.label||t.state):null,
+   ...r.body)}
+ el.classList.add('t70','t70-'+x.size);el.dataset.tile=x.id;
+ if(T70.edit){el.prepend(t70Bar(x,m,first,last));el.setAttribute('draggable','true');
+  el.addEventListener('dragstart',e=>{T70.drag=x.id;el.classList.add('drag');try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',x.id)}catch(_){}});
+  el.addEventListener('dragend',()=>{T70.drag=null;el.classList.remove('drag')});
+  el.addEventListener('dragover',e=>{if(T70.drag&&T70.drag!==x.id){e.preventDefault();el.classList.add('over')}});
+  el.addEventListener('dragleave',()=>el.classList.remove('over'));
+  el.addEventListener('drop',e=>{e.preventDefault();el.classList.remove('over');const s=T70.drag;if(!s||s===x.id)return;
+   const L=T70.lay,from=L.findIndex(y=>y.id===s),to=L.findIndex(y=>y.id===x.id);t70Move(s,from<to?to:to);T70.focus=s+':l';t70Save()})}
+ return el}
+function t70Grid(){
+ if(!T70.lay||!T70.meta)return [h('section',{class:'g s4'},h('div',{class:'o63-empty dim'},T70.err?'A csempék nem tölthetők be: '+T70.err:'Csempék betöltése…'))];
+ const vis=T70.lay.filter(x=>x.on&&T70.meta[x.id]),hid=T70.lay.filter(x=>!x.on&&T70.meta[x.id]);
+ const out=vis.map((x,i)=>t70Tile(x,i===0,i===vis.length-1));
+ if(!vis.length)out.push(h('section',{class:'g s4'},h('div',{class:'o63-empty dim'},'Minden csempe el van rejtve.')));
+ if(T70.edit)out.push(h('section',{class:'g s4'},h('div',{class:'t70-hid'},h('span',{class:'o63-lbl'},'Rejtett csempék'),
+  hid.length?hid.map(x=>h('button',{'data-t70f':x.id+':on',onclick:()=>t70Show(x.id,true)},'+ '+t70T(T70.meta[x.id]))):h('span',{class:'dim',style:'font-size:13px'},'nincs'),
+  h('span',{style:'flex:1'}),h('button',{onclick:()=>{if(confirm('Visszaállítod a csempék alap elrendezését?')){T70.focus='t70-done';t70Save(true)}}},'Alaphelyzet'),
+  h('button',{'data-t70f':'t70-done',onclick:t70Toggle},'Kész'))));
+ return out}
+function t70Toggle(){T70.edit=!T70.edit;T70.focus=T70.edit?'t70-done':'t70-edit';o63Draw();if(!T70.edit)t70Refresh()}
+o63Alap=function(){
+ const hd=h('header',{class:'o63-hd'},h('div',{},h('h1',{style:'font-size:28px;font-weight:600'},(D.greeting||'Szia')+(D.name?', '+D.name:'')),h('div',{class:'dim',style:'font-size:14px;margin-top:4px'},D.date_label||'')),
+  h('div',{style:'display:flex;gap:10px;flex-wrap:wrap;align-items:center'},o63Seg(),
+   h('button',{class:'o63-qb','data-t70f':'t70-edit','aria-pressed':T70.edit?'true':'false',onclick:t70Toggle},T70.edit?'Kész':'Csempék szerkesztése'),
+   h('button',{class:'o63-qb dark',onclick:()=>go('chat')},o63Svg('mic',18),'Beszélj Alfréddal')));
+ return h('div',{class:'o63w alap'+(T70.edit?' t70-edit':'')},hd,
+  h('div',{class:'o63g t70g'},...t70Grid(),T70.edit?null:h('section',{class:'g s4'},o63Quick(['gpt','web','brief','free','inv','kiosk']))))};
+(()=>{const _d=o63Draw;o63Draw=function(){_d.apply(this,arguments);
+ if(T70.focus){const f=T70.focus;T70.focus=null;const e=document.querySelector('[data-t70f="'+f+'"]');if(e&&!e.disabled){e.focus();if(document.body.classList.contains('pad-nav')&&typeof padMark==='function')try{padMark(e)}catch(_){}}}}})();
+(()=>{const _r=renderHome;renderHome=function(){_r.apply(this,arguments);if(O63.theme==='alap')t70Refresh()};RENDER.home=renderHome})();
+"""
