@@ -1,0 +1,27 @@
+Fájlok: 17
+Különböző hex szín (normalizálva): 226
+Különböző rgb()/rgba() érték: 130
+Különböző font-family érték: 11
+Különböző első betűcsalád (inherit nélkül): 7
+Első betűcsalád szerint: inherit (9), ui-monospace (6), segoe ui variable display (1), inter (1), system-ui (1), instrument serif (1), rajdhani (1), outfit (1)
+
+fájl               hex  font  rgba
+ui_en.py             0     0     0
+uiext.py             8     1     8
+uiinteg.py           2     1     0
+uinews63.py          9     0     4
+uiplanner.py        15     1    10
+uiuniverse.py       43     1    37
+uiw11.py             0     1     2
+uiw11b.py            9     2    17
+uiw12.py            19     2     4
+uiw13.py             0     0     0
+uiw14.py             2     0     0
+uiw3.py              2     0     2
+uiw60.py            12     0     0
+uiw61.py             7     1     6
+uiw63.py            40     3    34
+uiw70.py            12     1     8
+webui.py            88     4    22
+
+Leggyakoribb 15 hex: #ffffff×91, #000000×10, #dc2626×10, #14231d×8, #1f6b4f×8, #38bdf8×7, #7d8a90×7, #c2410c×6, #22c55e×6, #16a34a×6, #d97706×6, #222222×6, #0b2a52×5, #9a9a9a×4, #8a8a8a×4
