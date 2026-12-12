@@ -62,7 +62,7 @@ A GitHubon minden szakasz egy mérföldkő, minden munkacsomag egy issue. A nagy
 | B3 ✅ | **Fury – Kapcsolatok:** `contact.*`, `birthday.upcoming`, `gift.idea`, `debt.note` (pénzügyi: helyben, Telegram és Oracle tiltva) | külön tábla Zeus ügyfeleitől; felvétel kézzel és csevegésből, jóváhagyással (import nincs); **Ki kell hívni** csempe |
 | B4 ✅ | **Árfolyam** csempe (Gecko: `fx.rate/convert/history`, MNB) | 30 napos trend; hálózat nélkül KORLÁTOZVA az utolsó adattal |
 | B5 ✅ | **Hírtérkép-mini** csempe | a 6.3 hírtérkép adatából, top 3 eseménnyel |
-| B6 | Zárás: `docs/ugynokok.md` frissítése, mérleg, OLVASD-EL, TESZTKARTYA, kiadás **win-7.00** | a 7.0 KÉSZ-kritériuma (lásd lent) |
+| B6 🟡 | Zárás (dokumentáció, mérleg kész; kiadás kérésre): `docs/ugynokok.md` frissítése, mérleg, OLVASD-EL, TESZTKARTYA, kiadás **win-7.00** | a 7.0 KÉSZ-kritériuma (lásd lent) |
 
 ## 3. szakasz – 7.1: bővítés
 

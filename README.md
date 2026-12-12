@@ -9,8 +9,8 @@ Az Alfréd a saját gépeden fut, magyarul beszél, és USB-ről telepíthető *
 A cél egy hosszú távon fejleszthető, önállóan működő és tanítható személyi AI-rendszer.
 
 - **Helyben fut.** A modell is a gépen fut (Ollama), és az adatok a gépen maradnak.
-- **Egy központi koordinátor.** Alfréd osztja szét a munkát a szakosodott ügynökök között. Most 31 ügynök van,
-  ebből 29 aktív és 2 alszik; a 7.0 után 33 lesz, ebből 32 aktív.
+- **Egy központi koordinátor.** Alfréd osztja szét a munkát a szakosodott ügynökök között. Most 33 ügynök van,
+  ebből 32 aktív és 1 alszik (Thor).
 - **Jóváhagyás.** Minden külső vagy visszafordíthatatlan lépés előtt jóváhagyást kér.
 - **Tanul.** A javításaidból tanul, a tudástára bővíthető, és fejlesztési javaslatokat tesz.
 - **Elérés:** telefonról Tailscale-en vagy Telegramon.
@@ -18,17 +18,18 @@ A cél egy hosszú távon fejleszthető, önállóan működő és tanítható s
 A teljes irányelv a [mesterpromptban](docs/terv/mesterprompt.md) van. Hogy ebből mi kész és mi hiányzik még, azt az
 [útiterv](docs/ROADMAP.md) mutatja.
 
-![Verzió](https://img.shields.io/badge/verzi%C3%B3-6.4%20(win--6.40)-1f6b4f)
+![Verzió](https://img.shields.io/badge/verzi%C3%B3-7.0%20(win--7.00)-1f6b4f)
 ![Platform](https://img.shields.io/badge/Windows%2011-Legion%20Go-0b5cad)
 ![Python](https://img.shields.io/badge/Python-3.13%20stdlib-3776ab)
 ![Modell](https://img.shields.io/badge/modell-qwen3%204B%20%2F%208B%20(Ollama)-555)
-![Tesztek](https://img.shields.io/badge/tesztek-1277%20z%C3%B6ld-2ea44f)
+![Tesztek](https://img.shields.io/badge/tesztek-1325%20z%C3%B6ld-2ea44f)
 ![Nyelv](https://img.shields.io/badge/fel%C3%BClet-magyar%20%2F%20angol-c0392b)
 
 > **Állapot (2026-12-12):**
-> - A legfrissebb kiadás a **6.4 (win-6.40)**, a 7.0 előzetese: Hercules ébren (szokások, napló, hangulat – helyben),
->   Szokások, Napló és Háttérmunkák csempe. Előtte 6.3: áttekintő főoldal, csempék, időjárás, hírtérkép, medve-logó. A célgépen 2026-12-12 óta a win-6.30 fut (a frissítő tesztjei: 1262 zöld); a TESZTKARTYA-pontok kipróbálása folyik.
-> - Fejlesztés alatt: **7.0-B** (Fury, Storm, Hercules) és a helyi csempék (A5–A6).
+> - A legfrissebb változat a **7.0 (win-7.00)**: csempés főoldal valós állapottal; Storm (időjárás), Fury (kapcsolatok,
+>   születésnapok) és Hercules (szokások, napló, hangulat) ébren; Árfolyam (MNB, 30 napos trend) és Hírtérkép-mini csempe.
+>   Előtte 6.4: Hercules és a helyi csempék; 6.3: áttekintő főoldal, időjárás, hírtérkép, medve-logó. A célgépen 2026-12-12 óta a win-6.30 fut (a frissítő tesztjei: 1262 zöld); a TESZTKARTYA-pontok kipróbálása folyik.
+> - A 7.0 akkor KÉSZ, ha a TESZTKARTYA 7.0-s pontjai zöldek a Legion Gón. Utána: **7.1** (Olvasólista, levél-osztályozás, Piac csempe).
 > - Ami még **nincs kész**: a hordozható változat, a modulrendszer és az ellenőrzött önfejlesztés. Ezek ütemezését az
 >   [útiterv](docs/ROADMAP.md) tartalmazza.
 > - A képernyőképek mintaadattal készültek.
@@ -63,7 +64,7 @@ A [mesterprompt](docs/terv/mesterprompt.md) 14 alapelve, és hogy ma hol tartunk
 | Alapelv | Állapot | Mikor lesz teljes |
 |---|---|---|
 | Helyben fut, helyi Ollama-modellel, az adat a gépen marad | ✅ | – |
-| Szakosodott ügynökök, egy központi koordinátorral | ✅ 31 ügynök | 7.0: 33 ügynök |
+| Szakosodott ügynökök, egy központi koordinátorral | ✅ 33 ügynök (32 aktív) | – |
 | Külső és visszafordíthatatlan művelet csak jóváhagyással | ✅ | – |
 | Tudásbázis | ✅ | – |
 | Tanulás a visszajelzésből, fejlesztési javaslatok | 🟡 javításokból tanul, de nincs mérve | 8.0 (M3) |
@@ -72,7 +73,7 @@ A [mesterprompt](docs/terv/mesterprompt.md) 14 alapelve, és hogy ma hol tartunk
 | Az első telepítés után azonnal működik | 🟡 van első indítási varázsló, de a tiszta telepítést még nem próbáltuk végig | 7.1 (M5) |
 | Telepíthető és eltávolítható modulok | 🟡 `.alfred` csomag telepíthető, de nem távolítható el | 8.0 (M2) |
 | Teljesen magyar | 🟡 a felület és az útválasztó magyar, de nincs rá automatikus ellenőrzés | 7.1 (M6) |
-| Mindent tesztelünk, nem állítunk valótlant | ✅ 1277 teszt, valós állapotjelzés | folyamatos |
+| Mindent tesztelünk, nem állítunk valótlant | ✅ 1325 teszt, valós állapotjelzés | folyamatos |
 
 ---
 
@@ -153,7 +154,7 @@ döntési sor. Bármelyik oldal vagy parancs elérhető a `Ctrl K` billentyűvel
 ### Gép és ügynökök
 - **Gépház:** beállítások, jogosultsági mátrix, integrációk (IMAP/SMTP, iCal, CalDAV, Todoist, Trello) és titkok.
   A titkok mezőszinten titkosítva vannak tárolva.
-- **Eszköztár:** a 251 eszköz kiosztása az ügynökök között, ügynökönként legfeljebb 15.
+- **Eszköztár:** a 285 eszköz kiosztása az ügynökök között, ügynökönként legfeljebb 15.
 - **Ütemezés (Forge):** csak olvasó eszközök futnak ütemezve, és az eredmény a Postaládába kerül.
 - **Háttérmunkák (Ultron):** szigorú engedélylista. Figyel, újrafuttat, ment, és a frissítést letölti, de nem
   telepíti.
@@ -179,7 +180,7 @@ döntési sor. Bármelyik oldal vagy parancs elérhető a `Ctrl K` billentyűvel
 | **Alfréd** | Főszervező | útválasztás, beszélgetés, jóváhagyó kapu |
 | **Friday** | Teendők | teendők, listák, napirend, esti zárás |
 | **Chronos** | Naptár | naptár, emlékeztető, időzítő, ütközés |
-| **Gecko** | Pénz | kiadás, havi összegzés, számlasor, háromutas egyeztetés; csak helyben, külső AI-nak soha |
+| **Gecko** | Pénz | kiadás, havi összegzés, számlasor, háromutas egyeztetés, árfolyam-trend (MNB); csak helyben, külső AI-nak soha |
 | **Pepper** | Levelezés | olvasás, fogalmazás; küldés csak jóváhagyással |
 | **Dr. Strange** | Tudástár | jegyzet, dokumentum, emlékezet, egységes keresés |
 | **Rose** | Kutatás | offline (Kiwix) és online kutatás, jelentés forráslistával |
@@ -205,17 +206,15 @@ döntési sor. Bármelyik oldal vagy parancs elérhető a `Ctrl K` billentyűvel
 | **Ultron** | Háttérmunkák | felügyelet engedélylistával, mentés, frissítés letöltése |
 | **Jerome** | Zene | helyi zenefájlok és saját rádiólista |
 | **Herald** | Hang | beszédátírás és felolvasás, helyben |
+| **Hercules** | Életmód | szokások sorozattal, napló, hangulat; esti áttekintés csak kérésre; csak helyben |
+| **Storm** | Időjárás | most, 7 nap, levegő és pollen, saját (nem hivatalos) figyelmeztetés, öltözködés, múlt (Open-Meteo) |
+| **Fury** | Kapcsolatok | kapcsolatok, születésnapok, „ki kell hívni”, ajándékötletek, tartozások – helyben, jóváhagyással |
 | *Thor* | Ötletek | alszik (nincs eszköze és modellje) |
-| *Hercules* | Egészség | alszik (nincs eszköze és modellje) |
 
 Az ügynökök állapota valós adatból jön: **KÉSZ**, **KORLÁTOZVA** vagy **ALSZIK**.
 
-**A 7.0-ban** két új ügynök érkezik, és Hercules felébred:
-- **Fury:** kapcsolatok, születésnapok;
-- **Storm:** időjárás;
-- **Hercules:** életmód – szokások, napló, hangulat.
-
-Ezzel 33 ügynök lesz, ebből 32 aktív és 1 alvó (Thor). A döntés indoklása a
+A 7.0-ban két új ügynök érkezett (Fury, Storm), és Hercules felébredt; így 33 ügynök van, ebből 32 aktív és
+1 alvó (Thor). A döntés indoklása a
 [DONTESEK.md](docs/DONTESEK.md) D9 pontjában van.
 
 ---
@@ -362,7 +361,7 @@ A szabály: **a gyökérben csak az van, ami a felhasználó gépén a csomagban
 | [docs/technologiai-specifikacio.md](docs/technologiai-specifikacio.md) | architektúra, technológia, könyvtárszerkezet, adathelyek, modul- és önfejlesztési terv |
 | [docs/FEJLESZTESI-TERV.md](docs/FEJLESZTESI-TERV.md) | **az élő fejlesztési terv**: szakaszok, munkacsomagok, kész-kritériumok |
 | [docs/architektura.md](docs/architektura.md) | egy kérés útja, jóváhagyó kapu, modellek, felület, tárolás (ábrával) |
-| [docs/ugynokok.md](docs/ugynokok.md) | mind a 31 ügynök és mind a 251 eszköz kockázati szinttel – a kódból generálva |
+| [docs/ugynokok.md](docs/ugynokok.md) | mind a 33 ügynök és mind a 285 eszköz kockázati szinttel – a kódból generálva |
 | [docs/PERMISSIONS.md](docs/PERMISSIONS.md) | jogosultság-mátrix |
 | [docs/DONTESEK.md](docs/DONTESEK.md) | döntésnapló és mérések (D9: 33 ügynök, D10: marad a stdlib-stack) |
 | [docs/arculat/README.md](docs/arculat/README.md) | a medve-logó minden formátumban |

@@ -1,3 +1,24 @@
+ALFRED 7.0 (win-7.00) - CSEMPES FOOLDAL, STORM, FURY, HERCULES, ARFOLYAM, HIRTERKEP-MINI
+
+KEZZEL: alfred-win-7.00.zip + .sha256 a Letoltesekbe -> C:\Alfred\frissites.cmd. Visszalepes: frissites.cmd -Vissza (az elozo valtozat).
+Az adatbazis a 11-es valtozatra frissul (6.30-rol egyszerre 10 es 11; elotte kulon mentes keszul; hiba eseten visszaall).
+
+- STORM (Idojaras) ebren: "milyen ido van Debrecenben?" / "milyen ido lesz holnap" / "levegominoseg" / "pollen" /
+  "lesz vihar?" / "milyen ido volt tavaly ilyenkor?" / "mit vegyek fel holnap?". Forras: Open-Meteo, csak a varos neve
+  es a koordinata megy ki. A figyelmeztetes sajat kuszobokkel, NEM hivatalos (hivatalos: HungaroMet).
+  Varos: Gephaz -> weather.city (vagy az Idojaras csempe ceruzaja). Offline modban a tarolt adatot mutatja.
+- FURY (Kapcsolatok) ebren, minden helyben, import nincs, felvetel jovahagyassal:
+  "uj kapcsolat: Kati (barat)" / "Kati szuletesnapja majus 3" / "hivjam Katit havonta" / "beszeltem Katival" /
+  "kit kene felhivni?" / "kinek lesz szuletesnapja?" / "jegyzet Katirol: ..." / "ajandekotlet Katinak: konyv".
+  Tartozas: "Kati tartozik 5000 Ft-tal" / "tartozasok" / "Kati megadta a tartozast" - penzugyi adat: jovahagyassal,
+  kulso AI-hoz es Telegramra soha.
+- GECKO: "hogyan alakult az euro az elmult 30 napban?" - MNB-arfolyam trendje (valtozas %, legalacsonyabb, legmagasabb).
+- UJ CSEMPEK: Arfolyam (EUR/USD/CHF, 1 es 30 napos valtozas, gorbe; az MNB-t legfeljebb orankent kerdezi; offline vagy
+  MNB-hiba eseten KORLATOZVA az utolso adattal), Hirterkep (a betoltott hirekbol a 3 leggyakoribb helyszin, koppintasra
+  a terkep; magatol nem tolt le hirt), Ki kell hivni (Fury), Idojaras+ (Storm, alapbol kikapcsolva: Csempek szerkesztese).
+- "megvolt ma a futas" kettospont nelkul is kipipalja a szokast.
+- Ugynokok: 32 aktiv, 1 alszik (Thor). Merleg utvonal-csoport: 80 mondat (13 uj a 7.0-hoz).
+
 ALFRED 6.4 (win-6.40) - 7.0 ELOZETES: HATTERMUNKAK, SZOKASOK, NAPLO, HANGULAT (HERCULES EBRED)
 
 KEZZEL: alfred-win-6.40.zip + .sha256 a Letoltesekbe -> C:\Alfred\frissites.cmd. Visszalepes: frissites.cmd -Vissza (6.30).

@@ -1,3 +1,31 @@
+TESZTKARTYA win-7.00 (7.0: Storm, Fury, arfolyam, hirterkep-csempe) - pontonkent: MUKODIK / HIBAS / NEM PROBALTAM
+Hibanal: kepernyokep + mit irtal + kb. mikor. menu D = diagnosztikai csomag. Ha elakad: frissites.cmd -Vissza.
+
+1. Frissites -> 7.00 - 5 perc
+   [ ] alfred-win-7.00.zip + .sha256 a Letoltesekbe -> C:\Alfred\frissites.cmd: hash egyezik, ~1325 teszt, 0 hiba.
+   [ ] menu fejlec: "Alfred 7.0 (win-7.00)". A regi adatok megvannak (adatbazis-frissites 11-re).
+
+2. Idojaras (Storm) - 5 perc
+   [ ] "milyen ido van?" (beallitott varossal): homerseklet, hoerzet, "Open-Meteo". "milyen ido van Szegeden?" -> Szeged.
+   [ ] "milyen ido lesz a heten", "levegominoseg", "lesz vihar?" ("NEM hivatalos"), "mit vegyek fel holnap?".
+   [ ] Csempek szerkesztese -> Idojaras+ be: 5 nap, figyelmeztetes, levego. Gephaz -> world.offline=1: tarolt adat, KORLATOZVA.
+
+3. Kapcsolatok (Fury) - 5 perc
+   [ ] "uj kapcsolat: Proba Elek (barat)" -> jovahagyast ker -> igen. "hivjam Proba Eleket havonta".
+   [ ] "Proba Elek szuletesnapja <holnapi datum>" -> jovahagyas. Ki kell hivni csempe: szuletesnap holnap.
+   [ ] "beszeltem Proba Elekkel" -> lekerul a hivasra varok kozul. "kit kene felhivni?".
+   [ ] "Proba Elek tartozik 1000 Ft-tal" -> jovahagyas; "tartozasok"; Telegramon ez NEM erheto el.
+
+4. Arfolyam es hirterkep - 5 perc
+   [ ] Fooldal -> Arfolyam csempe: EUR, USD, CHF, "MNB · <datum>", gorbe (szeles meretben). Elso inditaskor par mp.
+   [ ] "hogyan alakult az euro az elmult 30 napban?" -> szamokkal, "MNB".
+   [ ] world.offline=1 -> Arfolyam csempe KORLATOZVA, "utolso adat: ...".
+   [ ] Hirek betoltese utan Hirterkep csempe: 3 helyszin; koppintasra a Hirek -> Terkep nyilik.
+   [ ] Telefonon (390 szeles) a csempek nem lognak ki.
+
+5. Hangon - 2 perc
+   [ ] "milyen ido van?", "kit kene felhivni?", "megvolt ma a seta" - mit ert belole?
+
 TESZTKARTYA win-6.40 (7.0 elozetes: hattermunkak, szokasok, naplo, hangulat) - pontonkent: MUKODIK / HIBAS / NEM PROBALTAM
 Hibanal: kepernyokep + mit irtal + kb. mikor. menu D = diagnosztikai csomag. Ha elakad: frissites.cmd -Vissza (6.30).
 

@@ -79,6 +79,20 @@ ROUTE = [
     ("milyen ütemezett feladataim vannak?", ("forge.list",)),
     ("figyeld ezt az oldalt: https://example.com/arak", ("browser.monitor",)),
     ("olvasd el ezt az oldalt: https://example.com/hir", ("browser.read", "web.read")),
+    # 7.0: Hercules, Storm, Fury, Gecko-árfolyam
+    ("hogyan alakult a dollár az elmúlt 14 napban?", ("fx.history",)),
+    ("milyen idő lesz holnap Pécsen?", ("weather.forecast", "weather.now")),
+    ("kell ma esernyő?", ("weather.outfit",)),
+    ("milyen a levegő ma?", ("weather.air",)),
+    ("lesz vihar a héten?", ("weather.alerts",)),
+    ("új szokás: olvasás", ("habit.add",)),
+    ("megvolt ma a futás", ("habit.check",)),
+    ("napló: ma sokat sétáltam", ("journal.add",)),
+    ("hangulatom: 4", ("mood.log",)),
+    ("kit kellene felhívnom?", ("contact.due",)),
+    ("beszéltem Katival", ("contact.contacted",)),
+    ("kinek lesz születésnapja?", ("birthday.upcoming",)),
+    ("kinek tartozom?", ("debt.list",)),
 ]
 
 # ---------------------------------------------------------------- minta tudástár (beszerzési szabályzat, 6 oldal)

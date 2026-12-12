@@ -34,6 +34,14 @@ def lifestyle_rules(text: str, s: str):
         return R("habit.add", a)
     m = re.match(r"^" + _H + r"(ma |tegnap |tegnapelott )?(?:megvolt|megcsinaltam|kesz|pipald ki|pipa)\s*:\s*(.+?)\s*[.!]?$", s) or \
         re.match(r"^" + _H + r"(ma |tegnap |tegnapelott )?(?:kipipalom|pipalom)\s*:?\s*(.+?)\s*[.!]?$", s)
+    if not m:                                   # 7.0-B6 (mérleg): „megvolt ma a futás” – kettőspont nélkül csak rövid névvel
+        m = re.match(r"^" + _H + r"(?:(ma |tegnap |tegnapelott )?megvolt|megvolt( ma| tegnap| tegnapelott)?) (?:az? )?(\S+(?: \S+)?)\s*[.!]?$", s)
+        if m:
+            d = (m.group(1) or m.group(2) or "").strip()
+            a = {"name": _o(text, m, 3)}
+            if d and _DAY[d]:
+                a["day"] = _DAY[d]
+            return R("habit.check", a)
     if m:
         a = {"name": _o(text, m, 2)}
         if m.group(1) and _DAY[m.group(1).strip()]:
@@ -186,7 +194,7 @@ def fury_rules(text: str, s: str):
     if re.fullmatch(_F + r"(?:(?:kozelgo|kovetkezo) )?(?:szuletesnap(?:ok)?|szulinapok)|kinek lesz (?:hamarosan )?(?:szuletesnapja|szulinapja)", s):
         return R("birthday.upcoming")
     if re.fullmatch(_F + r"(?:kit kene (?:felhivni|megkeresni|hivni)|kit hivjak fel|ki kell hivni|kivel (?:nem )?beszeltem (?:mar )?(?:reg(?:ota)?)"
-                    r"|kivel kene beszelnem|kiket kene felhivni)", s):
+                    r"|kivel kene beszelnem|kiket kene felhivni|kit (?:kellene|kene|kell) (?:meg)?(?:felhiv|hiv)nom)", s):
         return R("contact.due")
     m = re.match(r"^" + _F + r"(?:ma )?(beszeltem|telefonaltam|talalkoztam|felhivtam|beszeltunk)\s+" + _NM + r"(?:\s*[:,–—-]\s*(.+))?$", s)
     if m and _cap(text, m, 2):
