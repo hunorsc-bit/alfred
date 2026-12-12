@@ -3,12 +3,20 @@
 <img src="app/alfred/brand/logo-fekete.svg" alt="Alfréd – medve-logó" width="140">
 </picture></p>
 
-# Alfréd – helyben futó magyar AI-asszisztens
+# Alfréd – helyben futó, magyar személyi és üzleti AI-rendszer
 
-Magyarul beszélő, saját gépen futó személyi és irodai asszisztens **Windows 11-re** (célgép: Lenovo Legion Go).
-A modell helyben fut (Ollama), az adatok a gépen maradnak. A munkát 31 szakosodott ügynök végzi
-(29 aktív, 2 alszik), és minden külső vagy visszafordíthatatlan lépés előtt jóváhagyást kérnek.
-Telefonról Tailscale-en vagy Telegramon érhető el.
+Az Alfréd a saját gépeden fut, magyarul beszél, és USB-ről telepíthető **Windows 11-re** (célgép: Lenovo Legion Go).
+A cél egy hosszú távon fejleszthető, önállóan működő és tanítható személyi AI-rendszer.
+
+- **Helyben fut.** A modell is a gépen fut (Ollama), és az adatok a gépen maradnak.
+- **Egy központi koordinátor.** Alfréd osztja szét a munkát a szakosodott ügynökök között. Most 31 ügynök van,
+  ebből 29 aktív és 2 alszik; a 7.0 után 33 lesz, ebből 32 aktív.
+- **Jóváhagyás.** Minden külső vagy visszafordíthatatlan lépés előtt jóváhagyást kér.
+- **Tanul.** A javításaidból tanul, a tudástára bővíthető, és fejlesztési javaslatokat tesz.
+- **Elérés:** telefonról Tailscale-en vagy Telegramon.
+
+A teljes irányelv a [mesterpromptban](docs/terv/mesterprompt.md) van. Hogy ebből mi kész és mi hiányzik még, azt az
+[útiterv](docs/ROADMAP.md) mutatja.
 
 ![Verzió](https://img.shields.io/badge/verzi%C3%B3-6.1%20(win--6.10)-1f6b4f)
 ![Platform](https://img.shields.io/badge/Windows%2011-Legion%20Go-0b5cad)
@@ -17,8 +25,13 @@ Telefonról Tailscale-en vagy Telegramon érhető el.
 ![Tesztek](https://img.shields.io/badge/tesztek-1257%20z%C3%B6ld-2ea44f)
 ![Nyelv](https://img.shields.io/badge/fel%C3%BClet-magyar%20%2F%20angol-c0392b)
 
-> **Állapot:** a 6.1-es kiadás (win-6.10) fut éles használatban. A **6.3** (áttekintő főoldal három témával, időjárás,
-> gyorsgombok, hírtérkép) fejlesztés alatt áll, és még nincs kiadva. A képernyőképek mintaadattal készültek.
+> **Állapot (2026-12-12):**
+> - Éles használatban a 6.1-es kiadás fut (win-6.10).
+> - A **6.3** (áttekintő főoldal három témával, időjárás, gyorsgombok, hírtérkép) és a **7.0-A** (csempés áttekintés,
+>   medve-logó) a mainen van, de még nincs kiadva.
+> - Ami még **nincs kész**: a hordozható változat, a modulrendszer és az ellenőrzött önfejlesztés. Ezek ütemezését az
+>   [útiterv](docs/ROADMAP.md) tartalmazza.
+> - A képernyőképek mintaadattal készültek.
 
 ![Főoldal – Alap téma](docs/kepek/fooldal-alap.png)
 
@@ -26,6 +39,7 @@ Telefonról Tailscale-en vagy Telegramon érhető el.
 
 ## Tartalom
 
+- [Alapelvek](#alapelvek)
 - [Képességek](#képességek)
 - [Ügynökök](#ügynökök)
 - [Biztonsági elvek](#biztonsági-elvek)
@@ -38,6 +52,27 @@ Telefonról Tailscale-en vagy Telegramon érhető el.
 - [Kiadás](#kiadás)
 - [Ütemterv](#ütemterv)
 - [Harmadik felek](#harmadik-felek)
+
+---
+
+## Alapelvek
+
+A [mesterprompt](docs/terv/mesterprompt.md) 14 alapelve, és hogy ma hol tartunk. Jelölés: ✅ kész és tesztelt,
+🟡 részben kész. A bizonyítékok és a hiányok a [ROADMAP](docs/ROADMAP.md#a-14-alapelv-állapota)-ben vannak.
+
+| Alapelv | Állapot | Mikor lesz teljes |
+|---|---|---|
+| Helyben fut, helyi Ollama-modellel, az adat a gépen marad | ✅ | – |
+| Szakosodott ügynökök, egy központi koordinátorral | ✅ 31 ügynök | 7.0: 33 ügynök |
+| Külső és visszafordíthatatlan művelet csak jóváhagyással | ✅ | – |
+| Tudásbázis | ✅ | – |
+| Tanulás a visszajelzésből, fejlesztési javaslatok | 🟡 javításokból tanul, de nincs mérve | 8.0 (M3) |
+| Önfejlesztés csak ellenőrzötten, tesztelve, visszavonhatóan | 🟡 kódíró homokozó és ellenőrzött frissítő van, a saját kódját még nem módosítja | 8.0 (M4) |
+| USB-ről telepíthető és hordozható | 🟡 a telepítő és a pendrive-másolás kész, hordozható mód még nincs | 7.1 (M1, M5) |
+| Az első telepítés után azonnal működik | 🟡 van első indítási varázsló, de a tiszta telepítést még nem próbáltuk végig | 7.1 (M5) |
+| Telepíthető és eltávolítható modulok | 🟡 `.alfred` csomag telepíthető, de nem távolítható el | 8.0 (M2) |
+| Teljesen magyar | 🟡 a felület és az útválasztó magyar, de nincs rá automatikus ellenőrzés | 7.1 (M6) |
+| Mindent tesztelünk, nem állítunk valótlant | ✅ 1257 teszt, valós állapotjelzés | folyamatos |
 
 ---
 
@@ -175,6 +210,14 @@ döntési sor. Bármelyik oldal vagy parancs elérhető a `Ctrl K` billentyűvel
 
 Az ügynökök állapota valós adatból jön: **KÉSZ**, **KORLÁTOZVA** vagy **ALSZIK**.
 
+**A 7.0-ban** két új ügynök érkezik, és Hercules felébred:
+- **Fury:** kapcsolatok, születésnapok;
+- **Storm:** időjárás;
+- **Hercules:** életmód – szokások, napló, hangulat.
+
+Ezzel 33 ügynök lesz, ebből 32 aktív és 1 alvó (Thor). A döntés indoklása a
+[DONTESEK.md](docs/DONTESEK.md) D9 pontjában van.
+
 ---
 
 ## Biztonsági elvek
@@ -192,6 +235,12 @@ Ezek a szabályok a kódban és a tesztekben is rögzítve vannak:
   és CDN-t nem használunk.
 - **Ügynökönként** legfeljebb 15 eszköz lehet; az alvó ügynöknek nincs eszköze és modellje.
 - **Nincs hamis adat** az éles felületen. Ami nem mért, az „becslés”-ként jelenik meg.
+- **Önfejlesztés** csak ellenőrzött úton történhet (8.0, M4):
+  - a módosítás külön másolatban készül;
+  - a teljes tesztcsomag lefut;
+  - a diff-et te hagyod jóvá a Gépházban, hangból soha;
+  - a módosítás visszavonható;
+  - a biztonsági fájlokhoz soha nem nyúlhat.
 - **A repóba soha** nem kerül személyes adat, adatbázis, token, jelszó vagy PIN. Ezt a CI titokkeresője minden
   feltöltésnél ellenőrzi.
 
@@ -232,6 +281,10 @@ Ezek a szabályok a kódban és a tesztekben is rögzítve vannak:
    | `D` / `B` / `X` | diagnosztikai csomag / biztonságos mód (csak olvasás) / eltávolítás |
    | `S` | telepítő készítése (Inno Setup) |
    | `R` | visszaállítás titkosított pendrive-mentésből |
+
+### Hordozható változat (7.1, M1 – még nincs kész)
+A program, az adatok és az Ollama-modellek is egy külső SSD-n lesznek, és a meghajtóról telepítés nélkül indul.
+Részletek: [docs/technologiai-specifikacio.md](docs/technologiai-specifikacio.md#4-adatok-helye).
 
 ### Frissítés
 - **Kézzel:** tedd a zipet és a `.sha256` fájlt a Letöltések mappába, majd futtasd: `C:\Alfred\frissites.cmd`.
@@ -304,11 +357,15 @@ A szabály: **a gyökérben csak az van, ami a felhasználó gépén a csomagban
 
 | Fájl | Miről szól |
 |---|---|
+| [docs/terv/mesterprompt.md](docs/terv/mesterprompt.md) | **a cél**: a mesterprompt 14 alapelve |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | **útiterv**: alapelvenkénti állapot bizonyítékkal, hiányok, szakaszok 8.0-ig |
+| [docs/technologiai-specifikacio.md](docs/technologiai-specifikacio.md) | architektúra, technológia, könyvtárszerkezet, adathelyek, modul- és önfejlesztési terv |
 | [docs/FEJLESZTESI-TERV.md](docs/FEJLESZTESI-TERV.md) | **az élő fejlesztési terv**: szakaszok, munkacsomagok, kész-kritériumok |
 | [docs/architektura.md](docs/architektura.md) | egy kérés útja, jóváhagyó kapu, modellek, felület, tárolás (ábrával) |
 | [docs/ugynokok.md](docs/ugynokok.md) | mind a 31 ügynök és mind a 251 eszköz kockázati szinttel – a kódból generálva |
 | [docs/PERMISSIONS.md](docs/PERMISSIONS.md) | jogosultság-mátrix |
-| [docs/DONTESEK.md](docs/DONTESEK.md) | döntésnapló és mérések |
+| [docs/DONTESEK.md](docs/DONTESEK.md) | döntésnapló és mérések (D9: 33 ügynök, D10: marad a stdlib-stack) |
+| [docs/arculat/README.md](docs/arculat/README.md) | a medve-logó minden formátumban |
 | [docs/VALTOZASOK.md](docs/VALTOZASOK.md) | verziók és fő tartalmuk |
 | [docs/terv/7.0-terv.md](docs/terv/7.0-terv.md) | a 7.0 terve: csempés Dashboard, új ügynökök, integrációk |
 
