@@ -13,7 +13,7 @@ from datetime import datetime
 
 from . import winport
 
-SCHEMA_VERSION = 9
+SCHEMA_VERSION = 10
 
 
 class MigrationError(Exception):
@@ -121,6 +121,11 @@ def _m9(db):
     db.executescript(IG)
 
 
+def _m10(db):
+    from .lifestyle import SCHEMA as LS
+    db.executescript(LS)
+
+
 MIGRATIONS = {2: ("postaláda és kimenő sor táblái", _m2),
               3: ("jogosultsági szabályok (W1.11, A40)", _m3),
               4: ("ügyfelek, árlista, ajánlatok (W3B.4)", _m4),
@@ -128,7 +133,8 @@ MIGRATIONS = {2: ("postaláda és kimenő sor táblái", _m2),
               6: ("fájlrendezési szabályok és napló (W3B.7)", _m6),
               7: ("láncfuttatások (W3B.12)", _m7),
               8: ("tervező-blokkok és esemény-végpont (3.3, A29)", _m8),
-              9: ("integrációk: beállítás, külső naptár és feladatok, kimenő sor (W5.9)", _m9)}
+              9: ("integrációk: beállítás, külső naptár és feladatok, kimenő sor (W5.9)", _m9),
+              10: ("szokások, napló, hangulat (7.0-A6)", _m10)}
 
 
 def _table_counts(db) -> dict:

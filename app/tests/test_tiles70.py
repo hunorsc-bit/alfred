@@ -72,7 +72,7 @@ class TileContractTests(unittest.TestCase):
 
     def test_sleeping_tile_never_fetches(self):
         calls = []
-        hub = TileHub(None, [ok_tile("z", agent="hercules", calls=calls)])
+        hub = TileHub(None, [ok_tile("z", agent="thor", calls=calls)])
         hub.one("z")
         self.assertEqual(calls, [])
 

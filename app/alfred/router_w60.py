@@ -30,7 +30,8 @@ def _cur(word: str) -> str:
 def rewrite(text: str, f: str, now=None):
     """A kanonikus mondat (vagy ritkán kész Route), ha a kérés ismert parafrázis; különben None."""
     s = f.strip()
-    r = merleg_rules(text, s) or invoice_rules(text, s) or research_rules(text, s) or calendar_rules(text, s, now)
+    from .router_w70 import lifestyle_rules
+    r = lifestyle_rules(text, s) or merleg_rules(text, s) or invoice_rules(text, s) or research_rules(text, s) or calendar_rules(text, s, now)
     if r:
         return r
 

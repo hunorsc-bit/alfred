@@ -174,6 +174,12 @@ BUILTINS = [
                       "Fiókba nem jelentkezel be, ismeretlen stream-címet magadtól nem adsz hozzá."),
               tools=["music.play", "music.pause", "music.next", "music.prev", "music.stop", "music.moods", "radio.list", "radio.play",
                      "radio.add", "radio.remove"], builtin=True),
+    AgentSpec("hercules", "életmód (Hercules): szokások sorozattal, napló, hangulat – helyben, külső AI nélkül (7.0)",
+              ["hercules", "szokas", "szokás", "naplo", "napló", "hangulat"],
+              system=("Te Hercules vagy, az életmód-segéd. Szokásokat, naplót és hangulatot kezelsz, kizárólag helyben. "
+                      "Nem diagnosztizálsz, nem adsz orvosi tanácsot, és magadtól nem kérdezel: esti áttekintést csak kérésre adsz."),
+              tools=["habit.add", "habit.check", "habit.uncheck", "habit.list", "habit.archive", "journal.add", "journal.search",
+                     "journal.recent", "journal.onthisday", "mood.log", "mood.week", "checkin.evening"], builtin=True),
     AgentSpec("banner", "rendszerfelügyelet: CPU-hő, memória, modell-állapot, vészleállító, Alfréd-mérleg (6.0)",
               ["banner", "merleg", "mérleg"],
               tools=["banner.status", "banner.stop", "banner.unload", "model.bench", "measure.report",

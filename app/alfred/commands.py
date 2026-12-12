@@ -326,6 +326,18 @@ CATALOG = [
     ("jerome", "Rádió", "indítsd a rádiót: <név>", "indítsd a rádiót: Kedvenc", "Rádió a saját listádról.", "radio.play", "write"),
     ("jerome", "Rádió", "rádióim", "rádióim", "A saját rádiólistád.", "radio.list", "read"),
     ("jerome", "Rádió", "vedd le a rádiót: <név>", "vedd le a rádiót: Kedvenc", "Levétel a listáról – jóváhagyással.", "radio.remove", "destructive"),
+    ("hercules", "Szokások", "új szokás: <név> [heti N]", "új szokás: séta", "Szokás felvétele; heti cél nélkül napi.", "habit.add", "write"),
+    ("hercules", "Szokások", "megvolt: <szokás>", "megvolt: séta", "Mai pipa (tegnapra: „tegnap megvolt: …”); sorozatot számol.", "habit.check", "write"),
+    ("hercules", "Szokások", "mégsem volt: <szokás>", "mégsem volt: séta", "A mai pipa visszavonása.", "habit.uncheck", "write"),
+    ("hercules", "Szokások", "szokásaim", "szokásaim", "Mai állapot, heti szám és sorozat.", "habit.list", "read"),
+    ("hercules", "Szokások", "archiváld a szokást: <név>", "archiváld a szokást: séta", "Kikerül a listából, a pipák megmaradnak.", "habit.archive", "write"),
+    ("hercules", "Napló", "napló: <szöveg>", "napló: jó nap volt, sokat sétáltam", "Naplóbejegyzés mára (tegnapra: „tegnapi napló: …”). Helyben marad.", "journal.add", "write"),
+    ("hercules", "Napló", "keress a naplómban: <szó>", "keress a naplómban: Balaton", "Keresés a saját naplódban.", "journal.search", "read"),
+    ("hercules", "Napló", "naplóm", "naplóm", "A legutóbbi naplóbejegyzések.", "journal.recent", "read"),
+    ("hercules", "Napló", "ezen a napon", "ezen a napon", "Mit írtál a korábbi években ugyanezen a napon.", "journal.onthisday", "read"),
+    ("hercules", "Hangulat", "hangulat: <1–5> [– megjegyzés]", "hangulat: 4", "Hangulat rögzítése (1 = nagyon rossz, 5 = nagyon jó).", "mood.log", "write"),
+    ("hercules", "Hangulat", "heti hangulat", "heti hangulat", "Az elmúlt 7 nap napi átlaga.", "mood.week", "read"),
+    ("hercules", "Hangulat", "esti áttekintés", "esti áttekintés", "Szokások, napló, hangulat ma – csak kérésre, magától nem kérdez.", "checkin.evening", "read"),
 ]
 
 

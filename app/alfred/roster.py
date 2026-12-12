@@ -127,6 +127,11 @@ ROSTER = [
     Agent("jerome", "Jerome", "Zene", "#f472b6", "helyi zenefájlok (hangulat szerint is) és a saját rádiólistád – fiók és felhő nélkül",
           ["music.play", "music.pause", "music.next", "music.prev", "music.stop", "music.moods", "radio.list", "radio.play", "radio.add",
            "radio.remove"], "", intro_fallback="Mondd: „játssz valami nyugodtat”, „játszd: Queen”, vagy „indítsd a rádiót: …”."),
+    # ---- 7.0: Hercules ébred – szokások, napló, hangulat; helyben, modell nélkül (kamera és táplálkozás továbbra sem)
+    Agent("hercules", "Hercules", "Életmód", "#84cc16", "szokások sorozattal, napló, hangulat – helyben; esti áttekintés csak kérésre",
+          ["habit.add", "habit.check", "habit.uncheck", "habit.list", "habit.archive", "journal.add", "journal.search",
+           "journal.recent", "journal.onthisday", "mood.log", "mood.week", "checkin.evening"], "",
+          intro_fallback="Mondd: „új szokás: séta”, „megvolt: séta”, „napló: …” vagy „hangulat: 4”. Magamtól nem kérdezek."),
     # ---- alvók: nincs eszközük, nem használnak modellt/hálózatot/memóriát
 
     Agent("herald", "Herald", "Hang", "#8b5cf6", "beszédátírás (whisper.cpp) és felolvasás (Piper) – helyben, felhő nélkül",
@@ -134,8 +139,6 @@ ROSTER = [
     Agent("thor", "Thor", "Ötletek", "#f59e0b", "vállalkozási ötletek, stratégiai csomag", [], active=False,
           sleep_reason="webkutatás + Rose kell hozzá", wake_when="Rose érett állapotában"),
 
-    Agent("hercules", "Hercules", "Egészség", "#84cc16", "kamera + táplálkozás-elemzés", [], active=False,
-          sleep_reason="egészségadat és kamera: alapból tiltott", wake_when="külön engedély + kamera + helyi feldolgozás"),
 
 ]
 BY_ID = {a.id: a for a in ROSTER}
@@ -173,7 +176,8 @@ def owner_of(tool: str) -> str:
         return TOOL_OWNER[tool]
     for pre, ag in (("calendar.", "chronos"), ("reminder.", "chronos"), ("task.", "friday"), ("brief.", "friday"),
                     ("note.", "archivum"), ("doc.", "archivum"), ("mail.", "pepper"), ("rose.", "rose"), ("research.", "rose"),
-                    ("news.", "sherlock"), ("oracle.", "oracle"), ("banner.", "banner"), ("model.", "banner"), ("measure.", "banner"), ("eval.", "banner"), ("text.", "szerkeszto")):
+                    ("news.", "sherlock"), ("oracle.", "oracle"), ("banner.", "banner"), ("model.", "banner"), ("measure.", "banner"), ("eval.", "banner"), ("text.", "szerkeszto"),
+                    ("habit.", "hercules"), ("journal.", "hercules"), ("mood.", "hercules"), ("checkin.", "hercules")):
         if tool.startswith(pre):
             return ag
     return "alfred"
@@ -407,6 +411,13 @@ class Team:
                     state, reason = "limited", "nincs zenemappa és rádió (Gépház → jerome.music_dir, vagy „add hozzá a rádiót: …”)"
                 else:
                     line = (f"{n_radio} rádió a listádon. " if n_radio else "") + "Mondd: „játssz valami nyugodtat”."
+        elif ag.id == "hercules":
+            lf = _safe(lambda: self.a.toolbox.lifestyle, None)
+            hs = _safe(lambda: lf.habits(), []) if lf else []
+            if lf is None:
+                state, reason = "limited", "a szokás- és naplótároló nincs bekötve"
+            elif hs:
+                line = f"{len(hs)} szokás, ma {sum(1 for h in hs if h['done_today'])} kész. Esti áttekintés csak kérésre."
         d.update(state=state, reason=reason, line=line)
         return d
 

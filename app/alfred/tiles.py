@@ -237,7 +237,42 @@ def _napom(ctx):
     c = o.get("counts") or {}
     return {"counts": {k: c.get(k, 0) for k in ("overdue", "today", "today_done", "upcoming")},
             "items": _items(o, lambda i: i.get("bucket") in ("overdue", "today"), 6),
-            "date_label": o.get("date_label", ""), "greeting": o.get("greeting", "")}
+            "date_label": o.get("date_label", ""), "greeting": o.get("greeting", ""), "life": _journal_line(ctx)}
+
+
+def _life(ctx):
+    lf = getattr(ctx.alfred.toolbox, "lifestyle", None)
+    if lf is None:
+        raise TileLimited("a szokás- és naplótároló (Hercules) nincs bekötve")
+    return lf
+
+
+def _journal_line(ctx):
+    """A Napom-csempe napló-sora: csak számok, szöveg nem (a főoldal kijelzőn is látszhat)."""
+    lf = getattr(ctx.alfred.toolbox, "lifestyle", None)
+    if lf is None:
+        return None
+    try:
+        hs = lf.habits()
+        return {"journal_today": len(lf.journal_day()), "mood": lf.mood_today(),
+                "habits": len(hs), "habits_done": sum(1 for h in hs if h["done_today"])}
+    except Exception:
+        return None
+
+
+def _szokasok(ctx):
+    hs = _life(ctx).habits()
+    hs.sort(key=lambda h: (h["done_today"], -h["streak"]))           # a még hátralévők elöl
+    return {"habits": [{k: h[k] for k in ("name", "done_today", "streak", "unit", "week", "per_week")} for h in hs[:6]],
+            "total": len(hs), "done": sum(1 for h in hs if h["done_today"]),
+            "best": max((h["streak"] for h in hs), default=0)}
+
+
+def _naplo(ctx):
+    lf = _life(ctx)
+    last = lf.journal_recent(1)
+    return {"today": len(lf.journal_day()), "total": lf.journal_count(), "last_day": last[0]["day"] if last else "",
+            "onthisday": len(lf.on_this_day()), "mood": lf.mood_today(), "mood7": [d["avg"] for d in lf.mood_days(7)]}
 
 
 def _naptar(ctx):
@@ -357,6 +392,8 @@ def default_tiles() -> list:
         Tile("radvar", "Rád vár", "Waiting for you", "alfred", "helyi", 15, _radvar, ("1x1", "2x1")),
         Tile("teendok", "Teendők ma", "Tasks today", "friday", "helyi", 30, _teendok, ("1x1", "2x1")),
         Tile("emlekeztetok", "Emlékeztetők", "Reminders", "chronos", "helyi", 30, _emlekeztetok, ("1x1", "2x1")),
+        Tile("szokasok", "Szokások", "Habits", "hercules", "helyi", 60, _szokasok, ("1x1", "2x1")),
+        Tile("naplo", "Napló", "Journal", "hercules", "helyi", 60, _naplo, ("1x1", "2x1")),
         Tile("hatter", "Háttérmunkák", "Background jobs", "forge", "helyi", 60, _hatter, ("1x1", "2x1")),
         Tile("hirek", "Hírek", "News", "sherlock", "nyilvános", 300, _hirek, ("1x1", "2x1", "2x2"), "2x1"),
     ]

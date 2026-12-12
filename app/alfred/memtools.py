@@ -12,7 +12,8 @@ AGENT_NAMES = {"hawkeye": "hawkeye", "rocket": "rocket", "shuri": "shuri", "jarv
                "athena": "athena", "rose": "rose", "vision": "sherlock", "sherlock": "sherlock", "veronica": "szerkeszto",
                "gecko": "kassza", "herald": "herald", "banner": "banner", "hulk": "hulk", "oracle": "oracle",
                "dr. strange": "archivum", "strange": "archivum", "alfred": "alfred", "alfréd": "alfred",
-               "docops": "docops", "sentinel": "sentinel", "scout": "scout", "forge": "forge", "ultron": "ultron", "jerome": "jerome"}
+               "docops": "docops", "sentinel": "sentinel", "scout": "scout", "forge": "forge", "ultron": "ultron", "jerome": "jerome",
+               "hercules": "hercules"}
 
 
 def _fold(s):

@@ -47,8 +47,8 @@ A GitHubon minden szakasz egy mérföldkő, minden munkacsomag egy issue. A nagy
 | A2 ✅ | `GET /api/tiles` (lista + elrendezés) és `GET /api/tiles/<id>` (adat), gyorsítótárral | csak olvas; ismeretlen azonosító esetén 404; a hiba nem dönti el a többit |
 | A3 ✅ | Elrendezés mentése: sorrend, méret (1×1, 2×1, 2×2), ki/be – `POST /api/tiles/layout` | olvasás módban 409; a beállítás a gépen, a `settings`-ben |
 | A4 ✅ | Felület: a 6.3 Áttekintés csemperácsra áll át; húzás, méretváltás, „Csempék szerkesztése” mód | 390 és 1280 px képernyőkép; billentyűzettel és kontrollerrel is kezelhető |
-| A5 🟡 | Helyi csempék: **Napom** (napló + teendők + emlékeztetők egy sávban), **Háttérmunkák** (Forge/Ultron). A Gép állapota, a Teendők és az Emlékeztetők csempe már az A4-ben elkészült; a Háttérmunkák kész. A Napom napló-sora az A6-tal jön. | valós adat; üresen a valós üres állapotot mutatja |
-| A6 | **Szokások** és **Napló** csempe – a Hercules ébresztéséig a tároló és az alap eszközök is itt készülnek | `habit.*`, `journal.*` táblák migrációval és visszagörgetéssel |
+| A5 ✅ | Helyi csempék: **Napom** (napló + teendők + emlékeztetők egy sávban), **Háttérmunkák** (Forge/Ultron). A Gép állapota, a Teendők és az Emlékeztetők csempe már az A4-ben elkészült; a Háttérmunkák kész. A Napom napló-sora (szokás x/y · napló kész/üres – szöveg nélkül) az A6-tal elkészült. | valós adat; üresen a valós üres állapotot mutatja |
+| A6 ✅ | **Szokások** és **Napló** csempe – a Hercules ébresztéséig a tároló és az alap eszközök is itt készülnek | `habit.*`, `journal.*` táblák migrációval és visszagörgetéssel |
 
 ## 2. szakasz – 7.0-B: új ügynökök → kiadás: 7.0
 
@@ -57,7 +57,7 @@ A GitHubon minden szakasz egy mérföldkő, minden munkacsomag egy issue. A nagy
 
 | # | Munkacsomag | Kész, ha |
 |---|---|---|
-| B1 | **Hercules ébred – Életmód:** `habit.add/check/streak`, `journal.add/search/onthisday`, `mood.log`, `checkin.evening` (csak kérésre, magától nem szól) | útválasztó-szabályok magyarul, Parancstár-bejegyzés, mérleg-kérdések |
+| B1 ✅ | **Hercules ébred – Életmód:** `habit.add/check/streak`, `journal.add/search/onthisday`, `mood.log`, `checkin.evening` (csak kérésre, magától nem szól) | útválasztó-szabályok magyarul, Parancstár-bejegyzés, mérleg-kérdések |
 | B2 | **Storm – Időjárás:** a `weather.py`-ra épül; `weather.now/forecast/air/alerts/history/outfit` | Open-Meteo engedélylistán, mockolt tesztek; **Időjárás+** csempe |
 | B3 | **Fury – Kapcsolatok:** `contact.*`, `birthday.upcoming`, `gift.idea`, `debt.note` (pénzügyi: helyben, Telegram és Oracle tiltva) | külön tábla Zeus ügyfeleitől; felvétel kézzel és csevegésből, jóváhagyással (import nincs); **Ki kell hívni** csempe |
 | B4 | **Árfolyam** csempe (Gecko: `fx.rate/convert/history`, MNB) | 30 napos trend; hálózat nélkül KORLÁTOZVA az utolsó adattal |

@@ -47,7 +47,8 @@ const T70R={
  napom(d,sz){const c=(d.counts)||{today:0,today_done:0,overdue:0},total=c.today+c.today_done,pct=total?Math.round(c.today_done/total*100):0;
   const ag=o63AgSum(),rad=(typeof RAD!=='undefined'&&RAD.n)||0,EN=EX.lang==='en';
   const head=c.overdue?(EN?['You have ',h('em',{},'overdue'),' tasks']:['Van ',h('em',{},'lejárt'),' teendőd']):c.today?(EN?[h('em',{},String(c.today)),' items waiting today']:['Mára ',h('em',{},String(c.today)),' tétel vár']):(EN?['A ',h('em',{},'calm'),' day ahead']:['Egy ',h('em',{},'nyugodt'),' nap előtted']);
-  const sub=(rad?rad+' döntés vár rád':'Nincs rád váró döntés')+' · '+(O63.team?ag.ok+' ügynök kész'+(ag.lim?', '+ag.lim+' korlátozva':''):'ügynökállapot betöltése…');
+  const lf=d.life,sub=(rad?rad+' döntés vár rád':'Nincs rád váró döntés')+' · '+(O63.team?ag.ok+' ügynök kész'+(ag.lim?', '+ag.lim+' korlátozva':''):'ügynökállapot betöltése…')
+   +(lf?(lf.habits?' · szokás: '+lf.habits_done+'/'+lf.habits:'')+' · '+(lf.journal_today?'napló kész':'napló még üres'):'');
   const list=sz==='2x2'?h('div',{style:'display:flex;flex-direction:column;gap:6px;margin-top:14px'},(d.items||[]).map(i=>h('div',{class:'o63-row',style:'background:rgba(255,255,255,.14)'},h('b',{style:'color:#fff'},fmtItem(i)||'–'),h('span',{},i.title)))):null;
   return {cls:'hero',body:[h('div',{style:'flex:1;min-width:0'},h('span',{class:'pill'},total?'Ma '+total+' tételből '+c.today_done+' kész':'Mára nincs ütemezett tétel'),h('h2',{},head),h('p',{},sub),
     h('div',{class:'acts',style:'display:flex;gap:10px;margin-top:16px;flex-wrap:wrap'},h('button',{class:'hb',onclick:()=>go('rad')},'Rád vár megnyitása'),h('button',{class:'hb gh',onclick:()=>go('tasks')},'Teendők')),list),
@@ -74,6 +75,18 @@ const T70R={
  emlekeztetok(d){const r=d.items||[];
   return {body:[r.length?r.map(i=>h('div',{class:'o63-row',style:'display:block'},h('b',{style:'display:block'},fmtItem(i)||''),h('span',{},i.title))):h('div',{class:'o63-empty dim'},'Nincs függő emlékeztető.'),
    h('button',{class:'o63-qb',style:'justify-content:center;margin-top:auto',onclick:()=>prefill('emlékeztess ','pl. holnap 9-kor, hogy hívjam Pétert')},'+ Emlékeztető')]}},
+ szokasok(d,sz){const H=d.habits||[];
+  if(!H.length)return {body:[h('div',{class:'o63-empty dim'},'Még nincs szokásod.'),h('button',{class:'o63-qb',style:'justify-content:center;margin-top:auto',onclick:()=>prefill('új szokás: ','pl. séta · futás heti 3')},'+ Szokás')]};
+  const st=x=>x.streak?' · '+x.streak+' '+x.unit:'';
+  return {body:[h('div',{class:'big'},d.done+' / '+d.total+' kész'),
+   h('div',{style:'display:flex;flex-direction:column;gap:4px'},H.slice(0,sz==='1x1'?3:5).map(x=>x.done_today
+    ?h('div',{class:'dim',style:'font-size:12px;line-height:1.6;overflow-wrap:anywhere'},'✓ '+x.name+st(x))
+    :h('button',{class:'o63-qb',style:'min-height:34px;justify-content:flex-start;font-size:12px','aria-label':'Kipipálom: '+x.name,onclick:()=>ask('megvolt: '+x.name)},'○ '+x.name+st(x))))]}},
+ naplo(d,sz){const m=d.mood,M=d.mood7||[];
+  const L=[d.today?'Ma '+d.today+' bejegyzés':'Ma még nincs bejegyzés',d.onthisday?'Ezen a napon: '+d.onthisday+' korábbi bejegyzés':null,'Hangulat ma: '+(m?m+'/5':'–')].filter(Boolean);
+  const bars=sz==='2x1'&&M.some(v=>v!=null)?h('div',{role:'img','aria-label':'Hangulat az elmúlt 7 napban',style:'display:flex;gap:4px;align-items:flex-end;height:28px'},M.map(v=>h('div',{style:'flex:1;border-radius:3px;background:'+(v==null?'rgba(127,127,127,.2)':'#84cc16')+';height:'+(v==null?4:Math.round(v/5*28))+'px'}))):null;
+  const moods=sz==='2x1'?h('div',{style:'display:flex;gap:4px'},[1,2,3,4,5].map(n=>h('button',{class:'o63-qb',style:'flex:1;min-height:34px;justify-content:center;padding:0','aria-label':'Hangulat: '+n,onclick:()=>ask('hangulat: '+n)},String(n)))):null;
+  return {body:[...t70Lines(L),bars,moods,h('button',{class:'o63-qb',style:'justify-content:center;margin-top:auto',onclick:()=>prefill('napló: ','pl. jó nap volt, sokat sétáltam')},'+ Napló')]}},
  hatter(d){const c=d.counts||{},J=d.jobs||[],bd=d.backup_days;
   const t=x=>{const v=String(x||'');if(!v)return '–';const td=new Date().toISOString().slice(0,10);return v.slice(0,10)===td?v.slice(11,16):v.slice(5,10).replace('-','. ')+'. '+v.slice(11,16)};
   const big=c.failed?h('div',{class:'big',style:'color:#a1261b'},c.failed+' hibás'):h('div',{class:'big'},c.enabled?c.enabled+' aktív':'Nincs feladat');

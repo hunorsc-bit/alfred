@@ -1,7 +1,7 @@
 # Ügynökök és eszközök
 
 > Ezt a fájlt az `app/alfred/docgen.py` állítja elő a `roster.py` és a `tools.py` alapján – kézzel ne szerkeszd.
-> Verzió: 6.3 · 31 ügynök (29 aktív) · 251 kiosztott eszköz.
+> Verzió: 6.3 · 31 ügynök (30 aktív) · 263 kiosztott eszköz.
 
 Kockázati szintek: **olvas** – nem változtat semmit · **ír** – helyi adatot módosít · **külső** – a gépen kívülre szól · **pusztító** – töröl vagy felülír. A nem olvasó eszköz a jóváhagyó kapun megy át.
 
@@ -37,9 +37,9 @@ Kockázati szintek: **olvas** – nem változtat semmit · **ír** – helyi ada
 | [Forge](#forge) | Ütemezés | csak olvasó eszközök ütemezett futtatása, eredmény a Postaládába – írni, küldeni, törölni nem tud | 7 | aktív |
 | [Ultron](#ultron) | Háttérmunkák | háttérfelügyelet szigorú engedélylistával: figyel, hibás feladatot egyszer újrafuttat, újraindexel, helyben ment, frissítést LETÖLT – telepíteni, törölni, küldeni nem tud | 6 | aktív |
 | [Jerome](#jerome) | Zene | helyi zenefájlok (hangulat szerint is) és a saját rádiólistád – fiók és felhő nélkül | 10 | aktív |
+| [Hercules](#hercules) | Életmód | szokások sorozattal, napló, hangulat – helyben; esti áttekintés csak kérésre | 12 | aktív |
 | [Herald](#herald) | Hang | beszédátírás (whisper.cpp) és felolvasás (Piper) – helyben, felhő nélkül | 1 | aktív |
 | [Thor](#thor) | Ötletek | vállalkozási ötletek, stratégiai csomag | 0 | alszik |
-| [Hercules](#hercules) | Egészség | kamera + táplálkozás-elemzés | 0 | alszik |
 
 <a id="alfred"></a>
 
@@ -543,6 +543,27 @@ helyi zenefájlok (hangulat szerint is) és a saját rádiólistád – fiók é
 | `radio.add` | ír | rádió felvétele a listára (name, url: https) |
 | `radio.remove` | pusztító | rádió levétele a listáról (name) |
 
+<a id="hercules"></a>
+
+## Hercules – Életmód
+
+szokások sorozattal, napló, hangulat – helyben; esti áttekintés csak kérésre
+
+| Eszköz | Kockázat | Mit csinál |
+|---|---|---|
+| `habit.add` | ír | új szokás felvétele (name, per_week? 1–7, alap: naponta) |
+| `habit.check` | ír | szokás kipipálása (name, day?: ma/tegnap/ÉÉÉÉ-HH-NN) |
+| `habit.uncheck` | ír | szokás pipájának visszavonása (name, day?) |
+| `habit.list` | olvas | szokások mai állapota és sorozata |
+| `habit.archive` | ír | szokás archiválása (name; a pipák megmaradnak) |
+| `journal.add` | ír | naplóbejegyzés (text, day?: ma/tegnap/ÉÉÉÉ-HH-NN) |
+| `journal.search` | olvas | keresés a naplóban (query, n?) |
+| `journal.recent` | olvas | legutóbbi naplóbejegyzések (n?) |
+| `journal.onthisday` | olvas | naplóbejegyzések a korábbi évek ugyanezen napjáról (day?) |
+| `mood.log` | ír | hangulat rögzítése (score 1–5, note?) |
+| `mood.week` | olvas | hangulat az elmúlt 7 napban |
+| `checkin.evening` | olvas | esti áttekintés – csak kérésre (szokások, napló, hangulat ma) |
+
 <a id="herald"></a>
 
 ## Herald – Hang
@@ -560,11 +581,3 @@ beszédátírás (whisper.cpp) és felolvasás (Piper) – helyben, felhő nélk
 vállalkozási ötletek, stratégiai csomag
 
 Alszik, nincs eszköze. webkutatás + Rose kell hozzá
-
-<a id="hercules"></a>
-
-## Hercules – Egészség
-
-kamera + táplálkozás-elemzés
-
-Alszik, nincs eszköze. egészségadat és kamera: alapból tiltott

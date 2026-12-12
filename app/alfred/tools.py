@@ -900,6 +900,8 @@ def build_toolbox(store, clock=datetime.now, oracle=None, *, llm=None, bus=None,
     _ultron_tools(tb, Ultron(store, tb, clock, _sget))
     from .jerome import Jerome, add_tools as _jerome_tools     # 5.0: Jerome – helyi zene és saját rádiólista
     _jerome_tools(tb, Jerome(store, _sget, clock, work_dir=_os_path_join_tmp("alfred-jerome")))
+    from .lifestyle import Lifestyle, add_tools as _life_tools  # 7.0: Hercules – szokások, napló, hangulat (helyben)
+    _life_tools(tb, Lifestyle(store, clock))
     from .extend import Extender, add_tools as _ext_tools      # 5.0: saját eszköz mondatból, láncból eszköz, .alfred csomag
     _ext_tools(tb, Extender(store, tb, clock))
     import os as _os

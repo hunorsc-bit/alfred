@@ -28,6 +28,7 @@ A pusztító, külső és pénzügyi eszköz mindig 3 (szabállyal csak tilthat�
 | `calendar.delete` | naptáresemény törlése | destructive | 3 jóváhagyás | – | **jóváhagyás** |
 | `calendar.free` | szabad időpontok egy napon munkaidőben (day?, minutes? 30, part? delelott/delutan/…) | read | 1 önálló | – | **önálló** |
 | `calendar.list` | események a következő N napban vagy egy napon | read | 1 önálló | – | **önálló** |
+| `checkin.evening` | esti áttekintés – csak kérésre (szokások, napló, hangulat ma) | read | 1 önálló | – | **önálló** |
 | `client.add` | új ügyfél felvétele (name, company?, email?, phone?, tax_id?, note?) | write | 2 értesít | – | **értesít** |
 | `client.list` | ügyfelek listája (query? szűrő) | read | 1 önálló | – | **önálló** |
 | `client.note` | megjegyzés hozzáadása egy ügyfélhez (ref, text) | write | 2 értesít | – | **értesít** |
@@ -97,6 +98,11 @@ A pusztító, külső és pénzügyi eszköz mindig 3 (szabállyal csak tilthat�
 | `forge.run` | ütemezett feladat futtatása most (name) | read | 1 önálló | – | **önálló** |
 | `fx.convert` | pénznem-átváltás MNB-árfolyamon (amount, frm, to?=HUF, day?) – 30 napos összevetéssel | read | 1 önálló | – | **önálló** |
 | `fx.rate` | MNB hivatalos árfolyam (currency: EUR/USD/…, day?: ÉÉÉÉ-HH-NN vagy „30 napja”) | read | 1 önálló | – | **önálló** |
+| `habit.add` | új szokás felvétele (name, per_week? 1–7, alap: naponta) | write | 2 értesít | – | **értesít** |
+| `habit.archive` | szokás archiválása (name; a pipák megmaradnak) | write | 2 értesít | – | **értesít** |
+| `habit.check` | szokás kipipálása (name, day?: ma/tegnap/ÉÉÉÉ-HH-NN) | write | 2 értesít | – | **értesít** |
+| `habit.list` | szokások mai állapota és sorozata | read | 1 önálló | – | **önálló** |
+| `habit.uncheck` | szokás pipájának visszavonása (name, day?) | write | 2 értesít | – | **értesít** |
 | `iban.check` | IBAN vagy magyar bankszámlaszám formai ellenőrzése | read | 1 önálló | – | **önálló** |
 | `incoterms.explain` | Incoterms® 2020 szokvány magyarázata (code: EXW, FCA, DAP, DDP, FOB, CIF …) | read | 1 önálló | – | **önálló** |
 | `inquiry.classify` | egy levél osztályozása (kategória, sürgős, ügyfél) – karantén-hívással (ref) | read | 1 önálló | – | **önálló** |
@@ -113,6 +119,10 @@ A pusztító, külső és pénzügyi eszköz mindig 3 (szabállyal csak tilthat�
 | `invoice.register` | számla nyilvántartásba vétele + esedékességi emlékeztető (path, expense?=1: kiadásként is) | write · pénzügyi | 3 jóváhagyás | – | **jóváhagyás** |
 | `invoice.reject` | egy sorban álló számla elutasítása (id, note?) | write · pénzügyi | 3 jóváhagyás | – | **jóváhagyás** |
 | `invoice.scan` | a figyelt számlamappa és a számla-levélmappa átnézése – az újak az ellenőrzési sorba kerülnek | write · pénzügyi | 3 jóváhagyás | – | **jóváhagyás** |
+| `journal.add` | naplóbejegyzés (text, day?: ma/tegnap/ÉÉÉÉ-HH-NN) | write | 2 értesít | – | **értesít** |
+| `journal.onthisday` | naplóbejegyzések a korábbi évek ugyanezen napjáról (day?) | read | 1 önálló | – | **önálló** |
+| `journal.recent` | legutóbbi naplóbejegyzések (n?) | read | 1 önálló | – | **önálló** |
+| `journal.search` | keresés a naplóban (query, n?) | read | 1 önálló | – | **önálló** |
 | `kassza.add` | kiadás rögzítése (amount, category?, note?, day?) – pénzügyi művelet, jóváhagyással | write · pénzügyi | 3 jóváhagyás | – | **jóváhagyás** |
 | `kassza.month` | havi kiadás-összesítő kategóriánként (month? ÉÉÉÉ-HH) – csak helyben | read | 1 önálló | – | **önálló** |
 | `kb.cite` | válasz a tudástárból forrásmegjelöléssel – fájl és oldal (question, collection?, agent?) | read | 1 önálló | – | **önálló** |
@@ -141,6 +151,8 @@ A pusztító, külső és pénzügyi eszköz mindig 3 (szabállyal csak tilthat�
 | `minutes.accept` | a jegyzőkönyv teendő-javaslatainak felvétele teendőnek (which? sorszámok, üres = mind) | write | 2 értesít | – | **értesít** |
 | `mode.set` | válaszstílus: short = tömör, 2–3 mondatos válaszok; normal = részletes | write | 2 értesít | – | **értesít** |
 | `model.bench` | a telepített helyi modellek mérése magyar feladatsoron (hibaszám + válaszidő); a legjobbat ajánlja | write | 2 értesít | – | **értesít** |
+| `mood.log` | hangulat rögzítése (score 1–5, note?) | write | 2 értesít | – | **értesít** |
+| `mood.week` | hangulat az elmúlt 7 napban | read | 1 önálló | – | **önálló** |
 | `music.moods` | a zenemappa áttekintése hangulatok szerint | read | 1 önálló | – | **önálló** |
 | `music.next` | következő szám | write | 2 értesít | – | **értesít** |
 | `music.pause` | zene szüneteltetése / folytatása | write | 2 értesít | – | **értesít** |
