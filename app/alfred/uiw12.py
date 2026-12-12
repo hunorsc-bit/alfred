@@ -4,27 +4,27 @@ Gépház: indulás és hangmód beállításai. Minden szöveg textContent-tel (
 W12_CSS = r'''
 body.boot #navs,body.boot .side,body.boot header,body.boot .top,body.boot .tabbar,body.boot .bnav{display:none!important}
 #v-boot{position:relative}
-.bt{position:fixed;inset:0;z-index:40;background:#05070c;color:#cfe3ff;font-family:ui-monospace,Consolas,"Cascadia Mono",monospace;
+.bt{position:fixed;inset:0;z-index:40;background:var(--boot-bg);color:var(--boot-ink);font-family:ui-monospace,Consolas,"Cascadia Mono",monospace;
  overflow:auto;padding:28px clamp(14px,4vw,48px) 40px;display:flex;flex-direction:column;gap:14px}
-.bt-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}.bt-head h1{font-size:clamp(20px,3.2vw,30px);letter-spacing:.06em;color:#fff;font-weight:700}
-.bt-head small{color:#7f9cc9;font-size:13px}.bt-sp{flex:1}
-.bt-bar{height:8px;border-radius:6px;background:#111a2b;overflow:hidden}.bt-bar i{display:block;height:100%;background:linear-gradient(90deg,#38bdf8,#22c55e);transition:width .4s}
+.bt-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}.bt-head h1{font-size:clamp(20px,3.2vw,30px);letter-spacing:.06em;color:var(--on-strong);font-weight:700}
+.bt-head small{color:var(--boot-dim);font-size:13px}.bt-sp{flex:1}
+.bt-bar{height:8px;border-radius:6px;background:var(--boot-track);overflow:hidden}.bt-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--info),var(--boot-ok));transition:width .4s}
 .bt-list{display:grid;gap:6px}
-.bt-ph{border:1px solid #142036;border-radius:10px;padding:8px 12px;background:#0a101c}
-.bt-ph.run{border-color:#2a6fb0;box-shadow:0 0 0 1px rgba(56,189,248,.25) inset}
+.bt-ph{border:1px solid var(--boot-line);border-radius:10px;padding:8px 12px;background:var(--boot-panel)}
+.bt-ph.run{border-color:var(--boot-acc);box-shadow:0 0 0 1px rgba(56,189,248,.25) inset}
 .bt-row{display:flex;gap:10px;align-items:baseline;cursor:pointer;min-width:0}
-.bt-st{flex:none;width:72px;font-weight:700;white-space:pre}.bt-st.ok{color:#22c55e}.bt-st.warn{color:#f0a020}.bt-st.fail{color:#ef4444}.bt-st.run{color:#38bdf8}.bt-st.wait{color:#4b5d7a}
-.bt-t{flex:none;color:#fff;font-weight:600}.bt-d{color:#9fb6d9;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.bt-ms{flex:none;color:#4f6a93;font-size:12px}
-.bt-lines{margin:6px 0 2px 82px;color:#8aa3c8;font-size:12.5px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+.bt-st{flex:none;width:72px;font-weight:700;white-space:pre}.bt-st.ok{color:var(--boot-ok)}.bt-st.warn{color:var(--boot-warn)}.bt-st.fail{color:var(--boot-fail)}.bt-st.run{color:var(--info)}.bt-st.wait{color:var(--boot-wait)}
+.bt-t{flex:none;color:var(--on-strong);font-weight:600}.bt-d{color:var(--boot-ink2);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.bt-ms{flex:none;color:var(--boot-ms);font-size:12px}
+.bt-lines{margin:6px 0 2px 82px;color:var(--boot-log);font-size:12.5px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
 .bt-acts{display:flex;gap:10px;flex-wrap:wrap}
-.bt-btn{font:inherit;font-size:14px;border-radius:10px;padding:10px 16px;border:1px solid #2a6fb0;background:#0d1a2e;color:#cfe3ff;cursor:pointer}
-.bt-btn.main{background:#1d4ed8;border-color:#1d4ed8;color:#fff;font-weight:700;font-size:16px;padding:12px 22px}
-.bt-btn:focus-visible{outline:2px solid #38bdf8;outline-offset:2px}
-.bt-say{border-left:3px solid #22c55e;padding:6px 12px;color:#d9f7e4;white-space:pre-wrap;line-height:1.5;font-family:system-ui,Segoe UI,sans-serif}
-.bt-vm{border:1px solid #142036;border-radius:12px;padding:10px 14px;background:#0a101c;font-size:13px;line-height:1.5}
-.bt-vm b{color:#fff}.bt-pin{letter-spacing:.2em;font-size:16px}.bt-vm .on{color:#22c55e}.bt-vm .off{color:#7f9cc9}
-.bt-log{margin-top:6px;display:grid;gap:2px;color:#8aa3c8;font-size:12.5px}
-.bt-cur::after{content:"▋";animation:btc 1s steps(1) infinite;color:#38bdf8;margin-left:4px}@keyframes btc{50%{opacity:0}}
+.bt-btn{font:inherit;font-size:14px;border-radius:10px;padding:10px 16px;border:1px solid var(--boot-acc);background:var(--boot-btn);color:var(--boot-ink);cursor:pointer}
+.bt-btn.main{background:var(--boot-main);border-color:var(--boot-main);color:var(--on-strong);font-weight:700;font-size:16px;padding:12px 22px}
+.bt-btn:focus-visible{outline:2px solid var(--info);outline-offset:2px}
+.bt-say{border-left:3px solid var(--boot-ok);padding:6px 12px;color:var(--boot-say);white-space:pre-wrap;line-height:1.5;font-family:system-ui,Segoe UI,sans-serif}
+.bt-vm{border:1px solid var(--boot-line);border-radius:12px;padding:10px 14px;background:var(--boot-panel);font-size:13px;line-height:1.5}
+.bt-vm b{color:var(--on-strong)}.bt-pin{letter-spacing:.2em;font-size:16px}.bt-vm .on{color:var(--boot-ok)}.bt-vm .off{color:var(--boot-dim)}
+.bt-log{margin-top:6px;display:grid;gap:2px;color:var(--boot-log);font-size:12.5px}
+.bt-cur::after{content:"▋";animation:btc 1s steps(1) infinite;color:var(--info);margin-left:4px}@keyframes btc{50%{opacity:0}}
 @media(max-width:820px){.bt{padding:18px 14px 30px}.bt-row{flex-wrap:wrap;gap:4px 8px}.bt-d{flex-basis:100%;white-space:normal;padding-left:0;font-size:13px}.bt-lines{margin-left:0}.bt-st{width:auto;font-size:13px}.bt-ms{margin-left:auto}}
 @media(max-width:820px){.w12-sleep span{flex-basis:100%;order:2}.w12-sleep button{order:3}}
 .w12-sleep{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:linear-gradient(90deg,rgba(29,78,216,.14),rgba(34,197,94,.10));
@@ -65,12 +65,12 @@ function btRender(){const v=$('v-boot');const D=BT.d;
  const V=D.voice||{};
  const vm=h('div',{class:'bt-vm'},h('div',{},h('b',{},'Hangmód (fülhallgató): '),h('span',{class:V.active?'on':'off'},V.active?'BE':'KI'),
    ' · eszköz: '+(V.device||V.wanted||'nincs beállítva')+(V.active&&V.idle_left!=null?' · kikapcsol '+Math.ceil(V.idle_left/60)+' perc csend után':'')+(V.reason&&!V.active?' · utoljára: '+V.reason:'')),
-  h('div',{style:'color:#7f9cc9;margin-top:2px'},V.button?'Kérdezés: nyomd meg a fülhallgató lejátszás/szünet gombját, sípszó után beszélj. Vége: „hangmód vége”.':'A fülhallgató-gomb ki van kapcsolva (Gépház → Indulás és hangmód).'),
+  h('div',{style:'color:var(--boot-dim);margin-top:2px'},V.button?'Kérdezés: nyomd meg a fülhallgató lejátszás/szünet gombját, sípszó után beszélj. Vége: „hangmód vége”.':'A fülhallgató-gomb ki van kapcsolva (Gépház → Indulás és hangmód).'),
   h('div',{class:'bt-acts',style:'margin-top:8px'},h('button',{class:'bt-btn',onclick:()=>btVoice(!V.active)},V.active?'Hangmód kikapcsolása':'Hangmód bekapcsolása')),
   (V.log&&V.log.length)?h('div',{class:'bt-log'},...V.log.slice(-6).map(l=>h('div',{},l.ts+'  '+(l.who==='me'?'Te: ':l.who==='bot'?'Alfréd: ':'· ')+l.text))):null);
  const P=D.phone||{};
  const tel=P.pin?h('div',{class:'bt-vm'},h('div',{},h('b',{},'Telefon: '),P.url?h('span',{class:'on'},P.url):'a Tailscale-címen',' · PIN: ',h('b',{class:'bt-pin'},P.pin)),
-  h('div',{style:'color:#7f9cc9;margin-top:2px'},'A telefonon nyisd meg a címet, és írd be a PIN-t (telefononként egyszer). A PIN csak itt, a gépen látszik; újraindításkor új PIN készül.')):null;
+  h('div',{style:'color:var(--boot-dim);margin-top:2px'},'A telefonon nyisd meg a címet, és írd be a PIN-t (telefononként egyszer). A PIN csak itt, a gépen látszik; újraindításkor új PIN készül.')):null;
  v.replaceChildren(h('div',{class:'bt'},head,bar,list,say,acts,vm,tel));
  const key=(D.started||'')+'|'+D.state;
  if(D.state==='awake'&&BT.seen&&BT.seen!==key&&BT.seen.endsWith('|waking')){            /* most fejeződött be: köszöntés + továbblépés */
