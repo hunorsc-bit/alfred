@@ -52,9 +52,8 @@ A GitHubon minden szakasz egy mérföldkő, minden munkacsomag egy issue. A nagy
 
 ## 2. szakasz – 7.0-B: új ügynökök → kiadás: 7.0
 
-> **Döntésre vár.** A mesterprompt szerint 31 ügynök van, ebből 29 aktív és 2 alvó. Ha Fury és Storm új ügynökként
-> jön, 33 lesz. A javaslat az, hogy a 31 maradjon: a Storm-feladatok Alfrédnál maradnak csempeként, a
-> Fury-feladatok Pepperhez kerülnek. Részletek: [ROADMAP.md](ROADMAP.md#döntést-igényel).
+> **Döntés (2026-12-12, D9):** a 7.0-B eredeti terve marad. Fury és Storm új ügynök, Hercules ébred.
+> A 7.0 után 33 ügynök lesz, ebből 32 aktív és 1 alvó (Thor).
 
 | # | Munkacsomag | Kész, ha |
 |---|---|---|

@@ -103,3 +103,21 @@ A mérleg: `cd app && python -m alfred.eval60 --fails` (kódos csoportok, modell
 - **Miért:** 17 felirat nélküli ikon volt; a felhasználó az 5 ötletes vászonból (2026-12-11) a 2-es, 3-as és 5-ös ötletet választotta.
 - **Elvetve:** a régi oldalak összevonása vagy törlése (minden oldal megmaradt, a teszt ellenőrzi, hogy mindegyik egy területen
   szerepel); húzásos jóváhagyás telefonon (csak gomb).
+
+## D9 – Ügynökszám: 33 a 7.0 után (2026-12-12)
+- **Mit:** a 7.0-B eredeti terve marad. Fury (Kapcsolatok) és Storm (Időjárás) új ügynök, Hercules (Életmód) felébred.
+  A 7.0 után 33 ügynök lesz, ebből 32 aktív és 1 alvó (Thor).
+- **Miért:** a felhasználó döntése. A mesterprompt „31 ügynök, 29 aktív, 2 alvó” pontja a 6.x állapotát írja le.
+- **Elvetve:**
+  - a 31 megtartása úgy, hogy a Storm-feladatok Alfrédhoz, a Fury-feladatok Pepperhez kerülnek;
+  - a 31 megtartása két alvóval.
+- **Feltétel:** ügynökönként legfeljebb 15 eszköz, és az alvó ügynöknek nincs eszköze és modellje. Ez változatlan.
+
+## D10 – Technológia: marad a Python stdlib + vanilla JS (2026-12-12)
+- **Mit:** nincs átállás FastAPI + React + TypeScript-re (a MEDVE-prompt javaslata).
+- **Miért:**
+  - a beágyazott Pythonnal pendrive-ról, telepítés nélkül fut;
+  - nincs npm és nincs build-lépés;
+  - kevesebb az ellátási lánc kockázata;
+  - az 1257 teszt erre épül.
+- **Elvetve:** a teljes átírás, amely hónapokig tartana, és közben nem jönne új funkció.

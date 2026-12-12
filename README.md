@@ -353,7 +353,7 @@ A hosszú távú cél egy helyben futó, tanítható, magyar személyi AI-rendsz
 
 - **7.0-A – csempe-keret:** ✅ A1–A4 kész. Egységes csempék (`/api/tiles`), húzással átrendezhetők, valós állapotjelzéssel; helyi
   csempék: Napom, Szokások, Napló, Háttérmunkák, Gép állapota.
-- **7.0-B – új ügynökök** *(döntésre vár: a 31 ügynök maradjon-e)*: **Fury** (Kapcsolatok, személyes CRM), **Storm** (Időjárás), **Hercules** felébred
+- **7.0-B – új ügynökök** *(utána 33 ügynök: 32 aktív, 1 alvó)*: **Fury** (Kapcsolatok, személyes CRM), **Storm** (Időjárás), **Hercules** felébred
   (Életmód: szokások, napló, hangulat); csempék: Ki kell hívni, Időjárás+, Árfolyam (MNB), Hírtérkép-mini.
 - **7.1 – bővítés:** RSS és világhírek, levél-triázs, tőzsdei/kripto figyelőlista csak nyilvános árakkal,
   xlsx-diagram, kódeszközök, terv mód, ütemezés mondatból.

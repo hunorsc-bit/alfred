@@ -31,7 +31,7 @@ Jelölés: ✅ kész és tesztelt · 🟡 részben · ❌ hiányzik
 | 1 | Helyben fut | ✅ | `data_dir()` = `ALFRED_DATA`; a szerver csak `127.0.0.1`-en vagy Tailscale-en figyel | – |
 | 2 | Helyi Ollama-modellek | ✅ | `modelroute.py`: qwen3:4b / 8b, nomic-embed-text; külső AI (Oracle) csak kérésre | – |
 | 3 | Az adat a gépen marad | ✅ | pénzügyi adat külső AI-hoz soha (teszt); mezőszintű titkosítás (`cryptobox.py`, DPAPI) | – |
-| 4 | 31 ügynök: 29 aktív, 2 alvó | ✅ | `roster.py`; Thor és Hercules alszik; az alvónak nincs eszköze és modellje | **ütközés a 7.0-B-vel**, lásd lent |
+| 4 | 31 ügynök: 29 aktív, 2 alvó | ✅ | `roster.py`; Thor és Hercules alszik; az alvónak nincs eszköze és modellje | döntés: a 7.0-B után 33 ügynök (32 + 1), lásd lent |
 | 5 | Központi koordinátor | ✅ | Alfréd útválasztó → ügynök → eszköz; `Team.summary()` | – |
 | 6 | Jóváhagyás külső és visszafordíthatatlan műveletnél | ✅ | jóváhagyó kapu, [PERMISSIONS.md](PERMISSIONS.md); hangból és Telegramról pusztító művelet soha | – |
 | 7 | Tudásbázis | ✅ | tudástár, szemantikus keresés, Kiwix/ZIM, dokumentumok | – |
@@ -43,26 +43,24 @@ Jelölés: ✅ kész és tesztelt · 🟡 részben · ❌ hiányzik
 | 13 | Telepíthető és eltávolítható modulok | 🟡 | `extend.py`: `.alfred` csomag (szkript, folyamat): telepítés, lista, export | **nincs eltávolítás**, ki/be kapcsolás, függőség, verzió; üzleti modul (CRM) nincs → **M2** |
 | 14 | Teljesen magyar, minden tesztelve, nem állít valótlant | 🟡 | magyar felület és útválasztó; 1257 teszt; állapotjelzés: KÉSZ / KORLÁTOZVA / ALSZIK | nincs magyar-nyelvi audit (felirat, hibaüzenet, napló) → **M6** |
 
-## Döntést igényel
+## Döntések (2026-12-12)
 
-1. **Ügynökszám.** A mesterprompt szerint 31 ügynök van, ebből 29 aktív és 2 alvó.
-   - A 7.0-B terve két új ügynököt hoz (Fury, Storm), és felébreszti Herculest. Ezzel 33 ügynök lenne, ebből 2 alvó.
-   - **Javaslat:** a 31 marad. Storm feladata (időjárás) Alfrédnál vagy Jarvisnál marad csempeként. Fury
-     kapcsolat-funkciói Pepperhez kerülnek. Hercules ébred, Thor alszik. Így 31 ügynök lesz, 30 aktív és 1 alvó.
-   - Ha a „2 alvó” is kötelező, Hercules ébresztése elmarad, és a Szokások/Napló Fridayhez kerül.
-2. **Technológia.** Marad a stdlib + vanilla JS, vagy FastAPI + React + TypeScript lesz?
-   - **Javaslat:** marad a jelenlegi. Kevesebb függőséget hoz, a beágyazott Pythonnal pendrive-ról is fut,
-     és az 1257 teszt erre épül.
+1. **Ügynökszám: 33.**
+   - A 7.0-B eredeti terve marad: Fury (Kapcsolatok) és Storm (Időjárás) új ügynök, Hercules felébred.
+   - A 7.0 után 33 ügynök lesz, ebből 32 aktív és 1 alvó (Thor).
+   - A mesterprompt „31 ügynök, 29 + 2” pontja így a **6.x állapotát** írja le, a cél 33. Indoklás: [DONTESEK.md](DONTESEK.md) D9.
+2. **Technológia: marad a mostani** (Python stdlib, `app/_vendor`, vanilla JS). FastAPI + React + TypeScript nem lesz.
+   Indoklás: [DONTESEK.md](DONTESEK.md) D10.
 
 ## Szakaszok
 
-Minden szakasz egy GitHub-mérföldkő, minden sor egy issue: M1–M6 → 5–10. mérföldkő, #41–#61. A két döntés: #62 és #63. Kiadás csak a szakasz végén, és csak kérésre.
+Minden szakasz egy GitHub-mérföldkő, minden sor egy issue: M1–M6 → 5–10. mérföldkő, #41–#61. A két döntés (#62, #63) lezárva. Kiadás csak a szakasz végén, és csak kérésre.
 
 | Sorrend | Szakasz | Cél | Verzió |
 |---|---|---|---|
 | 0 | 6.3 lezárása | javítások, ingadozó teszt, angol párok, kódátnézés | win-6.30 |
 | 1 | 7.0-A csempe-keret | A1–A4 ✅; A5 helyi csempék, A6 Szokások/Napló tároló | 7.0 |
-| 2 | 7.0-B ügynökök | az 1. döntés szerint | win-7.00 |
+| 2 | 7.0-B ügynökök | Fury és Storm új, Hercules ébred → 33 ügynök | win-7.00 |
 | **3** | **M1 – Hordozható változat** | Alfréd + adat + modellek egy külső SSD-n; telepítés nélkül indul | 7.1 |
 | **4** | **M5 – Első telepítés végig** | tiszta Windows 11 → működő magyar asszisztens egy úton, mérve | 7.1 |
 | 5 | 7.1 bővítés | Vision, Pepper, Gecko, Stark, Forge, terv mód, OCR | 7.1 |

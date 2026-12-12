@@ -11,7 +11,7 @@ a [ROADMAP.md](ROADMAP.md)-ben van, a részletes felépítés az [architektura.m
             ── webfelület (127.0.0.1) ─┼─► Alfréd (koordinátor)
             ── telefon (Tailscale)  ───┤     │ útválasztó: magyar szabályok → modelles tartalék
             ── Telegram (zárt parancsok)┘     ▼
-                                       ügynök (31, max. 15 eszköz/ügynök)
+                                       ügynök (31 → 33, max. 15 eszköz/ügynök)
                                              │
                                        jóváhagyó kapu ── read: azonnal
                                              │          ── write: értesít
@@ -24,7 +24,7 @@ a [ROADMAP.md](ROADMAP.md)-ben van, a részletes felépítés az [architektura.m
 
 - **Koordinátor:** `core.py` és `router*.py`. Egy kérés egy ügynökhöz és egy eszközhöz jut. A többlépéses
   „terv mód” a 7.1-ben jön (C7).
-- **Ügynökök:** `roster.py` (31, ebből 29 aktív), `registry.py` (eszközkiosztás), `agentcfg.py`.
+- **Ügynökök:** `roster.py` (most 31, ebből 29 aktív; a 7.0-B után 33, ebből 32 aktív), `registry.py` (eszközkiosztás), `agentcfg.py`.
 - **Biztonság:**
   - `permissions.py` – jogosultság-mátrix;
   - `sentinel.py` – figyelő;
@@ -50,8 +50,8 @@ a [ROADMAP.md](ROADMAP.md)-ben van, a részletes felépítés az [architektura.m
 | Windows-réteg | PowerShell (`alfred-win.ps1`, `alfred-tray.ps1`), Inno Setup | natív tálca, parancsikon, DPAPI |
 | Tesztek | `unittest`; Windows CI és Linux CI minden feltöltéskor | 1257 teszt (2026-12-12) |
 
-A FastAPI + React + TypeScript irányt a MEDVE-prompt hozta. Erről még nincs döntés, lásd a
-[ROADMAP](ROADMAP.md#döntést-igényel) 2. pontját.
+A FastAPI + React + TypeScript irányt a MEDVE-prompt hozta. A döntés (2026-12-12): **marad a mostani stack**
+([DONTESEK.md](DONTESEK.md) D10).
 
 ## 3. Projekt-könyvtárszerkezet
 
@@ -62,7 +62,7 @@ alfred/
 │   │   ├── brand/         logó: SVG, PNG, ICO, ASCII (7.0)
 │   │   ├── core.py        fő ciklus, jóváhagyó kapu
 │   │   ├── router*.py     magyar útválasztó
-│   │   ├── roster.py      31 ügynök
+│   │   ├── roster.py      ügynökök (31, a 7.0-B után 33)
 │   │   ├── tools.py       eszközök kockázati szinttel
 │   │   ├── tiles.py       csempe-keret (7.0-A)
 │   │   ├── web.py, webui.py, ui*.py   szerver és felület

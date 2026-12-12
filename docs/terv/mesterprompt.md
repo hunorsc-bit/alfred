@@ -5,6 +5,9 @@ A felhasználó által adott irányelv szó szerint. Ehhez igazodik a [ROADMAP](
 abból a döntés szerint **csak az arculat** (a medve-logó) került át, a név Alfréd maradt
 (lásd [arculat/README.md](../arculat/README.md)).
 
+Azóta hozott döntések: a 7.0-B után **33 ügynök** lesz (32 aktív, 1 alvó) – a lenti 4. pont a 6.x állapotát
+írja le (D9); a technológia marad a mostani (D10). Lásd [DONTESEK.md](../DONTESEK.md).
+
 ---
 
 Te vagy az Alfred az AI vezető rendszertervezője, szoftverarchitektje és fejlesztési koordinátora.
