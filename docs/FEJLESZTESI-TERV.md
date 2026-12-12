@@ -6,7 +6,7 @@ A GitHubon minden szakasz egy mérföldkő, minden munkacsomag egy issue. A nagy
 14 alapelve, mi kész és mi hiányzik – a [ROADMAP.md](ROADMAP.md)-ben van.
 
 **Állapot (2026-12-12):**
-- A Legion Gón a 6.1 (win-6.10) fut.
+- A Legion Gón 2026-12-12 óta a win-6.30 fut (előtte win-5.11); a frissítő tesztjei zöldek (1262, 19 kihagyva).
 - A 6.3 kódátnézése kész, a talált hibák javítva; kiadás: win-6.30.
 - A 7.0-A1–A4 kész (csempe-keret, csemperács), és kész a medve-logó is.
 - Új szakaszok a mesterprompt alapján: M1–M6 (lent).

@@ -27,7 +27,7 @@ A teljes irányelv a [mesterpromptban](docs/terv/mesterprompt.md) van. Hogy ebb�
 
 > **Állapot (2026-12-12):**
 > - A legfrissebb kiadás a **6.3 (win-6.30)**: áttekintő főoldal három témával, szerkeszthető csempék, időjárás,
->   gyorsgombok, hírtérkép és az új medve-logó. A célgépen még a 6.1 fut, a 6.3 kipróbálása a TESZTKARTYA szerint következik.
+>   gyorsgombok, hírtérkép és az új medve-logó. A célgépen 2026-12-12 óta a win-6.30 fut (a frissítő tesztjei: 1262 zöld); a TESZTKARTYA-pontok kipróbálása folyik.
 > - Fejlesztés alatt: **7.0-B** (Fury, Storm, Hercules) és a helyi csempék (A5–A6).
 > - Ami még **nincs kész**: a hordozható változat, a modulrendszer és az ellenőrzött önfejlesztés. Ezek ütemezését az
 >   [útiterv](docs/ROADMAP.md) tartalmazza.
