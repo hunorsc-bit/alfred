@@ -427,7 +427,10 @@ def _font_faces():
 
 BASE_CSS = """:root{--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:40px;
 --fs-xs:12px;--fs-s:13px;--fs-m:14px;--fs-l:16px;--fs-xl:20px;--fs-2xl:24px;--fs-3xl:30px;--fs-4xl:40px;--lh:1.45;--target:44px;
---ease-out:cubic-bezier(0.23,1,0.32,1);--t-in:250ms;--t-out:200ms;--t-press:120ms;--stagger:40ms;--stop-bg:#c52a30;--pad-a:#237032;--pad-b:#c2410c;--pad-x:#1971c2;--pad-y:#8a6a00}
+--ease-out:cubic-bezier(0.23,1,0.32,1);--t-in:250ms;--t-out:200ms;--t-press:120ms;--stagger:40ms;--stop-bg:#c52a30;--pad-a:#237032;--pad-b:#c2410c;--pad-x:#1971c2;--pad-y:#8a6a00;
+--crit:#e5484d;--crit-ink:color-mix(in srgb,var(--crit) 70%,var(--ink));--on-strong:#ffffff;--on-warn:#2a1a00;--info:#38bdf8;--violet:#a78bfa;--amber:#f59e0b;
+--rail-ink:#c9c8d0;--rail-ink2:#b9b8c0;--rail-dim:#8c8c99;--rail-on-bg:#ffffff;--rail-on-ink:#16161a;
+--hud-c:#3ee6ff;--hud-g:#4dffb0;--hud-a:#ffb347;--hud-r:#ff6b78;--hud-t:#d6f3ff;--hud-dim:#8fb6c8;--hud-on:#02141c;--hud-bg0:#0b2230;--hud-bg1:#05121b;--hud-bg2:#02080d}
 html[data-theme] body{font-family:var(--font)}
 html[data-theme] h1,html[data-theme] h2,html[data-theme] h3{font-family:var(--font-head);font-weight:var(--hw);text-transform:var(--case)}
 html[data-theme] code,html[data-theme] kbd,html[data-theme] pre{font-family:var(--font-mono)}

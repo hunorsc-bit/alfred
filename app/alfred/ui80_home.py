@@ -89,7 +89,6 @@ H80_CSS = r'''
 :is(.d80,.w80-host) .wk b{color:var(--ink)}:is(.d80,.w80-host) .wk .on b{background:var(--acc);color:var(--on-acc)}
 :is(.d80,.w80-host) .o63-news a,:is(.d80,.w80-host) .o63-news .tt{color:var(--ink)}:is(.d80,.w80-host) .o63-news .m{color:var(--dim)}:is(.d80,.w80-host) .o63-news>div{background:var(--surf2)}
 :is(.d80,.w80-host) .big{color:var(--ink)}
-:is(.d80,.w80-host) .t70 [style*="color:#1f6b4f"]{color:var(--ink)!important}:is(.d80,.w80-host) .t70 [style*="color:#a1261b"]{color:var(--warn)!important}
 :is(.d80,.w80-host) .t70-st{background:var(--surf2)}
 :is(.d80,.w80-host) .o63-city input{border:1px solid var(--line);background:var(--surf);color:var(--ink)}
 :is(.d80,.w80-host) .hero{background:var(--acc);color:var(--on-acc);box-shadow:var(--shadow);flex-wrap:wrap}

@@ -462,20 +462,20 @@ NAV80_CSS = r'''
 /* ---------- UI-80 F3: navigáció ---------- */
 html[data-nav] .areas{display:none!important}
 #nav80{display:flex;flex-direction:column;gap:2px;width:100%;min-height:0}
-.n80-m{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:12px;color:#c9c8d0;font:inherit;font-size:15px;
+.n80-m{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:12px;color:var(--rail-ink);font:inherit;font-size:15px;
  background:none;border:0;cursor:pointer;width:100%;text-align:left;position:relative}
-.n80-m:hover{background:rgba(255,255,255,.08);color:#fff}
-.n80-m.on{background:#fff;color:#16161a;font-weight:600}
+.n80-m:hover{background:rgba(255,255,255,.08);color:var(--rail-on-bg)}
+.n80-m.on{background:var(--rail-on-bg);color:var(--rail-on-ink);font-weight:600}
 .n80-m svg{flex:none}
-.n80-bd{margin-left:auto;min-width:20px;height:20px;border-radius:10px;background:var(--crit);color:#fff;font-size:11.5px;font-weight:700;display:grid;place-items:center;padding:0 6px}
+.n80-bd{margin-left:auto;min-width:20px;height:20px;border-radius:10px;background:var(--crit);color:var(--on-strong);font-size:11.5px;font-weight:700;display:grid;place-items:center;padding:0 6px}
 .n80-sub{display:flex;flex-direction:column;padding:2px 0 8px 22px}
-.n80-gt{color:#8c8c99;font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;padding:10px 12px 3px}
-.n80-i{display:flex;align-items:center;gap:6px;min-height:34px;padding:0 12px;border-radius:9px;color:#b9b8c0;font:inherit;font-size:14px;text-align:left;
+.n80-gt{color:var(--rail-dim);font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;padding:10px 12px 3px}
+.n80-i{display:flex;align-items:center;gap:6px;min-height:34px;padding:0 12px;border-radius:9px;color:var(--rail-ink2);font:inherit;font-size:14px;text-align:left;
  background:none;border:0;cursor:pointer;width:100%}
-.n80-i:hover{color:#fff;background:rgba(255,255,255,.06)}
-.n80-i.on{color:#fff;font-weight:600;background:rgba(255,255,255,.12)}
+.n80-i:hover{color:var(--rail-on-bg);background:rgba(255,255,255,.06)}
+.n80-i.on{color:var(--rail-on-bg);font-weight:600;background:rgba(255,255,255,.12)}
 .n80-soon{margin-left:auto;font-size:10.5px;opacity:.55;font-weight:400}
-.n80-hint{color:#8c8c99;font-size:12px;line-height:1.45;padding:12px 10px 0;margin:0}
+.n80-hint{color:var(--rail-dim);font-size:12px;line-height:1.45;padding:12px 10px 0;margin:0}
 #nav80 button:focus-visible,#nav80sub button:focus-visible,#atabs button:focus-visible,.n80-sheet button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 /* oldalsáv (236 px) */
 html[data-nav=side] .shell{grid-template-columns:236px minmax(0,1fr)}
@@ -497,8 +497,8 @@ html[data-nav=top] .n80-m{width:auto;flex:none;font-size:14px;gap:8px}
 html[data-nav=top] .n80-hint{display:none}
 /* telefon: alsó sáv 5 elemmel */
 html[data-nav=phone] #nav80{flex-direction:row;justify-content:space-around;align-items:center}
-html[data-nav=phone] .n80-m{flex-direction:column;gap:2px;font-size:11px;color:#b9b8c0;width:62px;min-height:54px;padding:0;justify-content:center;text-align:center}
-html[data-nav=phone] .n80-m.on{color:#fff;background:none}
+html[data-nav=phone] .n80-m{flex-direction:column;gap:2px;font-size:11px;color:var(--rail-ink2);width:62px;min-height:54px;padding:0;justify-content:center;text-align:center}
+html[data-nav=phone] .n80-m.on{color:var(--rail-on-bg);background:none}
 html[data-nav=phone] .n80-bd{position:absolute;top:2px;right:8px;min-width:16px;height:16px;font-size:10px;margin:0}
 html[data-nav=phone] .n80-hint{display:none}
 /* a főpont menüpontjai sávként (ikonsáv, felső sáv, telefon) */

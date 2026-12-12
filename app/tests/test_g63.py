@@ -173,8 +173,9 @@ class Overview63Tests(unittest.TestCase):
         for f in ("o63Alap", "o63Jarvis", "o63Fekete"):
             self.assertIn("function " + f + "(", js)
         alap = js.split("function o63Alap(")[1].split("function o63Jarvis(")[0]
-        for part in ("o63Sys()", "o63Weather()", "'Emlékeztetők'", "o63News(3)", "'Teendők ma'", "D.week", "o63Quick("):
-            self.assertIn(part, alap)
+        self.assertIn("UI-80 F8", alap)                 # az Alap-főoldalt a ui80_home rajzolja (F5), a régi törzs kivezetve
+        from alfred.ui80_home import H80_JS
+        self.assertIn("o63Alap=function(){", H80_JS)
         for f in ("o63Jarvis", "o63Fekete"):
             body = js.split("function " + f + "(")[1].split("\nfunction ")[0]
             self.assertIn("o63Agents()", body)

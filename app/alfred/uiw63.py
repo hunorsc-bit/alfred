@@ -89,7 +89,7 @@ O63_JS = r"""
 /* ---------- 6.3 Áttekintés: témák ---------- */
 const O63={theme:'alap',team:null,tt:0,w:null,wt:0,edit:false};
 try{const t=localStorage.getItem('alfred_o63_theme');if(['alap','jarvis','fekete'].includes(t))O63.theme=t}catch(e){}
-const O63ST={ok:['KÉSZ','#2fbf71'],limited:['KORLÁTOZVA','#f0b44a'],error:['HIBA','#ef6b6b'],sleeping:['ALSZIK','#7d8a90']};
+const O63ST={ok:['KÉSZ','var(--ok)'],limited:['KORLÁTOZVA','var(--warn)'],error:['HIBA','var(--crit)'],sleeping:['ALSZIK','var(--dim)']};
 function o63Svg(kind,s){const NS2='http://www.w3.org/2000/svg',v=document.createElementNS(NS2,'svg');
  for(const [k,x] of Object.entries({viewBox:'0 0 24 24',width:s,height:s,fill:'none',stroke:'currentColor','stroke-width':1.6,'stroke-linecap':'round','aria-hidden':'true'}))v.setAttribute(k,x);
  const P={sun:['M12 4v2M12 18v2M4 12h2M18 12h2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M6.3 17.7l1.4-1.4M16.3 7.7l1.4-1.4','M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z'],
@@ -120,8 +120,8 @@ async function o63LoadW(){O63.wt=Date.now();try{O63.w=await xapi('/api/weather')
 function o63Agents(){const t=(O63.team||[]).filter(x=>x.id!=='alfred');const ord={ok:0,limited:1,error:2,sleeping:3};
  return t.slice().sort((a,b)=>(ord[a.state]??9)-(ord[b.state]??9))}
 function o63AgSum(){const t=o63Agents(),n=s=>t.filter(x=>x.state===s).length;return {ok:n('ok'),lim:n('limited')+n('error'),sl:n('sleeping'),all:t.length}}
-function o63Sys(){const b=(D.state||{}).banner;if(!b)return {l:'NINCS ADAT',c:'#7d8a90',lines:['Nincs rendszerfigyelő adat.']};
- const lv=b.level||'ok',L={ok:['KÉSZ','#2fbf71'],warn:['FIGYELMEZTETÉS','#f0b44a'],critical:['KRITIKUS','#ef6b6b']}[lv]||[lv,'#7d8a90'];
+function o63Sys(){const b=(D.state||{}).banner;if(!b)return {l:'NINCS ADAT',c:'var(--dim)',lines:['Nincs rendszerfigyelő adat.']};
+ const lv=b.level||'ok',L={ok:['KÉSZ','var(--ok)'],warn:['FIGYELMEZTETÉS','var(--warn)'],critical:['KRITIKUS','var(--crit)']}[lv]||[lv,'var(--dim)'];
  const used=b.ram_total_gb&&b.ram_free_gb!=null?(b.ram_total_gb-b.ram_free_gb).toFixed(1).replace('.',',')+' / '+b.ram_total_gb+' GB':null;
  return {l:L[0],c:L[1],lines:['Modell: '+(b.model||'nincs betöltve'),[b.temp!=null?'CPU '+Math.round(b.temp)+' °C':null,used?'memória '+used:null].filter(Boolean).join(' · ')||'—']}}
 function o63News(n,cls){const t=(D.news&&D.news.top)||[];
@@ -147,47 +147,12 @@ function o63Weather(){const w=O63.w;const box=[];
  return h('section',{class:'g',style:'display:flex;flex-direction:column;gap:10px'},
   h('div',{style:'display:flex;justify-content:space-between;align-items:center;gap:8px'},h('span',{class:'o63-lbl'},'Időjárás'),
    w&&w.configured?h('button',{class:'dim',style:'border:0;background:none;font:inherit;font-size:12px;cursor:pointer;min-height:32px',onclick:()=>{O63.edit=!O63.edit;o63Draw()}},(w.place||w.city)+' ✎'):null),box)}
-function o63Alap(){const c=D.counts||{today:0,today_done:0,overdue:0},total=c.today+c.today_done,pct=total?Math.round(c.today_done/total*100):0;
- const items=D.items||[],ag=o63AgSum(),rad=(typeof RAD!=='undefined'&&RAD.n)||0;
- const EN=EX.lang==='en',head=c.overdue?(EN?['You have ',h('em',{},'overdue'),' tasks']:['Van ',h('em',{},'lejárt'),' teendőd']):c.today?(EN?[h('em',{},String(c.today)),' items waiting today']:['Mára ',h('em',{},String(c.today)),' tétel vár']):(EN?['A ',h('em',{},'calm'),' day ahead']:['Egy ',h('em',{},'nyugodt'),' nap előtted']);
- const sub=(rad?rad+' döntés vár rád':'Nincs rád váró döntés')+' · '+(O63.team?ag.ok+' ügynök kész'+(ag.lim?', '+ag.lim+' korlátozva':''):'ügynökállapot betöltése…');
- const hero=h('section',{class:'hero s3'},h('div',{style:'flex:1;min-width:0'},h('span',{class:'pill'},total?'Ma '+total+' tételből '+c.today_done+' kész':'Mára nincs ütemezett tétel'),
-   h('h2',{},head),h('p',{},sub),
-   h('div',{class:'acts',style:'display:flex;gap:10px;margin-top:16px;flex-wrap:wrap'},h('button',{class:'hb',onclick:()=>go('rad')},'Rád vár megnyitása'),h('button',{class:'hb gh',onclick:()=>go('tasks')},'Teendők'))),
-  h('div',{class:'ring',role:'img','aria-label':'A mai tételek '+pct+'%-a kész',style:'background:conic-gradient(#fff 0 '+pct+'%,rgba(255,255,255,.2) '+pct+'% 100%)'},
-   h('div',{},h('div',{},h('div',{class:'pc',style:'font-size:26px;font-weight:700'},pct+'%'),h('div',{style:'font-size:11px;opacity:.85'},'kész ma')))));
- const tw=(D.week||[]).find(w=>w.today),todayIt=items.filter(i=>i.bucket==='today'&&i.type!=='reminder'&&i.type!=='task').slice(0,4);
- const cal=h('section',{class:'g',style:'display:flex;flex-direction:column;gap:10px'},
-  h('div',{style:'display:flex;align-items:baseline;gap:8px'},h('span',{style:'font-size:32px;font-weight:700;color:#1f6b4f'},String(tw?tw.day:new Date().getDate())),h('span',{class:'dim',style:'font-size:13px'},D.date_label||'')),
-  h('div',{class:'wk'},(D.week||[]).map(w=>h('div',{class:w.today?'on':''},o63Dow(w.dow),h('b',{},String(w.day))))),
-  todayIt.length?todayIt.map(i=>h('div',{class:'o63-row'},h('b',{},fmtItem(i)||'egész nap'),h('span',{},i.title))):h('div',{class:'o63-empty dim'},'Mára nincs naptárbejegyzés.'),
-  h('button',{class:'o63-qb',style:'justify-content:center',onclick:()=>go('calendar')},'Naptár'));
- const sys=o63Sys();
- const tile=(lbl,big,lines,col,to)=>h('section',{class:'g',style:'cursor:pointer',role:'link',tabindex:'0',onclick:()=>go(to),onkeydown:e=>{if(e.key==='Enter')go(to)}},
-  h('div',{class:'o63-lbl'},lbl),h('div',{class:'big',style:col?'color:'+col:''},big),lines.map(l=>h('div',{class:'dim',style:'font-size:12px;line-height:1.6;overflow-wrap:anywhere'},l)));
- const tasks=items.filter(i=>i.type==='task'&&(i.bucket==='today'||i.bucket==='overdue'));
- const radL=(typeof radItems==='function'?radItems():[]).slice(0,2).map(x=>x.k==='appr'?'Jóváhagyás: '+String(x.sum||'').slice(0,60):x.k==='res'?'Kutatási lépés vár':x.k==='inv'?'Számla ellenőrzése · helyben marad':x.k==='upd'?'Frissítés telepítése':'döntés');
- const t1=h('section',{class:'g',style:'cursor:pointer',role:'link',tabindex:'0',onclick:()=>go('settings')},h('div',{class:'o63-lbl'},'Rendszer'),
-  h('div',{class:'big'},h('span',{class:'dot',style:'background:'+sys.c}),sys.l),sys.lines.map(l=>h('div',{class:'dim',style:'font-size:12px;line-height:1.6'},l)));
- const t2=tile('Ügynökök',O63.team?ag.ok+' kész':'…',O63.team?[ag.lim+' korlátozva · '+ag.sl+' alszik']:['betöltés…'],'','agents');
- const t3=tile('Rád vár',rad?rad+' döntés':'Nincs döntés',radL.length?radL:['Minden rendben.'],rad?'#1f6b4f':'','rad');
- const t4=tile('Teendők ma',tasks.length?tasks.length+' hátra':'Nincs hátra',tasks.slice(0,2).map(i=>i.title+(i.bucket==='overdue'?' (lejárt)':'')),c.overdue?'#a1261b':'','tasks');
- const rem=items.filter(i=>i.type==='reminder'&&i.bucket!=='done').sort((a,b)=>(a.due||'9').localeCompare(b.due||'9')).slice(0,3);
- const remC=h('section',{class:'g',style:'display:flex;flex-direction:column;gap:8px'},h('div',{class:'o63-lbl'},'Emlékeztetők'),
-  rem.length?rem.map(i=>h('div',{class:'o63-row',style:'display:block'},h('b',{style:'display:block'},fmtItem(i)||''),h('span',{},i.title))):h('div',{class:'o63-empty dim'},'Nincs függő emlékeztető.'),
-  h('button',{class:'o63-qb',style:'justify-content:center;margin-top:auto',onclick:()=>prefill('emlékeztess ','pl. holnap 9-kor, hogy hívjam Pétert')},'+ Emlékeztető'));
- const news=h('section',{class:'g s2',style:'display:flex;flex-direction:column;gap:10px'},
-  h('div',{style:'display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap'},h('span',{class:'o63-lbl'},'Rövid hírek · Sherlock'),h('span',{class:'dim',style:'font-size:11px'},o63NewsHead())),
-  o63News(3),D.news&&D.news.top&&D.news.top.length?h('button',{class:'o63-qb',style:'align-self:flex-start;min-height:38px',onclick:()=>go('news')},'Összes hír →'):null);
- return h('div',{class:'o63w alap'},
-  h('header',{class:'o63-hd'},h('div',{},h('h1',{style:'font-size:28px;font-weight:600'},(D.greeting||'Szia')+(D.name?', '+D.name:'')),h('div',{class:'dim',style:'font-size:14px;margin-top:4px'},D.date_label||'')),
-   h('div',{style:'display:flex;gap:10px;flex-wrap:wrap;align-items:center'},o63Seg(),h('button',{class:'o63-qb dark',onclick:()=>go('chat')},o63Svg('mic',18),'Beszélj Alfréddal'))),
-  h('div',{class:'o63g'},hero,cal,t1,t2,t3,t4,o63Weather(),remC,news,h('section',{class:'g s4'},o63Quick(['gpt','web','brief','free','inv','kiosk']))))}
+function o63Alap(){return null}   // UI-80 F8: a régi Alap-főoldal törzse kivezetve – felülírja a ui80_home (h80)
 function o63Jarvis(){const sys=o63Sys(),rad=(typeof RAD!=='undefined'&&RAD.n)||0,ags=o63Agents(),s=D.state||{};
  const now=new Date(),pad=x=>String(x).padStart(2,'0');
  const list=h('section',{class:'p'},h('div',{class:'o63-lbl',style:'padding-bottom:8px'},'Ügynökök'+(O63.team?' · '+o63AgSum().ok+' kész · '+o63AgSum().sl+' alszik':'')),
-  O63.team?ags.slice(0,9).map(a=>{const S=O63ST[a.state]||[a.state,'#7d8a90'];return h('div',{class:'ag'},h('span',{class:'sd63',style:'background:'+S[1]}),h('span',{style:'min-width:0'},a.team+' – '+(a.func||'').toLowerCase()),
-   h('span',{class:'st',style:'color:'+S[1]+';background:'+S[1]+'22'},S[0]))}):h('div',{class:'o63-empty dim'},'Betöltés…'),
+  O63.team?ags.slice(0,9).map(a=>{const S=O63ST[a.state]||[a.state,'var(--dim)'];return h('div',{class:'ag'},h('span',{class:'sd63',style:'background:'+S[1]}),h('span',{style:'min-width:0'},a.team+' – '+(a.func||'').toLowerCase()),
+   h('span',{class:'st',style:'color:'+S[1]+';background:color-mix(in srgb,'+S[1]+' 13%,transparent)'},S[0]))}):h('div',{class:'o63-empty dim'},'Betöltés…'),
   h('button',{class:'o63-qb',style:'margin-top:10px;min-height:38px',onclick:()=>go('agents')},'Minden ügynök →'));
  const st=D.pending?'JÓVÁHAGYÁSRA VÁR':s.busy?'DOLGOZIK':'FIGYEL';
  const orb=h('section',{class:'orbc',style:'display:grid;place-items:center;gap:10px;min-width:0'},
@@ -202,7 +167,7 @@ function o63Jarvis(){const sys=o63Sys(),rad=(typeof RAD!=='undefined'&&RAD.n)||0
   h('div',{class:'o63g j3',style:'margin-bottom:16px'},list,orb,news),
   h('section',{class:'p'},o63Quick(['gpt','web','news','brief','agents','kiosk'])))}
 function o63Fekete(){const sys=o63Sys(),rad=(typeof RAD!=='undefined'&&RAD.n)||0,ags=o63Agents().slice(0,10),n=ags.length;
- const chips=ags.map((a,k)=>{const S=O63ST[a.state]||[a.state,'#776a8c'],ang=(k/Math.max(1,n))*2*Math.PI-Math.PI/2;
+ const chips=ags.map((a,k)=>{const S=O63ST[a.state]||[a.state,'var(--dim)'],ang=(k/Math.max(1,n))*2*Math.PI-Math.PI/2;
   return h('button',{class:'chip'+(a.state==='sleeping'?' sl':''),style:'left:'+(50+42*Math.cos(ang)).toFixed(1)+'%;top:'+(50+44*Math.sin(ang)).toFixed(1)+'%',title:a.reason||S[0],onclick:()=>go('agents')},
    h('span',{class:'sd63',style:'background:'+S[1]}),a.team+' · '+(a.state==='ok'?(a.func||'').toLowerCase():S[0].toLowerCase()))});
  const sky=h('section',{class:'sky','aria-label':'Ügynökök a fekete lyuk körül'},h('div',{class:'hole',role:'img','aria-label':'Fekete lyuk'}),
