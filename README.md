@@ -28,7 +28,7 @@ A teljes irányelv a [mesterpromptban](docs/terv/mesterprompt.md) van. Hogy ebb�
 > **Állapot (2026-12-12):**
 > - A legfrissebb változat a **7.0 (win-7.00)**: csempés főoldal valós állapottal; Storm (időjárás), Fury (kapcsolatok,
 >   születésnapok) és Hercules (szokások, napló, hangulat) ébren; Árfolyam (MNB, 30 napos trend) és Hírtérkép-mini csempe.
->   Előtte 6.4: Hercules és a helyi csempék; 6.3: áttekintő főoldal, időjárás, hírtérkép, medve-logó. A célgépen 2026-12-12 óta a win-6.30 fut (a frissítő tesztjei: 1262 zöld); a TESZTKARTYA-pontok kipróbálása folyik.
+>   Előtte 6.4: Hercules és a helyi csempék; 6.3: áttekintő főoldal, időjárás, hírtérkép, medve-logó. A célgépen 2026-12-12 óta a win-7.00 fut (a frissítő tesztjei: 1325 zöld, 19 kihagyva); a TESZTKARTYA 7.0-s pontjainak kipróbálása folyik.
 > - A 7.0 akkor KÉSZ, ha a TESZTKARTYA 7.0-s pontjai zöldek a Legion Gón. Utána: **7.1** (Olvasólista, levél-osztályozás, Piac csempe).
 > - Ami még **nincs kész**: a hordozható változat, a modulrendszer és az ellenőrzött önfejlesztés. Ezek ütemezését az
 >   [útiterv](docs/ROADMAP.md) tartalmazza.
