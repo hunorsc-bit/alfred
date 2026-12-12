@@ -85,7 +85,7 @@ IC.sys=['M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z','M12 2v3','M12 19v3','M2 12h3','M19
 IC.mic61=['M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0z','M5 11a7 7 0 0 0 14 0','M12 18v3'];
 IC.more61=['M4 6h16','M4 12h16','M4 18h16'];
 const AREAS=[
- {id:'day',hu:'Ma',en:'Today',ic:'home',views:['home','tasks','calendar','planner','brief']},
+ {id:'day',hu:'Ma',en:'Today',ic:'home',views:['home','widgets','tasks','calendar','planner','brief']},
  {id:'rad',hu:'Rád vár',en:'Waiting for you',ic:'rad',views:['rad']},
  {id:'talk',hu:'Beszélgetés',en:'Conversation',ic:'chat',views:['chat','inbox']},
  {id:'work',hu:'Munka',en:'Work',ic:'work',views:['buy','reports']},

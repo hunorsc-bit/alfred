@@ -126,10 +126,15 @@ class TileContractTests(unittest.TestCase):
         from alfred.roster import BY_ID
         ts = default_tiles()
         self.assertEqual(len({t.id for t in ts}), len(ts))
+        from alfred.tiles80 import FUTURE
         for t in ts:
+            self.assertTrue(t.title_en)
+            if t.id.startswith("w-"):                 # UI-80 ügynök-widget: alvó/„hamarosan” ügynöké is lehet, de alapból rejtett
+                self.assertFalse(t.on, t.id)
+                self.assertTrue(t.agent in BY_ID or t.agent in FUTURE, t.id)
+                continue
             self.assertIn(t.agent, BY_ID)
             self.assertTrue(BY_ID[t.agent].active, t.id)
-            self.assertTrue(t.title_en)
 
 
 class LayoutTests(unittest.TestCase):
@@ -270,4 +275,6 @@ class TileUiTests(unittest.TestCase):
             self.assertIn(s, UI_EN, s)
         for t in default_tiles():
             self.assertTrue(re.fullmatch(r"[a-z0-9_-]{1,30}", t.id))
+            if t.id.startswith("w-"):                 # közös W80-megjelenítő (ui80_widgets.w80R) kapja meg
+                continue
             self.assertIn(t.id + "(", uiw70.T70_JS.replace(" ", ""), "nincs felülete: " + t.id)

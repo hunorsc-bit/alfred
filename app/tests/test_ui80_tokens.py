@@ -109,7 +109,7 @@ class ThemeJsTests(unittest.TestCase):
 
     def test_english_labels(self):
         from alfred.ui_en import UI_EN
-        for k in ("Téma", "Azonnal érvényes, ezen az eszközön.", "Rendszer szerint", "Világosban Mica, sötétben Grafit menta"):
+        for k in ("Színtéma", "Azonnal érvényes, ezen az eszközön.", "Rendszer szerint", "Világosban Mica, sötétben Grafit menta"):
             self.assertIn(k, UI_EN)
         for t in U.THEMES:
             self.assertIn(t["label"], UI_EN)

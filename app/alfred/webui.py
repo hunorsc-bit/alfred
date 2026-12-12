@@ -769,8 +769,9 @@ from .uiw63 import O63_CSS, O63_JS  # noqa: E402
 from .uiw70 import T70_CSS, T70_JS  # noqa: E402
 from .uinews63 import N63_CSS, N63_JS  # noqa: E402
 from .ui80_tokens import T80_CSS, T80_JS  # noqa: E402  (UI-80 F1: tokenek, 10 téma)
+from .ui80_widgets import W80_CSS, W80_JS  # noqa: E402  (UI-80: ügynök-widgetek, Widgetek fül)
 
 INDEX_HTML = (INDEX_HTML.replace("/*@@HUD_CSS@@*/", HUD_CSS).replace("/*@@HUD_JS@@*/", HUD_JS)
-              .replace("/*@@EXT_CSS@@*/", EXT_CSS + UNI_CSS + PLAN_CSS + INTEG_CSS + W3_CSS + W11_CSS + W11B_CSS + W12_CSS + W13_CSS + W14_CSS + W60_CSS + INV_CSS + DOC_CSS + RES_CSS + VOX_CSS + NAV61_CSS + O63_CSS + N63_CSS + T70_CSS + T80_CSS).replace("/*@@EXT_JS@@*/", EXT_JS + EN_JS + INTEG_JS + PLAN_JS + UNI_JS + W3_JS + W11_JS + W11B_JS + W12_JS + W13_JS + W14_JS + W60_JS + INV_JS + DOC_JS + RES_JS + VOX_JS + NAV61_JS + O63_JS + N63_JS + T70_JS + T80_JS)
+              .replace("/*@@EXT_CSS@@*/", EXT_CSS + UNI_CSS + PLAN_CSS + INTEG_CSS + W3_CSS + W11_CSS + W11B_CSS + W12_CSS + W13_CSS + W14_CSS + W60_CSS + INV_CSS + DOC_CSS + RES_CSS + VOX_CSS + NAV61_CSS + O63_CSS + N63_CSS + T70_CSS + W80_CSS + T80_CSS).replace("/*@@EXT_JS@@*/", EXT_JS + EN_JS + INTEG_JS + PLAN_JS + UNI_JS + W3_JS + W11_JS + W11B_JS + W12_JS + W13_JS + W14_JS + W60_JS + INV_JS + DOC_JS + RES_JS + VOX_JS + NAV61_JS + O63_JS + N63_JS + T70_JS + W80_JS + T80_JS)
               # UI-80 F1: a régi sötét szabályok a téma világos/sötét módjához kötődnek (data-mode), nem a téma nevéhez
               .replace("[data-theme=dark]", "[data-mode=dark]"))

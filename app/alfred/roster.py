@@ -431,8 +431,8 @@ class Team:
             else:
                 n = len(_safe(lambda: fu.contacts(), []))
                 if n:
-                    d, b = len(_safe(lambda: fu.due(), [])), len(_safe(lambda: fu.birthdays(14), []))
-                    line = f"{n} kapcsolat" + (f", {d} hívásra vár" if d else "") + (f", {b} születésnap 14 napon belül" if b else "") + "."
+                    nd, nb = len(_safe(lambda: fu.due(), [])), len(_safe(lambda: fu.birthdays(14), []))
+                    line = f"{n} kapcsolat" + (f", {nd} hívásra vár" if nd else "") + (f", {nb} születésnap 14 napon belül" if nb else "") + "."
         elif ag.id == "storm":
             sm = _safe(lambda: self.a.toolbox.storm, None)
             if sm is None:

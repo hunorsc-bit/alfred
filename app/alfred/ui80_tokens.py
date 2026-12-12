@@ -483,8 +483,8 @@ function t80Picker(){const cur=t80Pref();
   const bar=h('i');bar.style.background=t.surf;const chip=h('b',{},'Aa');chip.style.background=t.acc;chip.style.color=t.onAcc;chip.style.fontFamily="'"+t.head+"',system-ui";
   p.append(bar,chip);return p};
  const auto=h('span',{class:'pv'});auto.style.background='linear-gradient(135deg,#f3f5f8 0 50%,#1c1d21 50% 100%)';
- return h('div',{class:'t80-wrap'},h('div',{class:'x-l'},h('span',{},'Téma'),h('small',{},'Azonnal érvényes, ezen az eszközön.')),
-  h('div',{class:'t80-pick',role:'group','aria-label':'Téma'},
+ return h('div',{class:'t80-wrap'},h('div',{class:'x-l'},h('span',{},'Színtéma'),h('small',{},'Azonnal érvényes, ezen az eszközön.')),
+  h('div',{class:'t80-pick',role:'group','aria-label':'Színtéma'},
    opt('auto','Rendszer szerint','Világosban Mica, sötétben Grafit menta',auto),
    THEMES80.map(t=>opt(t.id,t.label,t.purpose,pv(t)))))}
 {const _x80=xSettings;xSettings=function(f){_x80(f);const v=$('v-settings');if(!v)return;
