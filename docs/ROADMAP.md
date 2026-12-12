@@ -10,6 +10,8 @@ A cél leírása: [terv/mesterprompt.md](terv/mesterprompt.md). A munkacsomagok 
 - A 7.0-A1–A4 (csempe-keret és csemperács) és az új medve-logó a mainen van.
 - Tesztek: 1257 zöld (Linux). A Windows CI (`windows-latest`) minden feltöltéskor fut.
 
+![Útiterv](kepek/utemterv.png)
+
 ## Őszinte kiindulópont
 
 A mesterprompt „első működő verziója” lényegében **már létezik**. A 6.x tudja ezt:
@@ -54,7 +56,7 @@ Jelölés: ✅ kész és tesztelt · 🟡 részben · ❌ hiányzik
 
 ## Szakaszok
 
-Minden szakasz egy GitHub-mérföldkő, minden sor egy issue: M1–M6 → 5–10. mérföldkő, #41–#61. A két döntés (#62, #63) lezárva. Kiadás csak a szakasz végén, és csak kérésre.
+Minden szakasz egy GitHub-mérföldkő, minden sor egy issue: M1–M6 → 5–10. mérföldkő, #41–#61. A két döntés (#62, #63) lezárva. Áttekintő issue jelölőnégyzetekkel: #64. Kiadás csak a szakasz végén, és csak kérésre.
 
 | Sorrend | Szakasz | Cél | Verzió |
 |---|---|---|---|

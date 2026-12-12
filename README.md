@@ -343,7 +343,7 @@ python -m alfred.docgen ../docs/ugynokok.md    # ügynök- és eszközlista fris
 
 ## Ütemterv
 
-![7.0 ütemterv](docs/kepek/7.0-utemterv.png)
+![Útiterv](docs/kepek/utemterv.png)
 
 - **6.3 lezárása:** a nyitott javítások, majd a win-6.30 kiadás.
 A hosszú távú cél egy helyben futó, tanítható, magyar személyi AI-rendszer (lásd

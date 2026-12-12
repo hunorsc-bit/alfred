@@ -5,7 +5,7 @@ kiadási csomag `OLVASD-EL.txt` fájljában vannak.
 
 | Verzió | Dátum | Fő tartalom |
 |---|---|---|
-| 7.0 *(fejlesztés alatt)* | 2026-12-12 | csempe-keret (`/api/tiles`, szerkeszthető csemperács), medve-logó minden felületen (ICO, tálca, favicon, PWA, betöltő, konzol) |
+| 7.0 *(fejlesztés alatt)* | 2026-12-12 | csempe-keret (`/api/tiles`, szerkeszthető csemperács), medve-logó minden felületen (ICO, tálca, favicon, PWA, betöltő, konzol); útiterv a mesterprompt szerint (ROADMAP, M1–M6), döntés: 33 ügynök (D9), marad a stdlib-stack (D10) |
 | 6.3 *(fejlesztés alatt)* | 2026-12-11 | áttekintő főoldal három témával, időjárás (Open-Meteo), gyorsgombok, hírtérkép kategóriákkal és `news.brief` összefoglalóval |
 | 6.1 | 2026-12-11 | új menü: öt terület (Ma, Beszélgetés, Munka, Tudás, Gép és ügynökök), Rád vár döntési sor, telefonos alsó sáv |
 | 6.0 | 2026-12-10 | értékelő rendszer és Alfréd-mérleg, számlafeldolgozó háromutas egyeztetéssel, dokumentum-asszisztens forrás-előnézettel, kutatási asszisztens, hangos időpontfoglalás |
