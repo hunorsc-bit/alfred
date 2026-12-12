@@ -61,9 +61,9 @@ class UniverseDataTests(unittest.TestCase):
 
     def test_greeting_and_coming(self):
         a, st = world()
-        a.settings.set("user.name", "Hunor")
+        a.settings.set("user.name", "Peter")
         G = Universe(a).build("2026-11-18T10:00:00")["greeting"]
-        self.assertEqual(G["hello"], "Szép szombatot, Hunor.")
+        self.assertEqual(G["hello"], "Szép szombatot, Peter.")
         self.assertEqual(G["since"], "Legutóbb itt jártál: 3 napja")
         self.assertIn("2 nyitott teendőd van, ebből 1 lejárt", G["summary"])
         self.assertIn("fogorvos (14:00)", G["summary"])

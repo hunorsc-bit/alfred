@@ -94,7 +94,7 @@ async function wzShow(){const old=document.querySelector('.w-bg');if(old)old.rem
  const steps=['Üdv','Munkastílus','Beszerzés','Modell','Hang','Szolgáltatások','Biztonság','Telefon'];const k=WZ.step;
  const bar=h('div',{class:'w-steps'},steps.map((_,i)=>h('i',{class:i<=k?'on':''})));
  const st=(ok,t)=>h('div',{class:'w-st'},h('b',{},ok?'✓':'•'),t);let body=[];
- if(k===0){const inp=h('input',{value:WZ.name||'',placeholder:'pl. Hunor',maxlength:40});WZ.inp=inp;
+ if(k===0){const inp=h('input',{value:WZ.name||'',placeholder:'pl. Péter',maxlength:40});WZ.inp=inp;
   body=[h('h2',{},'Szia! Én az Alfréd vagyok.'),h('p',{},'Helyben futó asszisztensed vagyok: a teendőid, a naptárad, a leveleid és a fájljaid ezen a gépen maradnak. Hogyan szólítsalak?'),inp]}
  else if(k===1){body=await wzStyleStep()}
  else if(k===2){body=await wzBuyStep()}

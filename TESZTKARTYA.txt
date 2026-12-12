@@ -128,7 +128,7 @@ M. Megjott apu - 10 perc
    [ ] Talca -> "Megjottem - teljes inditas": az ablak a Toltokepernyon nyilik. "Ujraellenorzes" ujrafuttatja.
    [ ] Telefonrol (a talca -> Telefon: cim es PIN cime): chatben "megjott apu" -> a telefonon is a Toltokepernyo latszik.
 
-H2. AirPods-hangmod - 10 perc (AirPods Pro (Hunor) csatlakoztatva, menu 9 hang telepitve)
+H2. AirPods-hangmod - 10 perc (AirPods Pro csatlakoztatva, menu 9 hang telepitve)
    [ ] Alvo modban: AirPods gomb -> sipszo -> "megjott apu" -> a fulhallgatoban: "Szia, itthon vagy! Inditom..."; a gepen
        megnyilik a Toltokepernyo; a vegen a beszamolo a FULHALLGATOBAN szol.
    [ ] Gomb -> "mi a mai teendom?" -> valasz a fulhallgatoban. Gomb -> "torold az osszes jegyzetet" -> NEM torol.
@@ -136,7 +136,7 @@ H2. AirPods-hangmod - 10 perc (AirPods Pro (Hunor) csatlakoztatva, menu 9 hang t
    [ ] "hangmod vege" -> lefele harmas hang; utana a gomb ujra a zenet inditja/allitja (Spotify/YouTube).
    [ ] Fulhallgato kikapcsolasa hangmodban -> 1-2 percen belul a Postaladaban: "Hangmod vege: a fulhallgato lecsatlakozott".
    [ ] Ha a gomb nem reagal: Gephaz -> Indulas es hangmod -> voice.device: a Windows hangbemenet neve (pl. "Headset (AirPods
-       Pro (Hunor))" egy resze). Ird meg, mi a pontos eszkoznev (Windows Gepbeallitasok -> Rendszer -> Hang -> Bemenet).
+       Pro)" egy resze). Ird meg, mi a pontos eszkoznev (Windows Gepbeallitasok -> Rendszer -> Hang -> Bemenet).
 
 X. W13: Tudastar, OCR, biztonsag, web, utemezes (4.10) - 30 perc
    [ ] menu E: "bge-m3 letoltese" -> KESZ. Gephaz -> "Tudastar, figyeles, utemezes": Szemantikus kereses nem "nincs".
@@ -270,7 +270,7 @@ I. Ikonok (3.21) - 2 perc
    [ ] A C:\Alfred\frissites-jelentes.txt kovetkezo futasakor az elso sor: "frissito-1.05".
 
 U. Univerzum (3.2) - 5 perc
-   [ ] Gephaz -> Megjelenes -> megszolitas: Hunor. Majd a "Tobb" -> Univerzum: "Szep ...-t, Hunor." es a te adataid.
+   [ ] Gephaz -> Megjelenes -> megszolitas: (a neved). Majd a "Tobb" -> Univerzum: "Szep ...-t, <neved>." es a te adataid.
    [ ] A csillagok szama csoportonkent egyezik? (pl. Teendok = a teendoid szama). Folyamatos a mozgas? Hany fps (bal felul)?
    [ ] Huzas: forog; gorgo/csippentes: nagyit; csoport feliratara kattintva odarepul, "<- Csoport" tablettaval vissza.
    [ ] Csillagra kattintva jobb oldalt a reszletek; "Megnyitas" a megfelelo oldalra visz.

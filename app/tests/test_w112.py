@@ -18,7 +18,7 @@ class FakeDpapi:
     """A DPAPI utánzata: a védett blob csak ugyanazzal a „fiókkal” nyitható."""
     name = "fake"
 
-    def __init__(self, user="hunor"):
+    def __init__(self, user="peter"):
         self.user = user.encode()
 
     def protect(self, data):

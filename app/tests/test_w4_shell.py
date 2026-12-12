@@ -211,9 +211,9 @@ class SafeModeAndDiagTests(unittest.TestCase):
 
     def test_mask(self):
         from alfred.diag import mask
-        t = mask("anna@pelda.hu C:\\Users\\Hunor\\x 100.64.1.2 gep.tail1234.ts.net ?t=abcdef "
+        t = mask("anna@pelda.hu C:\\Users\\Peter\\x 100.64.1.2 gep.tail1234.ts.net ?t=abcdef "
                  "0123456789abcdef0123456789abcdef")
-        for bad in ("anna@", "Hunor", "100.64", "tail1234", "abcdef0123"):
+        for bad in ("anna@", "Peter", "100.64", "tail1234", "abcdef0123"):
             self.assertNotIn(bad, t)
 
     def test_diag_package_has_no_data_or_secrets(self):

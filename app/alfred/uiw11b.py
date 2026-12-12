@@ -170,7 +170,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&view==='kiosk'){doc
 async function wzStyleStep(){let S={};try{S=(await xapi('/api/settings')).settings||{}}catch(e){}const g=k=>(S[k]||{}).value||'';
  const sel=(opts,val)=>{const e=h('select',{class:'x-in',style:'width:100%'},...opts.map(([v,l])=>h('option',{value:v,selected:v===val},l)));return e};
  const style=sel([['formalis','Formális inas (magázó, választékos)'],['barati','Barátságos társ (tegező, közvetlen)'],['tomor','Tömör munkatárs (lényegre törő)']],g('assistant.style')||'formalis');
- const addr=h('input',{class:'x-in',style:'width:100%',placeholder:'pl. Hunor',value:g('user.address')||WZ.name||'',maxlength:40});
+ const addr=h('input',{class:'x-in',style:'width:100%',placeholder:'pl. Péter',value:g('user.address')||WZ.name||'',maxlength:40});
  const len=sel([['röviden','Röviden, a lényeget'],['részletesen','Részletesebben, magyarázattal']],'röviden');
  const letters=sel([['magázva','A partnereknek magázva írok'],['tegezve','A partnereknek tegezve írok']],'magázva');
  const hours=h('input',{class:'x-in',style:'width:100%',placeholder:'pl. 8:00–16:30, hétfő–péntek',maxlength:60});

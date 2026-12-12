@@ -15,7 +15,7 @@ from alfred.web import WebServer
 from tests.helpers import make
 
 
-def fake_run(ip="100.107.158.47", dns="dzsarvizs.tail1234.ts.net.", host="Dzsarvizs", code=0):
+def fake_run(ip="100.64.0.10", dns="gep.tail1234.ts.net.", host="Gep", code=0):
     def run(cmd, **kw):
         if cmd[:3] == ["tailscale", "ip", "-4"]:
             return SimpleNamespace(returncode=code, stdout=(ip + "\n") if ip else "", stderr="")
@@ -28,9 +28,9 @@ def fake_run(ip="100.107.158.47", dns="dzsarvizs.tail1234.ts.net.", host="Dzsarv
 class Discover(unittest.TestCase):
     def test_ip_and_names(self):
         info, why = phone.tailscale_info(fake_run())
-        self.assertEqual(info["ip"], "100.107.158.47")
-        self.assertEqual(info["names"][0], "dzsarvizs")
-        self.assertIn("dzsarvizs.tail1234.ts.net", info["names"])
+        self.assertEqual(info["ip"], "100.64.0.10")
+        self.assertEqual(info["names"][0], "gep")
+        self.assertIn("gep.tail1234.ts.net", info["names"])
         self.assertEqual(why, "")
 
     def test_not_installed(self):
@@ -83,7 +83,7 @@ class PinLogin(unittest.TestCase):
     def setUp(self):
         self.a, *_ = make()
         self.a.home = tempfile.mkdtemp()
-        self.srv = WebServer(self.a, "127.0.0.1", 0, allowed_hosts=["dzsarvizs"], pin="123456")
+        self.srv = WebServer(self.a, "127.0.0.1", 0, allowed_hosts=["gep"], pin="123456")
         self.srv.start_background()
         self.base = f"http://127.0.0.1:{self.srv.port}"
         self.op = urllib.request.build_opener(NoRedirect)
@@ -145,7 +145,7 @@ class PinLogin(unittest.TestCase):
         self.assertEqual(cm.exception.code, 421)
 
     def test_magicdns_host_allowed(self):
-        r = urllib.request.Request(self.base + "/", headers={"Host": "dzsarvizs:8787"})
+        r = urllib.request.Request(self.base + "/", headers={"Host": "gep:8787"})
         with self.assertRaises(urllib.error.HTTPError) as cm:
             urllib.request.urlopen(r, timeout=5)
         self.assertEqual(cm.exception.code, 401)       # nem 421: a név engedélyezett, csak a belépés hiányzik

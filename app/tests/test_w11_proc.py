@@ -499,8 +499,8 @@ class MemoryInsightsCfgTests(unittest.TestCase):
         for i in range(3):
             self.a.handle("új beszállító: Teszt Kft %d" % i)
             self.a.handle("beszállítók")
-        r = self.tb.insights.daily("Hunor")
-        self.assertIn("Hunor", r["text"])
+        r = self.tb.insights.daily("Peter")
+        self.assertIn("Peter", r["text"])
         self.assertIn("Beszerzés (Hawkeye)", r["text"])
         self.assertIn("1 késik", r["text"].replace("ebből ", ""))
         self.assertIn("Ki mit csinált", r["text"])

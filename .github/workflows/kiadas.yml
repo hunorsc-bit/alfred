@@ -67,33 +67,3 @@ jobs:
           else
             gh release create "$TAG" "dist/$NAME.zip" "dist/$NAME.zip.sha256" --target "$GITHUB_SHA" --title "Alfréd $TAG" --notes "$NOTES"
           fi
-
-  # 5.0: a saját gépen (Legion Go) futó futtató ELŐKÉSZÍT: letölt, sha256-ot ellenőriz, kibont és tesztel – telepíteni NEM telepít.
-  # Csak akkor fut, ha a repó változója LEGION_RUNNER = 1 (Settings → Secrets and variables → Actions → Variables),
-  # különben a feladat nem várakozna örökké futtatóra. A jelentést az Alfréd a Gépházban mutatja; a cserét a Telepítés gomb indítja.
-  elokeszites:
-    needs: csomag
-    if: ${{ vars.LEGION_RUNNER == '1' }}
-    runs-on: [self-hosted, windows, legion]
-    timeout-minutes: 30
-    steps:
-      - name: Letöltés és előkészítés
-        shell: powershell
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ needs.csomag.outputs.tag }}
-          ALFRED_ROOT: ${{ vars.ALFRED_ROOT || 'C:\Alfred' }}
-        run: |
-          $ErrorActionPreference = "Stop"
-          $d = Join-Path $env:RUNNER_TEMP ("alfred-" + $env:TAG)
-          if (Test-Path $d) { Remove-Item $d -Recurse -Force }
-          New-Item -ItemType Directory -Path $d | Out-Null
-          gh release download $env:TAG --repo $env:GITHUB_REPOSITORY --dir $d --pattern "alfred-$($env:TAG).zip*"
-          $zip = Join-Path $d ("alfred-" + $env:TAG + ".zip")
-          $want = ((Get-Content ($zip + ".sha256") -Raw).Trim() -split '\s+')[0].ToLower()
-          $got = (Get-FileHash -Algorithm SHA256 $zip).Hash.ToLower()
-          if ($want -ne $got) { throw "a sha256 nem egyezik" }
-          & (Join-Path $env:ALFRED_ROOT "frissites.ps1") -Elokeszit -Zip $zip
-          $kod = $LASTEXITCODE
-          Remove-Item $d -Recurse -Force
-          exit $kod

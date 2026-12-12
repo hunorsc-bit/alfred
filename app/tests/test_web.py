@@ -173,12 +173,12 @@ class WebTests(unittest.TestCase):
 
     def test_extra_host_from_env(self):
         import os
-        os.environ["ALFRED_WEB_HOSTS"] = "dzsarvizs.tail1234.ts.net"
+        os.environ["ALFRED_WEB_HOSTS"] = "gep.tail1234.ts.net"
         try:
             srv = WebServer(self.a, "127.0.0.1", 0)
         finally:
             del os.environ["ALFRED_WEB_HOSTS"]
-        self.assertIn("dzsarvizs.tail1234.ts.net", srv.app.allowed_hosts)
+        self.assertIn("gep.tail1234.ts.net", srv.app.allowed_hosts)
         srv.httpd.server_close()
 
     def test_ui_has_no_innerhtml_with_data(self):

@@ -16,7 +16,7 @@ from tests.helpers import make
 DSHOW = '''[dshow @ 0000020] "Integrated Camera" (video)
 [dshow @ 0000020]   Alternative name "@device_pnp_\\\\?\\usb"
 [dshow @ 0000020] "Mikrofontömb (Realtek(R) Audio)" (audio)
-[dshow @ 0000020] "Headset (AirPods Pro (Hunor))" (audio)
+[dshow @ 0000020] "Headset (AirPods Pro (Peter))" (audio)
 [dshow @ 0000020]   Alternative name "@device_cm_{33D9A762}\\wave_{1}"'''
 
 
@@ -45,7 +45,7 @@ class FakeVoice:
 
 
 class FakeHS:
-    def __init__(self, dev="Headset (AirPods Pro (Hunor))", wav=b"RIFFxx"):
+    def __init__(self, dev="Headset (AirPods Pro (Peter))", wav=b"RIFFxx"):
         self.dev, self.wav, self.played = dev, wav, []
 
     def find(self, wanted):
@@ -96,11 +96,11 @@ class PhraseTests(unittest.TestCase):
 class HeadsetTests(unittest.TestCase):
     def test_device_parse_and_pick(self):
         names = device_names(DSHOW)
-        self.assertEqual(names, ["Mikrofontömb (Realtek(R) Audio)", "Headset (AirPods Pro (Hunor))"])
-        self.assertEqual(pick_device(names, "AirPods Pro (Hunor)"), "Headset (AirPods Pro (Hunor))")
-        self.assertEqual(pick_device(names, "airpods hunor"), "Headset (AirPods Pro (Hunor))")
-        self.assertEqual(pick_device(names, ""), "Headset (AirPods Pro (Hunor))")
-        self.assertIsNone(pick_device(["Mikrofontömb (Realtek(R) Audio)"], "AirPods Pro (Hunor)"))
+        self.assertEqual(names, ["Mikrofontömb (Realtek(R) Audio)", "Headset (AirPods Pro (Peter))"])
+        self.assertEqual(pick_device(names, "AirPods Pro (Peter)"), "Headset (AirPods Pro (Peter))")
+        self.assertEqual(pick_device(names, "airpods peter"), "Headset (AirPods Pro (Peter))")
+        self.assertEqual(pick_device(names, ""), "Headset (AirPods Pro (Peter))")
+        self.assertIsNone(pick_device(["Mikrofontömb (Realtek(R) Audio)"], "AirPods Pro (Peter)"))
 
     def test_vad_segment(self):
         data = pcm([(0.5, 20), (1.0, 6000), (1.5, 20), (2.0, 6000)])
@@ -122,9 +122,9 @@ class HeadsetTests(unittest.TestCase):
             def kill(self):
                 pass
         hs = Headset(FakeVoice(), popen=P)
-        wav = hs.record("Headset (AirPods Pro (Hunor))")
+        wav = hs.record("Headset (AirPods Pro (Peter))")
         self.assertEqual(wav[:4], b"RIFF")
-        self.assertIn("audio=Headset (AirPods Pro (Hunor))", calls[0])
+        self.assertIn("audio=Headset (AirPods Pro (Peter))", calls[0])
         self.assertIn("dshow", calls[0])
         self.assertTrue(all(c[:4] == b"RIFF" for c in CUES.values()))
 

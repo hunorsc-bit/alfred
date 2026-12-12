@@ -17,7 +17,7 @@ def new_pin() -> str:
 
 
 def tailscale_info(run=subprocess.run, exe="tailscale"):
-    """-> ({"ip": "100.x.y.z", "names": ["dzsarvizs", "dzsarvizs.tail1234.ts.net"]}, "") vagy (None, ok-szöveg)."""
+    """-> ({"ip": "100.x.y.z", "names": ["gep", "gep.tail1234.ts.net"]}, "") vagy (None, ok-szöveg)."""
     try:
         r = run([exe, "ip", "-4"], capture_output=True, text=True, timeout=8)
     except FileNotFoundError:

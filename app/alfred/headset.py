@@ -38,7 +38,7 @@ def device_names(stderr: str) -> list:
 
 
 def pick_device(names, wanted: str):
-    """A beállított név (pl. „AirPods Pro (Hunor)”) első találata; üres beállításnál fülhallgató-szerű eszköz."""
+    """A beállított név (pl. „AirPods Pro”) első találata; üres beállításnál fülhallgató-szerű eszköz."""
     w = _fold(wanted).strip()
     if w:
         hit = next((n for n in names if w in _fold(n)), None)

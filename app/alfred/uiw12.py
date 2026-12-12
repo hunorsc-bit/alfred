@@ -94,7 +94,7 @@ function w12Strip(){const v=$('v-home');if(!v)return;let o=v.querySelector('.w12
 (()=>{const _xs=xSettings;const card=()=>{const S=EX.set&&EX.set.settings;if(!S||!S['startup.mode'])return null;
  const rows=[['startup.mode','choice',['light','full']],['wake.open','choice',['kiosk','window','none']],['wake.greet','bool'],['voice.device','text'],['voice.button','bool'],['voice.idle_min','int'],['voice.listen','bool']];
  return h('div',{class:'x-card',id:'x-w12set'},h('h3',{},'Indulás és hangmód („megjött apu”)'),
-  h('div',{class:'x-note',style:'margin-bottom:6px'},'light: bejelentkezéskor csak a mag indul; a teljes rendszert a „megjött apu” indítja (chat, tálca → Megjöttem, fülhallgató-gomb). A fülhallgató neve a Windows-eszköznév része, pl. AirPods Pro (Hunor). Folyamatos ébresztőszónál a mikrofon nyitva marad: a zene minősége romlik, és több áramot fogyaszt.'),
+  h('div',{class:'x-note',style:'margin-bottom:6px'},'light: bejelentkezéskor csak a mag indul; a teljes rendszert a „megjött apu” indítja (chat, tálca → Megjöttem, fülhallgató-gomb). A fülhallgató neve a Windows-eszköznév része, pl. AirPods Pro. Folyamatos ébresztőszónál a mikrofon nyitva marad: a zene minősége romlik, és több áramot fogyaszt.'),
   ...rows.map(([k,kind,opts])=>xSetRow(k,kind,opts)),h('div',{class:'x-acts',style:'margin-top:8px'},xBtn('Töltőképernyő',()=>go('boot'),'ghost')))};
  xSettings=function(f){_xs(f);const v=$('v-settings');const st=v&&v.querySelector('.x-stack');if(!st)return;const old=st.querySelector('#x-w12set');const c=card();if(!c)return;old?old.replaceWith(c):st.insertBefore(c,st.children[1]||null)};RENDER.settings=xSettings})();
 '''

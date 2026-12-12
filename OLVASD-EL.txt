@@ -200,7 +200,7 @@ TOLTOKEPERNYO (uj nezet): elo fazislista [ OK ] / [ FIGY ] / [ HIBA ], idovel, k
   Egy fazis hibaja nem allitja meg a tobbit. A vegen koszont es felolvassa a beszamolot (wake.greet), majd atvalt a
   Kijelzo modba (wake.open: kiosk / window / none).
 
-HANGMOD (AirPods Pro (Hunor), Gephaz: voice.device)
+HANGMOD (AirPods Pro, Gephaz: voice.device)
 - Minden kerdes elott gombnyomas (lejatszas/szunet), sipszo, beszed; a valasz a fulhallgatoban szol.
 - A gomb csak alvo modban es bekapcsolt hangmodban az Alfrede - kulonben a zenet vezerli, mint eddig.
   Hangmod bekapcsolasa: AirPods-szal "megjott apu", chatben "hangmod", vagy a Toltokepernyon a gomb.
