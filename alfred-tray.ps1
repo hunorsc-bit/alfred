@@ -117,8 +117,16 @@ function MakeIcon([string]$hex) {
     $g.Dispose()
     return [System.Drawing.Icon]::FromHandle($bmp.GetHicon())
 }
-$IC = @{ 'kész' = (MakeIcon '#16a34a'); 'dolgozik' = (MakeIcon '#2563eb'); 'jóváhagyásra vár' = (MakeIcon '#d97706');
-         'riasztás' = (MakeIcon '#dc2626'); 'nem fut' = (MakeIcon '#6b7280') }
+# 7.0: a medve-jel állapotonként (app\alfred\brand\talca-*.ico); ha hiányzik, a régi rajzolt ikon
+function LoadIcon([string]$file, [string]$hex) {
+    $p = Join-Path $dir ('app\alfred\brand\talca-' + $file + '.ico')
+    if (Test-Path $p) {
+        try { return New-Object System.Drawing.Icon($p, [System.Windows.Forms.SystemInformation]::SmallIconSize) } catch { }
+    }
+    return MakeIcon $hex
+}
+$IC = @{ 'kész' = (LoadIcon 'kesz' '#16a34a'); 'dolgozik' = (LoadIcon 'dolgozik' '#2563eb'); 'jóváhagyásra vár' = (LoadIcon 'jovahagyasra-var' '#d97706');
+         'riasztás' = (LoadIcon 'riasztas' '#dc2626'); 'nem fut' = (LoadIcon 'nem-fut' '#6b7280') }
 
 $ni = New-Object System.Windows.Forms.NotifyIcon
 $ni.Icon = $IC['kész']; $ni.Text = 'Alfréd'; $ni.Visible = $true

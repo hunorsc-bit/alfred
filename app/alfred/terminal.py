@@ -1,6 +1,7 @@
 """Terminál: beszélgetés és parancsok. Az emlékeztetők külön szálon jelennek meg."""
 
 import os
+import shutil
 import sys
 import threading
 from datetime import datetime
@@ -16,6 +17,17 @@ from .store import Store
 from .tools import build_toolbox
 
 PROMPT = "Alfréd> "
+
+
+def _ascii_logo():
+    """7.0: a medve-jel ASCII-ben a konzol indításakor (csak ASCII-karakter: cp852/cp1250 konzolon is ép)."""
+    try:
+        if not sys.stdout.isatty() or shutil.get_terminal_size((80, 24)).columns < 44:
+            return
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "brand", "ascii.txt"), encoding="ascii") as f:
+            print(f.read().rstrip("\n"))
+    except (OSError, ValueError):
+        pass
 
 
 def home_dir() -> str:
@@ -202,6 +214,7 @@ def run(alfred: Alfred, once: str = None, quick: bool = False) -> int:
                     pass
 
     threading.Thread(target=watcher, daemon=True).start()
+    _ascii_logo()
     print(f"Alfréd {__version__} – ébredek, rendszerellenőrzés…")
     af = autofollow(alfred)
     if af:

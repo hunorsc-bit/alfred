@@ -3,20 +3,24 @@ Minden szöveg textContent-tel kerül az oldalra – a külső tartalom (untrust
 Az ikonok createElementNS-sel épülnek, nincs innerHTML."""
 
 MANIFEST = '''{"name":"Alfréd","short_name":"Alfréd","start_url":"/","display":"standalone",
-"background_color":"#ececee","theme_color":"#17171d",
-"icons":[{"src":"/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]}'''
+"background_color":"#000000","theme_color":"#000000",
+"icons":[{"src":"/brand/ikon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"},
+{"src":"/brand/ikon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+{"src":"/brand/ikon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
+{"src":"/brand/ikon-maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}'''
 
 SERVICE_WORKER = "self.addEventListener('fetch', () => {});"
 
-ICON_SVG = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="18" fill="#17171d"/>'
-            '<circle cx="32" cy="32" r="16" fill="none" stroke="#ee6a5b" stroke-width="5"/>'
-            '<circle cx="32" cy="32" r="5.5" fill="#ee6a5b"/></svg>')
+import os as _os
+BRAND_DIR = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "brand")
+with open(_os.path.join(BRAND_DIR, "ikon.svg"), encoding="utf-8") as _f:      # 7.0: a medve-embléma (fekete korong, fehér rajz)
+    ICON_SVG = _f.read()
 
 INDEX_HTML = r'''<!doctype html>
 <html lang="hu"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#17171d">
-<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/brand/ikon.svg" type="image/svg+xml"><link rel="icon" href="/brand/favicon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="/brand/favicon-16.png" sizes="16x16" type="image/png"><link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
 <title>Alfréd</title>
 <style>
 :root{--bg:#ececee;--card:#fff;--ink:#16161c;--dim:#8a8a96;--line:#e7e7eb;--soft:#f3f3f5;--acc:#ee6a5b;--acc2:#f58b7d;--accSoft:#fdeae7;
@@ -33,7 +37,7 @@ h1,h2,h3,p{margin:0}
 .shell{display:grid;grid-template-columns:76px minmax(0,1fr);gap:14px;padding:14px;min-height:100dvh;max-width:1500px;margin:0 auto}
 /* oldalsáv (laptop) */
 .rail{position:sticky;top:14px;height:calc(100dvh - 28px);background:var(--dark);border-radius:32px;width:62px;display:flex;flex-direction:column;align-items:center;padding:14px 0;gap:14px;box-shadow:var(--shadow)}
-.logo{width:36px;height:36px;border-radius:12px;background:linear-gradient(150deg,var(--acc2),var(--acc));display:grid;place-items:center;color:#fff;font-weight:700;font-size:18px}
+.logo{width:38px;height:38px;display:grid;place-items:center}.logo img{width:38px;height:38px;display:block}
 .navs{display:flex;flex-direction:column;gap:6px;align-items:center;margin-top:8px}
 .nb{position:relative;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#8c8c99;transition:.15s}
 .nb:hover{color:#fff;background:rgba(255,255,255,.08)}
@@ -263,7 +267,7 @@ button.nr{width:100%;text-align:left}button.nr:hover{background:var(--soft)}
 </style></head><body>
 <div id="busybar"></div><div id="band"></div><div id="toasts"></div>
 <div class="shell">
- <nav class="rail" aria-label="Menü"><div class="logo">A</div><div class="navs" id="navs"></div></nav>
+ <nav class="rail" aria-label="Menü"><div class="logo"><img src="/brand/logo-feher.svg" alt="Alfréd" width="36" height="36"></div><div class="navs" id="navs"></div></nav>
  <div class="main">
   <header class="top">
    <div class="crumb"><small id="crumb"></small><h1 id="title">Főoldal</h1></div>

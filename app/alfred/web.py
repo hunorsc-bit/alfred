@@ -815,6 +815,14 @@ def make_handler(app: WebApp):
                     return self._send(302, b"", headers={
                         "Location": "/", "Set-Cookie": f"{COOKIE}={app.token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=31536000"})
                 return self._send(403, {"error": "rossz token"})
+            if u.path == "/favicon.ico" or u.path.startswith("/brand/"):    # 7.0: arculat (nyilvános, csak a brand mappa fájljai)
+                from .webui import BRAND_DIR
+                name = "favicon.ico" if u.path == "/favicon.ico" else u.path[len("/brand/"):]
+                ctype = {"svg": "image/svg+xml", "png": "image/png", "ico": "image/x-icon"}.get(name.rsplit(".", 1)[-1])
+                if not ctype or not re.fullmatch(r"[a-z0-9-]{1,60}\.(svg|png|ico)", name) or name not in os.listdir(BRAND_DIR):
+                    return self._send(404, {"error": "nincs ilyen fájl"})
+                with open(os.path.join(BRAND_DIR, name), "rb") as f:
+                    return self._send(200, f.read(), ctype)
             if u.path in ("/manifest.webmanifest", "/sw.js", "/icon.svg"):
                 body, ctype = {"/manifest.webmanifest": (MANIFEST, "application/manifest+json"),
                                "/sw.js": (SERVICE_WORKER, "text/javascript"),
@@ -826,7 +834,7 @@ def make_handler(app: WebApp):
                     return self._send(401, login_page(), "text/html; charset=utf-8")
                 if u.path == "/":
                     return self._send(401, "<meta charset=utf-8><body style='font-family:sans-serif;background:#111;color:#eee;padding:2em'>"
-                                           "<h3>Alfréd</h3><p>Nyisd meg a terminálban kiírt linket (…/?t=…), "
+                                           "<img src=/brand/logo-feher.svg alt='' width=96 height=96><h3>Alfréd</h3><p>Nyisd meg a terminálban kiírt linket (…/?t=…), "
                                            "vagy futtasd: <code>ebredj --web</code></p>", "text/html; charset=utf-8")
                 return self._send(401, {"error": "nincs belépve"})
             if u.path == "/":

@@ -60,7 +60,7 @@ def login_page(error: str = "") -> str:
             "display:flex;min-height:100dvh;align-items:center;justify-content:center}main{width:min(92vw,340px);text-align:center}"
             "input,button{font-size:1.6rem;width:100%;box-sizing:border-box;padding:.6em;margin:.4em 0;border-radius:12px;border:0}"
             "input{text-align:center;letter-spacing:.3em}button{background:#e8574a;color:#fff;font-weight:700}.e{color:#ff9a8f}"
-            "</style><main><h2>Alfréd</h2><p>Írd be a gépen látható PIN-kódot (tálca-ikon → Telefon: cím és PIN, a Töltőképernyő vagy a menu.cmd ablaka).</p>" + err +
+            "img{width:120px;height:120px}</style><main><img src=/brand/logo-feher.svg alt=''><h2>Alfréd</h2><p>Írd be a gépen látható PIN-kódot (tálca-ikon → Telefon: cím és PIN, a Töltőképernyő vagy a menu.cmd ablaka).</p>" + err +
             "<form method=post action=/login><input name=pin inputmode=numeric pattern='[0-9]*' maxlength=6 autocomplete=one-time-code autofocus>"
             "<button>Belépés</button></form></main>")
 

@@ -1,3 +1,8 @@
+<p align="center"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="app/alfred/brand/logo-feher.svg">
+<img src="app/alfred/brand/logo-fekete.svg" alt="Alfréd – medve-logó" width="140">
+</picture></p>
+
 # Alfréd – helyben futó magyar AI-asszisztens
 
 Magyarul beszélő, saját gépen futó személyi és irodai asszisztens **Windows 11-re** (célgép: Lenovo Legion Go).

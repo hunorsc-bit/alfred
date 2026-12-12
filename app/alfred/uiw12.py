@@ -48,7 +48,7 @@ function btRender(){const v=$('v-boot');const D=BT.d;
  if(D.err){v.replaceChildren(h('div',{class:'bt'},h('div',{},'Az Alfréd nem érhető el: '+D.err),h('div',{class:'bt-acts'},h('button',{class:'bt-btn',onclick:()=>btExit()},'Vissza'))));return}
  const ph=D.phases||[],done=ph.filter(p=>p.status!=='wait'&&p.status!=='run').length,pct=Math.round(done/Math.max(1,ph.length)*100);
  const bad=ph.filter(p=>p.status==='fail').length,warn=ph.filter(p=>p.status==='warn').length;
- const head=h('div',{class:'bt-head'},h('h1',{},'ALFRÉD · rendszerindítás'),
+ const head=h('div',{class:'bt-head'},h('img',{src:'/brand/logo-feher.svg',alt:'',width:44,height:44,style:'flex:none'}),h('h1',{},'ALFRÉD · rendszerindítás'),
   h('small',{},D.state==='asleep'?'alvó mód – csak a mag fut':D.state==='waking'?('indul… '+done+'/'+ph.length+' · forrás: '+D.source):('kész '+(D.finished||'')+' · '+(bad?bad+' hiba, ':'')+(warn?warn+' figyelmeztetés':'minden rendben'))),
   h('span',{class:'bt-sp'}),h('button',{class:'bt-btn','aria-label':'Kilépés a töltőképernyőből',onclick:()=>btExit()},'✕ Bezárás'));
  const bar=h('div',{class:'bt-bar'},h('i',{style:'width:'+(D.state==='asleep'?0:pct)+'%'}));

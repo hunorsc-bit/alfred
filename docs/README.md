@@ -8,6 +8,7 @@
 | [PERMISSIONS.md](PERMISSIONS.md) | jogosultság-mátrix: melyik eszköz önálló, értesít vagy jóváhagyást kér |
 | [DONTESEK.md](DONTESEK.md) | döntésnapló: mit, miért, mit vetettünk el, mérések |
 | [VALTOZASOK.md](VALTOZASOK.md) | verziók és fő tartalmuk |
+| [arculat/README.md](arculat/README.md) | a medve-logó: öt változat, melyik fájl hova (ICO, PNG, SVG, manifest, ASCII) |
 | [terv/7.0-terv.md](terv/7.0-terv.md) | a következő nagy verzió terve: csempés Dashboard, új ügynökök, integrációk |
 | [terv/6.2-nyitott-teruletek.md](terv/6.2-nyitott-teruletek.md) | állapotfelmérés a 6.1 után: nyitott területek, Windowson ki nem próbált részek, döntések |
 | [terv/6.0-terv.md](terv/6.0-terv.md) | a 6.0 terve (öt AI-rendszer), archív |
