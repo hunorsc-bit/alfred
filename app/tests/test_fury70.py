@@ -191,3 +191,16 @@ class FuryWiring(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FuryTeamTile(unittest.TestCase):
+    def test_team_summary_with_contacts(self):
+        """Regresszió: a Fury-csempe sora nem írhatja felül a csempe szótárát (/api/team 500 volt kapcsolattal)."""
+        a, _, _, _ = make(clock=Clock(NOW))
+        a.toolbox.fury.add("Kati", birthday="december 12")
+        tm = roster.Team(a)
+        t = next(x for x in tm.tiles() if x["id"] == "fury")
+        self.assertEqual(t["state"], "ok")
+        self.assertIn("1 kapcsolat", t["line"])
+        self.assertIn("1 születésnap 14 napon belül", t["line"])
+        self.assertIsInstance(tm.summary(), dict)
