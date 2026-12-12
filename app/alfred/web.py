@@ -745,7 +745,8 @@ def make_handler(app: WebApp):
             self.send_response(code)
             self.send_header("Content-Type", ctype)
             self.send_header("Content-Length", str(len(body)))
-            self.send_header("Cache-Control", "no-store")
+            if "Cache-Control" not in (headers or {}):
+                self.send_header("Cache-Control", "no-store")
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("Referrer-Policy", "same-origin")      # win-1.00: az iOS Safari így nem küld Origin: null-t a saját oldalról
             for k, v in (headers or {}).items():
@@ -830,6 +831,13 @@ def make_handler(app: WebApp):
                     return self._send(404, {"error": "nincs ilyen fájl"})
                 with open(os.path.join(BRAND_DIR, name), "rb") as f:
                     return self._send(200, f.read(), ctype)
+            if u.path.startswith("/fonts/"):                 # UI-80 F1: vendorolt OFL-betűk (nyilvános, csak a fonts mappa woff2 fájljai)
+                from .ui80_tokens import FONT_DIR
+                name = u.path[len("/fonts/"):]
+                if not re.fullmatch(r"[a-z0-9-]{1,80}\.woff2", name) or name not in os.listdir(FONT_DIR):
+                    return self._send(404, {"error": "nincs ilyen fájl"})
+                with open(os.path.join(FONT_DIR, name), "rb") as f:
+                    return self._send(200, f.read(), "font/woff2", headers={"Cache-Control": "public, max-age=31536000, immutable"})
             if u.path in ("/manifest.webmanifest", "/sw.js", "/icon.svg"):
                 body, ctype = {"/manifest.webmanifest": (MANIFEST, "application/manifest+json"),
                                "/sw.js": (SERVICE_WORKER, "text/javascript"),
