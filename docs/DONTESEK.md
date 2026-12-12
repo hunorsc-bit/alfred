@@ -150,3 +150,13 @@ A mérleg: `cd app && python -m alfred.eval60 --fails` (kódos csoportok, modell
   - a `news.brief` a valóban használt időablakot írja ki;
   - a hiányzó `layout` kulcs 400-at ad, nem nullázza az elrendezést.
 - **Kiadás:** win-6.30, a felhasználó kérésére („Előbb win-6.30”).
+
+## D13 – A 10.0 az alapfunkciók kész-pontja (2026-12-12)
+- **Mit:** a felhasználó döntése szerint a **10.0**-val jelentjük késznek az alapfunkciókat. Az odáig vezető sorrend:
+  - **7.x** – bővítés, hordozható változat, első telepítés, magyar nyelv audit, fiókos integrációk (csak olvas);
+  - **8.0** – modulrendszer, tanulás mérése, ellenőrzött önfejlesztés;
+  - **9.00–9.50** – új ügynökök és eszközök (az ügynökszámról külön döntés: #65; ügynökönként továbbra is legfeljebb 15 eszköz);
+  - **9.51–9.99** – a márka, a kinézet és a témák részletes kidolgozása, a teljes UI és UX átdolgozása telefonos és webes felületre;
+  - **10.0** – KÉSZ-kritérium (14 alapelv ✅, TESZTKARTYA zöld, 2 hét hibamentes használat), kézikönyv, win-10.00.
+- **Miért így:** előbb a működés (ügynökök, eszközök, biztonság), utána egyben a megjelenés – így a dizájnrendszer a végleges funkciókészletre épül, és nem kell kétszer átrajzolni.
+- **GitHub:** mérföldkövek 11–13, issue-k #65–#85, áttekintés: #64.

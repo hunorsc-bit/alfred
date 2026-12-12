@@ -118,6 +118,12 @@ A sorrend és a „Kész, ha” feltételek a [ROADMAP.md](ROADMAP.md#szakaszok)
 - külső skill-piactér
 - szabad szöveges Telegram
 
+## Tovább: 8.0 → 10.0
+
+A 7.x után a sorrend (D13): **8.0** modulok, tanulás mérése, ellenőrzött önfejlesztés · **9.00–9.50** új ügynökök és
+eszközök (#65–#72) · **9.51–9.99** márka, témák, a teljes UI/UX átdolgozása telefonra és webre (#73–#82) · **10.0** az
+alapfunkciók kész (#83–#85). Munkacsomagok és KÉSZ-feltételek: [ROADMAP.md](ROADMAP.md).
+
 ## A 7.0 KÉSZ, ha
 
 - a Dashboard minden csempéje valós adatot vagy valós állapotot mutat;

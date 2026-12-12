@@ -30,6 +30,8 @@ A teljes irányelv a [mesterpromptban](docs/terv/mesterprompt.md) van. Hogy ebb�
 >   születésnapok) és Hercules (szokások, napló, hangulat) ébren; Árfolyam (MNB, 30 napos trend) és Hírtérkép-mini csempe.
 >   Előtte 6.4: Hercules és a helyi csempék; 6.3: áttekintő főoldal, időjárás, hírtérkép, medve-logó. A célgépen 2026-12-12 óta a win-7.00 fut (a frissítő tesztjei: 1325 zöld, 19 kihagyva); a TESZTKARTYA 7.0-s pontjainak kipróbálása folyik.
 > - A 7.0 akkor KÉSZ, ha a TESZTKARTYA 7.0-s pontjai zöldek a Legion Gón. Utána: **7.1** (Olvasólista, levél-osztályozás, Piac csempe).
+> - **Cél: a 10.0-val az alapfunkciók készek.** 8.0: modulok és önfejlesztés · 9.00–9.50: új ügynökök és eszközök ·
+>   9.51–9.99: márka, témák, a teljes UI/UX átdolgozása telefonra és webre · 10.0: KÉSZ. Részletek: [útiterv](docs/ROADMAP.md), [#64](https://github.com/hunorsc-bit/alfred/issues/64).
 > - Ami még **nincs kész**: a hordozható változat, a modulrendszer és az ellenőrzött önfejlesztés. Ezek ütemezését az
 >   [útiterv](docs/ROADMAP.md) tartalmazza.
 > - A képernyőképek mintaadattal készültek.

@@ -1,14 +1,22 @@
-# Útiterv – az Alfréd a mesterprompt céljáig
+# Útiterv – az Alfréd a 10.0-ig (alapfunkciók kész)
 
 A cél leírása: [terv/mesterprompt.md](terv/mesterprompt.md). A munkacsomagok részletei:
 [FEJLESZTESI-TERV.md](FEJLESZTESI-TERV.md). A felépítés és a technológia:
 [technologiai-specifikacio.md](technologiai-specifikacio.md).
 
 **Állapot (2026-12-12):**
-- A célgépen a 6.1 (win-6.10) fut.
-- A 6.3 a mainen van, kiadatlan.
-- A 7.0-A1–A4 (csempe-keret és csemperács) és az új medve-logó a mainen van.
-- Tesztek: 1257 zöld (Linux). A Windows CI (`windows-latest`) minden feltöltéskor fut.
+- A célgépen a **7.0 (win-7.00)** fut; a frissítő tesztjei ott is zöldek (1325). A TESZTKARTYA 7.0-s pontjainak kipróbálása folyik.
+- Tesztek: 1325 zöld (Linux). A Windows CI (`windows-latest`) minden feltöltéskor fut.
+
+**A cél: a 10.0-val az alapfunkciók készek** (lásd D13 a [DONTESEK.md](DONTESEK.md)-ben):
+
+| Verzió | Mi készül |
+|---|---|
+| 7.x | 7.1 bővítés, hordozható változat (M1), első telepítés végig (M5), magyar nyelv audit (M6); 7.2 fiókos integrációk |
+| 8.0 | modulrendszer (M2), tanulás mérése (M3), ellenőrzött önfejlesztés (M4) |
+| **9.00–9.50** | **új ügynökök és eszközök** (Thor ébred, hézagelemzés, új ügynökök döntés szerint, ügynökönként legfeljebb 15 eszköz) |
+| **9.51–9.99** | **márka, megjelenés, témák; a teljes UI és UX átdolgozása telefonra és webre** |
+| **10.0** | **KÉSZ-kritérium:** mind a 14 alapelv ✅, minden TESZTKARTYA zöld, 2 hét hibamentes használat, magyar kézikönyv; win-10.00 |
 
 ![Útiterv](kepek/utemterv.png)
 
@@ -18,7 +26,7 @@ A mesterprompt „első működő verziója” lényegében **már létezik**. A
 - telepíthető pendrive-ról Windows 11-re;
 - helyi Ollama-modellel dolgozik;
 - magyarul beszél;
-- 31 ügynöke van (29 aktív, 2 alszik);
+- 33 ügynöke van (32 aktív, 1 alszik – Thor);
 - van jóváhagyó kapuja.
 
 Amit **nem** tud még, az lent a „Hiány” oszlopban áll. A Windows-oldalt (tálca, telepítő, hang, Legion Go)
@@ -33,7 +41,7 @@ Jelölés: ✅ kész és tesztelt · 🟡 részben · ❌ hiányzik
 | 1 | Helyben fut | ✅ | `data_dir()` = `ALFRED_DATA`; a szerver csak `127.0.0.1`-en vagy Tailscale-en figyel | – |
 | 2 | Helyi Ollama-modellek | ✅ | `modelroute.py`: qwen3:4b / 8b, nomic-embed-text; külső AI (Oracle) csak kérésre | – |
 | 3 | Az adat a gépen marad | ✅ | pénzügyi adat külső AI-hoz soha (teszt); mezőszintű titkosítás (`cryptobox.py`, DPAPI) | – |
-| 4 | 31 ügynök: 29 aktív, 2 alvó | ✅ | `roster.py`; Thor és Hercules alszik; az alvónak nincs eszköze és modellje | döntés: a 7.0-B után 33 ügynök (32 + 1), lásd lent |
+| 4 | 33 ügynök: 32 aktív, 1 alvó | ✅ | `roster.py`; Thor alszik; az alvónak nincs eszköze és modellje | a 9.x-ben Thor ébred, új ügynökök az E0 döntése szerint |
 | 5 | Központi koordinátor | ✅ | Alfréd útválasztó → ügynök → eszköz; `Team.summary()` | – |
 | 6 | Jóváhagyás külső és visszafordíthatatlan műveletnél | ✅ | jóváhagyó kapu, [PERMISSIONS.md](PERMISSIONS.md); hangból és Telegramról pusztító művelet soha | – |
 | 7 | Tudásbázis | ✅ | tudástár, szemantikus keresés, Kiwix/ZIM, dokumentumok | – |
@@ -43,7 +51,7 @@ Jelölés: ✅ kész és tesztelt · 🟡 részben · ❌ hiányzik
 | 11 | USB-telepítés és hordozható változat | 🟡 | Inno Setup telepítő, pendrive-másolás visszaolvasással (menü S), mentés-visszaállítás (menü R) | nincs hordozható mód (adat és modell a külső meghajtón) → **M1**; a tiszta telepítés végigtesztelése → **M5** |
 | 12 | Az első telepítés után működő alap-asszisztens | 🟡 | első indítási varázsló (`ui.onboarded`), beágyazott Python sha256-ellenőrzéssel | modell-letöltés, iGPU és hibák végigvezetése egy úton → **M5** |
 | 13 | Telepíthető és eltávolítható modulok | 🟡 | `extend.py`: `.alfred` csomag (szkript, folyamat): telepítés, lista, export | **nincs eltávolítás**, ki/be kapcsolás, függőség, verzió; üzleti modul (CRM) nincs → **M2** |
-| 14 | Teljesen magyar, minden tesztelve, nem állít valótlant | 🟡 | magyar felület és útválasztó; 1257 teszt; állapotjelzés: KÉSZ / KORLÁTOZVA / ALSZIK | nincs magyar-nyelvi audit (felirat, hibaüzenet, napló) → **M6** |
+| 14 | Teljesen magyar, minden tesztelve, nem állít valótlant | 🟡 | magyar felület és útválasztó; 1325 teszt; állapotjelzés: KÉSZ / KORLÁTOZVA / ALSZIK | nincs magyar-nyelvi audit (felirat, hibaüzenet, napló) → **M6** |
 
 ## Döntések (2026-12-12)
 
@@ -56,13 +64,13 @@ Jelölés: ✅ kész és tesztelt · 🟡 részben · ❌ hiányzik
 
 ## Szakaszok
 
-Minden szakasz egy GitHub-mérföldkő, minden sor egy issue: M1–M6 → 5–10. mérföldkő, #41–#61. A két döntés (#62, #63) lezárva. Áttekintő issue jelölőnégyzetekkel: #64. Kiadás csak a szakasz végén, és csak kérésre.
+Minden szakasz egy GitHub-mérföldkő, minden sor egy issue: M1–M6 → #41–#61; 9.00–9.50 → #65–#72; 9.51–9.99 → #73–#82; 10.0 → #83–#85. A két döntés (#62, #63) lezárva. Áttekintő issue jelölőnégyzetekkel: #64. Kiadás csak a szakasz végén, és csak kérésre.
 
 | Sorrend | Szakasz | Cél | Verzió |
 |---|---|---|---|
-| 0 | 6.3 lezárása | javítások, ingadozó teszt, angol párok, kódátnézés | win-6.30 |
-| 1 | 7.0-A csempe-keret | A1–A4 ✅; A5 helyi csempék, A6 Szokások/Napló tároló | 7.0 |
-| 2 | 7.0-B ügynökök | Fury és Storm új, Hercules ébred → 33 ügynök | win-7.00 |
+| 0 ✅ | 6.3 lezárása | javítások, ingadozó teszt, angol párok, kódátnézés | win-6.30 |
+| 1 ✅ | 7.0-A csempe-keret | csempe-keret, csemperács, helyi csempék, Szokások/Napló | 7.0 |
+| 2 ✅ | 7.0-B ügynökök | Fury és Storm új, Hercules ébred → 33 ügynök; Árfolyam, Hírtérkép-mini | win-7.00 (kiadva; lezárás a TESZTKARTYA után) |
 | **3** | **M1 – Hordozható változat** | Alfréd + adat + modellek egy külső SSD-n; telepítés nélkül indul | 7.1 |
 | **4** | **M5 – Első telepítés végig** | tiszta Windows 11 → működő magyar asszisztens egy úton, mérve | 7.1 |
 | 5 | 7.1 bővítés | Vision, Pepper, Gecko, Stark, Forge, terv mód, OCR | 7.1 |
@@ -71,6 +79,44 @@ Minden szakasz egy GitHub-mérföldkő, minden sor egy issue: M1–M6 → 5–10
 | **8** | **M2 – Modulrendszer** | modul = csomag manifesttel; telepít, eltávolít, kikapcsol, verzió | 8.0 |
 | **9** | **M3 – Tanulás mérése** | a javaslatok és a tanulás hatása mérve, rangsorolva | 8.0 |
 | **10** | **M4 – Ellenőrzött önfejlesztés** | javaslat → folt homokozóban → tesztek → diff → jóváhagyás → visszagörgetés | 8.0 |
+| **11** | **E – Ügynökök és eszközök** | Thor ébred, eszköz-hézagelemzés, új ügynökök (döntés: #65), többügynökös kérések, eszközminőség-kapu | 9.00–9.50 |
+| **12** | **U – Márka és UI/UX** | márkakönyv, dizájnrendszer, témák, információs architektúra, telefonos és webes felület teljes átdolgozása, akadálymentesség | 9.51–9.99 |
+| **13** | **Z – 10.0 alapfunkciók kész** | KÉSZ-kritérium, kézikönyv, tiszta telepítés, win-10.00 | 10.0 |
+
+### E – Ügynökök és eszközök (9.00–9.50)
+
+| # | Munkacsomag | Kész, ha |
+|---|---|---|
+| E0 | Döntés: ügynökszám és új ügynökök (a D9 felülvizsgálata) | a döntés a DONTESEK-ben, a felhasználó jóváhagyta |
+| E1 | Thor ébred – Ötletek: ötletnapló, ötlet → teendő/terv, Ötletek csempe | ≤15 eszköz, tesztek, mérleg-mondatok, képernyőkép |
+| E2 | Eszköz-hézagelemzés ügynökönként | rangsorolt hiánylista (`docs/eszkoz-hianylista.md`) |
+| E3 | Új ügynökök az E0 szerint | valós állapot, tesztek zöldek |
+| E4 | Meglévő ügynökök eszközbővítése (9.1–9.4) | a hiánylista sorai kipipálva, egyik ügynök sem lépi át a 15-öt |
+| E5 | Több ügynököt érintő kérések (a 7.1 Terv módra építve) | 10 többlépéses mérleg-mondat zöld |
+| E6 | Eszközminőség-kapu a CI-ban | piros, ha egy eszköznek nincs tesztje, szintje, példája |
+| E7 | 9.50 zárás | TESZTKARTYA 9.50 zöld a Legion Gón |
+
+### U – Márka, megjelenés, UI/UX (9.51–9.99)
+
+| # | Munkacsomag | Kész, ha |
+|---|---|---|
+| U1 | Márkakönyv: név, medve-logó, hangnem, színek, tipográfia, ikonok (`docs/marka.md`) | a felhasználó jóváhagyta |
+| U2 | Dizájnrendszer: tokenek + komponenskönyvtár a `h()` segédre, mintaoldal | nincs beégetett szín a nézetekben (teszt) |
+| U3 | Témák: Alap, Jarvis, Fekete lyuk + világos / sötét / nagy kontraszt | minden téma minden nézetben átnézve |
+| U4 | Információs architektúra és navigáció | minden nézet legfeljebb 2 lépésből elérhető |
+| U5 | Telefonos felület teljes átdolgozása (390 px-től, PWA) | nincs vízszintes görgetés, TESZTKARTYA telefonon |
+| U6 | Webes és asztali felület (1280 px, Legion Go 1920×1200, kontroller) | kontrollerrel végigjárható |
+| U7 | Akadálymentesség (WCAG 2.2 AA) | automatikus ellenőrzés a CI-ban + kézi lista |
+| U8 | Első indítás és üres állapotok | tiszta adatbázissal minden nézet érthető |
+| U9 | Használhatósági teszt + képernyőkép-regresszió | regresszió a CI-ban, eredmény a DONTESEK-ben |
+| U10 | 9.99 zárás | README-képek cseréje, TESZTKARTYA telefon + asztal |
+
+### Z – 10.0: az alapfunkciók készek
+
+- A 14 alapelv mind ✅ (a fenti táblázat).
+- Minden TESZTKARTYA-pont zöld a Legion Gón és telefonon; utána 2 hét hibamentes napi használat.
+- Teljes tesztcsomag zöld, titokkeresés 0 találat, a mérleg nem esett vissza.
+- Magyar felhasználói kézikönyv és telepítési útmutató; tiszta telepítés és frissítés a 9.99-ről; win-10.00 (kiadás csak kérésre).
 
 ### M1 – Hordozható változat
 
