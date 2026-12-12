@@ -81,7 +81,7 @@ class A11y(unittest.TestCase):
     def test_css_rules(self):
         for k in (":focus-visible{outline:2px solid var(--acc)", "touch-action:manipulation", "@media (pointer:coarse)",
                   "safe-area-inset-left", "prefers-reduced-motion", "animation-iteration-count:1", "#stop{background:var(--stop-bg)}",
-                  ".ib{width:44px;height:44px}"):
+                  ".ib{width:44px;height:44px}", "#cmd:focus-within{outline:2px solid var(--acc)"):
             self.assertIn(k, A11Y_CSS)
 
     def test_bottom_safe_area_and_viewport(self):

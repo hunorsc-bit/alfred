@@ -128,6 +128,7 @@ button:not(:disabled):active,[role=button]:active,.t70:active{transform:scale(.9
 #atabs button,#nav80sub button,.n80-star,.btn,.o63-qb,.chip,.m80-pill,.d80-link,.n63cat,.qk,.x-btn,.t-round{min-height:var(--target)}
 .t-round{min-width:var(--target)}
 #cmd-in{min-height:var(--target)}
+#cmd:focus-within{outline:2px solid var(--acc);outline-offset:2px}
 @media (max-width:820px){.ib{width:44px;height:44px}#stop{height:44px;min-width:44px}}
 @media (pointer:coarse){
  .k-tool,.n63tag,.ck{min-height:var(--target)}.ck{min-width:var(--target)}
