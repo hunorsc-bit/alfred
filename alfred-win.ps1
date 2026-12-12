@@ -1,4 +1,4 @@
-﻿# Alfréd 6.3 (win-6.30): beágyazott Python + a 3.0-s mag + Tailscale-elérés a telefonról + hang
+﻿# Alfréd 6.4 (win-6.40): beágyazott Python + a 3.0-s mag + Tailscale-elérés a telefonról + hang
 # Módok: Telepites | Tesztek | Ellenorzes | Helyi | TelefonServe | Telefon | OllamaIGPU | TailscaleAllapot | Hang
 param([ValidateSet('Telepites', 'Tesztek', 'Ellenorzes', 'Helyi', 'TelefonServe', 'Telefon', 'OllamaIGPU', 'TailscaleAllapot', 'Hang', 'FrissitoFrissites', 'Diagnosztika', 'Biztonsagos', 'Eltavolitas', 'Kiwix', 'Telepito', 'Leallitas', 'Kodmodell', 'Beagyazo', 'Kepmodell', 'Indulas', 'IndulasVissza', 'Visszaallitas')][string]$Mod = 'Tesztek', [string]$Modell = 'qwen3:4b')
 $ErrorActionPreference = 'Continue'
@@ -94,7 +94,7 @@ function TsInfo {
 }
 
 $start = Get-Date
-L 'Alfréd 6.3 (win-6.30): mag + telefon + iroda + hang + tálca + Univerzum + Tervező + integrációk + megjött apu + tudástár + távfrissítés + Ultron + Jerome + mérések + visszaállítás + angol felület + mérleg + számlák + dokumentum-asszisztens + kutatás + hang 2.0 + új menü + áttekintés + hírtérkép + csempék + medve-logó'
+L 'Alfréd 6.4 (win-6.40): mag + telefon + iroda + hang + tálca + Univerzum + Tervező + integrációk + megjött apu + tudástár + távfrissítés + Ultron + Jerome + mérések + visszaállítás + angol felület + mérleg + számlák + dokumentum-asszisztens + kutatás + hang 2.0 + új menü + áttekintés + hírtérkép + csempék + medve-logó + szokások és napló'
 L ('Időpont: ' + $start.ToString('yyyy-MM-dd HH:mm') + ' | mód: ' + $Mod)
 $os = Get-CimInstance Win32_OperatingSystem -ErrorAction SilentlyContinue
 if ($os) { L ('Windows: ' + $os.Caption + ' build ' + $os.BuildNumber) }

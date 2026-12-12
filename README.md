@@ -18,7 +18,7 @@ A cél egy hosszú távon fejleszthető, önállóan működő és tanítható s
 A teljes irányelv a [mesterpromptban](docs/terv/mesterprompt.md) van. Hogy ebből mi kész és mi hiányzik még, azt az
 [útiterv](docs/ROADMAP.md) mutatja.
 
-![Verzió](https://img.shields.io/badge/verzi%C3%B3-6.3%20(win--6.30)-1f6b4f)
+![Verzió](https://img.shields.io/badge/verzi%C3%B3-6.4%20(win--6.40)-1f6b4f)
 ![Platform](https://img.shields.io/badge/Windows%2011-Legion%20Go-0b5cad)
 ![Python](https://img.shields.io/badge/Python-3.13%20stdlib-3776ab)
 ![Modell](https://img.shields.io/badge/modell-qwen3%204B%20%2F%208B%20(Ollama)-555)
@@ -26,8 +26,8 @@ A teljes irányelv a [mesterpromptban](docs/terv/mesterprompt.md) van. Hogy ebb�
 ![Nyelv](https://img.shields.io/badge/fel%C3%BClet-magyar%20%2F%20angol-c0392b)
 
 > **Állapot (2026-12-12):**
-> - A legfrissebb kiadás a **6.3 (win-6.30)**: áttekintő főoldal három témával, szerkeszthető csempék, időjárás,
->   gyorsgombok, hírtérkép és az új medve-logó. A célgépen 2026-12-12 óta a win-6.30 fut (a frissítő tesztjei: 1262 zöld); a TESZTKARTYA-pontok kipróbálása folyik.
+> - A legfrissebb kiadás a **6.4 (win-6.40)**, a 7.0 előzetese: Hercules ébren (szokások, napló, hangulat – helyben),
+>   Szokások, Napló és Háttérmunkák csempe. Előtte 6.3: áttekintő főoldal, csempék, időjárás, hírtérkép, medve-logó. A célgépen 2026-12-12 óta a win-6.30 fut (a frissítő tesztjei: 1262 zöld); a TESZTKARTYA-pontok kipróbálása folyik.
 > - Fejlesztés alatt: **7.0-B** (Fury, Storm, Hercules) és a helyi csempék (A5–A6).
 > - Ami még **nincs kész**: a hordozható változat, a modulrendszer és az ellenőrzött önfejlesztés. Ezek ütemezését az
 >   [útiterv](docs/ROADMAP.md) tartalmazza.

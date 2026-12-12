@@ -1,3 +1,24 @@
+TESZTKARTYA win-6.40 (7.0 elozetes: hattermunkak, szokasok, naplo, hangulat) - pontonkent: MUKODIK / HIBAS / NEM PROBALTAM
+Hibanal: kepernyokep + mit irtal + kb. mikor. menu D = diagnosztikai csomag. Ha elakad: frissites.cmd -Vissza (6.30).
+
+1. Frissites -> 6.40 - 5 perc
+   [ ] alfred-win-6.40.zip + .sha256 a Letoltesekbe -> C:\Alfred\frissites.cmd: hash egyezik, ~1277 teszt, 0 hiba.
+   [ ] menu fejlec: "Alfred 6.4 (win-6.40)". A regi jegyzetek, teendok, naptar megvannak (adatbazis-frissites 10-re).
+
+2. Szokasok - 5 perc
+   [ ] "uj szokas: seta", "uj szokas: futas heti 3" -> "szokasaim": mindketto, kor jellel.
+   [ ] "megvolt: seta" -> pipa; masodszor: "mar ki volt pipalva". "megsem volt: seta" -> visszavonva.
+   [ ] Fooldal -> Szokasok csempe: a hatralevo szokasra koppintva kipipalja (kontrollerrel is).
+
+3. Naplo es hangulat - 5 perc
+   [ ] "naplo: proba bejegyzes" -> "Naploba irva". "keress a naplomban: proba" -> megtalalja.
+   [ ] "hangulat: 4" -> rogzitve. Naplo csempe: "Ma 1 bejegyzes", "Hangulat ma: 4/5"; szovege NEM latszik.
+   [ ] "esti attekintes" -> szokasok, naplo, hangulat ma. Magatol este nem szol.
+   [ ] Hangon: "hangulat: negy" / "megvolt: seta" - mit ert belole?
+
+4. Hattermunkak - 3 perc
+   [ ] Hattermunkak csempe: az utemezett feladatok (ha vannak), "Ultron: figyel", mentes kora.
+
 TESZTKARTYA win-6.30 (a 6.10 tartalma + attekintes, hirterkep, csempek, logo) - pontonkent: MUKODIK / HIBAS / NEM PROBALTAM
 Hibanal: kepernyokep + mit irtal + kb. mikor. menu D = diagnosztikai csomag. Ha elakad: frissites.cmd -Vissza (6.10).
 

@@ -1,3 +1,18 @@
+ALFRED 6.4 (win-6.40) - 7.0 ELOZETES: HATTERMUNKAK, SZOKASOK, NAPLO, HANGULAT (HERCULES EBRED)
+
+KEZZEL: alfred-win-6.40.zip + .sha256 a Letoltesekbe -> C:\Alfred\frissites.cmd. Visszalepes: frissites.cmd -Vissza (6.30).
+Az adatbazis a 10-es valtozatra frissul (elotte kulon mentes keszul; hiba eseten visszaall).
+
+- HERCULES (Eletmod) ebren: szokasok, naplo, hangulat - minden helyben, kulso AI-hoz es Telegramra nem megy.
+  "uj szokas: seta" / "uj szokas: futas heti 3" / "megvolt: seta" / "tegnap megvolt: futas" / "megsem volt: seta" / "szokasaim".
+  "naplo: ..." / "tegnapi naplo: ..." / "keress a naplomban: ..." / "naplom" / "ezen a napon".
+  "hangulat: 4" / "hangulatom: 2 - faradt" / "heti hangulat". Bekapcsolt titkositasnal a naplo szovege titkositva tarolodik.
+- ESTI ATTEKINTES csak keresre: "esti attekintes" vagy "milyen volt a napom?". Magatol soha nem kerdez.
+- UJ CSEMPEK: Szokasok (a hatralevo szokasra koppintva kipipalja), Naplo (mai bejegyzesek, hangulat; szeles meretben
+  7 napos hangulat es 1-5 gombok), Hattermunkak (Forge-feladatok, hibas elol, Ultron es mentes). A Napom csempen uj
+  sor: szokasok x/y, naplo kesz/ures. A fooldalon naplo-szoveg nem latszik, csak szamok.
+- Ugynokok: 30 aktiv, 1 alszik (Thor). "keress a naploban: ..." tovabbra is a biztonsagi naplo.
+
 ALFRED 6.3 (win-6.30) - ATTEKINTES, HIRTERKEP, CSEMPEK, MEDVE-LOGO
 
 KEZZEL: alfred-win-6.30.zip + .sha256 a Letoltesekbe -> C:\Alfred\frissites.cmd. Visszalepes: frissites.cmd -Vissza (6.10).
