@@ -585,7 +585,7 @@ class Alfred:
                     "report", "agents", "focus", "polish", "activity", "outbox", "nb", "beszamolo", "kiosk")
     W11_NAMES = ("doc.convert", "price.history", "text.polish", "mail.themes")
     W13_PREFIXES = ("kb", "security", "browser", "forge", "ultron", "music", "radio", "vision", "tool", "pkg", "model", "measure", "eval", "research",
-                    "habit", "journal", "mood", "checkin", "weather")
+                    "habit", "journal", "mood", "checkin", "weather", "contact", "birthday", "gift", "debt")
     W13_NAMES = ("doc.ocr", "doc.extract_fields", "doc.table_extract", "doc.classify", "doc.dedupe", "doc.redact", "doc.index",
                  "doc.compare", "calendar.free", "calendar.book")
 

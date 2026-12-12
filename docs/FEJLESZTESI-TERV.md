@@ -59,7 +59,7 @@ A GitHubon minden szakasz egy mérföldkő, minden munkacsomag egy issue. A nagy
 |---|---|---|
 | B1 ✅ | **Hercules ébred – Életmód:** `habit.add/check/streak`, `journal.add/search/onthisday`, `mood.log`, `checkin.evening` (csak kérésre, magától nem szól) | útválasztó-szabályok magyarul, Parancstár-bejegyzés, mérleg-kérdések |
 | B2 ✅ | **Storm – Időjárás:** a `weather.py`-ra épül; `weather.now/forecast/air/alerts/history/outfit` | Open-Meteo engedélylistán, mockolt tesztek; **Időjárás+** csempe |
-| B3 | **Fury – Kapcsolatok:** `contact.*`, `birthday.upcoming`, `gift.idea`, `debt.note` (pénzügyi: helyben, Telegram és Oracle tiltva) | külön tábla Zeus ügyfeleitől; felvétel kézzel és csevegésből, jóváhagyással (import nincs); **Ki kell hívni** csempe |
+| B3 ✅ | **Fury – Kapcsolatok:** `contact.*`, `birthday.upcoming`, `gift.idea`, `debt.note` (pénzügyi: helyben, Telegram és Oracle tiltva) | külön tábla Zeus ügyfeleitől; felvétel kézzel és csevegésből, jóváhagyással (import nincs); **Ki kell hívni** csempe |
 | B4 | **Árfolyam** csempe (Gecko: `fx.rate/convert/history`, MNB) | 30 napos trend; hálózat nélkül KORLÁTOZVA az utolsó adattal |
 | B5 | **Hírtérkép-mini** csempe | a 6.3 hírtérkép adatából, top 3 eseménnyel |
 | B6 | Zárás: `docs/ugynokok.md` frissítése, mérleg, OLVASD-EL, TESZTKARTYA, kiadás **win-7.00** | a 7.0 KÉSZ-kritériuma (lásd lent) |

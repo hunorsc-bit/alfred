@@ -134,7 +134,7 @@ class Migration10(unittest.TestCase):
         st.db.execute("PRAGMA user_version=9")
         st.db.commit()
         bootcheck.migrate(st, os.path.join(d, "bk"))
-        self.assertEqual(st.db.execute("PRAGMA user_version").fetchone()[0], 10)
+        self.assertEqual(st.db.execute("PRAGMA user_version").fetchone()[0], bootcheck.SCHEMA_VERSION)
         names = {r[0] for r in st.db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
         self.assertTrue({"habits", "habit_checks", "journal", "mood_log"} <= names)
         self.assertTrue(any(b.startswith("alfred-migracio-v9-") for b in os.listdir(os.path.join(d, "bk"))))

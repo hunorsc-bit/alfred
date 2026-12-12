@@ -18,7 +18,7 @@ LEVEL_NAMES = {1: "önálló", 2: "értesít", 3: "jóváhagyás"}
 ACTIONS = {"allow": 1, "notify": 2, "approve": 3, "deny": None}
 ACTION_NAMES = {"allow": "engedélyez", "notify": "értesít", "approve": "jóváhagy", "deny": "tilt"}
 ALWAYS_ALLOWED = ("banner.stop",)        # vészleállítás: mindig működik, szabály nem korlátozhatja
-FINANCE_PREFIXES = ("finance.", "kassza.", "invoice.", "szamla.", "bank.", "gecko.", "payment.")
+FINANCE_PREFIXES = ("finance.", "kassza.", "invoice.", "szamla.", "bank.", "gecko.", "payment.", "debt.")
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS perm_rules (

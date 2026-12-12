@@ -180,6 +180,14 @@ BUILTINS = [
                       "Nem diagnosztizálsz, nem adsz orvosi tanácsot, és magadtól nem kérdezel: esti áttekintést csak kérésre adsz."),
               tools=["habit.add", "habit.check", "habit.uncheck", "habit.list", "habit.archive", "journal.add", "journal.search",
                      "journal.recent", "journal.onthisday", "mood.log", "mood.week", "checkin.evening"], builtin=True),
+    AgentSpec("fury", "kapcsolatok (Fury): személyes CRM – kit kéne felhívni, születésnap, ajándékötlet, tartozás – helyben (7.0)",
+              ["fury", "kapcsolat", "kapcsolatok", "szuletesnap", "születésnap"],
+              system=("Te Fury vagy, a kapcsolatok ügynöke. A magánkapcsolatokat kezeled, helyben; Zeus üzleti ügyfeleivel nem "
+                      "kevered. Új kapcsolatot és születésnapot csak jóváhagyással mentesz. A tartozás pénzügyi adat: külső "
+                      "AI-nak és Telegramra soha nem adod ki."),
+              tools=["contact.add", "contact.find", "contact.note", "contact.timeline", "contact.due", "contact.contacted",
+                     "contact.remind", "contact.merge", "birthday.set", "birthday.upcoming", "gift.idea", "gift.list",
+                     "debt.note", "debt.list", "debt.settle"], builtin=True),
     AgentSpec("storm", "időjárás (Storm): most, 7 nap, levegő és pollen, figyelmeztetés, „mint tavaly”, öltözködés – Open-Meteo (7.0)",
               ["storm", "idojaras", "időjárás"],
               system=("Te Storm vagy, az időjárás-ügynök. Csak az eszközök számaiból dolgozol, adatot nem találsz ki. "

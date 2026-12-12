@@ -87,6 +87,13 @@ const T70R={
   const bars=sz==='2x1'&&M.some(v=>v!=null)?h('div',{role:'img','aria-label':'Hangulat az elmúlt 7 napban',style:'display:flex;gap:4px;align-items:flex-end;height:28px'},M.map(v=>h('div',{style:'flex:1;border-radius:3px;background:'+(v==null?'rgba(127,127,127,.2)':'#84cc16')+';height:'+(v==null?4:Math.round(v/5*28))+'px'}))):null;
   const moods=sz==='2x1'?h('div',{style:'display:flex;gap:4px'},[1,2,3,4,5].map(n=>h('button',{class:'o63-qb',style:'flex:1;min-height:34px;justify-content:center;padding:0','aria-label':'Hangulat: '+n,onclick:()=>ask('hangulat: '+n)},String(n)))):null;
   return {body:[...t70Lines(L),bars,moods,h('button',{class:'o63-qb',style:'justify-content:center;margin-top:auto',onclick:()=>prefill('napló: ','pl. jó nap volt, sokat sétáltam')},'+ Napló')]}},
+ kihivni(d,sz){const D=d.due||[],B=d.birthdays||[];
+  if(!d.contacts)return {body:[h('div',{class:'o63-empty dim'},'Még nincs kapcsolatod.'),h('button',{class:'o63-qb',style:'justify-content:center;margin-top:auto',onclick:()=>prefill('új kapcsolat: ','pl. Kati (barát)')},'+ Kapcsolat')]};
+  const bl=x=>'🎂 '+x.name+' – '+(x.in_days===0?'ma':x.in_days===1?'holnap':x.in_days+' nap múlva')+(x.age?' ('+x.age+')':'');
+  return {body:[h('div',{class:'big'},d.n_due?d.n_due+' hívásra vár':'Senkit'),
+   h('div',{style:'display:flex;flex-direction:column;gap:4px'},D.slice(0,sz==='1x1'?2:4).map(x=>h('button',{class:'o63-qb',style:'min-height:34px;justify-content:flex-start;font-size:12px','aria-label':'Beszéltem: '+x.name,onclick:()=>ask('beszéltem '+x.name)},
+    x.name+' · '+(x.never?'még nem beszéltetek':x.since+' napja')))),...t70Lines(B.slice(0,sz==='1x1'?1:3).map(bl)),
+   D.length||B.length?null:h('div',{class:'dim',style:'font-size:12px'},'Mindenkivel rendben vagy, és 14 napon belül nincs születésnap.')]}},
  hatter(d){const c=d.counts||{},J=d.jobs||[],bd=d.backup_days;
   const t=x=>{const v=String(x||'');if(!v)return '–';const td=new Date().toISOString().slice(0,10);return v.slice(0,10)===td?v.slice(11,16):v.slice(5,10).replace('-','. ')+'. '+v.slice(11,16)};
   const big=c.failed?h('div',{class:'big',style:'color:#a1261b'},c.failed+' hibás'):h('div',{class:'big'},c.enabled?c.enabled+' aktív':'Nincs feladat');

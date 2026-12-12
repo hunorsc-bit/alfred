@@ -14,6 +14,8 @@ A pusztító, külső és pénzügyi eszköz mindig 3 (szabállyal csak tilthat�
 | `banner.status` | CPU-hő, memória, betöltött modell, VRAM | read | 1 önálló | – | **önálló** |
 | `banner.stop` | vészleállítás: a futó generálás megszakítása és a modell kiürítése | write | 1 önálló | – | **önálló** |
 | `banner.unload` | a modell kiürítése a memóriából | write | 2 értesít | – | **értesít** |
+| `birthday.set` | születésnap feljegyzése (name, date: május 3 / 05-03 / 1990-05-03) – jóváhagyással | write | 3 jóváhagyás | – | **jóváhagyás** |
+| `birthday.upcoming` | közelgő születésnapok (days? alap 30) | read | 1 önálló | – | **önálló** |
 | `brief.evening` | esti zárás most: mi készült el, mi maradt nyitva, holnap, vállalás-javaslatok (csak javaslat) | read | 1 önálló | – | **önálló** |
 | `brief.morning` | reggeli összefoglaló most: mai lista (hétfőn heti terv), olvasatlan levelek, top 5 hír, rendszerállapot | read | 1 önálló | – | **önálló** |
 | `brief.today` | napi lista: mai naptár, emlékeztetők, nyitott teendők | read | 1 önálló | – | **önálló** |
@@ -38,6 +40,17 @@ A pusztító, külső és pénzügyi eszköz mindig 3 (szabállyal csak tilthat�
 | `code.run` | szkript futtatása korlátozott környezetben (name?: alapból a legutóbbi) – mindig jóváhagyással | write | 3 jóváhagyás | – | **jóváhagyás** |
 | `code.tool_add` | szkript bekötése saját eszközként (name, script, description?) – jóváhagyással | write | 3 jóváhagyás | – | **jóváhagyás** |
 | `code.write` | Python-szkript írása helyi kódmodellel: terv + kód + teszt (task) – nem futtat | write | 2 értesít | – | **értesít** |
+| `contact.add` | kapcsolat felvétele (name, relation?, birthday?, every?: pl. havonta) – jóváhagyással | write | 3 jóváhagyás | – | **jóváhagyás** |
+| `contact.contacted` | rögzíti, hogy ma beszéltetek (name, how?) | write | 2 értesít | – | **értesít** |
+| `contact.due` | kit kéne felhívni + közelgő születésnapok | read | 1 önálló | – | **önálló** |
+| `contact.find` | keresés a kapcsolatok között (query?; üresen mind) | read | 1 önálló | – | **önálló** |
+| `contact.merge` | két kapcsolat összevonása (keep, drop) – a drop törlődik | destructive | 3 jóváhagyás | – | **jóváhagyás** |
+| `contact.note` | jegyzet egy kapcsolathoz (name, text) | write | 2 értesít | – | **értesít** |
+| `contact.remind` | milyen gyakran jelentkezz (name, every: hetente/havonta/…/0) | write | 2 értesít | – | **értesít** |
+| `contact.timeline` | egy kapcsolat adatlapja és idővonala (name) | read | 1 önálló | – | **önálló** |
+| `debt.list` | nyitott tartozások (name?) – pénzügyi adat, csak helyben | read | 1 önálló | – | **önálló** |
+| `debt.note` | tartozás rögzítése (name, amount Ft, direction: owe_me|i_owe, note?) – pénzügyi, jóváhagyással | write · pénzügyi | 3 jóváhagyás | – | **jóváhagyás** |
+| `debt.settle` | egy kapcsolat nyitott tartozásainak rendezése (name) – pénzügyi, jóváhagyással | write · pénzügyi | 3 jóváhagyás | – | **jóváhagyás** |
 | `decision.add` | döntés rögzítése, amit nem kell újra megkérdezni (text, agent?) – jogot nem ad | write | 2 értesít | – | **értesít** |
 | `decision.list` | döntésnapló (query?) | read | 1 önálló | – | **önálló** |
 | `deck.make` | PowerPoint-diasor (title, slides: 'Cím: pont; pont | Cím2: …') | write | 2 értesít | – | **értesít** |
@@ -98,6 +111,8 @@ A pusztító, külső és pénzügyi eszköz mindig 3 (szabállyal csak tilthat�
 | `forge.run` | ütemezett feladat futtatása most (name) | read | 1 önálló | – | **önálló** |
 | `fx.convert` | pénznem-átváltás MNB-árfolyamon (amount, frm, to?=HUF, day?) – 30 napos összevetéssel | read | 1 önálló | – | **önálló** |
 | `fx.rate` | MNB hivatalos árfolyam (currency: EUR/USD/…, day?: ÉÉÉÉ-HH-NN vagy „30 napja”) | read | 1 önálló | – | **önálló** |
+| `gift.idea` | ajándékötlet feljegyzése (name, idea) | write | 2 értesít | – | **értesít** |
+| `gift.list` | ajándékötletek (name?) | read | 1 önálló | – | **önálló** |
 | `habit.add` | új szokás felvétele (name, per_week? 1–7, alap: naponta) | write | 2 értesít | – | **értesít** |
 | `habit.archive` | szokás archiválása (name; a pipák megmaradnak) | write | 2 értesít | – | **értesít** |
 | `habit.check` | szokás kipipálása (name, day?: ma/tegnap/ÉÉÉÉ-HH-NN) | write | 2 értesít | – | **értesít** |

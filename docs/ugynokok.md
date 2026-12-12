@@ -1,7 +1,7 @@
 # Ügynökök és eszközök
 
 > Ezt a fájlt az `app/alfred/docgen.py` állítja elő a `roster.py` és a `tools.py` alapján – kézzel ne szerkeszd.
-> Verzió: 6.4 · 32 ügynök (31 aktív) · 269 kiosztott eszköz.
+> Verzió: 6.4 · 33 ügynök (32 aktív) · 284 kiosztott eszköz.
 
 Kockázati szintek: **olvas** – nem változtat semmit · **ír** – helyi adatot módosít · **külső** – a gépen kívülre szól · **pusztító** – töröl vagy felülír. A nem olvasó eszköz a jóváhagyó kapun megy át.
 
@@ -38,6 +38,7 @@ Kockázati szintek: **olvas** – nem változtat semmit · **ír** – helyi ada
 | [Ultron](#ultron) | Háttérmunkák | háttérfelügyelet szigorú engedélylistával: figyel, hibás feladatot egyszer újrafuttat, újraindexel, helyben ment, frissítést LETÖLT – telepíteni, törölni, küldeni nem tud | 6 | aktív |
 | [Jerome](#jerome) | Zene | helyi zenefájlok (hangulat szerint is) és a saját rádiólistád – fiók és felhő nélkül | 10 | aktív |
 | [Hercules](#hercules) | Életmód | szokások sorozattal, napló, hangulat – helyben; esti áttekintés csak kérésre | 12 | aktív |
+| [Fury](#fury) | Kapcsolatok | kapcsolatok, kit kéne felhívni, születésnapok, ajándékötletek, tartozások – helyben; felvétel jóváhagyással, a tartozás pénzügyi adat | 15 | aktív |
 | [Storm](#storm) | Időjárás | időjárás most és 7 napra, levegő és pollen, figyelmeztetés (saját küszöbök), „mint tavaly”, mit vegyél fel – Open-Meteo, kulcs nélkül | 6 | aktív |
 | [Herald](#herald) | Hang | beszédátírás (whisper.cpp) és felolvasás (Piper) – helyben, felhő nélkül | 1 | aktív |
 | [Thor](#thor) | Ötletek | vállalkozási ötletek, stratégiai csomag | 0 | alszik |
@@ -564,6 +565,30 @@ szokások sorozattal, napló, hangulat – helyben; esti áttekintés csak kér�
 | `mood.log` | ír | hangulat rögzítése (score 1–5, note?) |
 | `mood.week` | olvas | hangulat az elmúlt 7 napban |
 | `checkin.evening` | olvas | esti áttekintés – csak kérésre (szokások, napló, hangulat ma) |
+
+<a id="fury"></a>
+
+## Fury – Kapcsolatok
+
+kapcsolatok, kit kéne felhívni, születésnapok, ajándékötletek, tartozások – helyben; felvétel jóváhagyással, a tartozás pénzügyi adat
+
+| Eszköz | Kockázat | Mit csinál |
+|---|---|---|
+| `contact.add` | ír | kapcsolat felvétele (name, relation?, birthday?, every?: pl. havonta) – jóváhagyással |
+| `contact.find` | olvas | keresés a kapcsolatok között (query?; üresen mind) |
+| `contact.note` | ír | jegyzet egy kapcsolathoz (name, text) |
+| `contact.timeline` | olvas | egy kapcsolat adatlapja és idővonala (name) |
+| `contact.due` | olvas | kit kéne felhívni + közelgő születésnapok |
+| `contact.contacted` | ír | rögzíti, hogy ma beszéltetek (name, how?) |
+| `contact.remind` | ír | milyen gyakran jelentkezz (name, every: hetente/havonta/…/0) |
+| `contact.merge` | pusztító | két kapcsolat összevonása (keep, drop) – a drop törlődik |
+| `birthday.set` | ír | születésnap feljegyzése (name, date: május 3 / 05-03 / 1990-05-03) – jóváhagyással |
+| `birthday.upcoming` | olvas | közelgő születésnapok (days? alap 30) |
+| `gift.idea` | ír | ajándékötlet feljegyzése (name, idea) |
+| `gift.list` | olvas | ajándékötletek (name?) |
+| `debt.note` | ír | tartozás rögzítése (name, amount Ft, direction: owe_me\|i_owe, note?) – pénzügyi, jóváhagyással |
+| `debt.list` | olvas | nyitott tartozások (name?) – pénzügyi adat, csak helyben |
+| `debt.settle` | ír | egy kapcsolat nyitott tartozásainak rendezése (name) – pénzügyi, jóváhagyással |
 
 <a id="storm"></a>
 

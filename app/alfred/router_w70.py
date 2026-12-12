@@ -154,3 +154,83 @@ def weather_rules(text: str, s: str):
     if m:
         return R("weather.now", {"place": P(m, 1)})
     return None
+
+
+# ---------------------------------------------------------------------------- 7.0-B3: Fury – kapcsolatok
+_F = r"(?:fury,?\s*)?"
+_NM = r"(\S+(?:\s\S+){0,2}?)"                    # 1–3 szavas név (ragozva is)
+_AMT = r"(\d[\d .]*)\s*(?:ft|forint|huf)(?:-?\w+)?"
+
+
+def _cap(text, m, g) -> bool:
+    """A név nagybetűvel kezdődik az eredeti szövegben (különben valószínűleg nem név)."""
+    v = _o(text, m, g)
+    return bool(v) and v[0].isupper()
+
+
+def fury_rules(text: str, s: str):
+    from .router import Route
+    text = text.strip()
+    s = s.strip().rstrip(" ?.!")
+
+    def R(name, args=None):
+        return Route("intent", name, {k: v for k, v in (args or {}).items() if v}, 1, 0.92)
+
+    m = re.match(r"^" + _F + r"(?:uj kapcsolat|vedd fel a kapcsolataim koze|vegyel fel kapcsolatnak|uj ismeros)\s*:\s*(.+?)"
+                 r"(?:\s*\((.+?)\)|\s*[,–—-]\s*(.+))?$", s)
+    if m:
+        return R("contact.add", {"name": _o(text, m, 1), "relation": _o(text, m, 2) if m.group(2) else (_o(text, m, 3) if m.group(3) else "")})
+    m = re.match(r"^" + _F + r"(?:jegyezd fel\s*:?\s*)?(.{2,40}?) (?:szuletesnapja|szulinapja)\s*:?\s*(?:van\s+|lesz\s+)?(.+)$", s)
+    if m and _cap(text, m, 1) and not re.match(r"^(?:kinek|mikor|ki)\b", m.group(1)):
+        return R("birthday.set", {"name": _o(text, m, 1), "date": _o(text, m, 2)})
+    if re.fullmatch(_F + r"(?:(?:kozelgo|kovetkezo) )?(?:szuletesnap(?:ok)?|szulinapok)|kinek lesz (?:hamarosan )?(?:szuletesnapja|szulinapja)", s):
+        return R("birthday.upcoming")
+    if re.fullmatch(_F + r"(?:kit kene (?:felhivni|megkeresni|hivni)|kit hivjak fel|ki kell hivni|kivel (?:nem )?beszeltem (?:mar )?(?:reg(?:ota)?)"
+                    r"|kivel kene beszelnem|kiket kene felhivni)", s):
+        return R("contact.due")
+    m = re.match(r"^" + _F + r"(?:ma )?(beszeltem|telefonaltam|talalkoztam|felhivtam|beszeltunk)\s+" + _NM + r"(?:\s*[:,–—-]\s*(.+))?$", s)
+    if m and _cap(text, m, 2):
+        how = {"telefonaltam": "telefon", "felhivtam": "telefon", "talalkoztam": "találkozó"}.get(m.group(1), "")
+        return R("contact.contacted", {"name": _o(text, m, 2), "how": _o(text, m, 3) if m.group(3) else how})
+    m = re.match(r"^" + _F + r"(?:jegyezd fel|jegyzet|megjegyzes)\s+" + _NM + r"\s*:\s*(.+)$", s)
+    if m and _cap(text, m, 1):
+        return R("contact.note", {"name": _o(text, m, 1), "text": _o(text, m, 2)})
+    m = re.match(r"^" + _F + r"(?:mit tudok|mit tudsz|mutasd)\s+" + _NM + r"(?:\s+adatlapjat)?$", s) or \
+        re.match(r"^" + _F + _NM + r"\s+(?:adatlapja|idovonala)$", s)
+    if m and _cap(text, m, 1):
+        return R("contact.timeline", {"name": _o(text, m, 1)})
+    m = re.match(r"^" + _F + r"(?:keress a kapcsolataim (?:kozott|kozt)|keresd a kapcsolatok (?:kozott|kozt))\s*:?\s*(.+)$", s)
+    if m:
+        return R("contact.find", {"query": _o(text, m, 1)})
+    if re.fullmatch(_F + r"(?:kapcsolataim|kapcsolatok|mutasd a kapcsolataimat|ismeroseim)", s):
+        return R("contact.find")
+    m = re.match(r"^" + _F + r"(?:hivjam|keressem)\s+" + _NM + r"\s+(hetente|kethetente|havonta|kethavonta|negyedevente|felevente|evente|\d+ naponta)$", s) \
+        or re.match(r"^" + _F + _NM + r"\s+(?:t |et |ot )?(hetente|kethetente|havonta|kethavonta|negyedevente|felevente|evente|\d+ naponta)"
+                    r"\s+(?:hivjam|keressem|beszeljek vele)$", s)
+    if m and _cap(text, m, 1):
+        return R("contact.remind", {"name": _o(text, m, 1), "every": _o(text, m, 2)})
+    m = re.match(r"^" + _F + r"ajandekotlet\s+" + _NM + r"\s*:\s*(.+)$", s)
+    if m and _cap(text, m, 1):
+        return R("gift.idea", {"name": _o(text, m, 1), "idea": _o(text, m, 2)})
+    m = re.fullmatch(_F + r"ajandekotlet(?:ek|eim)?(?:\s+" + _NM + r")?", s)
+    if m and (not m.group(1) or _cap(text, m, 1)):
+        return R("gift.list", {"name": _o(text, m, 1) if m.group(1) else ""})
+    # tartozás
+    m = re.match(r"^" + _F + _NM + r"\s+tartozik(?: nekem)?\s+" + _AMT + r"$", s) or \
+        re.match(r"^" + _F + r"kolcsonadtam\s+" + _NM + r"\s+" + _AMT + r"$", s)
+    if m and _cap(text, m, 1):
+        return R("debt.note", {"name": _o(text, m, 1), "amount": _o(text, m, 2).replace(" ", "").replace(".", ""), "direction": "owe_me"})
+    m = re.match(r"^" + _F + _NM + r"\s+tartozom\s+" + _AMT + r"$", s) or \
+        re.match(r"^" + _F + r"kolcsonkertem\s+" + _NM + r"\s+" + _AMT + r"$", s)
+    if m and _cap(text, m, 1):
+        return R("debt.note", {"name": _o(text, m, 1), "amount": _o(text, m, 2).replace(" ", "").replace(".", ""), "direction": "i_owe"})
+    if re.fullmatch(_F + r"(?:tartozasok|nyitott tartozasok|ki tartozik nekem|kinek tartozom|tartozasaim)", s):
+        return R("debt.list")
+    m = re.match(r"^" + _F + _NM + r"\s+(?:megadta|visszaadta|kifizette)(?: a tartozast| a penzt| amivel tartozott)?$", s) or \
+        re.match(r"^" + _F + r"(?:megadtam|visszaadtam|rendeztem)\s+" + _NM + r"(?:\s+a tartozast| a penzt)?$", s)
+    if m and _cap(text, m, 1):
+        return R("debt.settle", {"name": _o(text, m, 1)})
+    m = re.match(r"^" + _F + r"vond ossze a kapcsolatokat\s*:?\s*(.+?)\s+(?:es|meg)\s+(.+)$", s)
+    if m:
+        return R("contact.merge", {"keep": _o(text, m, 1), "drop": _o(text, m, 2)})
+    return None

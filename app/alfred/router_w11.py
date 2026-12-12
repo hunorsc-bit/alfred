@@ -277,7 +277,7 @@ APP_WORDS = r"(excel[\w-]*|word[\w-]*|outlook[\w-]*|powerpoint[\w-]*|edge[\w-]*|
             r"intezo[\w-]*|beallitasok[\w-]*|teams[\w-]*|paint[\w-]*|terminal[\w-]*|feladatkezelo[\w-]*|spotify[\w-]*|steam[\w-]*|legion space)"
 
 
-AGENT_RE = r"(hawkeye|rocket|shuri|jarvis|steve|atlas|spectre|pepper|chronos|friday|zeus|stark|athena|rose|vision|veronica|gecko|herald|banner|hulk|docops|sentinel|scout|forge|ultron|jerome|hercules|storm)"
+AGENT_RE = r"(hawkeye|rocket|shuri|jarvis|steve|atlas|spectre|pepper|chronos|friday|zeus|stark|athena|rose|vision|veronica|gecko|herald|banner|hulk|docops|sentinel|scout|forge|ultron|jerome|hercules|storm|fury)"
 
 
 def _agents_rules(text, f, T, paths):

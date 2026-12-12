@@ -902,6 +902,8 @@ def build_toolbox(store, clock=datetime.now, oracle=None, *, llm=None, bus=None,
     _jerome_tools(tb, Jerome(store, _sget, clock, work_dir=_os_path_join_tmp("alfred-jerome")))
     from .lifestyle import Lifestyle, add_tools as _life_tools  # 7.0: Hercules – szokások, napló, hangulat (helyben)
     _life_tools(tb, Lifestyle(store, clock))
+    from .fury import Fury, add_tools as _fury_tools            # 7.0: Fury – kapcsolatok (helyben, Zeustól külön)
+    _fury_tools(tb, Fury(store, clock))
     from .storm import Storm, add_tools as _storm_tools        # 7.0: Storm – időjárás (Open-Meteo, rögzített címek)
     from .terminal import data_dir as _ddir
     _storm_tools(tb, Storm(_sget, clock, cache_path=None if getattr(store, "path", ":memory:") == ":memory:"

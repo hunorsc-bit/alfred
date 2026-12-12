@@ -132,6 +132,13 @@ ROSTER = [
           ["habit.add", "habit.check", "habit.uncheck", "habit.list", "habit.archive", "journal.add", "journal.search",
            "journal.recent", "journal.onthisday", "mood.log", "mood.week", "checkin.evening"], "",
           intro_fallback="Mondd: „új szokás: séta”, „megvolt: séta”, „napló: …” vagy „hangulat: 4”. Magamtól nem kérdezek."),
+    # ---- 7.0: Fury – kapcsolatok (személyes CRM, helyben; Zeus üzleti ügyfeleitől külön; import nincs)
+    Agent("fury", "Fury", "Kapcsolatok", "#e11d48", "kapcsolatok, kit kéne felhívni, születésnapok, ajándékötletek, tartozások – "
+          "helyben; felvétel jóváhagyással, a tartozás pénzügyi adat",
+          ["contact.add", "contact.find", "contact.note", "contact.timeline", "contact.due", "contact.contacted",
+           "contact.remind", "contact.merge", "birthday.set", "birthday.upcoming", "gift.idea", "gift.list",
+           "debt.note", "debt.list", "debt.settle"], "",
+          intro_fallback="Mondd: „új kapcsolat: Kati (barát)”, „Kati születésnapja május 3”, „beszéltem Katival”, „kit kéne felhívni?”."),
     # ---- 7.0: Storm – időjárás (Open-Meteo, kulcs nélkül; csak a hely neve és koordinátái hagyják el a gépet)
     Agent("storm", "Storm", "Időjárás", "#38bdf8", "időjárás most és 7 napra, levegő és pollen, figyelmeztetés (saját küszöbök), "
           "„mint tavaly”, mit vegyél fel – Open-Meteo, kulcs nélkül",
@@ -182,7 +189,8 @@ def owner_of(tool: str) -> str:
     for pre, ag in (("calendar.", "chronos"), ("reminder.", "chronos"), ("task.", "friday"), ("brief.", "friday"),
                     ("note.", "archivum"), ("doc.", "archivum"), ("mail.", "pepper"), ("rose.", "rose"), ("research.", "rose"),
                     ("news.", "sherlock"), ("oracle.", "oracle"), ("banner.", "banner"), ("model.", "banner"), ("measure.", "banner"), ("eval.", "banner"), ("text.", "szerkeszto"),
-                    ("habit.", "hercules"), ("weather.", "storm"), ("journal.", "hercules"), ("mood.", "hercules"), ("checkin.", "hercules")):
+                    ("habit.", "hercules"), ("weather.", "storm"),
+                    ("contact.", "fury"), ("birthday.", "fury"), ("gift.", "fury"), ("debt.", "fury"), ("journal.", "hercules"), ("mood.", "hercules"), ("checkin.", "hercules")):
         if tool.startswith(pre):
             return ag
     return "alfred"
@@ -416,6 +424,15 @@ class Team:
                     state, reason = "limited", "nincs zenemappa és rádió (Gépház → jerome.music_dir, vagy „add hozzá a rádiót: …”)"
                 else:
                     line = (f"{n_radio} rádió a listádon. " if n_radio else "") + "Mondd: „játssz valami nyugodtat”."
+        elif ag.id == "fury":
+            fu = _safe(lambda: self.a.toolbox.fury, None)
+            if fu is None:
+                state, reason = "limited", "a kapcsolat-tároló nincs bekötve"
+            else:
+                n = len(_safe(lambda: fu.contacts(), []))
+                if n:
+                    d, b = len(_safe(lambda: fu.due(), [])), len(_safe(lambda: fu.birthdays(14), []))
+                    line = f"{n} kapcsolat" + (f", {d} hívásra vár" if d else "") + (f", {b} születésnap 14 napon belül" if b else "") + "."
         elif ag.id == "storm":
             sm = _safe(lambda: self.a.toolbox.storm, None)
             if sm is None:

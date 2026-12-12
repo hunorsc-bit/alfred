@@ -317,6 +317,15 @@ def _idojaras(ctx):
     return v
 
 
+def _kihivni(ctx):
+    fu = getattr(ctx.alfred.toolbox, "fury", None)
+    if fu is None:
+        raise TileLimited("a kapcsolat-tároló (Fury) nincs bekötve")
+    d, b = fu.due(), fu.birthdays(14)
+    return {"contacts": len(fu.contacts()), "due": [{k: x[k] for k in ("name", "since", "never")} for x in d[:4]], "n_due": len(d),
+            "birthdays": [{k: x[k] for k in ("name", "date", "in_days", "age")} for x in b[:3]]}
+
+
 def _idojaras_plusz(ctx):
     sm = getattr(ctx.alfred.toolbox, "storm", None)
     if sm is None:
@@ -412,6 +421,7 @@ def default_tiles() -> list:
         Tile("emlekeztetok", "Emlékeztetők", "Reminders", "chronos", "helyi", 30, _emlekeztetok, ("1x1", "2x1")),
         Tile("szokasok", "Szokások", "Habits", "hercules", "helyi", 60, _szokasok, ("1x1", "2x1")),
         Tile("naplo", "Napló", "Journal", "hercules", "helyi", 60, _naplo, ("1x1", "2x1")),
+        Tile("kihivni", "Ki kell hívni", "Who to call", "fury", "helyi", 60, _kihivni, ("1x1", "2x1")),
         Tile("hatter", "Háttérmunkák", "Background jobs", "forge", "helyi", 60, _hatter, ("1x1", "2x1")),
         Tile("hirek", "Hírek", "News", "sherlock", "nyilvános", 300, _hirek, ("1x1", "2x1", "2x2"), "2x1"),
     ]
