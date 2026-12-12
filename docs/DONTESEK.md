@@ -121,3 +121,16 @@ A mérleg: `cd app && python -m alfred.eval60 --fails` (kódos csoportok, modell
   - kevesebb az ellátási lánc kockázata;
   - az 1257 teszt erre épül.
 - **Elvetve:** a teljes átírás, amely hónapokig tartana, és közben nem jönne új funkció.
+
+## D11 – Nyilvános repó, minden jog fenntartva (2026-12-12)
+- **Mit:** a repó nyilvánossá tehető, hogy meg lehessen osztani. A licenc: minden jog fenntartva (`LICENSE`).
+  Mindenki megnézheti és kipróbálhatja, de felhasználni vagy továbbadni csak engedéllyel lehet.
+- **Előkészítés:**
+  - a self-hosted futtató feladatai kikerültek a munkafolyamatokból;
+  - a személyes nevek és címek helyére mintaadat került;
+  - új fájl a `SECURITY.md`;
+  - a titokkeresés a teljes előzményen 0 találatot adott.
+- **Elvetve:**
+  - MIT és GPL-3.0 – később bármikor lazítható;
+  - az előzmény átírása (force push) – a korábbi commitokban még szerepel egy keresztnév és egy Tailscale-belső
+    cím. Ezek a tailneten kívülről nem érhetők el, és a keresztnév a felhasználónévből is látszik.

@@ -437,4 +437,5 @@ OSINT-irányítópultból származik; kódot nem vettünk át belőle. A 7.0 ter
 [7.0 tervben](docs/terv/7.0-terv.md) van; ezekből is csak ötletet veszünk át. A térképadat a Natural Earth (közkincs) és a
 world-atlas (ISC) csomagból származik.
 
-**Licenc:** privát projekt, licenc még nincs megadva.
+**Licenc:** minden jog fenntartva. A kód megnézhető és kipróbálható, de felhasználni vagy továbbadni csak engedéllyel
+lehet. Részletek: [LICENSE](LICENSE). Biztonsági hiba bejelentése: [SECURITY.md](SECURITY.md).

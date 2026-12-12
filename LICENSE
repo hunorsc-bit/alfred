@@ -1,0 +1,15 @@
+Alfréd – minden jog fenntartva / All rights reserved
+
+Copyright (c) 2026 az Alfréd szerzője (github.com/hunorsc-bit)
+
+A tároló tartalma (forráskód, dokumentáció, logó és képek) megtekinthető és letölthető, saját gépen kipróbálható.
+Felhasználása, módosított vagy változatlan továbbterjesztése, más termékbe építése vagy üzleti célú használata
+csak a szerző előzetes, írásos engedélyével megengedett.
+
+The contents of this repository may be viewed, downloaded and tried on your own machine. Any other use, including
+redistribution (modified or unmodified), inclusion in other products or commercial use, requires the prior written
+permission of the author.
+
+A harmadik felektől származó összetevők (app/_vendor, a telepítéskor letöltött programok, térképadat) a saját
+licencük alatt állnak; lásd HARMADIK-FELEK.txt.
+Third-party components keep their own licenses; see HARMADIK-FELEK.txt.
