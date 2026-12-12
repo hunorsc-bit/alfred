@@ -173,7 +173,7 @@ M80_CSS = r'''
 .m80-tasks h3{margin:0;font-size:var(--fs-l)}
 .m80-task{display:flex;align-items:center;gap:10px;min-height:48px;border-radius:var(--r-s);border:1px solid var(--line);background:var(--surf2);color:var(--ink);font:inherit;text-align:left;padding:6px 10px;cursor:pointer}
 .m80-task kbd{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 var(--fs-s)/1 system-ui,sans-serif;color:#fff}
-.m80-task kbd.A{background:#2f9e44}.m80-task kbd.B{background:#d9480f}.m80-task kbd.X{background:#1c7ed6}.m80-task kbd.Y{background:#b08900}
+.m80-task kbd.A{background:var(--pad-a)}.m80-task kbd.B{background:var(--pad-b)}.m80-task kbd.X{background:var(--pad-x)}.m80-task kbd.Y{background:var(--pad-y)}
 .m80-task small{display:block;color:var(--dim);font-size:var(--fs-xs)}
 .m80-help{font-size:var(--fs-xs);color:var(--dim);display:flex;gap:6px 14px;flex-wrap:wrap}
 @media (max-width:1100px){.m80-hg{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.m80-hg>.m80-mid{grid-column:1/-1;order:-2}.m80-hg>.m80-rp{order:-1}.m80-cols{grid-template-columns:repeat(2,minmax(0,1fr))}.m80-col:nth-child(4n){border-right:1px solid var(--line)}.m80-col:nth-child(2n){border-right:0}}

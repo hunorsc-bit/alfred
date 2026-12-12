@@ -32,13 +32,12 @@ W80_CSS = r"""
 .w80-agent>header .dim{font-size:13px}
 .w80-agent>header .chip{margin-left:auto;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--surf2,var(--soft));white-space:nowrap}
 .w80-host.o63w.alap{background:none;padding:0;border-radius:0;min-height:0}
-.w80-host .t70:not(.hero){background:#f1f8f4;color:#14231d}
 .w80-host .o63g{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
 .w80-host .t70-2x1,.w80-host .t70-2x2{grid-column:span 2}
 .w80-ctl{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .w80-host .hero{flex-wrap:wrap}.w80-host .hero>.w80-ctl{flex-basis:100%}
-.w80-ctl button{min-height:44px;padding:0 14px;border-radius:12px;font-weight:600;font-size:13px;border:1px solid rgba(0,0,0,.12);background:rgba(255,255,255,.85);color:#14231d;cursor:pointer}
-.w80-ctl button[aria-pressed=true]{background:#1f6b4f;color:#fff;border-color:#1f6b4f}
+.w80-ctl button{min-height:44px;padding:0 14px;border-radius:12px;font-weight:600;font-size:13px;border:1px solid var(--line);background:var(--surf,var(--card));color:var(--ink);cursor:pointer}
+.w80-ctl button[aria-pressed=true]{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
 .w80-ctl button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @media (max-width:640px){.w80-host .t70-2x1,.w80-host .t70-2x2{grid-column:auto}.w80-host .o63g{grid-template-columns:1fr}}
 """

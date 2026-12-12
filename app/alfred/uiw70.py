@@ -11,7 +11,7 @@ T70_CSS = r"""
 .o63 .t70-1x1{grid-column:span 1}.o63 .t70-2x1{grid-column:span 2}.o63 .t70-2x2{grid-column:span 2;grid-row:span 2}
 .t70{position:relative;display:flex;flex-direction:column;gap:8px}
 .t70.nav{cursor:pointer}
-.t70-st{align-self:flex-start;font-size:11px;font-weight:700;letter-spacing:.06em;padding:2px 8px;border-radius:6px;background:rgba(0,0,0,.06)}
+.t70-st{color:color-mix(in srgb,var(--st,var(--dim)) 55%,var(--ink));align-self:flex-start;font-size:11px;font-weight:700;letter-spacing:.06em;padding:2px 8px;border-radius:6px;background:rgba(0,0,0,.06)}
 .t70-why{font-size:12px;line-height:1.5;overflow-wrap:anywhere}
 .t70-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px;margin:-4px -6px 4px;border-radius:12px;background:rgba(20,35,29,.08)}
 .t70-bar b{font-size:12px;margin-right:auto;padding-left:4px}
@@ -168,7 +168,7 @@ function t70Tile(x,first,last){const m=T70.meta[x.id],t=T70.data[x.id];const R=T
  if(!el){const nav=!T70.edit&&r.to;
   el=h('section',{class:(r.cls||'g')+(nav?' nav':''),...(nav?{role:'link',tabindex:'0',onclick:e=>{if(!e.target.closest('button,a,input'))go(r.to)},onkeydown:e=>{if(e.key==='Enter'&&e.target===e.currentTarget)go(r.to)}}:{})},
    r.cls==='hero'?null:h('div',{style:'display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline'},h('span',{class:'o63-lbl'},t70T(m)),r.head||null),
-   t&&t.state&&t.state!=='ok'&&!r.noState&&x.id!=='idojaras'?h('span',{class:'t70-st',style:'color:'+((O63ST[t.state]||[])[1]||'#7d8a90')},t.label||t.state):null,
+   t&&t.state&&t.state!=='ok'&&!r.noState&&x.id!=='idojaras'?h('span',{class:'t70-st',style:'--st:'+((O63ST[t.state]||[])[1]||'#7d8a90')},t.label||t.state):null,
    ...r.body)}
  el.classList.add('t70','t70-'+x.size);el.dataset.tile=x.id;
  if(T70.edit){el.prepend(t70Bar(x,m,first,last));el.setAttribute('draggable','true');

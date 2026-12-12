@@ -60,7 +60,7 @@ H80_CSS = r'''
 .d80-sub button{all:unset;cursor:pointer;color:var(--ink);font-weight:600;border-radius:6px}
 .d80-sub button:focus-visible,.d80-link:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .d80-hd-r{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.d80 .o63-seg{background:var(--surf2)}.d80 .o63-seg button{color:var(--ink)}.d80 .o63-seg button.on{background:var(--acc);color:var(--on-acc)}
+:is(.d80,.w80-host) .o63-seg{background:var(--surf2)}:is(.d80,.w80-host) .o63-seg button{color:var(--ink)}:is(.d80,.w80-host) .o63-seg button.on{background:var(--acc);color:var(--on-acc)}
 .d80-ghost{min-height:44px;padding:0 14px;border-radius:var(--r-s);border:1px solid var(--line);background:var(--surf);color:var(--ink);font:inherit;font-size:var(--fs-s);font-weight:600;cursor:pointer}
 .d80-cmd{display:flex;gap:8px;align-items:center;min-height:58px;padding:6px 6px 6px 16px;background:var(--surf);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);box-sizing:border-box}
 .d80-cmd:focus-within{outline:2px solid var(--acc);outline-offset:2px}
@@ -82,21 +82,21 @@ H80_CSS = r'''
 .d80-qe select{min-height:44px;border:1px solid var(--line);background:var(--surf);color:var(--ink);border-radius:var(--r-s);font:inherit;font-size:var(--fs-s);padding:0 6px;min-width:0}
 .d80-qacts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
 /* csempék a téma színeivel */
-.d80 .g{background:var(--surf);border:1px solid var(--line);box-shadow:var(--shadow);backdrop-filter:none;-webkit-backdrop-filter:none;color:var(--ink);border-radius:var(--r)}
-.d80 .dim,.d80 .o63-lbl,.d80 .wk{color:var(--dim)}
-.d80 .o63-row{background:var(--surf2)}.d80 .o63-row b{color:var(--ink)}
-.d80 .o63-qb{background:var(--surf2);border:1px solid var(--line);color:var(--ink)}
-.d80 .wk b{color:var(--ink)}.d80 .wk .on b{background:var(--acc);color:var(--on-acc)}
-.d80 .o63-news a,.d80 .o63-news .tt{color:var(--ink)}.d80 .o63-news .m{color:var(--dim)}.d80 .o63-news>div{background:var(--surf2)}
-.d80 .big{color:var(--ink)}
-.d80 .t70 [style*="color:#1f6b4f"]{color:var(--ink)!important}.d80 .t70 [style*="color:#a1261b"]{color:var(--warn)!important}
-.d80 .t70-st{background:var(--surf2)}
-.d80 .o63-city input{border:1px solid var(--line);background:var(--surf);color:var(--ink)}
-.d80 .hero{background:var(--acc);color:var(--on-acc);box-shadow:var(--shadow);flex-wrap:wrap}
-.d80 .hero p,.d80 .hero .pill{color:var(--on-acc)}
-.d80 .ring>div{background:var(--acc)}
+:is(.d80,.w80-host) .g{background:var(--surf);border:1px solid var(--line);box-shadow:var(--shadow);backdrop-filter:none;-webkit-backdrop-filter:none;color:var(--ink);border-radius:var(--r)}
+:is(.d80,.w80-host) .dim,:is(.d80,.w80-host) .o63-lbl,:is(.d80,.w80-host) .wk{color:var(--dim)}
+:is(.d80,.w80-host) .o63-row{background:var(--surf2)}:is(.d80,.w80-host) .o63-row b{color:var(--ink)}
+:is(.d80,.w80-host) .o63-qb{background:var(--surf2);border:1px solid var(--line);color:var(--ink)}
+:is(.d80,.w80-host) .wk b{color:var(--ink)}:is(.d80,.w80-host) .wk .on b{background:var(--acc);color:var(--on-acc)}
+:is(.d80,.w80-host) .o63-news a,:is(.d80,.w80-host) .o63-news .tt{color:var(--ink)}:is(.d80,.w80-host) .o63-news .m{color:var(--dim)}:is(.d80,.w80-host) .o63-news>div{background:var(--surf2)}
+:is(.d80,.w80-host) .big{color:var(--ink)}
+:is(.d80,.w80-host) .t70 [style*="color:#1f6b4f"]{color:var(--ink)!important}:is(.d80,.w80-host) .t70 [style*="color:#a1261b"]{color:var(--warn)!important}
+:is(.d80,.w80-host) .t70-st{background:var(--surf2)}
+:is(.d80,.w80-host) .o63-city input{border:1px solid var(--line);background:var(--surf);color:var(--ink)}
+:is(.d80,.w80-host) .hero{background:var(--acc);color:var(--on-acc);box-shadow:var(--shadow);flex-wrap:wrap}
+:is(.d80,.w80-host) .hero p,:is(.d80,.w80-host) .hero .pill{color:var(--on-acc)}
+:is(.d80,.w80-host) .ring>div{background:var(--acc)}
 .d80-src{margin-top:auto;padding-top:6px;font-size:var(--fs-xs);color:var(--dim);flex-basis:100%}
-.d80 .hero .d80-src{color:var(--on-acc);opacity:.85}
+:is(.d80,.w80-host) .hero .d80-src{color:var(--on-acc);opacity:.85}
 .d80-rv{display:flex;flex-direction:column;gap:8px}
 .d80-rv article{padding:10px 12px;border-radius:var(--r-s);background:var(--surf2);display:flex;flex-direction:column;gap:6px}
 .d80-rv .k{font-size:var(--fs-xs);font-weight:700;letter-spacing:.05em;color:var(--dim)}

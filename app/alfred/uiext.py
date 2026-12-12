@@ -37,8 +37,8 @@ EXT_CSS = r'''
 .x-tab.on{background:var(--ink);color:var(--card)}
 .x-sp{flex:1}
 .x-chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;background:var(--soft);color:var(--dim)}
-.x-chip.ok{background:rgba(47,179,109,.16);color:var(--ok)}.x-chip.limited,.x-chip.warn{background:rgba(240,160,32,.18);color:#b57300}
-.x-chip.error,.x-chip.crit{background:rgba(229,72,77,.16);color:var(--crit)}.x-chip.sleeping{background:var(--soft);color:var(--dim)}
+.x-chip.ok{background:rgba(47,179,109,.16);color:color-mix(in srgb,var(--ok) 55%,var(--ink))}.x-chip.limited,.x-chip.warn{background:rgba(240,160,32,.18);color:color-mix(in srgb,var(--warn) 55%,var(--ink))}
+.x-chip.error,.x-chip.crit{background:rgba(229,72,77,.16);color:color-mix(in srgb,var(--crit) 65%,var(--ink))}.x-chip.sleeping{background:var(--soft);color:var(--dim)}
 .x-item{cursor:pointer;border-left:5px solid var(--line)}
 .x-item.lv-normal{border-left-color:#38bdf8}.x-item.lv-important{border-left-color:var(--warn)}.x-item.lv-critical{border-left-color:var(--crit)}
 .x-item.read{opacity:.62}

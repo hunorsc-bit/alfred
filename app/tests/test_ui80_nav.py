@@ -72,7 +72,8 @@ class Nav80Ui(unittest.TestCase):
         self.js = N.NAV80_JS
 
     def test_wired_after_themes(self):
-        self.assertIn(N.NAV80_CSS, self.H)
+        from alfred.ui80_a11y import hover_guard, motion_guard
+        self.assertIn(hover_guard(motion_guard(N.NAV80_CSS)), self.H)   # F7: a kész CSS hover-/mozgás-őrrel
         self.assertLess(self.H.index("const THEMES80="), self.H.index("const NAV80="))
         self.assertIn("navRender=n80Render;aSheet=n80Sheet;RENDER.soon=n80Soon;", self.js)
         self.assertNotIn("innerHTML", self.js)
