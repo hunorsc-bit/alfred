@@ -358,9 +358,9 @@ NAV80 = [{'id': 'ma',
               'items': [{'id': 'gep.ugynokok',
                          'label': 'Ügynökök',
                          'agent': 'Alfréd',
-                         'tabs': [{'label': 'Fő ügynökök', 'view': 'agents'},
-                                  {'label': 'Al-ügynökök'},
-                                  {'label': 'Állandó ügynökök'},
+                         'tabs': [{'label': 'Fő ügynökök', 'view': 'agents', 'cat': 'fo'},
+                                  {'label': 'Al-ügynökök', 'view': 'agents', 'cat': 'al'},
+                                  {'label': 'Állandó ügynökök', 'view': 'agents', 'cat': 'allando'},
                                   {'label': 'Csapattérkép', 'view': 'team'}],
                          'view': 'agents'},
                         {'id': 'gep.eszkoztar',
@@ -536,7 +536,7 @@ NAV80_JS = (
     "\n/* ---------- UI-80 F3: navigáció (8 főpont, 71 menüpont) ---------- */\n"
     "const NAV80=" + json.dumps(NAV80, ensure_ascii=False, separators=(",", ":")) + ",N80MAX=" + str(MAX_FAV) + ";\n"
 ) + r'''
-const N80={cur:null,fav:[],sel:-1,res:[]};const N80I=[];
+const N80={cur:null,cat:'fo',fav:[],sel:-1,res:[]};const N80I=[];
 for(const m of NAV80)for(const g of m.groups)for(const it of g.items){it.main=m;it.group=g.title;N80I.push(it)}
 const n80Item=id=>N80I.find(i=>i.id===id)||null;
 const n80Views=i=>[i.view,...i.tabs.map(t=>t.view)].filter(Boolean);
@@ -546,7 +546,7 @@ function n80Save(){try{sessionStorage.setItem('alfred_nav80',N80.cur||'')}catch(
 /* melyik menüpont aktív: a legutóbb választott, ha a nézet hozzá tartozik; különben az első, amelyikhez tartozik */
 function n80Pick(v){if(v==='soon')return;const c=n80Item(N80.cur);if(c&&n80Views(c).includes(v))return;
  const i=N80I.find(i=>i.view===v)||N80I.find(i=>n80Views(i).includes(v));N80.cur=i?i.id:null;n80Save()}
-function n80Open(it,tab){N80.cur=it.id;n80Save();const v=(tab&&tab.view)||it.view;
+function n80Open(it,tab){N80.cur=it.id;n80Save();if(tab&&tab.cat)N80.cat=tab.cat;const v=(tab&&tab.view)||it.view;
  if(v){go(v);if(it.find)setTimeout(()=>n80Find(it.find),350)}else go('soon')}
 function n80Find(t){const s=$('v-'+view);if(!s)return;const e=[...s.querySelectorAll('h2,h3')].find(x=>x.textContent.includes(t));
  if(e)e.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
@@ -578,8 +578,8 @@ function n80Render(){const box=$('nav80');if(!box)return;const mode=n80Mode();do
   const on=sb.querySelector('.on');if(on)try{on.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}}}
  n80Tabs(cur)}
 function n80Tabs(cur){const t=$('atabs');if(!t)return;t.textContent='';t.hidden=!cur;if(!cur)return;
- const seen=new Set(),tabs=cur.tabs.filter(x=>x.view&&!seen.has(x.view)&&seen.add(x.view));
- if(tabs.length>1)for(const x of tabs){const on=x.view===view;t.append(h('button',{role:'tab',class:on?'on':'','aria-selected':on?'true':'false',onclick:()=>n80Open(cur,x)},x.label))}
+ const seen=new Set(),k=x=>x.view+(x.cat?':'+x.cat:''),tabs=cur.tabs.filter(x=>x.view&&!seen.has(k(x))&&seen.add(k(x)));
+ if(tabs.length>1)for(const x of tabs){const on=x.view===view&&(!x.cat||x.cat===N80.cat);t.append(h('button',{role:'tab',class:on?'on':'','aria-selected':on?'true':'false',onclick:()=>n80Open(cur,x)},x.label))}
  const f=N80.fav.includes(cur.id);
  t.append(h('button',{class:'n80-star','aria-pressed':String(f),title:f?'Levétel a kedvencek közül':'Kitűzés a kedvencek közé (max. '+N80MAX+')',onclick:()=>n80Fav(cur.id)},(f?'★':'☆')+' Kedvenc'))}
 function n80Fav(id){const i=N80.fav.indexOf(id);if(i>=0)N80.fav.splice(i,1);else{if(N80.fav.length>=N80MAX){toast('Legfeljebb '+N80MAX+' kedvenc tűzhető ki.');return}N80.fav.push(id)}

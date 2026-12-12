@@ -1033,6 +1033,12 @@ def make_handler(app: WebApp):
             if u.path == "/api/telegram":
                 tg = app.telegram()
                 return self._send(200, tg.status() if tg else {"mode": "off", "has_token": False, "allow": [], "pairing": {"active": False, "pending": []}})
+            if u.path == "/api/agents80":                     # UI-80 F4: Gép › Ügynökök (csak olvas)
+                try:
+                    from .ui80_agents import state as _ag80
+                    return self._send(200, _ag80(app))
+                except Exception as e:
+                    return self._send(500, {"error": "az ügynökök állapota nem olvasható: " + str(e)[:120]})
             if u.path == "/api/team":
                 try:
                     return self._send(200, app.team_info())
