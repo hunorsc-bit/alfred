@@ -338,6 +338,12 @@ CATALOG = [
     ("hercules", "Hangulat", "hangulat: <1–5> [– megjegyzés]", "hangulat: 4", "Hangulat rögzítése (1 = nagyon rossz, 5 = nagyon jó).", "mood.log", "write"),
     ("hercules", "Hangulat", "heti hangulat", "heti hangulat", "Az elmúlt 7 nap napi átlaga.", "mood.week", "read"),
     ("hercules", "Hangulat", "esti áttekintés", "esti áttekintés", "Szokások, napló, hangulat ma – csak kérésre, magától nem kérdez.", "checkin.evening", "read"),
+    ("storm", "Időjárás", "milyen idő van [<hely>]", "milyen idő van Debrecenben?", "Most: hőmérséklet, hőérzet, szél (Open-Meteo; a hely neve elhagyja a gépet).", "weather.now", "read"),
+    ("storm", "Időjárás", "milyen idő lesz holnap / a hétvégén", "milyen idő lesz holnap", "Előrejelzés 7 napra; „előrejelzés” a teljes hét.", "weather.forecast", "read"),
+    ("storm", "Időjárás", "levegőminőség [<hely>]", "levegőminőség", "Európai levegőminőségi index, PM2.5/PM10, pollen (modell, nem mérőállomás).", "weather.air", "read"),
+    ("storm", "Időjárás", "lesz vihar?", "lesz vihar?", "Figyelmeztetés 7 napra saját küszöbökkel – nem hivatalos riasztás (az a HungaroMeté).", "weather.alerts", "read"),
+    ("storm", "Időjárás", "milyen idő volt tavaly ilyenkor?", "milyen idő volt tavaly ilyenkor?", "Archív adat (vagy ÉÉÉÉ-HH-NN), összevetve a maival.", "weather.history", "read"),
+    ("storm", "Időjárás", "mit vegyek fel [holnap]?", "mit vegyek fel holnap?", "Öltözködési tanács az előrejelzésből (helyi szabályok).", "weather.outfit", "read"),
 ]
 
 

@@ -95,6 +95,16 @@ const T70R={
   L.push('Ultron: '+(d.ultron_on?'figyel':'kikapcsolva')+' · mentés: '+(bd==null?'nincs adat':bd<0?'még nincs':bd===0?'ma':bd+' napja'));
   return {to:'settings',body:[big,...t70Lines(L)]}},
  idojaras(){const s=o63Weather();return {el:s}},
+ idojarasplusz(d,sz){if(!d.ok)return {body:[h('div',{class:'o63-empty dim'},'Még nincs előrejelzés.')]};const n=d.now,D7=(d.days||[]).slice(0,sz==='2x2'?7:5);
+  const L=[];(d.alerts||[]).forEach(a=>L.push((a.level===2?'⚠⚠ ':'⚠ ')+(a.date===new Date().toISOString().slice(0,10)?'ma':a.date.slice(5).replace('-','. ')+'.')+': '+a.text));
+  if(d.outfit&&d.outfit.length)L.push('Mit vegyél fel: '+d.outfit.slice(0,sz==='2x2'?3:2).join(', '));
+  if(d.air)L.push('Levegő: '+d.air.text+' ('+d.air.aqi+')');
+  return {head:h('span',{class:'dim',style:'font-size:11px'},d.place||''),body:[
+   h('div',{style:'display:flex;align-items:center;gap:12px'},h('span',{style:'flex:none'},o63Svg(n.kind,40)),
+    h('div',{},h('div',{style:'font-size:26px;font-weight:700'},n.temp+' °C'),h('div',{class:'dim',style:'font-size:12px'},n.text+' · hőérzet '+n.feels+' °C · szél '+n.wind+' km/h'))),
+   h('div',{style:'display:grid;grid-template-columns:repeat('+D7.length+',minmax(0,1fr));gap:4px;font-size:11px;text-align:center'},
+    D7.map(x=>h('div',{class:'o63-row',style:'display:block;padding:6px 2px'},h('div',{},o63Dow(x.dow)),h('span',{style:'display:block'},o63Svg(x.kind,18)),h('b',{},x.max+'°'),h('div',{class:'dim'},x.min+'°')))),
+   ...t70Lines(L),h('div',{class:'dim',style:'font-size:11px'},'Open-Meteo · '+(d.age_min!=null?(d.age_min<1?'most':d.age_min+' perce'):'?')+(d.alerts&&d.alerts.length?' · saját küszöbök, nem hivatalos':''))]}},
  hirek(d,sz,t){const it=(d&&d.items)||[],st=(d&&d.status)||{};
   const hd=h('span',{class:'dim',style:'font-size:11px'},st.last_age?'frissítve '+st.last_age:(st.feeds?'még nem frissült':''));
   if(!it.length)return {head:hd,body:[h('div',{class:'o63-empty dim'},t.state==='limited'&&/nincs bekötve/.test(t.reason)?'A hírolvasó (Sherlock) nincs bekötve.':'Még nincs betöltött hír. A lekérés a hírportálok szervereit érinti, ezért jóváhagyást kér.'),

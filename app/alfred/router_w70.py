@@ -80,3 +80,77 @@ def lifestyle_rules(text: str, s: str):
     if re.fullmatch(_H + r"(?:esti attekintes|esti beszamolo|esti kerdes(?:ek)?|zarjuk a napot|milyen volt a napom|napzaras)\s*[?.!]*", s):
         return R("checkin.evening")
     return None
+
+
+# ---------------------------------------------------------------------------- 7.0-B2: Storm – időjárás
+def _place(raw: str) -> str:
+    """„Debrecenben” → „Debrecen”, „Szegeden” → „Szeged”, „Pécsre” → „Pécs” (az eredeti írásmóddal)."""
+    w = re.sub(r"(?i)^(a|az)\s+", "", raw.strip(" .!?:,"))
+    if not w:
+        return ""
+    f = fold(w)
+    for suf in ("ban", "ben", "bol", "rol", "ra", "re", "on", "en", "nal", "nel", "ba", "be"):
+        if f.endswith(suf) and len(f) - len(suf) >= 3:
+            return w[:len(w) - len(suf)]
+    return w
+
+
+def fold(s):
+    from .router import fold as _f
+    return _f(s)
+
+
+_W = r"(?:storm,?\s*)?"
+_TAIL = r"(?:\s+(?:most|ma|kint|odakint))?(?:\s+(.+?))?\s*[?.!]*$"
+
+
+def weather_rules(text: str, s: str):
+    from .router import Route
+    text = text.strip()
+    s = s.strip()
+
+    def R(name, args=None):
+        return Route("intent", name, {k: v for k, v in (args or {}).items() if v}, 1, 0.92)
+
+    def P(m, g):
+        return _place(_o(text, m, g)) if m.group(g) else ""
+
+    # öltözködés (előbb: „mit vegyek fel holnap”)
+    m = re.match(r"^" + _W + r"(?:mit vegyek fel|hogy(?:an)? oltozzek(?: fel)?|mit huzzak fel)(?:\s+(ma|holnap))?(?:\s+(.+?))?\s*[?.!]*$", s)
+    if m:
+        return R("weather.outfit", {"when": m.group(1) or "", "place": P(m, 2)})
+    m = re.match(r"^" + _W + r"kell (?:(ma|holnap) )?(?:esernyo|kabat|sapka|kesztyu|naptej)(?: (ma|holnap))?\s*[?.!]*$", s)
+    if m:
+        return R("weather.outfit", {"when": m.group(1) or m.group(2) or ""})
+    # múlt
+    m = re.match(r"^" + _W + r"milyen (?:ido|idojaras) volt (?:tavaly(?: ilyenkor| ezen a napon| ma)?|egy eve)(?:\s+(.+?))?\s*[?.!]*$", s)
+    if m:
+        return R("weather.history", {"place": P(m, 1)})
+    m = re.match(r"^" + _W + r"milyen (?:ido|idojaras) volt (\d{4}-\d{2}-\d{2})(?:-?[a-z]{1,3})?(?:\s+(.+?))?\s*[?.!]*$", s)
+    if m:
+        return R("weather.history", {"date": m.group(1), "place": P(m, 2)})
+    # levegő, pollen
+    m = re.match(r"^" + _W + r"(?:levegominoseg|milyen a levego(?:minoseg)?|szmog|pollen\w*|pollenjelentes|parlagfu\w*)(?:\s+(?:most|ma))?(?:\s+(.+?))?\s*[?.!]*$", s)
+    if m:
+        return R("weather.air", {"place": P(m, 1)})
+    # figyelmeztetés
+    m = re.match(r"^" + _W + r"(?:idojarasi (?:figyelmeztetes\w*|riasztas\w*)|figyelmeztetes az idojarasra|van (?:idojarasi )?(?:figyelmeztetes|riasztas)\w*"
+                 r"|lesz (?:vihar|zivatar|fagy|hoseg|havazas)\w*(?: a heten| holnap| ma)?)(?:\s+(.+?))?\s*[?.!]*$", s)
+    if m:
+        return R("weather.alerts", {"place": P(m, 1)})
+    # előrejelzés
+    m = re.match(r"^" + _W + r"milyen (?:ido|idojaras) lesz\s+(ma|holnap|a hetvegen|hetvegen|a heten|heten|jovo heten)(?:\s+(.+?))?\s*[?.!]*$", s)
+    if m:
+        w = {"ma": "ma", "holnap": "holnap"}.get(m.group(1), "hétvége" if "hetvege" in m.group(1) else "")
+        return R("weather.forecast", {"when": w, "place": P(m, 2)})
+    m = re.match(r"^" + _W + r"(?:(?:heti |7 napos )?(?:idojaras-?)?elorejelzes|heti idojaras)(?:\s+(holnapra|a hetvegere|hetvegere|7 napra|a hetre|hetre))?(?:\s+(.+?))?\s*[?.!]*$", s)
+    if m:
+        g = m.group(1) or ""
+        w = "holnap" if g == "holnapra" else "hétvége" if "hetvege" in g else ""
+        return R("weather.forecast", {"when": w, "place": P(m, 2)})
+    # most
+    m = re.match(r"^" + _W + r"(?:milyen (?:az )?ido van|milyen az ido|milyen az idojaras|hany fok van|mennyi fok van|idojaras|"
+                 r"mi az idojaras|hogy all az idojaras)" + _TAIL, s)
+    if m:
+        return R("weather.now", {"place": P(m, 1)})
+    return None

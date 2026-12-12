@@ -1,7 +1,7 @@
 # Ügynökök és eszközök
 
 > Ezt a fájlt az `app/alfred/docgen.py` állítja elő a `roster.py` és a `tools.py` alapján – kézzel ne szerkeszd.
-> Verzió: 6.4 · 31 ügynök (30 aktív) · 263 kiosztott eszköz.
+> Verzió: 6.4 · 32 ügynök (31 aktív) · 269 kiosztott eszköz.
 
 Kockázati szintek: **olvas** – nem változtat semmit · **ír** – helyi adatot módosít · **külső** – a gépen kívülre szól · **pusztító** – töröl vagy felülír. A nem olvasó eszköz a jóváhagyó kapun megy át.
 
@@ -38,6 +38,7 @@ Kockázati szintek: **olvas** – nem változtat semmit · **ír** – helyi ada
 | [Ultron](#ultron) | Háttérmunkák | háttérfelügyelet szigorú engedélylistával: figyel, hibás feladatot egyszer újrafuttat, újraindexel, helyben ment, frissítést LETÖLT – telepíteni, törölni, küldeni nem tud | 6 | aktív |
 | [Jerome](#jerome) | Zene | helyi zenefájlok (hangulat szerint is) és a saját rádiólistád – fiók és felhő nélkül | 10 | aktív |
 | [Hercules](#hercules) | Életmód | szokások sorozattal, napló, hangulat – helyben; esti áttekintés csak kérésre | 12 | aktív |
+| [Storm](#storm) | Időjárás | időjárás most és 7 napra, levegő és pollen, figyelmeztetés (saját küszöbök), „mint tavaly”, mit vegyél fel – Open-Meteo, kulcs nélkül | 6 | aktív |
 | [Herald](#herald) | Hang | beszédátírás (whisper.cpp) és felolvasás (Piper) – helyben, felhő nélkül | 1 | aktív |
 | [Thor](#thor) | Ötletek | vállalkozási ötletek, stratégiai csomag | 0 | alszik |
 
@@ -563,6 +564,21 @@ szokások sorozattal, napló, hangulat – helyben; esti áttekintés csak kér�
 | `mood.log` | ír | hangulat rögzítése (score 1–5, note?) |
 | `mood.week` | olvas | hangulat az elmúlt 7 napban |
 | `checkin.evening` | olvas | esti áttekintés – csak kérésre (szokások, napló, hangulat ma) |
+
+<a id="storm"></a>
+
+## Storm – Időjárás
+
+időjárás most és 7 napra, levegő és pollen, figyelmeztetés (saját küszöbök), „mint tavaly”, mit vegyél fel – Open-Meteo, kulcs nélkül
+
+| Eszköz | Kockázat | Mit csinál |
+|---|---|---|
+| `weather.now` | olvas | időjárás most (place?: alapból a beállított város) |
+| `weather.forecast` | olvas | előrejelzés 7 napra (place?, when?: ma/holnap/hétvége/1–7) |
+| `weather.air` | olvas | levegőminőség és pollen (place?) |
+| `weather.alerts` | olvas | figyelmeztetés az előrejelzésből saját küszöbökkel – nem hivatalos (place?) |
+| `weather.history` | olvas | múltbeli nap időjárása (date?: ÉÉÉÉ-HH-NN, alap: tavaly ma; place?) |
+| `weather.outfit` | olvas | öltözködési tanács az előrejelzésből (when?: ma/holnap, place?) |
 
 <a id="herald"></a>
 

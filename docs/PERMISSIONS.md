@@ -266,5 +266,11 @@ A pusztító, külső és pénzügyi eszköz mindig 3 (szabállyal csak tilthat�
 | `vocab.card` | szókártyák a saját angol leveleidből (days?=7, text?) | write | 2 értesít | – | **értesít** |
 | `vocab.quiz` | angol szókártya-kvíz (n?=5) | read | 1 önálló | – | **önálló** |
 | `voice.status` | a hang állapota: beszédfelismerés (whisper.cpp) és felolvasás (Piper) telepítve van-e | read | 1 önálló | – | **önálló** |
+| `weather.air` | levegőminőség és pollen (place?) | read | 1 önálló | – | **önálló** |
+| `weather.alerts` | figyelmeztetés az előrejelzésből saját küszöbökkel – nem hivatalos (place?) | read | 1 önálló | – | **önálló** |
+| `weather.forecast` | előrejelzés 7 napra (place?, when?: ma/holnap/hétvége/1–7) | read | 1 önálló | – | **önálló** |
+| `weather.history` | múltbeli nap időjárása (date?: ÉÉÉÉ-HH-NN, alap: tavaly ma; place?) | read | 1 önálló | – | **önálló** |
+| `weather.now` | időjárás most (place?: alapból a beállított város) | read | 1 önálló | – | **önálló** |
+| `weather.outfit` | öltözködési tanács az előrejelzésből (when?: ma/holnap, place?) | read | 1 önálló | – | **önálló** |
 | `web.read` | weboldal letöltése és olvasása tiszta szövegként (summary=1: rövid összefoglaló) | external | 3 jóváhagyás | – | **jóváhagyás** |
 | `workday.calc` | munkanap-számítás magyar ünnepekkel (days: +/- munkanap, start?: dátum, alap: ma; end?: két dátum közötti munkanapok) | read | 1 önálló | – | **önálló** |

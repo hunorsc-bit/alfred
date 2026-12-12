@@ -96,7 +96,7 @@ class UniverseDataTests(unittest.TestCase):
         d = Universe(a).build()
         g = {x["id"]: x["n"] for x in d["groups"]}
         self.assertEqual(set(g), {"agents", "skills"})                       # üresen is van valós szerkezet
-        self.assertEqual(g["agents"], 31)                                  # W13: +DocOps, Sentinel, Scout, Forge
+        self.assertEqual(g["agents"], 32)                                  # W13: +DocOps, Sentinel, Scout, Forge; 7.0: +Storm
         self.assertEqual(g["skills"], len(a.toolbox.tools))
         self.assertEqual(len(d["links"]), sum(1 for n in d["nodes"] if n["kind"] == "skill"))   # képesség–ügynök élek
 

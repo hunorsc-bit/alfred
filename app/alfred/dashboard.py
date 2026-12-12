@@ -28,14 +28,14 @@ AGENT_LABELS = {"alfred": "Alfréd", "chronos": "Chronos", "jegyzet": "Jegyzet",
                 "hawkeye": "Hawkeye", "rocket": "Rocket", "shuri": "Shuri", "jarvis": "Jarvis",
                 "steve": "Steve", "atlas": "Atlas", "spectre": "Spectre",
                 "docops": "DocOps", "sentinel": "Sentinel", "scout": "Scout", "forge": "Forge", "ultron": "Ultron", "jerome": "Jerome",
-                "hercules": "Hercules"}
+                "hercules": "Hercules", "storm": "Storm"}
 # Mit írjon a beviteli mezőbe, ha az ügynökre kattintanak (a router ezekre a nyitószavakra figyel).
 AGENT_PREFIX = {"alfred": "", "chronos": "", "jegyzet": "jegyezd meg: ", "oracle": "Oracle, ", "rose": "Rose, nézz utána: ",
                 "szerkeszto": "humanizáld: ", "sherlock": "keress a hírek között: ", "pepper": "mutasd a leveleimet", "banner": "rendszerállapot",
                 "hawkeye": "rendelések", "rocket": "mennyit költöttünk idén?", "shuri": "angol kvíz", "jarvis": "nyisd meg az Excelt",
                 "steve": "írj Python-szkriptet, ami ", "atlas": "heti trend-összefoglaló", "spectre": "nézd át az ÁSZF-et: ",
                 "docops": "tudástár", "sentinel": "biztonsági szabály: ", "scout": "olvasd el az oldalt: https://", "forge": "ütemezett feladatok", "ultron": "ultron állapot", "jerome": "játssz valami nyugodtat",
-                "hercules": "szokásaim"}
+                "hercules": "szokásaim", "storm": "milyen idő van"}
 AGENT_HINT = {"alfred": "pl. napi lista, vagy bármi, amit kérdeznél", "chronos": "pl. holnap 9-kor emlékeztess, hogy hívjam Pétert", "jegyzet": "pl. a wifi jelszó a hűtőn van",
               "oracle": "pl. fejleszd le ezt a szkriptet…", "rose": "pl. a Duna hossza",
               "szerkeszto": "illeszd be a szöveget", "sherlock": "pl. benzinár", "pepper": "pl. olvasatlan levelek · töltsd le ezt a dokumentumot: https://…", "banner": "",
@@ -44,7 +44,8 @@ AGENT_HINT = {"alfred": "pl. napi lista, vagy bármi, amit kérdeznél", "chrono
               "docops": "pl. mit ír a Szabványok a betonfedésről?", "sentinel": "pl. biztonsági szabály: mail.send",
               "scout": "pl. figyeld ezt az oldalt: https://…", "forge": "pl. ütemezd naponta 7:30-ra: hírek – news.top",
               "ultron": "pl. van új frissítés?", "jerome": "pl. játssz valami nyugodtat",
-              "hercules": "pl. megvolt: séta · napló: jó nap volt · hangulat: 4"}
+              "hercules": "pl. megvolt: séta · napló: jó nap volt · hangulat: 4",
+              "storm": "pl. milyen idő lesz holnap · mit vegyek fel"}
 
 
 STATE_RUN, STATE_WAIT, STATE_WATCH = "running", "waiting", "watching"

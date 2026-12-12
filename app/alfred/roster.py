@@ -132,6 +132,11 @@ ROSTER = [
           ["habit.add", "habit.check", "habit.uncheck", "habit.list", "habit.archive", "journal.add", "journal.search",
            "journal.recent", "journal.onthisday", "mood.log", "mood.week", "checkin.evening"], "",
           intro_fallback="Mondd: „új szokás: séta”, „megvolt: séta”, „napló: …” vagy „hangulat: 4”. Magamtól nem kérdezek."),
+    # ---- 7.0: Storm – időjárás (Open-Meteo, kulcs nélkül; csak a hely neve és koordinátái hagyják el a gépet)
+    Agent("storm", "Storm", "Időjárás", "#38bdf8", "időjárás most és 7 napra, levegő és pollen, figyelmeztetés (saját küszöbök), "
+          "„mint tavaly”, mit vegyél fel – Open-Meteo, kulcs nélkül",
+          ["weather.now", "weather.forecast", "weather.air", "weather.alerts", "weather.history", "weather.outfit"], "",
+          offline=False, intro_fallback="Mondd: „milyen idő van”, „milyen idő lesz holnap”, „mit vegyek fel”. Előbb állíts be várost (Gépház → weather.city)."),
     # ---- alvók: nincs eszközük, nem használnak modellt/hálózatot/memóriát
 
     Agent("herald", "Herald", "Hang", "#8b5cf6", "beszédátírás (whisper.cpp) és felolvasás (Piper) – helyben, felhő nélkül",
@@ -177,7 +182,7 @@ def owner_of(tool: str) -> str:
     for pre, ag in (("calendar.", "chronos"), ("reminder.", "chronos"), ("task.", "friday"), ("brief.", "friday"),
                     ("note.", "archivum"), ("doc.", "archivum"), ("mail.", "pepper"), ("rose.", "rose"), ("research.", "rose"),
                     ("news.", "sherlock"), ("oracle.", "oracle"), ("banner.", "banner"), ("model.", "banner"), ("measure.", "banner"), ("eval.", "banner"), ("text.", "szerkeszto"),
-                    ("habit.", "hercules"), ("journal.", "hercules"), ("mood.", "hercules"), ("checkin.", "hercules")):
+                    ("habit.", "hercules"), ("weather.", "storm"), ("journal.", "hercules"), ("mood.", "hercules"), ("checkin.", "hercules")):
         if tool.startswith(pre):
             return ag
     return "alfred"
@@ -411,6 +416,18 @@ class Team:
                     state, reason = "limited", "nincs zenemappa és rádió (Gépház → jerome.music_dir, vagy „add hozzá a rádiót: …”)"
                 else:
                     line = (f"{n_radio} rádió a listádon. " if n_radio else "") + "Mondd: „játssz valami nyugodtat”."
+        elif ag.id == "storm":
+            sm = _safe(lambda: self.a.toolbox.storm, None)
+            if sm is None:
+                state, reason = "limited", "az időjárás-modul nincs bekötve"
+            elif not sm.city():
+                state, reason = "limited", "nincs beállított város (Gépház → weather.city)"
+            elif not sm.allowed():
+                state, reason = "limited", "offline mód: csak a tárolt adat (Gépház → world.offline)"
+            else:
+                t = _safe(lambda: sm.tile(), {}) or {}
+                if t.get("ok"):
+                    line = f"{t['place']}: {t['now']['temp']} °C, {t['now']['text']}."
         elif ag.id == "hercules":
             lf = _safe(lambda: self.a.toolbox.lifestyle, None)
             hs = _safe(lambda: lf.habits(), []) if lf else []

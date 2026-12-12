@@ -317,6 +317,23 @@ def _idojaras(ctx):
     return v
 
 
+def _idojaras_plusz(ctx):
+    sm = getattr(ctx.alfred.toolbox, "storm", None)
+    if sm is None:
+        raise TileLimited("az időjárás-ügynök (Storm) nincs bekötve")
+    if not ctx.alfred.read_only():
+        sm.kick()
+    t = sm.tile()
+    if not t.get("configured"):
+        raise TileLimited("nincs beállítva város (Gépház → weather.city, vagy az Időjárás csempe ceruzája)", t)
+    if not t.get("ok"):
+        raise TileLimited("lekérés folyamatban" if t.get("refreshing") else
+                          ("offline mód, nincs tárolt adat" if not sm.allowed() else "még nincs előrejelzés"), t)
+    if not sm.allowed():
+        raise TileLimited("offline mód – tárolt adat", t)
+    return t
+
+
 def _gep(ctx):
     s = ctx.tele.snapshot()
     n = s.get("now") or {}
@@ -387,6 +404,7 @@ def default_tiles() -> list:
         Tile("napom", "Napom", "My day", "friday", "helyi", 60, _napom, ("2x1", "2x2"), "2x1"),
         Tile("naptar", "Naptár", "Calendar", "chronos", "helyi", 120, _naptar, ("1x1", "2x1")),
         Tile("idojaras", "Időjárás", "Weather", "alfred", "nyilvános", 300, _idojaras, ("1x1", "2x1")),
+        Tile("idojarasplusz", "Időjárás+", "Weather+", "storm", "nyilvános", 300, _idojaras_plusz, ("2x1", "2x2"), "2x1", on=False),
         Tile("gep", "Gép állapota", "Machine status", "banner", "helyi", 10, _gep, ("1x1", "2x1")),
         Tile("ugynokok", "Ügynökök", "Agents", "alfred", "helyi", 60, _ugynokok, ("1x1",)),
         Tile("radvar", "Rád vár", "Waiting for you", "alfred", "helyi", 15, _radvar, ("1x1", "2x1")),

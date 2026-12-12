@@ -647,6 +647,13 @@ class WebApp:
     def weather(self):
         """6.3: időjárás az Áttekintéshez (Open-Meteo; csak beállított városnál kér le)."""
         a = self.alfred
+        sm = getattr(getattr(a, "toolbox", None), "storm", None)
+        if getattr(a, "weather", None) is None and sm is not None:      # 7.0: Storm közös lekérője és engedélylistája
+            a.weather = sm.w
+            if sm.w.cache_path is None:
+                from .terminal import data_dir
+                sm.w.cache_path = os.path.join(data_dir(), "weather.json")
+                sm.w._load()
         if getattr(a, "weather", None) is None:
             from .weather import Weather
             from .terminal import data_dir

@@ -180,6 +180,12 @@ BUILTINS = [
                       "Nem diagnosztizálsz, nem adsz orvosi tanácsot, és magadtól nem kérdezel: esti áttekintést csak kérésre adsz."),
               tools=["habit.add", "habit.check", "habit.uncheck", "habit.list", "habit.archive", "journal.add", "journal.search",
                      "journal.recent", "journal.onthisday", "mood.log", "mood.week", "checkin.evening"], builtin=True),
+    AgentSpec("storm", "időjárás (Storm): most, 7 nap, levegő és pollen, figyelmeztetés, „mint tavaly”, öltözködés – Open-Meteo (7.0)",
+              ["storm", "idojaras", "időjárás"],
+              system=("Te Storm vagy, az időjárás-ügynök. Csak az eszközök számaiból dolgozol, adatot nem találsz ki. "
+                      "A figyelmeztetéseid saját küszöbökön alapulnak, nem hivatalos riasztások – ezt mondd ki."),
+              tools=["weather.now", "weather.forecast", "weather.air", "weather.alerts", "weather.history", "weather.outfit"],
+              builtin=True),
     AgentSpec("banner", "rendszerfelügyelet: CPU-hő, memória, modell-állapot, vészleállító, Alfréd-mérleg (6.0)",
               ["banner", "merleg", "mérleg"],
               tools=["banner.status", "banner.stop", "banner.unload", "model.bench", "measure.report",
