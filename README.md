@@ -22,7 +22,7 @@ A teljes irányelv a [mesterpromptban](docs/terv/mesterprompt.md) van. Hogy ebb�
 ![Platform](https://img.shields.io/badge/Windows%2011-Legion%20Go-0b5cad)
 ![Python](https://img.shields.io/badge/Python-3.13%20stdlib-3776ab)
 ![Modell](https://img.shields.io/badge/modell-qwen3%204B%20%2F%208B%20(Ollama)-555)
-![Tesztek](https://img.shields.io/badge/tesztek-1257%20z%C3%B6ld-2ea44f)
+![Tesztek](https://img.shields.io/badge/tesztek-1277%20z%C3%B6ld-2ea44f)
 ![Nyelv](https://img.shields.io/badge/fel%C3%BClet-magyar%20%2F%20angol-c0392b)
 
 > **Állapot (2026-12-12):**
@@ -72,7 +72,7 @@ A [mesterprompt](docs/terv/mesterprompt.md) 14 alapelve, és hogy ma hol tartunk
 | Az első telepítés után azonnal működik | 🟡 van első indítási varázsló, de a tiszta telepítést még nem próbáltuk végig | 7.1 (M5) |
 | Telepíthető és eltávolítható modulok | 🟡 `.alfred` csomag telepíthető, de nem távolítható el | 8.0 (M2) |
 | Teljesen magyar | 🟡 a felület és az útválasztó magyar, de nincs rá automatikus ellenőrzés | 7.1 (M6) |
-| Mindent tesztelünk, nem állítunk valótlant | ✅ 1257 teszt, valós állapotjelzés | folyamatos |
+| Mindent tesztelünk, nem állítunk valótlant | ✅ 1277 teszt, valós állapotjelzés | folyamatos |
 
 ---
 
