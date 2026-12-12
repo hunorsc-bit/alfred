@@ -206,6 +206,26 @@ class TileWebTests(unittest.TestCase):
         self.assertEqual(self.req("/api/tiles/idojaras")[1]["state"], "limited")   # nincs város beállítva
         self.assertEqual(self.req("/api/tiles/napom")[1]["state"], "ok")
 
+    def test_hatter_tile(self):                               # 7.0-A5: Háttérmunkák – valós adat, valós üres állapot
+        code, t = self.req("/api/tiles/hatter")
+        self.assertEqual((code, t["state"]), (200, "ok"))
+        self.assertEqual(t["data"]["counts"]["all"], 0)
+        self.assertEqual(t["data"]["jobs"], [])
+        fg = self.a.toolbox.forge
+        fg.add("reggeli hírek", "news.top", "naponta 7:00")
+        fg.add("rossz", "task.list", "naponta 8:00")
+        fg.db.execute("UPDATE forge_jobs SET last_run='2026-01-01T07:00:00', last_ok=0 WHERE name='rossz'")
+        fg.db.commit()
+        self.srv.app.tilehub.cache.clear()
+        d = self.req("/api/tiles/hatter")[1]["data"]
+        self.assertEqual((d["counts"]["all"], d["counts"]["failed"]), (2, 1))
+        self.assertEqual(d["jobs"][0]["name"], "rossz")                 # a hibás elöl
+        self.a.settings.set("forge.enabled", "0")
+        self.srv.app.tilehub.cache.clear()
+        t = self.req("/api/tiles/hatter")[1]
+        self.assertEqual(t["state"], "limited")
+        self.assertIn("forge.enabled", t["reason"])
+
     def test_unknown_404_and_error_isolated(self):
         self.assertEqual(self.req("/api/tiles/nincs-ilyen")[0], 404)
 

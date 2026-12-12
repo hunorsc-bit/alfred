@@ -14,6 +14,7 @@ az elrendezést (sorrend, méret, be/ki), amely a gépen, a `ui.tiles` beállít
 """
 
 import json
+import os
 import threading
 import time
 from dataclasses import dataclass, field
@@ -312,6 +313,39 @@ def _hirek(ctx):
     return out
 
 
+def _backup_age_days(ul):
+    d = getattr(ul, "backup_dir", "") if ul else ""
+    try:
+        fs = sorted(f for f in os.listdir(d) if f.startswith("alfred-") and f.endswith(".db")) if d else []
+    except OSError:
+        return None
+    if not fs:
+        return -1
+    return max(0, int((time.time() - os.path.getmtime(os.path.join(d, fs[-1]))) // 86400))
+
+
+def _hatter(ctx):
+    """Háttérmunkák (7.0-A5): a Forge ütemezett feladatai és az Ultron felügyelet – csak olvas."""
+    tb = ctx.alfred.toolbox
+    fg, ul = getattr(tb, "forge", None), getattr(tb, "ultron", None)
+    sget = getattr(ctx.alfred, "_sget", lambda k: "")
+    if fg is None and ul is None:
+        raise TileLimited("a háttérmunkák (Forge, Ultron) nincsenek bekötve")
+    jobs = fg.jobs() if fg is not None else []
+    keep = ("name", "tool", "sched_text", "enabled", "next_run", "last_run", "last_ok")
+    failed = [j for j in jobs if j.get("enabled") and j.get("last_run") and j.get("last_ok") == 0]
+    nxt = [j for j in jobs if j.get("enabled") and j not in failed]
+    out = {"jobs": [{k: j.get(k) for k in keep} for j in (failed + nxt)[:4]],
+           "counts": {"all": len(jobs), "enabled": sum(1 for j in jobs if j.get("enabled")), "failed": len(failed),
+                      "paused": sum(1 for j in jobs if not j.get("enabled"))},
+           "forge_on": fg is not None and sget("forge.enabled") != "0",
+           "ultron_on": ul is not None and sget("ultron.enabled") != "0",
+           "backup_days": _backup_age_days(ul)}
+    if fg is not None and sget("forge.enabled") == "0":
+        raise TileLimited("az ütemező ki van kapcsolva (Gépház → forge.enabled)", out)
+    return out
+
+
 def default_tiles() -> list:
     """Az alapsorrend a 6.3 Áttekintés (Alap téma) elrendezését követi."""
     return [
@@ -323,5 +357,6 @@ def default_tiles() -> list:
         Tile("radvar", "Rád vár", "Waiting for you", "alfred", "helyi", 15, _radvar, ("1x1", "2x1")),
         Tile("teendok", "Teendők ma", "Tasks today", "friday", "helyi", 30, _teendok, ("1x1", "2x1")),
         Tile("emlekeztetok", "Emlékeztetők", "Reminders", "chronos", "helyi", 30, _emlekeztetok, ("1x1", "2x1")),
+        Tile("hatter", "Háttérmunkák", "Background jobs", "forge", "helyi", 60, _hatter, ("1x1", "2x1")),
         Tile("hirek", "Hírek", "News", "sherlock", "nyilvános", 300, _hirek, ("1x1", "2x1", "2x2"), "2x1"),
     ]
