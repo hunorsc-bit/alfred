@@ -214,15 +214,22 @@ class DocStore:
             raise DocError("sérült vagy nem megfelelő felépítésű fájl")
 
     def _pdf_text(self, p) -> str:
-        if not self.pdftotext:
+        if self.pdftotext:
+            try:
+                r = subprocess.run([self.pdftotext, "-layout", "-q", p, "-"], capture_output=True, timeout=30)
+            except subprocess.TimeoutExpired:
+                raise DocError("a PDF feldolgozása túl sokáig tartott")
+            except OSError:
+                r = None
+            if r is not None and r.returncode == 0:
+                return _decode(r.stdout)
+        from .docconv import _pdfminer, read_pdf, ConvError   # Windowson nincs pdftotext: a beépített pdfminer.six olvas
+        if _pdfminer() is None:
             raise DocError("PDF olvasásához a pdftotext kell: sudo apt install poppler-utils")
         try:
-            r = subprocess.run([self.pdftotext, "-layout", "-q", p, "-"], capture_output=True, timeout=30)
-        except subprocess.TimeoutExpired:
-            raise DocError("a PDF feldolgozása túl sokáig tartott")
-        if r.returncode != 0:
+            return read_pdf(p)["text"]
+        except Exception:
             raise DocError("a PDF nem olvasható (sérült vagy jelszóval védett)")
-        return _decode(r.stdout)
 
     # ---- ellenőrzés (nem vírusirtó!)
     def check(self, name: str) -> dict:

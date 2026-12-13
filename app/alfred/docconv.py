@@ -41,6 +41,29 @@ def _pdfminer():
         return None
 
 
+def pdf_text(path: str, max_pages: int = MAX_PAGES) -> str:
+    """PDF → szöveg. Ha van pdftotext (Linuxon jellemzően), azt használja (megtartja az elrendezést); különben – a
+    Windows-gépen ez a szokásos – a beépített pdfminer.six-et. -> szöveg, hibánál ConvError."""
+    import shutil
+    import subprocess
+    exe = shutil.which("pdftotext")
+    if exe:
+        try:
+            r = subprocess.run([exe, "-layout", "-q", path, "-"], capture_output=True, timeout=30)
+            if r.returncode == 0 and r.stdout.strip():
+                return r.stdout.decode("utf-8", "replace")
+        except (OSError, subprocess.SubprocessError):
+            pass                                       # → pdfminer
+    if _pdfminer() is None:
+        raise ConvError("PDF olvasásához a pdfminer.six (app\\_vendor) vagy a pdftotext kell")
+    try:
+        return read_pdf(path, max_pages)["text"]
+    except ConvError:
+        raise
+    except Exception:
+        raise ConvError("a PDF nem olvasható (sérült vagy jelszóval védett)")
+
+
 def pdf_available() -> bool:
     return _pdfminer() is not None
 

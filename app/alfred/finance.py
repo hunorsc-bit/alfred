@@ -126,11 +126,11 @@ def extract_text(path: str) -> str:
         return "\n".join("\t".join("" if c is None else str(c) for c in r)
                          for s in office.read_xlsx(path)["sheets"] for r in s["rows"])
     if low.endswith(".pdf"):
-        exe = shutil.which("pdftotext")
-        if not exe:
-            raise FinanceError("PDF-szöveghez pdftotext kell (vagy mentsd képként, és az OCR olvassa)")
-        r = subprocess.run([exe, "-layout", "-q", path, "-"], capture_output=True, timeout=30)
-        return r.stdout.decode("utf-8", "replace")
+        from .docconv import pdf_text, ConvError          # pdftotext, ha van; különben a beépített pdfminer (Windows)
+        try:
+            return pdf_text(path)
+        except ConvError as e:
+            raise FinanceError(str(e))
     if low.endswith((".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp")):
         return ocr_image(path)
     raise FinanceError("ismeretlen számlaformátum (txt, docx, xlsx, pdf, kép)")

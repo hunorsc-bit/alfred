@@ -216,10 +216,11 @@ CLASSES = [  # (osztály, kulcsszavak súllyal)
 
 
 def classify(text: str) -> list:
-    f = text.lower()
+    from .text import fold
+    f = fold(text.lower())                       # ékezetfüggetlen: szkennelt/OCR-es szövegben gyakran elvesznek az ékezetek
     res = []
     for cls, kws in CLASSES:
-        hits = {k: f.count(k) for k in kws if k in f}
+        hits = {k: f.count(fold(k)) for k in kws if fold(k) in f}
         sc = sum(min(n, 5) * kws[k] for k, n in hits.items())
         if sc:
             res.append({"class": cls, "score": sc, "why": sorted(hits, key=lambda k: -kws[k])[:4]})

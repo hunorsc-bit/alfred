@@ -64,7 +64,7 @@ class Notebooks:
         if r:
             return r[0]
         if not create:
-            raise NotebookError(f"nincs ilyen füzet: {name} („új füzet: {name}”)")
+            raise NotebookError(f"nincs ilyen füzet: {name} – létrehozás: „tedd a {name} füzetbe: <fájl>”")
         with self.db.lock:
             nid = self.db.execute("INSERT INTO notebooks(name,created) VALUES(?,?)", (name, self.clock().isoformat())).lastrowid
             self.db.commit()

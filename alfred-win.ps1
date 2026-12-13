@@ -1,6 +1,6 @@
 ﻿# Alfréd 8.0 (win-8.00): beágyazott Python + a 3.0-s mag + Tailscale-elérés a telefonról + hang
-# Módok: Telepites | Tesztek | Ellenorzes | Helyi | TelefonServe | Telefon | OllamaIGPU | TailscaleAllapot | Hang
-param([ValidateSet('Telepites', 'Tesztek', 'Ellenorzes', 'Helyi', 'TelefonServe', 'Telefon', 'OllamaIGPU', 'TailscaleAllapot', 'Hang', 'FrissitoFrissites', 'Diagnosztika', 'Biztonsagos', 'Eltavolitas', 'Kiwix', 'Telepito', 'Leallitas', 'Kodmodell', 'Beagyazo', 'Kepmodell', 'Indulas', 'IndulasVissza', 'Visszaallitas')][string]$Mod = 'Tesztek', [string]$Modell = 'qwen3:4b')
+# Módok: Telepites | Tesztek | Onellenorzes | Ellenorzes | Helyi | TelefonServe | Telefon | OllamaIGPU | TailscaleAllapot | Hang
+param([ValidateSet('Telepites', 'Tesztek', 'Ellenorzes', 'Helyi', 'TelefonServe', 'Telefon', 'OllamaIGPU', 'TailscaleAllapot', 'Hang', 'FrissitoFrissites', 'Diagnosztika', 'Biztonsagos', 'Eltavolitas', 'Kiwix', 'Telepito', 'Leallitas', 'Kodmodell', 'Beagyazo', 'Kepmodell', 'Indulas', 'IndulasVissza', 'Visszaallitas', 'Onellenorzes')][string]$Mod = 'Tesztek', [string]$Modell = 'qwen3:4b')
 $ErrorActionPreference = 'Continue'
 $ProgressPreference = 'SilentlyContinue'
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
@@ -181,6 +181,19 @@ if ($Mod -eq 'Tesztek') {
         if ($bad.Count -gt 0) { foreach ($t in $tb) { L ('    > ' + $t) } }
     }
     Finish 'tesztek'
+}
+
+if ($Mod -eq 'Onellenorzes') {
+    Sec 'Önellenőrzés: minden eszköz, minden ügynök, ügynökök közti kommunikáció (homokozóban, a valódi adatokhoz nem nyúl)'
+    Safe 'onellenorzes' {
+        $py = EnsurePython
+        UseEnv
+        Push-Location $app
+        try { $r = Run $py @('-m', 'alfred.selfcheck') 600 } finally { Pop-Location }
+        foreach ($ln in ($r.Text -split "`r?`n")) { if ($ln.Trim() -and $ln -notmatch '^\s+\d+/\d+ parancs') { L ('  ' + $ln.TrimEnd()) } }
+        L ('  kilépési kód: ' + $r.Code + ' (0 = nincs HIBA)')
+    }
+    Finish 'onellenorzes'
 }
 
 if ($Mod -eq 'Ellenorzes') {
