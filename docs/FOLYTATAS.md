@@ -1,0 +1,55 @@
+# Folytatás másik Claude Code munkamenetben
+
+Új munkamenet indítása: repó `hunorsc-bit/alfred`, `main` ág, első üzenet:
+
+> Olvasd el a CLAUDE.md-t és a docs/FOLYTATAS.md-t, futtasd a teszteket, és folytasd innen.
+
+A szabályok a `CLAUDE.md`-ben vannak (magyarul, tömören; kérdés választható opciókkal, ajánlott elöl).
+
+## Állapot (2026-12-13)
+
+- **Utolsó kiadás:** `win-8.01` – https://github.com/hunorsc-bit/alfred/releases/tag/win-8.01
+  (8.0 új felület + önellenőrzés + 6 javítás). `main` = a kiadott állapot.
+- **Tesztek:** 1435 teszt, Linuxon és Windows CI-ben is zöld (Windowson 11 kihagyott).
+- **Kész:** UI-80 terv F0–F9 (`docs/terv/8.0-ui-ux-terv.md`), önellenőrzés.
+- **A felhasználónál kipróbálásra vár:** `TESZTKARTYA.txt` win-8.01 része (frissítés, menü O, zene/PDF-javítások).
+  Visszajelzés előtt ne építs rá nagy változást.
+- **Régi ágak** (már a mainben): `onellenorzes`, `ui-80`, `ui-80-f8` – törlés csak jóváhagyással.
+
+## Önellenőrzés (új, 8.01)
+
+- `cd app && python -m alfred.selfcheck` (`--json fájl` is). Windowson: menü **O**.
+- Homokozóban (hálózat, subprocess, Windows-hívás, valódi adatok tiltva) lefuttatja:
+  mind a 324 `commands.CATALOG` mondatot, az ügynök-elérést, a koordinátor-átadást, az eseménybuszt,
+  a közös memória ACL-jét, egy 4 ügynökös láncot jóváhagyással, és 30 fájlos eszközt mintafájlokkal.
+- Elvárt eredmény: `HIBA 0`. A `tests/test_selfcheck.py` ezt a CI-ben is megköveteli.
+- Új eszköznél/ügynöknél: adj hozzá `CATALOG`-mondatot; fájlos eszköznél mintalépést (`sample_script`).
+  Ha az önellenőrzés HIBA-t ad, az valódi hiba (nyers kivétel az eszközből) – ToolError/„nem végezhető el” legyen belőle.
+
+## Munkamódszer
+
+- Teszt: `cd app && python -m unittest discover -s tests -t .` – idézd a kimenetet.
+- Titokkeresés: `cd app && python -m alfred.secretscan ..` (teszt-titkot string-összefűzéssel írj).
+- Felületi változásnál képernyőkép 390×844 és 1280×800 (Playwright).
+- Commit után push; Windows CI kézzel: `gh workflow run tesztek.yml -R hunorsc-bit/alfred --ref <ág>`.
+- GitHub-ból csak REST (`gh api`) működik, GraphQL nem. PR csak kérésre.
+- **Kiadás csak a felhasználó kérésére:** verzió átírása (`app/alfred/__init__.py` `__build__`, `menu.cmd`,
+  `alfred-win.ps1` 1. és 97. sora – a BOM maradjon, `OLVASD-EL.txt`, `TESZTKARTYA.txt` tetejére új rész),
+  push a mainre, majd `gh workflow run kiadas.yml -R hunorsc-bit/alfred --ref main -f verzio=win-X.XX`.
+  A munkafolyamat Windowson tesztel, és feltölti a zipet + `.sha256`-ot a Release-be.
+
+## Nyitott munka (GitHub issue-k, 62 nyitott)
+
+- **E – ügynökök, 9.x** (#66–#72): Thor ébred, eszköz-hézagelemzés, 4 új ügynök (Quicksilver, Falcon, Wong, Ant-Man
+  – a felületen már „hamarosan”), eszközbővítés, több ügynököt érintő kérések, eszközminőség-kapu, win-9.50.
+- **U – felület, 9.99** (#73–#82): márkakönyv, dizájnrendszer, témák, navigáció, telefon, asztal, WCAG 2.2 AA,
+  első indítás, használhatósági teszt, win-9.99.
+- **Z – 10.0** (#83–#85): KÉSZ-kritérium, kézikönyv, win-10.00 tiszta telepítéssel.
+- Régebbi nyitott tételek: C1–C8 (#28–#35), F1–F4 mérések (#5–#10) – egyenként ellenőrizd, mi kész már.
+- Javasolt következő lépés: a felhasználó tesztkártya-visszajelzése után **E1/E2** (hézagelemzés az önellenőrzés
+  lefedettségéből: 5 eszköznek nincs katalógusmondata – oracle.ask_chatgpt/claude/gemini, task.cancel, time.now).
+
+## Amit felhőből nem lehet kipróbálni
+
+Valódi Windows: médiabillentyű, hangerő/fényerő, képernyőkép, OCR, böngésző (Scout), tálca, hang,
+hálózatos időjárás/MNB, képfelismerés, levélküldés. Ezekről mindig mondd meg, hogy nem próbáltad.

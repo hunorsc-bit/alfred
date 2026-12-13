@@ -27,3 +27,5 @@ A felhasználóval magyarul, tömören; cmd-t használ. Kérdést kiválaszthat�
 - Köztes csomag csak a felhasználó kérésére.
 
 UI/UX-munkánál a terv: docs/terv/8.0-ui-ux-terv.md (fázisonként, jóváhagyással).
+
+Munkamenet-átadás (aktuális állapot, következő lépés): docs/FOLYTATAS.md – új munkamenet elején olvasd el.
