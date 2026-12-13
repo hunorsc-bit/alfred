@@ -107,6 +107,9 @@ class Regressions(unittest.TestCase):
         # Jerome/Ultron „nem végezhető el: …” szöveget ad vissza → régen TypeError („Hiba történt”)
         from tests.helpers import make
         a, *_ = make()
+        def fail(vk):                                     # platformfüggetlen: a billentyű OSError-t dob (mint a homokozóban)
+            raise OSError("teszt")
+        a.toolbox.jerome._keypress = fail
         r = a.handle("következő szám")
         self.assertNotIn("Hiba történt", r.text)
         self.assertTrue(r.text.startswith("Nem végezhető el"))

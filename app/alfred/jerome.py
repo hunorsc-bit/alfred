@@ -109,7 +109,10 @@ class Jerome:
             return self._startfile(path)
         if not sys.platform.startswith("win"):
             raise JeromeError("a lejátszás csak Windowson indítható")
-        os.startfile(path)                           # a Windows alapértelmezett lejátszója
+        try:
+            os.startfile(path)                       # a Windows alapértelmezett lejátszója
+        except OSError as e:
+            raise JeromeError(f"nem sikerült elindítani a lejátszót ({type(e).__name__})")
 
     def _playlist(self, entries: list, name: str) -> str:
         if not self.work_dir:
@@ -131,14 +134,17 @@ class Jerome:
     def key(self, action: str) -> dict:
         if action not in VK:
             raise JeromeError("ismeretlen művelet")
-        if self._keypress:
-            self._keypress(VK[action])
-        elif sys.platform.startswith("win"):
-            import ctypes
-            ctypes.windll.user32.keybd_event(VK[action], 0, 0, 0)
-            ctypes.windll.user32.keybd_event(VK[action], 0, 2, 0)
-        else:
-            raise JeromeError("a médiabillentyű csak Windowson működik")
+        try:
+            if self._keypress:
+                self._keypress(VK[action])
+            elif sys.platform.startswith("win"):
+                import ctypes
+                ctypes.windll.user32.keybd_event(VK[action], 0, 0, 0)
+                ctypes.windll.user32.keybd_event(VK[action], 0, 2, 0)
+            else:
+                raise JeromeError("a médiabillentyű csak Windowson működik")
+        except OSError as e:
+            raise JeromeError(f"a médiabillentyű nem ment át ({type(e).__name__})")
         return {"text": {"pause": "Szünet / folytatás.", "next": "Következő szám.", "prev": "Előző szám.", "stop": "Leállítva."}[action]}
 
     def moods(self) -> dict:
