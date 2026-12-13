@@ -1,3 +1,18 @@
+TESZTKARTYA win-8.01 (8.0 + onellenorzes) - pontonkent: MUKODIK / HIBAS / NEM PROBALTAM
+Hibanal: kepernyokep + mit irtal + kb. mikor. menu D = diagnosztikai csomag. Ha elakad: frissites.cmd -Vissza.
+
+1. Frissites -> 8.01 - 5 perc
+   [ ] alfred-win-8.01.zip + .sha256 a Letoltesekbe -> C:\Alfred\frissites.cmd: hash egyezik, ~1435 teszt, 0 hiba.
+   [ ] menu fejlec: "Alfred 8.0 (win-8.01)". A regi adatok megvannak.
+
+2. Onellenorzes - 5 perc
+   [ ] menu O: lefut (1-2 perc), a vegen "HIBA 0". Ha nem 0: kepernyokep a "Hibak:" reszrol.
+   [ ] Utana a valodi adatok (jegyzetek, naptar, beallitasok) valtozatlanok.
+
+3. Javitasok - 5 perc
+   [ ] Zene szol -> "kovetkezo szam" / "szuneteltesd a zenet": mukodik, vagy erheto uzenet (nem "Hiba tortent").
+   [ ] "ellenorizd a szamlat: C:\...\valami.pdf" egy valodi PDF-szamlaval: kiolvassa (pdftotext nelkul).
+
 TESZTKARTYA win-8.00 (8.0: uj felulet) - pontonkent: MUKODIK / HIBAS / NEM PROBALTAM
 Hibanal: kepernyokep + mit irtal + kb. mikor. menu D = diagnosztikai csomag. Ha elakad: frissites.cmd -Vissza.
 

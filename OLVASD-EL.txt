@@ -1,3 +1,16 @@
+ALFRED 8.0 (win-8.01) - ONELLENORZES + 6 JAVITAS
+
+KEZZEL: alfred-win-8.01.zip + .sha256 a Letoltesekbe -> C:\Alfred\frissites.cmd. Visszalepes: frissites.cmd -Vissza (az elozo valtozat).
+Az adatbazis NEM valtozik (11 marad).
+
+- ONELLENORZES: menu O. Homokozoban (halozat, Windows-hivas es a valodi adatok nelkul) lefuttat minden eszkozt
+  (285) es mind a 324 peldamondatot, minden ugynokhoz eljut, es ellenorzi az ugynokok kozti kommunikaciot
+  (atadas, esemenybusz, kozos memoria jogosultsagokkal, lanc jovahagyassal), valamint 30 fajlos eszkozt mintafajlokkal.
+  Vegen: OK / elofeltetel hianyzik / jovahagyast kert / HIBA. HIBA 0 a jo eredmeny. A CI minden valtozasnal futtatja.
+- JAVITASOK: Jerome es Ultron nem omlik ossze ("Hiba tortent") szoveges eredmenynel; lancban is javitva.
+  PDF-szamla pdftotext nelkul is olvashato (beepitett pdfminer). Dokumentum-osztalyozo ekezetfuggetlen.
+  Fuzet-tipp a helyes parancsot mondja. Jerome: ha a mediabillentyu vagy a lejatszo nem indul, erheto uzenet.
+
 ALFRED 8.0 (win-8.00) - UJ FELULET: 10 TEMA, 8 FOPONT, JARVIS HUD, 37 UGYNOK A FELULETEN
 
 KEZZEL: alfred-win-8.00.zip + .sha256 a Letoltesekbe -> C:\Alfred\frissites.cmd. Visszalepes: frissites.cmd -Vissza (az elozo valtozat).
