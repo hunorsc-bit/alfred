@@ -228,11 +228,28 @@ class DocStoreTests(unittest.TestCase):
         self.assertIn("Cella egy", x)
         self.assertIn("Cella ketto", x)
 
-    def test_pdf_without_pdftotext_gives_a_hint(self):
+    def test_pdf_without_pdftotext_falls_back_to_pdfminer(self):
+        # Windowson nincs pdftotext: a beépített pdfminer olvas; sérült PDF-nél érthető hiba, nem programhiba
         put(self.d, "p.pdf", b"%PDF-1.4 hello")
         self.d.pdftotext = None
         with self.assertRaises(DocError) as c:
             self.d.read("p.pdf")
+        self.assertIn("nem olvasható", str(c.exception))
+        from alfred.selfcheck import sample_pdf
+        sample_pdf(os.path.join(self.d.root, "jo.pdf"), ["Szamla 2026", "Brutto: 6858 Ft"])
+        self.assertIn("6858", self.d.read("jo.pdf")["text"])
+
+    def test_pdf_without_pdftotext_and_without_pdfminer_gives_a_hint(self):
+        import alfred.docconv as dc
+        put(self.d, "p.pdf", b"%PDF-1.4 hello")
+        self.d.pdftotext = None
+        old = dc._pdfminer
+        dc._pdfminer = lambda: None
+        try:
+            with self.assertRaises(DocError) as c:
+                self.d.read("p.pdf")
+        finally:
+            dc._pdfminer = old
         self.assertIn("poppler-utils", str(c.exception))
 
     def test_images_are_not_readable_as_text(self):

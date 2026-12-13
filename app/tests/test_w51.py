@@ -350,7 +350,7 @@ class ShellKitTests(unittest.TestCase):
     def test_menu_and_ps_restore_mode(self):
         self.assertIn('-Mod Visszaallitas', self.read("menu.cmd"))
         ps = self.read("alfred-win.ps1")
-        self.assertIn("'Visszaallitas')]", ps)
+        self.assertRegex(ps, r"ValidateSet\([^)]*'Visszaallitas'")
         self.assertIn("-m alfred.restore", ps)
         self.assertIn("api/shell/quit", ps[ps.index("if ($Mod -eq 'Visszaallitas')"):])
         self.assertIn("installer\\ellenorzes.cmd", ps)

@@ -164,7 +164,8 @@ class Flows:
                 head = f"Lánc ({row['flow']}) – {step}/{len(q)}. lépés jóváhagyást kér.\n"
                 res.text = head + res.text
                 return res, None
-            log.append(f"{step}. {st['tool']}: " + str(res.get("text", "kész")).splitlines()[0][:160])
+            txt = res if isinstance(res, str) else res.get("text", "kész")       # szöveges eredmény is lehet
+            log.append(f"{step}. {st['tool']}: " + (str(txt).splitlines() or ["kész"])[0][:160])
             self.store.audit("flow_step", {"run": rid, "step": step, "tool": st["tool"], "ok": True}, "flow")
         self._save(rid, step=step, status="kész", log=json.dumps(log, ensure_ascii=False), finished=self._now())
         self.store.audit("flow_end", {"run": rid, "flow": row["flow"]}, "flow")
