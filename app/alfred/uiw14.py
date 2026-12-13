@@ -13,7 +13,7 @@ W14_CSS = r'''
 .w14 .pend{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:6px}
 .w14 .pend b{font-size:15px}
 .w14 .notes{white-space:pre-wrap;font-size:12.5px;color:var(--dim);max-height:180px;overflow:auto;margin-top:6px}
-.w14 .ok{color:#16a34a}.w14 .bad{color:#dc2626}
+.w14 .ok{color:var(--ok)}.w14 .bad{color:var(--crit-ink)}
 @media(max-width:820px){.w14 .row{align-items:flex-start}.w14 .grow{flex-basis:100%}}
 '''
 

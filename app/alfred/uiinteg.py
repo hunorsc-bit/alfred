@@ -13,7 +13,7 @@ INTEG_CSS = r'''
 .x-ig .help{font-size:12.5px;color:var(--dim);line-height:1.45}
 .x-ig .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
 .x-ig .res{font-size:13px;padding:8px 10px;border-radius:10px;background:var(--soft)}
-.x-ig .res.ok{color:#15803d}.x-ig .res.bad{color:#c2410c}
+.x-ig .res.ok{color:var(--ok)}.x-ig .res.bad{color:var(--crit-ink)}
 '''
 
 INTEG_JS = r'''

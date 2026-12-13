@@ -3,14 +3,14 @@
 Minden adatból származó szöveg textContent-tel (h()); külső link csak https, új lapon, noopener."""
 
 W3_CSS = r'''
-.kb-bar{height:6px;border-radius:4px;background:var(--soft);overflow:hidden;margin:6px 0 2px}.kb-bar>i{display:block;height:100%;width:0;background:var(--acc,#5b8cff);transition:width .6s}
+.kb-bar{height:6px;border-radius:4px;background:var(--soft);overflow:hidden;margin:6px 0 2px}.kb-bar>i{display:block;height:100%;width:0;background:var(--acc);transition:width .6s}
 .kb-quota{margin:8px 0 4px}.kb-grp h4{margin:14px 0 4px;font-size:13px;color:var(--dim);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
 .kb-row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.kb-main{display:flex;gap:12px;align-items:flex-start;flex:1 1 320px;min-width:0;cursor:pointer}
 .kb-main input[type=checkbox]{width:20px;height:20px;flex:none;margin-top:2px}.kb-main .x-l{flex:1;min-width:0}.kb-acts{display:flex;gap:8px;align-items:center;flex:none;flex-wrap:wrap}
 .kb-go{display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap}.kb-go span{color:var(--dim);font-size:13px}
 @media(max-width:600px){.kb-acts{padding-left:32px}.kb-go{justify-content:space-between}}
 /* W3.5: jól látható fókusz (kontroller / billentyűzet) */
-body.pad-nav :focus,body.pad-nav .pad-cur{outline:3px solid #f59e0b!important;outline-offset:3px!important}
+body.pad-nav :focus,body.pad-nav .pad-cur{outline:3px solid var(--amber)!important;outline-offset:3px!important}
 body.kb-open .nav,body.kb-open #navs{display:none!important}
 /* varázsló */
 .w-bg{position:fixed;inset:0;z-index:95;background:rgba(10,10,10,.55);display:grid;place-items:center;padding:16px}
@@ -26,7 +26,7 @@ body.kb-open .nav,body.kb-open #navs{display:none!important}
 .q-row button.q{flex:1;text-align:left;padding:10px 12px;border-radius:12px;background:var(--soft);color:var(--ink);font-size:14px}
 .q-row button.q small{display:block;color:var(--dim);font-size:12px}
 .x-modal{max-height:86vh;overflow:auto}
-.q-row button.star{width:40px;height:40px;border-radius:50%;font-size:18px;color:var(--dim)}.q-row button.star.on{color:#f59e0b}
+.q-row button.star{width:40px;height:40px;border-radius:50%;font-size:18px;color:var(--dim)}.q-row button.star.on{color:var(--amber)}
 '''
 
 W3_JS = r'''
@@ -141,7 +141,8 @@ function padMove(dx,dy){const els=padFocusables();if(!els.length)return;const a=
 function padView(d){const ids=VIEWS.map(v=>v[0]);const i=ids.indexOf(view);go(ids[(i+d+ids.length)%ids.length])}
 function padScroller(){let e=document.querySelector('.view.on');while(e&&e!==document.body){const cs=getComputedStyle(e);if(/(auto|scroll)/.test(cs.overflowY)&&e.scrollHeight>e.clientHeight+4)return e;e=e.parentElement}return document.scrollingElement}
 function padPick(){const pads=[...navigator.getGamepads()].filter(g=>g&&g.connected!==false&&g.mapping==='standard');return pads.find(g=>g.buttons.some(x=>x.pressed))||pads[0]||null}
-setInterval(()=>{if(!navigator.getGamepads||document.hidden)return;const g=padPick();if(!g)return;
+setInterval(()=>{if(!navigator.getGamepads||document.hidden||view==='squad')return;const g=padPick();   // a Csapatszoba saját kiosztást használ
+if(!g)return;
  const R=PADN.rest[g.index+g.id]||(PADN.rest[g.index+g.id]=[...(g.axes||[])].map(v=>Math.abs(v)>.3?v:0));   // nyugalmi helyzet (kalibrálás)
  const ax=[...(g.axes||[])].map((v,i)=>v-(R[i]||0)),b=i=>!!(g.buttons[i]&&g.buttons[i].pressed);const now=performance.now();
  const st={up:b(12)||ax[1]<-.6,down:b(13)||ax[1]>.6,left:b(14)||ax[0]<-.6,right:b(15)||ax[0]>.6,a:b(0),bb:b(1),lb:b(4),rb:b(5)};

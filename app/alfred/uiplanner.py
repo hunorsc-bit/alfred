@@ -5,10 +5,9 @@ minden adatból származó szöveg textContent-tel (h() segéd), innerHTML nincs
 
 PLAN_CSS = r'''
 /* ===== Talmo-stílus: Főoldal / Tervező / Naptár (A29) ===== */
-:root{--t-bg:#e9e8e4;--t-card:#f4f3f0;--t-card2:#fbfbf9;--t-ink:#121212;--t-mut:#6e6d69;--t-line:rgba(0,0,0,.07);
- --t-solid:#0e0e0e;--t-on:#fff;--t-soft:#e2e1dd;--t-sh:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.05)}
-[data-theme=dark]{--t-bg:#111111;--t-card:#1a1a1a;--t-card2:#202020;--t-ink:#f2f2f0;--t-mut:#9a9a96;--t-line:rgba(255,255,255,.08);
- --t-solid:#f2f2f0;--t-on:#111;--t-soft:#2a2a2a;--t-sh:0 1px 2px rgba(0,0,0,.4)}
+/* UI-80 F8: a Tervező színei a téma tokenjeiből */
+:root{--t-bg:var(--bg);--t-card:var(--surf);--t-card2:var(--surf2);--t-ink:var(--ink);--t-mut:var(--dim);--t-line:var(--line);
+ --t-solid:var(--ink);--t-on:var(--surf);--t-soft:var(--surf2);--t-sh:var(--shadow)}
 html.tal-on,body.tal-on,body.tal-on main,body.tal-on .main{background:var(--t-bg)}
 .tal{color:var(--t-ink);font-family:"Segoe UI Variable Display","Segoe UI",Inter,system-ui,sans-serif;padding:6px 2px 90px;max-width:1600px;margin:0 auto}
 .tal *{box-sizing:border-box}
@@ -123,10 +122,10 @@ html.tal-on,body.tal-on,body.tal-on main,body.tal-on .main{background:var(--t-bg
 .t-pop{position:fixed;z-index:80;background:var(--t-card2);color:var(--t-ink);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.2);border:1px solid var(--t-line);padding:8px;min-width:210px}
 .t-pop .ti{font-size:14px;font-weight:600;padding:8px 10px 4px}.t-pop .tm{font-size:12.5px;color:var(--t-mut);padding:0 10px 8px}
 .t-pop button{display:block;width:100%;text-align:left;padding:9px 10px;border-radius:10px;font-size:14px;color:var(--t-ink)}.t-pop button:hover{background:var(--t-soft)}
-.t-pop button.red{color:#c2410c}
-.t-toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:90;background:#0e0e0e;color:#fff;border-radius:999px;display:flex;align-items:center;gap:16px;
+.t-pop button.red{color:var(--crit-ink)}
+.t-toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:90;background:var(--dark);color:var(--on-strong);border-radius:999px;display:flex;align-items:center;gap:16px;
  padding:10px 10px 10px 22px;font-size:15px;box-shadow:0 12px 36px rgba(0,0,0,.3);max-width:92vw}
-.t-toast button{background:#2a2a2a;color:#fff;border-radius:999px;height:36px;padding:0 16px;font-size:14px}
+.t-toast button{background:rgba(255,255,255,.14);color:var(--on-strong);border-radius:999px;height:36px;padding:0 16px;font-size:14px}
 .t-modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:85;display:grid;place-items:center;padding:16px}
 .t-modal{background:var(--t-card);color:var(--t-ink);border-radius:24px;padding:22px;width:min(480px,100%);box-shadow:0 20px 60px rgba(0,0,0,.3)}
 .t-modal h3{margin:0 0 14px;font-size:20px;font-weight:500}
@@ -134,7 +133,7 @@ html.tal-on,body.tal-on,body.tal-on main,body.tal-on .main{background:var(--t-bg
 .t-modal input,.t-modal select{width:100%;height:44px;border-radius:12px;border:1px solid var(--t-line);background:var(--t-card2);color:var(--t-ink);padding:0 12px;font-size:15px}
 .t-modal .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .t-modal .acts{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
-.t-err{color:#c2410c;font-size:13px;margin-top:8px}
+.t-err{color:var(--crit-ink);font-size:13px;margin-top:8px}
 @media (max-width:1100px){.t-cards{grid-template-columns:repeat(2,1fr)}.t-row,.t-row-plan{grid-template-columns:1fr}.t-row3{grid-template-columns:1fr}}
 @media (max-width:620px){.t-head h1{font-size:34px}.t-cards{grid-template-columns:1fr 1fr;gap:10px}.t-card{padding:16px;border-radius:20px}
  .t-card .big{font-size:24px}.t-spark{display:none}.t-card .foot{max-width:none}.t-chip{white-space:nowrap}.t-days{overflow-x:auto;max-width:100%}.t-day{min-width:88px}}

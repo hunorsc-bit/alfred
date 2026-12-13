@@ -99,6 +99,17 @@ def _name(v):
     return v
 
 
+def _quick80(v):
+    """A főoldal gyorsgombjai (UI-80 F5): legfeljebb 8 különböző azonosító a zárt katalógusból; üres = alap."""
+    import json as _j
+    from .ui80_home import parse_quick
+    try:
+        lst = parse_quick(v)
+    except ValueError as e:
+        raise SettingError(str(e))
+    return _j.dumps(lst, ensure_ascii=False) if lst else ""
+
+
 def _favs(v):
     """{"ügynök": ["mondat", …]} – ügynökönként legfeljebb 5, mondatonként legfeljebb 200 karakter (A36)."""
     import json as _j
@@ -147,6 +158,7 @@ SCHEMA = {
     "ui.theme": ("alap", _choice("alap", "jarvis", "fekete"), "az Áttekintés témája: alap (zöld) / jarvis / fekete (fekete lyuk)"),
     "weather.city": ("", _text(60), "időjárás városa az Áttekintésen (üres = nincs; a név és a koordináta az Open-Meteo-hoz megy)"),
     "ui.tiles": ("[]", _tiles, "az Áttekintés csempéinek sorrendje, mérete, be/ki (7.0)"),
+    "ui.quick80": ("", _quick80, "a főoldal 8 gyorsgombja a zárt katalógusból (UI-80 F5); üres = alap"),
     "ui.favs": ("{}", _favs, "kedvenc gyorsparancsok ügynökönként (legfeljebb 5)"),
     "ui.last_seen": ("", _iso_ts, "az Univerzum utolsó megnyitása (belső)"),
     "notify.quiet.enabled": ("1", _bool, "csendes órák"),
