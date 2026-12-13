@@ -31,6 +31,7 @@ def plan_agents():
 
 
 class Agents80Data(unittest.TestCase):
+    @unittest.skipUnless(os.path.isfile(PLAN), "docs/ nincs a kiadási csomagban")
     def test_matches_plan(self):
         pl = plan_agents()
         self.assertEqual(len(AGENTS80), 37)

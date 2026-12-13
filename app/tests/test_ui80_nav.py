@@ -9,6 +9,7 @@ from alfred.ui80_icons import NAV_ICONS
 from alfred.ui80_tokens import THEMES
 
 ROOT = Path(__file__).resolve().parents[2]
+PLAN_MD = ROOT / "docs/terv/8.0-ui-ux-terv.md"
 
 
 def _plan_menu():
@@ -17,6 +18,7 @@ def _plan_menu():
 
 
 class Nav80Data(unittest.TestCase):
+    @unittest.skipUnless(PLAN_MD.is_file(), "docs/ nincs a kiadási csomagban")
     def test_8_main_71_items_like_the_plan(self):
         plan = _plan_menu()
         self.assertEqual([m["id"] for m in N.NAV80], [m["id"] for m in plan])
@@ -28,6 +30,7 @@ class Nav80Data(unittest.TestCase):
         self.assertIn("eletem", [m["id"] for m in N.NAV80])                  # A2: az Életem külön főpont
         self.assertEqual(set(NAV_ICONS), {m["id"] for m in N.NAV80})          # minden főpontnak van ikonja
 
+    @unittest.skipUnless(PLAN_MD.is_file(), "docs/ nincs a kiadási csomagban")
     def test_plan_tabs_kept(self):
         plan = {(m["id"], i["label"]): i["tabs"] for m in _plan_menu() for g in m["groups"] for i in g["items"]}
         extra = {"Widgetek", "Kijelző mód", "Csapatszoba", "Napilap", "Lista"}   # Áttekintés: kért Widgetek + 6.4 hud; F6 nézetmódok

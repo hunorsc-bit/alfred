@@ -33,6 +33,7 @@ class ThemeDataTests(unittest.TestCase):
             self.assertEqual(sorted(t), sorted(KEYS), t["id"])
             self.assertIn(t["layout"], ("sidebar", "rail", "top"), t["id"])
 
+    @unittest.skipUnless(os.path.isfile(os.path.join(ROOT, "docs", "terv", "8.0-ui-ux-terv.md")), "docs/ nincs a kiadási csomagban")
     def test_same_data_as_the_plan(self):          # a 6.1-es JSON a forrás: kézi átírás nincs
         s = _read(os.path.join(ROOT, "docs", "terv", "8.0-ui-ux-terv.md"))
         sec = s[s.index("### 6.1 Témák"):s.index("### 6.2")]

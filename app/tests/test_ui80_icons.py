@@ -9,6 +9,7 @@ from alfred.roster import ROSTER
 from alfred.tiles80 import FUTURE
 
 ROOT = Path(__file__).resolve().parents[2]
+PLAN_MD = ROOT / "docs/terv/8.0-ui-ux-terv.md"
 PATH_RE = re.compile(r"[MmLlHhVvCcSsQqTtAaZz0-9 .,\-]+")
 
 
@@ -17,12 +18,14 @@ def _plan_json():
 
 
 class Icons80(unittest.TestCase):
+    @unittest.skipUnless(PLAN_MD.is_file(), "docs/ nincs a kiadási csomagban")
     def test_every_agent_has_its_plan_icon(self):
         ids = {a.id for a in ROSTER} | set(FUTURE)
         self.assertEqual(set(I.AGENT_ICONS), ids)                       # 33 + 4 „hamarosan” = 37
         plan = {x["icon"] for x in json.loads(_plan_json()[1])}
         self.assertEqual(set(I.AGENT_ICONS.values()), plan)               # pontosan a terv 6.2 ikonjai
 
+    @unittest.skipUnless(PLAN_MD.is_file(), "docs/ nincs a kiadási csomagban")
     def test_nav_icons_from_plan(self):
         menu = json.loads(_plan_json()[2])
         self.assertEqual(I.NAV_ICONS, {m["id"]: m["icon"] for m in menu})
