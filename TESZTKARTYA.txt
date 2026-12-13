@@ -1,3 +1,25 @@
+TESZTKARTYA win-8.00 (8.0: uj felulet) - pontonkent: MUKODIK / HIBAS / NEM PROBALTAM
+Hibanal: kepernyokep + mit irtal + kb. mikor. menu D = diagnosztikai csomag. Ha elakad: frissites.cmd -Vissza.
+
+1. Frissites -> 8.00 - 5 perc
+   [ ] alfred-win-8.00.zip + .sha256 a Letoltesekbe -> C:\Alfred\frissites.cmd: hash egyezik, ~1419 teszt, 0 hiba.
+   [ ] menu fejlec: "Alfred 8.0 (win-8.00)". A regi adatok megvannak.
+
+2. Temak - 5 perc
+   [ ] Beallitasok -> Tema: mind a 10 kiprobalva, a szoveg mindenhol olvashato. "Rendszer szerint": Windows sotet -> Grafit menta.
+   [ ] Wi-Fi kikapcsolva ujrainditva: a betuk es ikonok ugyanugy nez ki.
+
+3. Menu es fooldal - 5 perc
+   [ ] Inditaskor a Jarvis HUD nyilik. Csempek / Napilap / Beszelgetes-elso / Csapatszoba atvaltas; Esc vissza.
+   [ ] 8 fopont, egy "Hamarosan" oldal ures, nem kitalalt. Ctrl K -> "idojaras" (elirva is, pl. "idojras") megtalalja.
+   [ ] Csillag egy menuponton -> Kedvencek kozott. Gep es ugynokok: 37 ugynok, 4 "hamarosan".
+
+4. Legion Go kezelese - 5 perc
+   [ ] Erintessel minden gomb elsore talal (nem kell ketszer koppintani).
+   [ ] Kontroller: D-pad / A-B a menuben es a csempeken; latszik, hol a fokusz.
+   [ ] Billentyuzet: Tab vegigmegy, a fokusz mindig latszik (a felso parancssoron is).
+   [ ] Telefonon (390 szeles): also sav, semmi nem log ki oldalra.
+
 TESZTKARTYA win-7.00 (7.0: Storm, Fury, arfolyam, hirterkep-csempe) - pontonkent: MUKODIK / HIBAS / NEM PROBALTAM
 Hibanal: kepernyokep + mit irtal + kb. mikor. menu D = diagnosztikai csomag. Ha elakad: frissites.cmd -Vissza.
 

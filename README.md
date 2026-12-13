@@ -22,11 +22,14 @@ A teljes irányelv a [mesterpromptban](docs/terv/mesterprompt.md) van. Hogy ebb�
 ![Platform](https://img.shields.io/badge/Windows%2011-Legion%20Go-0b5cad)
 ![Python](https://img.shields.io/badge/Python-3.13%20stdlib-3776ab)
 ![Modell](https://img.shields.io/badge/modell-qwen3%204B%20%2F%208B%20(Ollama)-555)
-![Tesztek](https://img.shields.io/badge/tesztek-1325%20z%C3%B6ld-2ea44f)
+![Tesztek](https://img.shields.io/badge/tesztek-1419%20z%C3%B6ld-2ea44f)
 ![Nyelv](https://img.shields.io/badge/fel%C3%BClet-magyar%20%2F%20angol-c0392b)
 
-> **Állapot (2026-12-12):**
-> - A legfrissebb változat a **7.0 (win-7.00)**: csempés főoldal valós állapottal; Storm (időjárás), Fury (kapcsolatok,
+> **Állapot (2026-12-13):**
+> - A legfrissebb változat a **8.0 (win-8.00)**: teljesen új felület (UI-80) – 10 téma (rendszer szerint világos/sötét),
+>   8 főpont 71 menüponttal, Ctrl K menükereső, Jarvis HUD alapnézet + 4 választható nézet, 37 ügynök valós állapottal,
+>   helyi betűk (offline is), fókuszkeret, 44 px-es érintési célok. Adatbázis és parancsok változatlanok. Kipróbálás a Legion Gón: TESZTKARTYA 8.0.
+> - Előtte a **7.0 (win-7.00)**: csempés főoldal valós állapottal; Storm (időjárás), Fury (kapcsolatok,
 >   születésnapok) és Hercules (szokások, napló, hangulat) ébren; Árfolyam (MNB, 30 napos trend) és Hírtérkép-mini csempe.
 >   Előtte 6.4: Hercules és a helyi csempék; 6.3: áttekintő főoldal, időjárás, hírtérkép, medve-logó. A célgépen 2026-12-12 óta a win-7.00 fut (a frissítő tesztjei: 1325 zöld, 19 kihagyva); a TESZTKARTYA 7.0-s pontjainak kipróbálása folyik.
 > - A 7.0 akkor KÉSZ, ha a TESZTKARTYA 7.0-s pontjai zöldek a Legion Gón. Utána: **7.1** (Olvasólista, levél-osztályozás, Piac csempe).

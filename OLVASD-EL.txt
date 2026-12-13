@@ -1,3 +1,21 @@
+ALFRED 8.0 (win-8.00) - UJ FELULET: 10 TEMA, 8 FOPONT, JARVIS HUD, 37 UGYNOK A FELULETEN
+
+KEZZEL: alfred-win-8.00.zip + .sha256 a Letoltesekbe -> C:\Alfred\frissites.cmd. Visszalepes: frissites.cmd -Vissza (az elozo valtozat).
+Az adatbazis NEM valtozik (11 marad). Csak a felulet uj, a parancsok es az ugynokok ugyanazok.
+
+- TEMAK: 10 tema (Mica, Grafit menta, Turkiz fokusz, Okosotthon ej, Arany, Naplo, Nagy kontraszt, Puha kerek,
+  Neon labor, Orchidea uveg). Alapbol "rendszer szerint": vilagosban Mica, sotetben Grafit menta.
+  Valtas: Beallitasok -> Tema. A holdas gomb csak vilagos/sotet. Minden betu helyben van (offline is megy).
+- MENU: 8 fopont (Ma, Rad var, Beszelgetes, Munka, Tudas, Eletem, Figyelok, Gep es ugynokok), 71 menupont.
+  A meg nem kesz oldal "Hamarosan" jelet kap, kitalalt tartalom nelkul. Ctrl K: elirastuero menukereses.
+  Csillaggal max. 6 kedvenc (csak ezen az eszkozon). Telefonon also sav.
+- FOOLDAL: alapbol a Jarvis HUD (Kijelzo mod) nyilik; valaszthato: Csempek, Napilap, Beszelgetes-elso, Csapatszoba.
+  Esc / B: vissza a csempekhez. Minden csempen forras es frissitesi ido. Uj fulek: Widgetek (minden ugynok).
+- UGYNOKOK: a feluleten 37 (33 + 4 "hamarosan": Quicksilver, Falcon, Wong, Ant-Man - hatterkod a 9.x-ben).
+  Allapot valos: KESZ / KORLATOZVA / ALSZIK.
+- KEZELES: lathato fokuszkeret billentyuzettel, 44 px-es gombok erintesen, rovid animaciok
+  (a Windows "animaciok kikapcsolasa" beallitasat koveti), felolvasonak cimkek.
+
 ALFRED 7.0 (win-7.00) - CSEMPES FOOLDAL, STORM, FURY, HERCULES, ARFOLYAM, HIRTERKEP-MINI
 
 KEZZEL: alfred-win-7.00.zip + .sha256 a Letoltesekbe -> C:\Alfred\frissites.cmd. Visszalepes: frissites.cmd -Vissza (az elozo valtozat).
