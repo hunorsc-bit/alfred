@@ -1,3 +1,18 @@
+ALFRED 8.0 (win-8.02) - "MI VAN A KEPERNYON?", ALFRED EBRESZTOSZO, INGYENES NEMOTRON
+
+KEZZEL: alfred-win-8.02.zip + .sha256 a Letoltesekbe -> C:\Alfred\frissites.cmd. Visszalepes: frissites.cmd -Vissza (az elozo valtozat).
+Az adatbazis NEM valtozik (11 marad).
+
+- KEPERNYO: "mi van a kepernyomon?", "nezd meg a kepernyomet: miert #VALUE! a B9?". Kepernyokep -> helyi kepmodell
+  (qwen2.5vl, menu.cmd -> Kepmodell letoltese) -> a kep torlodik. Nem megy ki a geprol.
+- EBRESZTOSZO: "Alfred, mi van a naptaramban?" / "He Alfred, nyisd meg a Spotify-t" / "Alfred!" (jelzohang, aztan kerdezz).
+  Alapbol KI: Gephaz -> Hang -> voice.listen = 1. A szo atirhato (voice.wake_word). A gep sajat mikrofonjan is figyel,
+  ha nincs fulhallgato (voice.listen_any_mic). Alapbol csak toltorol; akkurol: voice.listen_battery = 1.
+  Csak az ebresztoszoval kezdodo mondat fut; hangbol torles soha.
+- NEMOTRON (ingyenes felhos AI): kulcs a build.nvidia.com-on -> %USERPROFILE%\.config\alfred\oracle.env: NVIDIA_API_KEY=...
+  "kerdezd meg a Nemotront: ..." - mindig jovahagyast ker. Ha csak ez a kulcs van, az "Oracle, ..." is ide megy.
+  Modellcsere: ALFRED_NEMOTRON_MODEL=... ugyanabban a fajlban.
+
 ALFRED 8.0 (win-8.01) - ONELLENORZES + 6 JAVITAS
 
 KEZZEL: alfred-win-8.01.zip + .sha256 a Letoltesekbe -> C:\Alfred\frissites.cmd. Visszalepes: frissites.cmd -Vissza (az elozo valtozat).

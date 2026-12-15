@@ -1,3 +1,23 @@
+TESZTKARTYA win-8.02 (kepernyo, ebresztoszo, Nemotron) - pontonkent: MUKODIK / HIBAS / NEM PROBALTAM
+Hibanal: kepernyokep + mit irtal + kb. mikor. menu D = diagnosztikai csomag. Ha elakad: frissites.cmd -Vissza.
+
+1. Frissites -> 8.02 - 5 perc
+   [ ] alfred-win-8.02.zip + .sha256 a Letoltesekbe -> C:\Alfred\frissites.cmd: hash egyezik, ~1448 teszt, 0 hiba.
+   [ ] menu fejlec: "Alfred 8.0 (win-8.02)". menu O (onellenorzes): HIBA 0.
+
+2. Mi van a kepernyon - 5 perc
+   [ ] Excelben egy #VALUE! hiba nyitva -> "mi van a kepernyomon?": megmondja a programot es a hibat.
+   [ ] Utana a Letoltesekben NINCS uj kepernyokep (a kep torlodott).
+
+3. Ebresztoszo - 10 perc
+   [ ] Gephaz -> Hang: voice.listen = 1 (toltore dugva). Fulhallgato nelkul: "Alfred, hany ora van?" -> valaszol.
+   [ ] "Alfred!" -> jelzohang -> "jegyezd fel: proba" -> jegyzet kesz. Sima beszedre ("mennyi az ido") nem reagal.
+   [ ] "Alfred, torold a jegyzeteket" -> NEM torol. Akkurol (toltot kihuzva) nem figyel, amig voice.listen_battery = 0.
+
+4. Nemotron - 5 perc
+   [ ] NVIDIA_API_KEY az oracle.env-ben -> "kerdezd meg a Nemotront: mi a RAM?" -> jovahagyas -> igen -> valasz.
+   [ ] Ha "modell nem talalhato" hibat ad: ALFRED_NEMOTRON_MODEL atallitasa (build.nvidia.com -> modell neve).
+
 TESZTKARTYA win-8.01 (8.0 + onellenorzes) - pontonkent: MUKODIK / HIBAS / NEM PROBALTAM
 Hibanal: kepernyokep + mit irtal + kb. mikor. menu D = diagnosztikai csomag. Ha elakad: frissites.cmd -Vissza.
 

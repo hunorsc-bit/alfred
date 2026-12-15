@@ -8,7 +8,7 @@ A szabályok a `CLAUDE.md`-ben vannak (magyarul, tömören; kérdés választhat
 
 ## Állapot (2026-12-13)
 
-- **Utolsó kiadás:** `win-8.01` – https://github.com/hunorsc-bit/alfred/releases/tag/win-8.01
+- **Utolsó kiadás:** `win-8.02` – https://github.com/hunorsc-bit/alfred/releases/tag/win-8.02
   (8.0 új felület + önellenőrzés + 6 javítás). `main` = a kiadott állapot.
 - **Tesztek:** 1435 teszt, Linuxon és Windows CI-ben is zöld (Windowson 11 kihagyott).
 - **Kész:** UI-80 terv F0–F9 (`docs/terv/8.0-ui-ux-terv.md`), önellenőrzés.
@@ -26,7 +26,7 @@ A szabályok a `CLAUDE.md`-ben vannak (magyarul, tömören; kérdés választhat
 - Új eszköznél/ügynöknél: adj hozzá `CATALOG`-mondatot; fájlos eszköznél mintalépést (`sample_script`).
   Ha az önellenőrzés HIBA-t ad, az valódi hiba (nyers kivétel az eszközből) – ToolError/„nem végezhető el” legyen belőle.
 
-## OpenUltron-ötletek (`ultron-otletek` ág, még nincs kiadva)
+## OpenUltron-ötletek (win-8.02, a felhasználónál kipróbálásra vár)
 
 - **„Mi van a képernyőn?”** (`screen.ask`, Jarvis): képernyőkép egy ideiglenes mappába → helyi képmodell (Ollama) → a kép törlődik.
   „nézd meg a képernyőmet: <kérdés>” is megy. Érzékeny eszköz: abban a kérésben külső AI-nak semmi nem mehet ki.
