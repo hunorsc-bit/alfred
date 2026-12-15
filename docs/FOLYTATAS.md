@@ -36,6 +36,16 @@ A szabályok a `CLAUDE.md`-ben vannak (magyarul, tömören; kérdés választhat
 - **Nemotron** (`oracle.ask_nemotron`): NVIDIA ingyenes keret, `NVIDIA_API_KEY` az oracle.env-ben, modell: `ALFRED_NEMOTRON_MODEL`
   (alap: `nvidia/nemotron-3-nano-30b-a3b` – nem ellenőrzött név). Ha csak ez az egy kulcs van, az „Oracle, …” ide küld. Jóváhagyással.
 
+## „6 ötlet” (ág: `hat-otlet`, még nincs kiadva)
+
+- **Reggeli beszámoló+** (`morning_plus.py`): a reggeli összefoglalóban Időjárás (Storm gyorsítótára, hálózat nélkül) és
+  Emberek (születésnapok 7 napon belül, régóta nem hívott kapcsolatok) blokk; a leveleknél válasz-tervezet ajánlat.
+- **Körlevél** (`mailmerge.py`, Pepper): „körlevél: <xlsx/csv>; tárgy: …{Cég}…; szöveg: Kedves {Név}! …” → piszkozatok a
+  küldési sorba (max. 50), hiányos/hibás/ismétlődő sorok kihagyva. Küldés csak „küldd el”, levelenként jóváhagyással.
+- **Weboldal** (`sitegen.py`, Steve): „weboldal: Név; cím: …; telefon: …; nyitvatartás: …; kínálat: …” → önálló HTML a
+  Kimenet mappába, modell és feltöltés nélkül; minden érték escape-elve, külső link csak https.
+- **WhatsApp**: csak felmérés – `docs/terv/whatsapp-felmeres.md` (javaslat: vágólapos változat; nem hivatalos kliens nem).
+
 ## Munkamódszer
 
 - Teszt: `cd app && python -m unittest discover -s tests -t .` – idézd a kimenetet.

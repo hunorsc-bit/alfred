@@ -47,6 +47,16 @@ def w50_rules(text: str, f: str):
         return Route("intent", "kb.correct", {"question": T(m, 1), "answer": text[m.start(2):m.end(2)].strip()}, 1, 0.9)
     if re.fullmatch(r"(merd meg a tudastar minoseget|tudastar[- ]minoseg\w*|mennyire jo a tudastar|minosegmero)\s*[?.!]*", s):
         return Route("intent", "kb.quality", {}, 1, 0.9)
+    # „6 ötlet”: weboldal adatokból (Steve)
+    m = re.match(r"^\s*(?:steve,?\s*)?(?:keszits |csinalj )?(?:weboldal\w*|honlap\w*)(?: keszites\w*)?\s*:\s*(.+)$", f, re.S)
+    if m and ";" in f:
+        return Route("intent", "site.make", {"spec": text[m.start(1):m.end(1)].strip()}, 1, 0.9)
+    # „6 ötlet”: körlevél – címlista + sablon → piszkozatok a küldési sorba (küldés egyenként, jóváhagyással)
+    m = re.match(r"^\s*(?:pepper,?\s*)?(?:korlevel\w*|tomeges level\w*|kuldj korlevelet)\s*:?\s*(.+?)\s*[,;]\s*targy\s*:\s*(.+?)\s*[,;]\s*"
+                 r"(?:szoveg|level)\s*:\s*(.+)$", f, re.S)
+    if m:
+        g = lambda i: text[m.start(i):m.end(i)].strip(" „”\"'")
+        return Route("intent", "mailmerge.prepare", {"path": g(1), "subject": g(2), "body": text[m.start(3):m.end(3)].strip()}, 1, 0.9)
     # OpenUltron-ötlet: „mi van a képernyőmön?” – képernyőkép + helyi képmodell, a kép utána törlődik
     m = re.match(r"^\s*(?:jarvis,?\s*)?(?:mi (?:van|lathato|latszik|ez) (?:most )?(?:itt )?a kepernyo(?:mo)?n|mit latsz a kepernyo(?:mo)?n"
                  r"|nezd meg (?:a |ezt a )?kepernyo(?:me)?t|olvasd (?:el|fel) (?:mi van )?a kepernyo(?:mo)?n|segits,? mi (?:van|ez) a kepernyo(?:mo)?n"

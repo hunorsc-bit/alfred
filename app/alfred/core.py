@@ -585,7 +585,7 @@ class Alfred:
                     "report", "agents", "focus", "polish", "activity", "outbox", "nb", "beszamolo", "kiosk")
     W11_NAMES = ("doc.convert", "price.history", "text.polish", "mail.themes")
     W13_PREFIXES = ("kb", "security", "browser", "forge", "ultron", "music", "radio", "vision", "tool", "pkg", "model", "measure", "eval", "research",
-                    "habit", "journal", "mood", "checkin", "weather", "contact", "birthday", "gift", "debt")
+                    "habit", "journal", "mood", "checkin", "weather", "contact", "birthday", "gift", "debt", "mailmerge", "site")
     W13_NAMES = ("doc.ocr", "doc.extract_fields", "doc.table_extract", "doc.classify", "doc.dedupe", "doc.redact", "doc.index",
                  "doc.compare", "calendar.free", "calendar.book")
 
@@ -635,7 +635,7 @@ class Alfred:
         r = self._gated(name, {k: v for k, v in a.items() if k in params})
         if isinstance(r, str):                                   # „nem végezhető el: …” – szöveges eredmény (nem hiba)
             return Reply(r[:1].upper() + r[1:])
-        if isinstance(r, dict) and r.get("send") is not None and (name.split(".")[0] in self.W11_PREFIXES or name == "invoice.match"):
+        if isinstance(r, dict) and r.get("send") is not None and (name.split(".")[0] in self.W11_PREFIXES or name in ("invoice.match", "mailmerge.prepare")):
             self.outbox_letters = list(r["send"])               # W11: a levelet csak a „küldd el” + jóváhagyás küldi el
             if r["send"]:
                 return Reply(r["text"] + f"\n\nKüldés: mondd „küldd el” – {len(r['send'])} levél, mindegyik külön jóváhagyással (Pepper).")

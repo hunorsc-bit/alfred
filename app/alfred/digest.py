@@ -75,7 +75,7 @@ class Digest:
         now = now or self.clock()
         monday = now.weekday() == 0
         head = f"☀ Jó reggelt! {now:%Y. %m. %d.}, {['hétfő', 'kedd', 'szerda', 'csütörtök', 'péntek', 'szombat', 'vasárnap'][now.weekday()]}"
-        parts = [head, self._block("today", "Mai nap")]
+        parts = [head, self._block("weather", "Időjárás"), self._block("today", "Mai nap"), self._block("people", "Emberek")]
         if monday:
             parts.append(self._block("week", "Heti terv"))
         parts += [self._block("mail", "Olvasatlan levelek"), self._block("news", "Top 5 hír"),
