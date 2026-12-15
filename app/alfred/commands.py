@@ -90,6 +90,7 @@ CATALOG = [
     ("pepper", "Levélírás", "csatold: <fájl>", "csatold: számla.pdf", "Dokumentum csatolása a piszkozathoz.", "mail.attach", "write"),
     ("pepper", "Levélírás", "mutasd a piszkozatot", "mutasd a piszkozatot", "A nyitott piszkozat teljes szövege.", "mail.show_draft", "read"),
     ("pepper", "Levélírás", "dobd el a piszkozatot", "dobd el a piszkozatot", "A nyitott piszkozat eldobása.", "mail.drop_draft", "write"),
+    ("pepper", "Körlevél", "körlevél: <címlista.xlsx>, tárgy: …, szöveg: … {Név} …", "körlevél: C:\\Ugyfelek\\cimlista.xlsx, tárgy: Ajánlat {Cég} részére, szöveg: Kedves {Név}! Szívesen bemutatnám új szolgáltatásunkat.", "Címlistából személyre szabott piszkozatok (modell nélkül); küldés egyenként „küldd el” + jóváhagyás.", "mailmerge.prepare", "read"),
     ("pepper", "Küldés", "küldd el a levelet", "küldd el a levelet", "Elküldi – előtte kiírja a címzettet, a tárgyat, a mellékletet és a teljes szöveget; jóváhagyás kell.", "mail.send", "external"),
     ("pepper", "Küldés", "mentsd piszkozatnak", "mentsd piszkozatnak", "A Gmail Piszkozatok mappájába teszi (nem megy el); jóváhagyás kell.", "mail.draft", "external"),
     ("pepper", "Küldés", "küldj levelet <cím> címre, tárgy: …, szöveg: …", "küldj levelet peter@example.com címre, tárgy: Számla, szöveg: Kérlek küldd el.", "Kész szövegű levél: egyből a jóváhagyás.", "mail.compose", "external"),
@@ -239,6 +240,7 @@ CATALOG = [
     ("jarvis", "Gép", "fényerő <n>%", "fényerő 70%", "Képernyő-fényerő.", "sys.brightness", "write"),
     ("jarvis", "Gép", "készíts képernyőképet", "készíts képernyőképet", "Képernyőkép a Letöltések mappába.", "screen.shot", "write"),
     # ------------------------------------------------------------------ STEVE, ATLAS, SPECTRE (W11)
+    ("steve", "Weboldal", "weboldal: <név>; cím: …; telefon: …; nyitvatartás: …; szolgáltatások: …", "weboldal: Kiss Pékség; cím: Debrecen, Fő utca 1.; telefon: +36 30 123 4567; nyitvatartás: H–P 6–18; szolgáltatások: kenyér, kalács, pogácsa; leírás: Családi pékség 1998 óta.", "Egyoldalas HTML a Kimenet mappába – csak a megadott adatokkal, modell és feltöltés nélkül.", "site.make", "write"),
     ("steve", "Kódolás", "írj Python-szkriptet, ami <feladat>", "írj Python-szkriptet, ami a C:\\Beszerzes\\heti Excel-fájljait egy táblázatba fűzi", "Terv + kód + teszt helyi kódmodellel; nem futtat.", "code.write", "write"),
     ("steve", "Kódolás", "futtasd a szkriptet", "futtasd a szkriptet", "A legutóbbi szkript futtatása korlátozott környezetben – mindig jóváhagyással.", "code.run", "write"),
     ("steve", "Kódolás", "magyarázd el ezt a hibaüzenetet: <szöveg>", "magyarázd el ezt a hibaüzenetet: KeyError: 'Nettó ár'", "Magyarázat és javítási javaslat.", "code.explain", "read"),

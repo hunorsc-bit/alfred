@@ -768,7 +768,9 @@ def build_toolbox(store, clock=datetime.now, oracle=None, *, llm=None, bus=None,
         if not tb.mail.configured():
             return ""
         t = tb.mail.list_text(5, "", True)
-        return "" if t.startswith("Nincs olvasatlan") else t
+        if t.startswith("Nincs olvasatlan"):
+            return ""
+        return t + "\nVálasz-tervezet: „válasz-tervezet a 1. levélre” (csak piszkozat, küldés jóváhagyással)."
 
     def _news_block():
         return tb.news.text_top(5)
@@ -908,6 +910,13 @@ def build_toolbox(store, clock=datetime.now, oracle=None, *, llm=None, bus=None,
     from .terminal import data_dir as _ddir
     _storm_tools(tb, Storm(_sget, clock, cache_path=None if getattr(store, "path", ":memory:") == ":memory:"
                            else __import__("os").path.join(_ddir(), "storm.json")))
+    from .mailmerge import add_tools as _mm_tools               # „6 ötlet”: körlevél (Pepper) – küldés egyenként, jóváhagyással
+    _mm_tools(tb)
+    from .sitegen import add_tools as _site_tools               # „6 ötlet”: weboldal adatokból (Steve) – modell és feltöltés nélkül
+    _site_tools(tb)
+    from .morning_plus import weather_line, people_line          # „6 ötlet”: reggeli beszámoló+ (tárolt adatból, hálózat nélkül)
+    tb.digest.sections["weather"] = lambda: weather_line(tb.storm.tile())
+    tb.digest.sections["people"] = lambda: people_line(tb.fury.due(), tb.fury.birthdays(7))
     from .extend import Extender, add_tools as _ext_tools      # 5.0: saját eszköz mondatból, láncból eszköz, .alfred csomag
     _ext_tools(tb, Extender(store, tb, clock))
     import os as _os

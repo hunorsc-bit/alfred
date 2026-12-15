@@ -110,7 +110,9 @@ class Brief:
             secs.append(self._sec("clients", "Ügyfél-levelek",
                                   "\n".join(("‼ " if m["surgos"] else "") + (m["ugyfel"] or "ismeretlen feladó") + f" – {m['targy']} "
                                             f"(levél {m['ref']})" for m in cm[:6])))
+        secs.append(self._sec("weather", "Időjárás", self._digest_block("weather")))
         secs.append(self._sec("today", "Mai nap", self._digest_block("today")))
+        secs.append(self._sec("people", "Emberek", self._digest_block("people")))
         if now.weekday() == 0:
             secs.append(self._sec("week", "Heti terv", self._digest_block("week")))
         if self.inbox_unread:

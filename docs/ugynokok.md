@@ -1,7 +1,7 @@
 # Ügynökök és eszközök
 
 > Ezt a fájlt az `app/alfred/docgen.py` állítja elő a `roster.py` és a `tools.py` alapján – kézzel ne szerkeszd.
-> Verzió: 8.0 · 33 ügynök (32 aktív) · 287 kiosztott eszköz.
+> Verzió: 8.0 · 33 ügynök (32 aktív) · 289 kiosztott eszköz.
 
 Kockázati szintek: **olvas** – nem változtat semmit · **ír** – helyi adatot módosít · **külső** – a gépen kívülre szól · **pusztító** – töröl vagy felülír. A nem olvasó eszköz a jóváhagyó kapun megy át.
 
@@ -13,7 +13,7 @@ Kockázati szintek: **olvas** – nem változtat semmit · **ír** – helyi ada
 | [Friday](#friday) | Teendők | teendők, listák, napirend, esti zárás | 12 | aktív |
 | [Chronos](#chronos) | Naptár | naptár, emlékeztető, időzítő, ütközés | 12 | aktív |
 | [Gecko](#kassza) | Pénz | kiadás, havi összegzés, számlasor (bizonyosság, háromutas egyeztetés), árfolyam-trend (MNB) – csak helyben, külső AI-nak soha; rögzítés jóváhagyással | 9 | aktív |
-| [Pepper](#pepper) | Levelezés | Gmail: olvasás, fogalmazás, küldés CSAK jóváhagyással | 8 | aktív |
+| [Pepper](#pepper) | Levelezés | Gmail: olvasás, fogalmazás, küldés CSAK jóváhagyással | 9 | aktív |
 | [Dr. Strange](#archivum) | Tudástár | jegyzet, dokumentum, emlékezet, egységes keresés | 14 | aktív |
 | [Rose](#rose) | Kutatás | offline (Kiwix) és online kutatás, jelentés forráslistával | 15 | aktív |
 | [Vision](#sherlock) | Hírek | magyar hírek, portálok, követés | 9 | aktív |
@@ -28,7 +28,7 @@ Kockázati szintek: **olvas** – nem változtat semmit · **ír** – helyi ada
 | [Rocket](#rocket) | Elemzések | költés beszállító/kategória szerint, árelőzmény, ABC-elemzés, megtakarítás – helyben | 8 | aktív |
 | [Shuri](#shuri) | Angol | angol üzleti nyelv: kifejezések, levél-ellenőrzés, fordítás, szókártyák, kvíz | 6 | aktív |
 | [Jarvis](#jarvis) | Gép | PC-vezérlés 1. szint: program/fájl megnyitása, fájlkeresés, hangerő, fényerő, képernyőkép | 7 | aktív |
-| [Steve](#steve) | Kódolás | Python-szkript helyi kódmodellel: terv → kód → teszt; futtatás csak jóváhagyással | 11 | aktív |
+| [Steve](#steve) | Kódolás | Python-szkript helyi kódmodellel: terv → kód → teszt; futtatás csak jóváhagyással | 12 | aktív |
 | [Atlas](#atlas) | Trendek | követett témák említései a hírekben, heti trend-összefoglaló | 2 | aktív |
 | [Spectre](#spectre) | Szerződések | beszállítói ÁSZF ellenőrzőlista: kiemel és kérdést javasol (nem jogi tanács) | 1 | aktív |
 | [DocOps](#docops) | Dokumentumok | OCR, mezők, táblázat, besorolás, duplikátum, kitakarás, összevetés + tudástár-gyűjtemények forrásmegjelöléssel – helyben | 15 | aktív |
@@ -141,6 +141,7 @@ Gmail: olvasás, fogalmazás, küldés CSAK jóváhagyással
 | `mail.send` | külső | levél elküldése (to, subject, body, attach?; jóváhagyás kell, a teljes szöveg előtte kiírva) |
 | `reply.prepare` | olvas | válasz-tervezet egy levélre (ref); a Gmail-piszkozat csak jóváhagyással készül |
 | `mail.themes` | olvas | visszatérő témák a beérkezett levelekben (days?=7) |
+| `mailmerge.prepare` | olvas | körlevél: címlista (xlsx/csv) + sablon ({Név} mezőkkel) → piszkozatok a küldési sorba; küldés egyenként, jóváhagyással (path, subject, body) |
 | `kb.mail_folder` | ír | IMAP-levélmappa figyelése egy tudástár-gyűjteménybe, csak olvasva (collection, folder, stop?) |
 | `kb.mail_sync` | ír | a figyelt levélmappák új leveleinek betöltése a tudástárba most (collection?) |
 
@@ -422,6 +423,7 @@ Python-szkript helyi kódmodellel: terv → kód → teszt; futtatás csak jóv�
 | `tool.list` | olvas | saját eszközök (szkriptek és lánc-eszközök) |
 | `pkg.import` | ír | .alfred csomag telepítése ellenőrzéssel: hash, Sentinel, jóváhagyás (path) |
 | `pkg.export` | ír | saját eszköz kiírása .alfred csomagba a Kimenet mappába (name) |
+| `site.make` | ír | egyoldalas weboldal (HTML) a megadott adatokból a Kimenet mappába – modell és feltöltés nélkül (spec) |
 
 <a id="atlas"></a>
 
