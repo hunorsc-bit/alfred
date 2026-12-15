@@ -17,7 +17,7 @@ import threading
 import time
 import wave
 
-from .wake import _fold, is_wake_phrase
+from .wake import _fold, call_command, is_wake_phrase
 
 RATE = 16000
 CHUNK = 3200                      # 100 ms (16 bit mono)
@@ -475,39 +475,79 @@ class VoiceMode:
 
     # ---- folyamatos ébresztőszó (beállítás; alapból ki)
     def listen_loop(self, stop: threading.Event):
-        """Csak csatlakoztatott fülhallgatóval és ha a háttérmunka engedett (töltő, nem játék). Csak a beszédszakaszokat írja át."""
+        """Folyamatos figyelés: „megjött apu” (ébresztés) vagy „Alfréd, …” (egyszeri parancs). Hangmódban (self.active) és
+        felolvasás közben nem figyel; csak a beszédszakaszokat írja át, és csak az ébresztőszóval kezdődő mondat fut."""
         while not stop.wait(2):
-            if not self._flag("voice.listen", False) or self.busy or self.active:
-                continue
-            pm = getattr(self.a, "power", None)
+            st = self.listen_once()
+            if st in ("nincs mikrofon", "felvételi hiba"):
+                stop.wait(58 if st == "nincs mikrofon" else 30)
+
+    def _listen_device(self):
+        """A fülhallgató mikrofonja; ha nincs, és engedett (voice.listen_any_mic), a gép első mikrofonja (pl. a Legion Go-é)."""
+        dev = self._device()
+        if dev or not self._flag("voice.listen_any_mic", True):
+            return dev
+        if self._mic is None:
             try:
-                if pm is not None and not pm.policy()["background_ok"]:
-                    continue
+                names = self.hs.devices() if hasattr(self.hs, "devices") else []
             except Exception:
-                pass
-            dev = self._device()
-            if not dev:
-                stop.wait(58)
-                continue
+                names = []
+            self._mic = names[0] if names else ""
+        return self._mic or None
+
+    _mic = None
+
+    def listen_once(self) -> str:
+        """Egy figyelési kör (a ciklusból és a tesztekből). -> állapot: ki | foglalt | akku | nincs mikrofon | felvételi hiba |
+        csend | nem ébresztőszó | ébresztés | parancs"""
+        if not self._flag("voice.listen", False):
+            return "ki"
+        if self.busy or self.active or self.speaking:
+            return "foglalt"
+        pm = getattr(self.a, "power", None)
+        try:
+            if pm is not None and not pm.policy()["background_ok"] and not self._flag("voice.listen_battery", False):
+                return "akku"
+        except Exception:
+            pass
+        dev = self._listen_device()
+        if not dev:
+            return "nincs mikrofon"
+        try:
+            wav = self.hs.record(dev, max_sec=8, wait_sec=30)
+        except Exception:
+            return "felvételi hiba"
+        if not wav:
+            return "csend"
+        v = getattr(self.a.toolbox, "voice", None)
+        if v is None or not self.app.lock.acquire(blocking=False):
+            return "foglalt"
+        try:
+            text = v.transcribe(wav)
+        except Exception:
+            text = ""
+        finally:
+            self.app.lock.release()
+        if is_wake_phrase(text):
+            self.busy = True
             try:
-                wav = self.hs.record(dev, max_sec=4, wait_sec=30)
-            except Exception:
-                stop.wait(30)
-                continue
-            if not wav:
-                continue
-            v = getattr(self.a.toolbox, "voice", None)
-            if v is None or not self.app.lock.acquire(blocking=False):
-                continue
-            try:
-                text = v.transcribe(wav)
-            except Exception:
-                text = ""
+                self.handle_text(text, "ébresztőszó")
             finally:
-                self.app.lock.release()
-            if is_wake_phrase(text):
-                self.busy = True
-                try:
-                    self.handle_text(text, "ébresztőszó")
-                finally:
-                    self.busy = False
+                self.busy = False
+            return "ébresztés"
+        hit, rest = call_command(text, self._set("voice.wake_word", "Alfréd") or "Alfréd")
+        if not hit:
+            return "nem ébresztőszó"                     # a többi beszédet nem tároljuk, nem naplózzuk
+        self.a.store.audit("voice_wake_word", {"with_command": bool(rest)}, "user")
+        self.busy = True
+        try:
+            if rest:
+                self.handle_text(rest, "ébresztőszó")
+            else:
+                self._turn("ébresztőszó")                  # „Alfréd!” → jelzőhang, és meghallgatja a kérdést
+        finally:
+            self.busy = False
+            if self.active:                                # egyszeri parancs: utána tovább figyel (nem marad hangmódban)
+                self.active = False
+                self._note("sys", "Kész – tovább figyelem az ébresztőszót.")
+        return "parancs"

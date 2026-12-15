@@ -153,11 +153,13 @@ class PC:
                  capture_output=True, timeout=15, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         return f"fényerő {lv}%"
 
-    def screenshot(self) -> str:
+    def screenshot(self, dst: str = "") -> str:
+        """Képernyőkép a Letöltésekbe (vagy a megadott helyre – a képernyő-kérdés ideiglenes fájlja)."""
         self._need_win()
-        dl = os.path.join(self.home, "Downloads")
-        os.makedirs(dl, exist_ok=True)
-        dst = os.path.join(dl, f"Képernyőkép {datetime.now():%Y-%m-%d %H%M%S}.png")
+        if not dst:
+            dl = os.path.join(self.home, "Downloads")
+            os.makedirs(dl, exist_ok=True)
+            dst = os.path.join(dl, f"Képernyőkép {datetime.now():%Y-%m-%d %H%M%S}.png")
         ps = ("Add-Type -AssemblyName System.Windows.Forms,System.Drawing;$b=[System.Windows.Forms.SystemInformation]::VirtualScreen;"
               "$bmp=New-Object System.Drawing.Bitmap $b.Width,$b.Height;$g=[System.Drawing.Graphics]::FromImage($bmp);"
               "$g.CopyFromScreen($b.Left,$b.Top,0,0,$bmp.Size);$bmp.Save($env:ALFRED_SHOT,[System.Drawing.Imaging.ImageFormat]::Png)")

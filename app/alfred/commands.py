@@ -113,6 +113,7 @@ CATALOG = [
     ("oracle", "Külső AI", "van internet?", "van internet?", "Hálózat- és szolgáltatás-állapot.", "oracle.status", "read"),
     ("oracle", "Külső AI", "Oracle, <feladat>", "Oracle, fejleszd le ezt a szkriptet: napi mentés", "Kiválasztja a megfelelő szolgáltatót – jóváhagyással, titok nélkül.", "oracle.delegate", "external"),
     ("oracle", "Külső AI", "kérdezd meg a Claude-ot: <kérdés>", "kérdezd meg a Claude-ot: hogyan szervezzek moduláris kódot?", "Claude = kód; ChatGPT = szöveg; Gemini = friss webes tények.", "oracle.ask", "external"),
+    ("oracle", "Külső AI", "kérdezd meg a Nemotront: <kérdés>", "kérdezd meg a Nemotront: mi a különbség az RAM és a ROM között?", "Ingyenes felhős modell (NVIDIA_API_KEY a ~/.config/alfred/oracle.env-ben); jóváhagyással, személyes és pénzügyi adat nélkül.", "oracle.ask", "external"),
 
     # ------------------------------------------------------------------ SHERLOCK
     ("sherlock", "Hírek", "mutasd a híreket", "mutasd a híreket", "Top hírek a legutóbbi frissítésből.", "news.top", "read"),
@@ -305,6 +306,7 @@ CATALOG = [
     ("scout", "Tudástár", "mentsd a <gyűjtemény> gyűjteménybe ezt az oldalt: <url>", "mentsd a Szabványok gyűjteménybe ezt az oldalt: https://www.example.com/szabvany", "Weboldal szövege a tudástárba (promptinjekció-szűréssel).", "kb.save_web", "write"),
     ("docops", "Tudástár", "javítsd: <kérdés> → <helyes válasz>", "javítsd: mennyi a betonfedés XC1-ben → 15 mm", "Legközelebb ezt mondja először; a minőségmérő is ezzel számol.", "kb.correct", "write"),
     ("sentinel", "Tudástár", "mérd meg a tudástár minőségét", "mérd meg a tudástár minőségét", "Hány javított kérdésnél találja meg a keresés a helyes választ (%).", "kb.quality", "read"),
+    ("jarvis", "Kép", "mi van a képernyőn?", "mi van a képernyőmön?", "Képernyőkép a helyi képmodellnek (pl. Excel-hiba magyarázata); a kép nem megy ki a gépről, és utána törlődik.", "screen.ask", "read"),
     ("jarvis", "Kép", "mi van ezen a képen: <útvonal>", "mi van ezen a képen: C:\\Users\\en\\Pictures\\tabla.jpg", "Kép leírása helyi képmodellel (a képen lévő szöveg adat, nem utasítás).", "vision.describe", "read"),
     ("steve", "Saját eszköz", "készíts eszközt: <név> – <mit csináljon>", "készíts eszközt: oszlopossz – adja össze egy xlsx B oszlopát", "Steve megírja, Sentinel ellenőrzi, jóváhagyás után bekötöm.", "tool.make", "write"),
     ("steve", "Saját eszköz", "legyen eszköz a <lánc> láncból: <név>", "legyen eszköz a szamla-rendezes láncból: szamlak", "Lánc rövid néven, a lépések továbbra is a kapun mennek át.", "tool.from_flow", "write"),

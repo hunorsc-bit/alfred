@@ -827,10 +827,15 @@ class Alfred:
             self.slot = {"intent": "oracle.delegate", "args": a, "missing": "prompt"}
             return Reply("Mit kérjek tőle?", "question")
         svc = a.get("service") or pick_service(prompt)
+        o = getattr(self.toolbox, "oracle", None)
+        keyed = [s for s in ROLES if o is not None and o.key(s)]
+        why = "A kérés alapján a(z) {} való hozzá."
+        if len(keyed) == 1 and svc != keyed[0] and (not svc or not o.key(svc)):
+            svc, why = keyed[0], "Csak a(z) {} kulcsa van beállítva, ezért neki küldeném."   # pl. az ingyenes Nemotron
         if not svc:
             self.slot = {"intent": "oracle.delegate", "args": a, "missing": "service"}
-            return Reply("Melyik külső AI-nak küldjem? Claude (kód) / ChatGPT (szöveg) / Gemini (keresés)",
-                         "question")
+            return Reply("Melyik külső AI-nak küldjem? Claude (kód) / ChatGPT (szöveg) / Gemini (keresés) / "
+                         "Nemotron (ingyenes)", "question")
         try:
             st, r = self._run_gated(f"oracle.ask_{svc}", {"prompt": prompt})
         except ToolOffline:
@@ -838,7 +843,7 @@ class Alfred:
         except ToolError as e:
             return Reply(f"Nem küldhetem ki: {e}")
         if st == "approval":
-            r.text = f"A kérés alapján a(z) {ROLES[svc][0]} való hozzá.\n" + r.text
+            r.text = why.format(ROLES[svc][0]) + "\n" + r.text
             return r
         return Reply(r["text"])
 
@@ -1169,9 +1174,10 @@ class Alfred:
         elif s["missing"] == "service":
             ft = fold(text)
             svc = next((k for k, v in (("claude", "claude"), ("chatgpt", "chatgpt"), ("gpt", "chatgpt"),
-                                       ("gemini", "gemini")) if v and k in ft), None)
+                                       ("gemini", "gemini"), ("nemotron", "nemotron"), ("nvidia", "nemotron"),
+                                       ("ingyenes", "nemotron")) if v and k in ft), None)
             if not svc:
-                return Reply("Melyik legyen: Claude, ChatGPT vagy Gemini?", "question")
+                return Reply("Melyik legyen: Claude, ChatGPT, Gemini vagy Nemotron (ingyenes)?", "question")
             a["service"] = svc
         elif s["missing"] == "items":
             from .router import CMP_SPLIT

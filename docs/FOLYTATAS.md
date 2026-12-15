@@ -26,6 +26,16 @@ A szabályok a `CLAUDE.md`-ben vannak (magyarul, tömören; kérdés választhat
 - Új eszköznél/ügynöknél: adj hozzá `CATALOG`-mondatot; fájlos eszköznél mintalépést (`sample_script`).
   Ha az önellenőrzés HIBA-t ad, az valódi hiba (nyers kivétel az eszközből) – ToolError/„nem végezhető el” legyen belőle.
 
+## OpenUltron-ötletek (`ultron-otletek` ág, még nincs kiadva)
+
+- **„Mi van a képernyőn?”** (`screen.ask`, Jarvis): képernyőkép egy ideiglenes mappába → helyi képmodell (Ollama) → a kép törlődik.
+  „nézd meg a képernyőmet: <kérdés>” is megy. Érzékeny eszköz: abban a kérésben külső AI-nak semmi nem mehet ki.
+- **Ébresztőszó** („Alfréd, …”): `wake.call_command` + `VoiceMode.listen_once`. Beállítások: `voice.listen` (alapból ki),
+  `voice.wake_word`, `voice.listen_any_mic` (a gép mikrofonja, ha nincs fülhallgató), `voice.listen_battery` (alapból csak töltőn).
+  Egyszeri parancs, utána tovább figyel; csak az ébresztőszóval kezdődő mondat fut, hangból pusztító művelet soha.
+- **Nemotron** (`oracle.ask_nemotron`): NVIDIA ingyenes keret, `NVIDIA_API_KEY` az oracle.env-ben, modell: `ALFRED_NEMOTRON_MODEL`
+  (alap: `nvidia/nemotron-3-nano-30b-a3b` – nem ellenőrzött név). Ha csak ez az egy kulcs van, az „Oracle, …” ide küld. Jóváhagyással.
+
 ## Munkamódszer
 
 - Teszt: `cd app && python -m unittest discover -s tests -t .` – idézd a kimenetet.
