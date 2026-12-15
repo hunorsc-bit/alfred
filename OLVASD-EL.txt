@@ -1,3 +1,17 @@
+ALFRED 8.0 (win-8.03) - REGGELI BESZAMOLO+, KORLEVEL, WEBOLDAL
+
+KEZZEL: alfred-win-8.03.zip + .sha256 a Letoltesekbe -> C:\Alfred\frissites.cmd. Visszalepes: frissites.cmd -Vissza (az elozo valtozat).
+Az adatbazis NEM valtozik (11 marad).
+
+- REGGELI BESZAMOLO+: "reggeli osszefoglalo" -> uj blokkok: Idojaras (varos: Gephaz -> weather.city) es Emberek
+  (szuletesnapok 7 napon belul, regota nem hivott kapcsolatok). Leveleknel: "valasz-tervezet a 1. levelre" (csak piszkozat).
+- KORLEVEL: "korlevel: C:\Ugyfelek\lista.xlsx; targy: Ajanlat {Ceg}; szoveg: Kedves {Nev}! ..." -> piszkozatok (max. 50).
+  Elso sor a fejlec (Nev, Ceg, Email ...). Hibas/ismetlodo/hianyos sorokat kihagyja es megnevezi. Kuldes: "kuldd el",
+  levelenkent kulon jovahagyassal - automatikus kuldes nincs. Reklamlevelet csak hozzajarulassal (Grt.).
+- WEBOLDAL: "weboldal: Kiss Pekseg; cim: ...; telefon: ...; nyitvatartas: ...; kinalat: kenyer, kalacs; szin: barna"
+  -> egy HTML-fajl a Kimenet mappaba (telefonon is jo). Csak a megadott adat van rajta; feltoltes nincs.
+- WHATSAPP: csak felmeres (docs/terv/whatsapp-felmeres.md), kod nincs.
+
 ALFRED 8.0 (win-8.02) - "MI VAN A KEPERNYON?", ALFRED EBRESZTOSZO, INGYENES NEMOTRON
 
 KEZZEL: alfred-win-8.02.zip + .sha256 a Letoltesekbe -> C:\Alfred\frissites.cmd. Visszalepes: frissites.cmd -Vissza (az elozo valtozat).

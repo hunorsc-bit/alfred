@@ -8,7 +8,7 @@ A szabályok a `CLAUDE.md`-ben vannak (magyarul, tömören; kérdés választhat
 
 ## Állapot (2026-12-13)
 
-- **Utolsó kiadás:** `win-8.02` – https://github.com/hunorsc-bit/alfred/releases/tag/win-8.02
+- **Utolsó kiadás:** `win-8.03` – https://github.com/hunorsc-bit/alfred/releases/tag/win-8.03
   (8.0 új felület + önellenőrzés + 6 javítás). `main` = a kiadott állapot.
 - **Tesztek:** 1435 teszt, Linuxon és Windows CI-ben is zöld (Windowson 11 kihagyott).
 - **Kész:** UI-80 terv F0–F9 (`docs/terv/8.0-ui-ux-terv.md`), önellenőrzés.
@@ -36,7 +36,7 @@ A szabályok a `CLAUDE.md`-ben vannak (magyarul, tömören; kérdés választhat
 - **Nemotron** (`oracle.ask_nemotron`): NVIDIA ingyenes keret, `NVIDIA_API_KEY` az oracle.env-ben, modell: `ALFRED_NEMOTRON_MODEL`
   (alap: `nvidia/nemotron-3-nano-30b-a3b` – nem ellenőrzött név). Ha csak ez az egy kulcs van, az „Oracle, …” ide küld. Jóváhagyással.
 
-## „6 ötlet” (ág: `hat-otlet`, még nincs kiadva)
+## „6 ötlet” (win-8.03)
 
 - **Reggeli beszámoló+** (`morning_plus.py`): a reggeli összefoglalóban Időjárás (Storm gyorsítótára, hálózat nélkül) és
   Emberek (születésnapok 7 napon belül, régóta nem hívott kapcsolatok) blokk; a leveleknél válasz-tervezet ajánlat.

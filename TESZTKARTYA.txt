@@ -1,3 +1,23 @@
+TESZTKARTYA win-8.03 (reggeli beszamolo+, korlevel, weboldal) - pontonkent: MUKODIK / HIBAS / NEM PROBALTAM
+Hibanal: kepernyokep + mit irtal + kb. mikor. menu D = diagnosztikai csomag. Ha elakad: frissites.cmd -Vissza.
+
+1. Frissites -> 8.03 - 5 perc
+   [ ] alfred-win-8.03.zip + .sha256 a Letoltesekbe -> C:\Alfred\frissites.cmd: hash egyezik, ~1463 teszt, 0 hiba.
+   [ ] menu fejlec: "Alfred 8.0 (win-8.03)". menu O (onellenorzes): HIBA 0.
+
+2. Reggeli beszamolo+ - 5 perc
+   [ ] weather.city beallitva -> "reggeli osszefoglalo": van Idojaras blokk (most, ma min...max, oltozet).
+   [ ] Egy kapcsolat szuletesnapja 7 napon belul -> Emberek blokkban latszik.
+
+3. Korlevel - 10 perc
+   [ ] Excel: Nev | Ceg | Email, 3 sor (egyikben rossz cim) -> "korlevel: <utvonal>; targy: Ajanlat {Ceg}; szoveg: Kedves {Nev}!"
+       -> 2 piszkozat, 1 kihagyva. Meg semmi nem ment el.
+   [ ] "kuldd el" -> jovahagyas a teljes szoveggel -> igen -> 1 level megy el (sajat cimedre probald). Nemre nem megy.
+
+4. Weboldal - 5 perc
+   [ ] "weboldal: Proba Kft; telefon: +36 30 000 0000; kinalat: a, b" -> Kimenet mappaban Proba Kft.html.
+   [ ] Duplaklikk: bongeszoben megnyilik, telefonmeretben is olvashato; a telefonszamra kattintva hivast ajanl.
+
 TESZTKARTYA win-8.02 (kepernyo, ebresztoszo, Nemotron) - pontonkent: MUKODIK / HIBAS / NEM PROBALTAM
 Hibanal: kepernyokep + mit irtal + kb. mikor. menu D = diagnosztikai csomag. Ha elakad: frissites.cmd -Vissza.
 
