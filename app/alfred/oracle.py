@@ -1,4 +1,4 @@
-"""Oracle: külső AI-k (Claude, ChatGPT, Gemini) megszólítása – kapuval, szűréssel.
+"""Oracle: külső AI-k (Claude, ChatGPT, Gemini, NVIDIA Nemotron – ingyenes keret) megszólítása – kapuval, szűréssel.
 
 Elvek (a régi JARVIS-Oracle alapján, kóddal kikényszerítve):
 - OFFLINE: nincs külső hívás, nincs felesleges újrapróbálás; a helyi modell dolgozik.
@@ -25,6 +25,10 @@ ROLES = {
                 "Szövegíró vagy. Természetes, tömör, jól fogalmazott magyar szöveget adj."),
     "gemini": ("Gemini", "GEMINI_API_KEY",
                "Webkutató vagy. Adj strukturált tényeket, forráslistát és linkeket."),
+    # OpenUltron-ötlet: ingyenes felhős tartalék (build.nvidia.com – ingyenes fejlesztői kulcs, kártya nélkül).
+    # Ugyanaz a kapu: csak kérésre, jóváhagyással, titokszűrve; személyes/pénzügyi adat nem mehet ki.
+    "nemotron": ("Nemotron", "NVIDIA_API_KEY",
+                 "Segítőkész asszisztens vagy. Magyarul, tömören és pontosan válaszolj; ha bizonytalan vagy, mondd meg."),
 }
 
 _BLOCK = re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----")
@@ -76,8 +80,8 @@ def extract_text(provider: str, data: dict) -> str:
     try:
         if provider == "claude":
             return "".join(b.get("text", "") for b in data["content"])
-        if provider == "chatgpt":
-            return data["choices"][0]["message"]["content"]
+        if provider in ("chatgpt", "nemotron"):
+            return re.sub(r"(?s)<think>.*?</think>", "", data["choices"][0]["message"]["content"] or "")
         if provider == "gemini":
             return "".join(p.get("text", "") for p in data["candidates"][0]["content"]["parts"])
     except (KeyError, IndexError, TypeError):
@@ -114,7 +118,8 @@ def explain_http_error(service: str, label: str, e) -> str:
     envname = f"ALFRED_{service.upper()}_MODEL"
     if e.code == 429:
         hint = ("valószínűleg elfogyott a kredit / nincs számlázás beállítva, vagy túl gyors a "
-                "kérések üteme" + (" (OpenAI: platform.openai.com → Billing)" if service == "chatgpt" else ""))
+                "kérések üteme" + (" (OpenAI: platform.openai.com → Billing)" if service == "chatgpt" else
+                                   " (az ingyenes keret percenkénti korlátja – próbáld egy perc múlva)" if service == "nemotron" else ""))
     elif e.code == 400 and "credit" in low:
         hint = "elfogyott a kredit (console.anthropic.com → Plans & Billing)"
     elif e.code == 404 or "model" in low and ("not found" in low or "no longer" in low):
@@ -155,7 +160,8 @@ class OracleToolkit:
         return self.env.get(ROLES[service][1], "")
 
     def model(self, service: str) -> str:
-        defaults = {"claude": "claude-sonnet-5-5", "chatgpt": "gpt-4o", "gemini": "gemini-3.6-flash"}
+        defaults = {"claude": "claude-sonnet-5-5", "chatgpt": "gpt-4o", "gemini": "gemini-3.6-flash",
+                    "nemotron": "nvidia/nemotron-3-nano-30b-a3b"}
         return self.env.get(f"ALFRED_{service.upper()}_MODEL", defaults[service])
 
     def status(self) -> dict:
@@ -204,6 +210,12 @@ class OracleToolkit:
             url = "https://api.openai.com/v1/chat/completions"
             headers = {"Authorization": f"Bearer {key}", "Content-Type": "application/json"}
             payload = {"model": model, "temperature": 0.6,
+                       "messages": [{"role": "system", "content": system},
+                                    {"role": "user", "content": clean}]}
+        elif service == "nemotron":
+            url = "https://integrate.api.nvidia.com/v1/chat/completions"        # OpenAI-kompatibilis végpont
+            headers = {"Authorization": f"Bearer {key}", "Content-Type": "application/json"}
+            payload = {"model": model, "temperature": 0.6, "max_tokens": 2048,
                        "messages": [{"role": "system", "content": system},
                                     {"role": "user", "content": clean}]}
         else:

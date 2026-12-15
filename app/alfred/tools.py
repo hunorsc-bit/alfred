@@ -242,7 +242,7 @@ def build_toolbox(store, clock=datetime.now, oracle=None, *, llm=None, bus=None,
         return run, prep
 
     hints = {"claude": "kódírás, hibajavítás, architektúra", "chatgpt": "szövegezés, fogalmazás",
-             "gemini": "friss webes tények, források"}
+             "gemini": "friss webes tények, források", "nemotron": "általános kérdés, ingyenes felhős keret"}
     for svc in ROLES:
         run, prep = o_ask(svc)
         tb.add(Tool(f"oracle.ask_{svc}", f"{ROLES[svc][0]} megszólítása ({hints[svc]})", "external",

@@ -552,9 +552,9 @@ class Router:
         if re.search(r"\bvan (net|internet)\b|\bonline vagy\b|\boracle\b.*\ballapot|"
                      r"\bkulso (ai|szolgaltatas)\w* (elerhet|allapot)", f):
             return Route("intent", "oracle.status", {}, 1, 0.9)
-        m = re.search(r"\b(claude|chatgpt|gemini|gpt)[\w-]*", f)
+        m = re.search(r"\b(claude|chatgpt|gemini|gpt|nemotron|nvidia)[\w-]*", f)
         if m and re.search(r"\b(kerdezd|kerdezz|kerd|fordulj|kuldd|segitsen|segits)\w*", f):
-            svc = "chatgpt" if m.group(1) == "gpt" else m.group(1)
+            svc = {"gpt": "chatgpt", "nvidia": "nemotron"}.get(m.group(1), m.group(1))
             colon = re.search(r"(?<!\d):|:(?!\d)", text)
             if colon:
                 prompt = text[colon.end():].strip()

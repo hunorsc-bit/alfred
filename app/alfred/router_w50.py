@@ -47,6 +47,12 @@ def w50_rules(text: str, f: str):
         return Route("intent", "kb.correct", {"question": T(m, 1), "answer": text[m.start(2):m.end(2)].strip()}, 1, 0.9)
     if re.fullmatch(r"(merd meg a tudastar minoseget|tudastar[- ]minoseg\w*|mennyire jo a tudastar|minosegmero)\s*[?.!]*", s):
         return Route("intent", "kb.quality", {}, 1, 0.9)
+    # OpenUltron-ötlet: „mi van a képernyőmön?” – képernyőkép + helyi képmodell, a kép utána törlődik
+    m = re.match(r"^\s*(?:jarvis,?\s*)?(?:mi (?:van|lathato|latszik|ez) (?:most )?(?:itt )?a kepernyo(?:mo)?n|mit latsz a kepernyo(?:mo)?n"
+                 r"|nezd meg (?:a |ezt a )?kepernyo(?:me)?t|olvasd (?:el|fel) (?:mi van )?a kepernyo(?:mo)?n|segits,? mi (?:van|ez) a kepernyo(?:mo)?n"
+                 r"|(?:mi ez a|mit jelent ez a|mi a) hiba a kepernyo(?:mo)?n)\b\s*[?!.]*\s*(?::\s*(.+?))?\s*$", f)
+    if m:
+        return Route("intent", "screen.ask", {"question": text[m.start(1):m.end(1)].strip()} if m.group(1) else {}, 1, 0.9)
     m = re.match(r"^\s*(?:mi van (?:ezen a|a) kepen|ird le (?:ezt a|a) kepet|nezd meg (?:ezt a|a) kepet)\s*:\s*(.+?)\s*$", f)
     if m:
         return Route("intent", "vision.describe", {"path": text[m.start(1):m.end(1)].strip(" „”\"'")}, 1, 0.9)

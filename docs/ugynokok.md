@@ -1,7 +1,7 @@
 # Ügynökök és eszközök
 
 > Ezt a fájlt az `app/alfred/docgen.py` állítja elő a `roster.py` és a `tools.py` alapján – kézzel ne szerkeszd.
-> Verzió: 8.0 · 33 ügynök (32 aktív) · 285 kiosztott eszköz.
+> Verzió: 8.0 · 33 ügynök (32 aktív) · 287 kiosztott eszköz.
 
 Kockázati szintek: **olvas** – nem változtat semmit · **ír** – helyi adatot módosít · **külső** – a gépen kívülre szól · **pusztító** – töröl vagy felülír. A nem olvasó eszköz a jóváhagyó kapun megy át.
 
@@ -18,7 +18,7 @@ Kockázati szintek: **olvas** – nem változtat semmit · **ír** – helyi ada
 | [Rose](#rose) | Kutatás | offline (Kiwix) és online kutatás, jelentés forráslistával | 15 | aktív |
 | [Vision](#sherlock) | Hírek | magyar hírek, portálok, követés | 9 | aktív |
 | [Veronica](#szerkeszto) | Szövegek | átfogalmazás, rövidítés, emberibb magyar szöveg | 3 | aktív |
-| [Oracle](#oracle) | Külső AI | külső AI-k hídja (csak kérésre), hálózat- és csatornaállapot | 4 | aktív |
+| [Oracle](#oracle) | Külső AI | külső AI-k hídja (csak kérésre), hálózat- és csatornaállapot | 5 | aktív |
 | [Banner](#banner) | Rendszer | gép, modell, energia, mérés, vészleállítás | 10 | aktív |
 | [Hulk](#hulk) | Karbantartás | offline-őr: mentés, diagnosztika (helyreállítás külön jóváhagyással) | 3 | aktív |
 | [Stark](#stark) | Iroda | Word, Excel, PowerPoint, PDF – új fájlba, szerkesztés előnézettel és jóváhagyással | 13 | aktív |
@@ -27,7 +27,7 @@ Kockázati szintek: **olvas** – nem változtat semmit · **ír** – helyi ada
 | [Hawkeye](#hawkeye) | Beszerzés | beszállítók, ajánlatkérés és -összevetés, megrendelés, visszaigazolás, beérkezések – helyben | 15 | aktív |
 | [Rocket](#rocket) | Elemzések | költés beszállító/kategória szerint, árelőzmény, ABC-elemzés, megtakarítás – helyben | 8 | aktív |
 | [Shuri](#shuri) | Angol | angol üzleti nyelv: kifejezések, levél-ellenőrzés, fordítás, szókártyák, kvíz | 6 | aktív |
-| [Jarvis](#jarvis) | Gép | PC-vezérlés 1. szint: program/fájl megnyitása, fájlkeresés, hangerő, fényerő, képernyőkép | 6 | aktív |
+| [Jarvis](#jarvis) | Gép | PC-vezérlés 1. szint: program/fájl megnyitása, fájlkeresés, hangerő, fényerő, képernyőkép | 7 | aktív |
 | [Steve](#steve) | Kódolás | Python-szkript helyi kódmodellel: terv → kód → teszt; futtatás csak jóváhagyással | 11 | aktív |
 | [Atlas](#atlas) | Trendek | követett témák említései a hírekben, heti trend-összefoglaló | 2 | aktív |
 | [Spectre](#spectre) | Szerződések | beszállítói ÁSZF ellenőrzőlista: kiemel és kérdést javasol (nem jogi tanács) | 1 | aktív |
@@ -233,6 +233,7 @@ külső AI-k hídja (csak kérésre), hálózat- és csatornaállapot
 | `oracle.ask_claude` | külső | Claude megszólítása (kódírás, hibajavítás, architektúra) |
 | `oracle.ask_chatgpt` | külső | ChatGPT megszólítása (szövegezés, fogalmazás) |
 | `oracle.ask_gemini` | külső | Gemini megszólítása (friss webes tények, források) |
+| `oracle.ask_nemotron` | külső | Nemotron megszólítása (általános kérdés, ingyenes felhős keret) |
 
 <a id="banner"></a>
 
@@ -399,6 +400,7 @@ PC-vezérlés 1. szint: program/fájl megnyitása, fájlkeresés, hangerő, fén
 | `sys.volume` | ír | hangerő: action fel/le/némít, vagy level 0–100 |
 | `sys.brightness` | ír | képernyő-fényerő (level 5–100) |
 | `screen.shot` | ír | képernyőkép a Letöltések mappába |
+| `screen.ask` | olvas | mi van a képernyőn: képernyőkép + kérdés a helyi képmodellnek, a kép utána törlődik (question?) |
 | `vision.describe` | olvas | kép leírása vagy kérdés egy képről helyi képmodellel (path, question?) |
 
 <a id="steve"></a>

@@ -48,6 +48,25 @@ def is_wake_phrase(text: str) -> bool:
     return len(f) <= 14 and _lev(f, "megjottapu") <= 2
 
 
+_GREET = ("he", "hey", "hej", "hello", "hallo", "szia", "figyelj", "figyu", "ok", "oke")
+
+
+def call_command(text: str, word: str = "Alfréd"):
+    """Ébresztőszó a mondat elején: „Alfréd, mi van a naptáramban?” -> (True, "mi van a naptáramban?").
+    Elírástűrő (whisper: „Alfred”, „Alfrédi”; ≤1 betű eltérés), előtte legfeljebb 2 köszönőszó („Hé, Alfréd”).
+    Ha nem ezzel kezdődik a mondat: (False, "") – a többi beszédet eldobjuk."""
+    text = str(text or "")
+    w = re.sub(r"[^a-z]", "", _fold(word)) or "alfred"
+    toks = list(re.finditer(r"[^\W\d_]+", text))
+    for i, m in enumerate(toks[:3]):
+        tok = re.sub(r"[^a-z]", "", _fold(m.group(0)))
+        if tok == w or (len(w) >= 5 and (_lev(tok, w) <= 1 or (tok.startswith(w) and len(tok) - len(w) <= 2))):
+            return True, text[m.end():].lstrip(" ,.!?:;–-").strip()
+        if tok not in _GREET or i == 2:
+            break
+    return False, ""
+
+
 def zim_age(name: str, today: date) -> tuple:
     """„wikipedia_hu_all_nopic_2026-10.zim” -> (\"2026-10\", hónapok, címke)"""
     m = re.search(r"_(\d{4})-(\d{2})\.zim$", name)
