@@ -1,6 +1,6 @@
 ﻿# Alfréd 8.0 (win-8.03): beágyazott Python + a 3.0-s mag + Tailscale-elérés a telefonról + hang
-# Módok: Telepites | Tesztek | Onellenorzes | Ellenorzes | Helyi | TelefonServe | Telefon | OllamaIGPU | TailscaleAllapot | Hang
-param([ValidateSet('Telepites', 'Tesztek', 'Ellenorzes', 'Helyi', 'TelefonServe', 'Telefon', 'OllamaIGPU', 'TailscaleAllapot', 'Hang', 'FrissitoFrissites', 'Diagnosztika', 'Biztonsagos', 'Eltavolitas', 'Kiwix', 'Telepito', 'Leallitas', 'Kodmodell', 'Beagyazo', 'Kepmodell', 'Indulas', 'IndulasVissza', 'Visszaallitas', 'Onellenorzes')][string]$Mod = 'Tesztek', [string]$Modell = 'qwen3:4b')
+# Módok: Telepites | Tesztek | TeljesTeszt | Onellenorzes | Ellenorzes | Helyi | TelefonServe | Telefon | OllamaIGPU | TailscaleAllapot | Hang
+param([ValidateSet('Telepites', 'Tesztek', 'Ellenorzes', 'Helyi', 'TelefonServe', 'Telefon', 'OllamaIGPU', 'TailscaleAllapot', 'Hang', 'FrissitoFrissites', 'Diagnosztika', 'Biztonsagos', 'Eltavolitas', 'Kiwix', 'Telepito', 'Leallitas', 'Kodmodell', 'Beagyazo', 'Kepmodell', 'Indulas', 'IndulasVissza', 'Visszaallitas', 'Onellenorzes', 'TeljesTeszt')][string]$Mod = 'Tesztek', [string]$Modell = 'qwen3:4b')
 $ErrorActionPreference = 'Continue'
 $ProgressPreference = 'SilentlyContinue'
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
@@ -194,6 +194,24 @@ if ($Mod -eq 'Onellenorzes') {
         L ('  kilépési kód: ' + $r.Code + ' (0 = nincs HIBA)')
     }
     Finish 'onellenorzes'
+}
+
+if ($Mod -eq 'TeljesTeszt') {
+    Sec 'Teljes teszt egy paranccsal: tesztcsomag + önellenőrzés + rendszerellenőrzés + a TESZTKARTYA kézi pontjai'
+    Safe 'teljesteszt' {
+        $py = EnsurePython
+        UseEnv
+        L ('  Python: ' + ((Run $py @('--version') 15).Text))
+        Push-Location $app
+        try { $r = Run $py @('-m', 'alfred.fulltest') 2400 } finally { Pop-Location }
+        foreach ($ln in ($r.Text -split "`r?`n")) { if ($ln.Trim()) { L ('  ' + $ln.TrimEnd()) } }
+        Sec 'Platform-réteg önteszt (DPAPI, energia, memória, felhasználói állapot)'
+        $wp = Run $py @('-m', 'alfred', '--winport-teszt') 60
+        foreach ($ln in ($wp.Text -split "`r?`n")) { if ($ln.Trim()) { L ('  ' + $ln.TrimEnd()) } }
+        L ''
+        if ($r.Code -eq 0) { L '  EREDMÉNY: RENDBEN (0). Most a fenti kézi pontokat próbáld ki.' } else { L ('  EREDMÉNY: HIBA (' + $r.Code + '). A jelentést küldd el a Claude Code-munkamenetnek.') }
+    }
+    Finish 'teljes-teszt'
 }
 
 if ($Mod -eq 'Ellenorzes') {

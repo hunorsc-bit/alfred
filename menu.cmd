@@ -8,6 +8,7 @@ echo ==============================================
 echo   Alfred 8.0 (win-8.03)
 echo ==============================================
 echo   1  Tailscale telepitese + bejelentkezes (egyszer)
+echo   T  TELJES TESZT egy lepesben (tesztek + onellenorzes + ellenorzes + kezi lista)
 echo   2  Tesztek futtatasa (Python + mag)
 echo   3  Rendszerellenorzes (--check)
 echo   O  Onellenorzes: minden eszkoz, ugynok es kommunikacio (homokozoban)
@@ -34,6 +35,7 @@ echo   0  Kilepes
 echo.
 set /p v=Valasztas: 
 if "%v%"=="1" powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0alfred-win.ps1" -Mod Telepites
+if /i "%v%"=="T" powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0alfred-win.ps1" -Mod TeljesTeszt
 if "%v%"=="2" powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0alfred-win.ps1" -Mod Tesztek
 if /i "%v%"=="O" powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0alfred-win.ps1" -Mod Onellenorzes
 if "%v%"=="3" powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0alfred-win.ps1" -Mod Ellenorzes
