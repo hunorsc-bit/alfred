@@ -1,4 +1,4 @@
-"""UI-80 F1: design tokenek, 10 téma, kontraszt (WCAG), vendorolt betűk és a /fonts/ útvonal."""
+"""UI-80 F1: design tokenek, 20 téma, kontraszt (WCAG), vendorolt betűk és a /fonts/ útvonal."""
 import json
 import os
 import re
@@ -23,11 +23,12 @@ def _read(p):
 
 
 IDS = ("mica", "grafitmenta", "turkizfokusz", "okosotthon", "arany", "naplo", "nagykontraszt", "puhakerek", "neonlabor",
-       "orchideauveg")
+       "orchideauveg", "alapzold", "jarvishud", "feketelyuk", "neumorf", "uveghatas", "brutalista", "minimalmono",
+       "kartyafuzet", "ejszakai", "retroterminal")
 
 
 class ThemeDataTests(unittest.TestCase):
-    def test_ten_themes_with_every_key(self):
+    def test_twenty_themes_with_every_key(self):
         self.assertEqual(tuple(t["id"] for t in U.THEMES), IDS)
         for t in U.THEMES:
             self.assertEqual(sorted(t), sorted(KEYS), t["id"])
@@ -51,7 +52,8 @@ class ThemeDataTests(unittest.TestCase):
 
     def test_light_and_dark(self):
         dark = {t["id"] for t in U.THEMES if U.is_dark(t)}
-        self.assertEqual(dark, {"grafitmenta", "okosotthon", "arany", "neonlabor", "orchideauveg"})
+        self.assertEqual(dark, {"grafitmenta", "okosotthon", "arany", "neonlabor", "orchideauveg",
+                                "alapzold", "jarvishud", "feketelyuk", "uveghatas", "ejszakai", "retroterminal"})
 
 
 class CssTests(unittest.TestCase):
@@ -75,6 +77,10 @@ class CssTests(unittest.TestCase):
     def test_gradient_bg_has_solid_fallback(self):
         self.assertEqual(self.block("orchideauveg")["--bg"], "#2E0F35")
         self.assertIn("[data-theme=orchideauveg] body{background:radial-gradient", U.T80_CSS)
+        self.assertEqual(self.block("uveghatas")["--bg"], "#4338ca")
+        self.assertIn("[data-theme=uveghatas] body{background:linear-gradient", U.T80_CSS)
+        for t in U.THEMES:                      # átmenet csak tömör tartalékkal
+            self.assertTrue(t["bg"].startswith("#") or t["id"] in U.SOLID_BG, t["id"])
 
     def test_scale_and_motion_tokens(self):
         for k in ("--s1:4px", "--s7:40px", "--fs-xs:12px", "--fs-4xl:40px", "--target:44px", "--t-in:250ms", "prefers-reduced-motion"):
@@ -88,6 +94,9 @@ class CssTests(unittest.TestCase):
         css_end = INDEX_HTML.index("</style>")
         self.assertLess(INDEX_HTML.index(U.T80_CSS), css_end)
         self.assertEqual(INDEX_HTML.rfind("[data-theme=", 0, css_end), INDEX_HTML.rfind("[data-theme=", 0, INDEX_HTML.index(U.T80_CSS) + len(U.T80_CSS)))
+
+    def test_tab_strip_on_surf2(self):          # a --line háttér fekete témában olvashatatlan volt
+        self.assertIn("html[data-theme] #atabs{background:var(--surf2)", U.T80_CSS)
 
     def test_offline_fonts_only(self):
         self.assertNotIn("fonts.googleapis", INDEX_HTML)
