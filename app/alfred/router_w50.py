@@ -47,6 +47,27 @@ def w50_rules(text: str, f: str):
         return Route("intent", "kb.correct", {"question": T(m, 1), "answer": text[m.start(2):m.end(2)].strip()}, 1, 0.9)
     if re.fullmatch(r"(merd meg a tudastar minoseget|tudastar[- ]minoseg\w*|mennyire jo a tudastar|minosegmero)\s*[?.!]*", s):
         return Route("intent", "kb.quality", {}, 1, 0.9)
+    # 7.1-C3: piaci figyelőlista (Gecko) – csak ismert kripto/részvény-jel vagy kifejezett tőzsdei jel (pl. aapl.us)
+    from .market import ALIAS as _MA, CRYPTO as _MC
+    _known = "|".join(sorted((re.escape(k) for k in list(_MC) + list(_MA)), key=len, reverse=True))
+    _sym = rf"(?:{_known}|\^?[a-z0-9-]{{1,8}}\.(?:us|hu|de|uk|jp)|\^[a-z]{{2,5}})"
+    m = re.match(rf"^\s*(?:gecko,?\s*)?(?:figyeld|kovesd|tedd (?:fel )?(?:a )?figyelolistara|figyelolistara)\s*(?::\s*)?(?:a |az )?({_sym})(?:-?[aeo]?t)?"
+                 r"(?: arfolyam\w*)?\s*[!.]*$", f)
+    if m:
+        return Route("intent", "market.watch", {"action": "add", "symbol": text[m.start(1):m.end(1)]}, 1, 0.9)
+    m = re.match(rf"^\s*(?:vedd le|torold|levesz\w*)(?: a figyelolistarol)?\s*:?\s*(?:a |az )?({_sym})(?:-?[aeo]?t)?(?: a figyelolistarol)?\s*[!.]*$", f)
+    if m and "figyelolista" in f:
+        return Route("intent", "market.watch", {"action": "remove", "symbol": text[m.start(1):m.end(1)]}, 1, 0.9)
+    if re.fullmatch(r"\s*(?:gecko,?\s*)?(?:mutasd (?:a )?|mi van (?:a )?)?(?:figyelolista\w*|piac\w*|tozsde\w*|mi van a piacon|"
+                    r"hogy all(?:nak)? a piac\w*|reszvenyeim|kriptoim)\s*[?!.]*", f):
+        return Route("intent", "market.quote", {}, 1, 0.9)
+    m = re.match(rf"^\s*(?:mennyi|mennyit er|hol tart|hogy all|mennyiert van)?\s*(?:most )?(?:a |az )?({_sym})(?:-?[aeo]?n)?\s*"
+                 r"(?:arfolyam\w*|ar\w*|reszveny\w*|most)?\s*[?!.]*$", f)
+    if m and re.search(r"\b(mennyi|mennyit|hol tart|hogy all|mennyiert|arfolyam\w*|ara|ar|reszveny\w*)\b", f):
+        return Route("intent", "market.quote", {"symbol": text[m.start(1):m.end(1)]}, 1, 0.9)
+    m = re.match(rf"^\s*(?:arfolyam|tozsdei ar|reszvenyar|kriptoar)\s*:\s*({_sym})\s*[?!.]*$", f)
+    if m:
+        return Route("intent", "market.quote", {"symbol": text[m.start(1):m.end(1)]}, 1, 0.9)
     # 7.1-C2: levél-triázs és csendes órák – Pepper
     if re.fullmatch(r"\s*(?:pepper,?\s*)?(?:(?:valogasd|rendezd|szortirozd|triazsold) (?:szet |at |ossze )?(?:a |az )?"
                     r"(?:(?:osszes|minden) )?(?:leveleimet|leveleket|levelet|levelek\w*|postaladat?|beerkezo\w*)|level(?:-| )?triazs\w*|triazs\w*|"

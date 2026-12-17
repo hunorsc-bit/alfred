@@ -134,6 +134,16 @@ const T70R={
     sz==='1x1'||!p.title?null:h('div',{class:'dim',style:'font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'},p.title))));
   return {head:h('span',{class:'dim',style:'font-size:11px'},'24 óra · '+d.placed+'/'+d.items+' helyhez kötve'),body:[h('div',{style:'display:flex;flex-direction:column;gap:4px'},L),
    h('button',{class:'o63-qb',style:'align-self:flex-start;min-height:38px;margin-top:auto',onclick:()=>open('')},'Térkép →')]}},
+ piac(d,sz,t){const R=(d&&d.rows)||[];
+  const fmt=x=>x==null?'–':(x>=10000?Math.round(x).toLocaleString('hu-HU'):x.toLocaleString('hu-HU',{maximumFractionDigits:2})),pc=v=>(v>0?'+':'')+String(v).replace('.',',')+'%';
+  if(!R.length)return {head:null,body:[h('div',{class:'o63-empty dim'},'Üres a figyelőlista. Kripto vagy részvény: csak a jel megy ki az árért, a lista a gépen marad.'),
+   h('button',{class:'o63-qb',style:'align-self:flex-start',onclick:()=>prefill('figyeld a ','pl. figyeld a BTC-t / figyeld az OTP-t / figyeld: aapl.us')},'Jel felvétele')],noState:true};
+  const rows=R.slice(0,sz==='1x1'?3:6).map(r=>h('div',{style:'display:flex;justify-content:space-between;gap:8px;align-items:baseline'},
+   h('b',{style:'min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'},r.label),
+   r.price==null?h('span',{class:'dim'},'nincs adat'):h('span',{style:'white-space:nowrap'},fmt(r.price)+(r.cur?' '+r.cur:'')+' ',h('span',{style:'color:'+(r.chg>0?'var(--ok)':r.chg<0?'var(--warn)':'var(--dim)')},pc(r.chg)))));
+  const ages=R.filter(r=>r.price!=null).map(r=>r.age_min);
+  return {head:h('span',{class:'dim',style:'font-size:11px'},ages.length?Math.max(...ages)+' perce · késleltetett lehet':''),body:[h('div',{style:'display:flex;flex-direction:column;gap:6px'},rows),
+   h('div',{class:'dim',style:'font-size:11px;margin-top:auto'},'Nyilvános árak (CoinGecko, Stooq). Nem befektetési tanács.')]}},
  olvasolista(d,sz,t){const it=(d&&d.items)||[];
   const hd=h('span',{class:'dim',style:'font-size:11px'},d&&d.feeds?d.feeds+' csatorna'+(d.failed?' · '+d.failed+' hibás':'')+(d.last_age?' · frissítve '+d.last_age:''):'');
   if(!it.length)return {head:hd,body:[h('div',{class:'o63-empty dim'},d&&d.feeds?'Még nincs letöltött tétel. A hírfrissítés (jóváhagyással) a saját csatornáidat is hozza.':'Még nincs saját csatornád. Blogot, szakmai oldalt az RSS-címével vehetsz fel.'),

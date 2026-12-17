@@ -1033,6 +1033,8 @@ def build_toolbox(store, clock=datetime.now, oracle=None, *, llm=None, bus=None,
                            else __import__("os").path.join(_ddir(), "storm.json")))
     from .olvaso import add_tools as _rss_tools                 # 7.1-C1: Olvasólista (saját RSS) + világhírek (Vision)
     _rss_tools(tb)
+    from .market import add_tools as _market_tools               # 7.1-C3: piaci figyelőlista (Gecko) – nyilvános árak, helyben
+    _market_tools(tb, None if getattr(store, "path", ":memory:") == ":memory:" else __import__("os").path.join(_ddir(), "piac.json"))
     from .triage import add_tools as _triage_tools               # 7.1-C2: levél-triázs (modell nélkül) + csendes órák (Pepper)
     _triage_tools(tb, store, clock)
     from .mailmerge import add_tools as _mm_tools               # „6 ötlet”: körlevél (Pepper) – küldés egyenként, jóváhagyással
