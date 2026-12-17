@@ -1,3 +1,14 @@
+ALFRED 8.0 (win-8.04) - TELJES TESZT EGY PARANCCSAL
+
+KEZZEL: alfred-win-8.04.zip + .sha256 a Letoltesekbe -> C:\Alfred\frissites.cmd. Visszalepes: frissites.cmd -Vissza (az elozo valtozat).
+Az adatbazis NEM valtozik (11 marad).
+
+- TELJES TESZT: cmd-ben egyetlen parancs:  C:\Alfred\teszt.cmd   (vagy menu T)
+  Sorban lefut: tesztcsomag, onellenorzes (homokozoban), rendszerellenorzes (--check), platform-onteszt.
+  A vegen OSSZESITES: RENDBEN / HIBA, alatta a TESZTKARTYA legfrissebb reszenek kezi pontjai.
+  A jelentes a vagolapon es a jelentes-alfred-win-teljes-teszt.txt fajlban van (felhasznalonev, gepnev nelkul).
+  Hiba eseten ezt a jelentest add at a Claude Code-munkamenetnek.
+
 ALFRED 8.0 (win-8.03) - REGGELI BESZAMOLO+, KORLEVEL, WEBOLDAL
 
 KEZZEL: alfred-win-8.03.zip + .sha256 a Letoltesekbe -> C:\Alfred\frissites.cmd. Visszalepes: frissites.cmd -Vissza (az elozo valtozat).

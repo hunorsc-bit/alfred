@@ -1,3 +1,15 @@
+TESZTKARTYA win-8.04 (teljes teszt egy paranccsal) - pontonkent: MUKODIK / HIBAS / NEM PROBALTAM
+Hibanal: kepernyokep + mit irtal + kb. mikor. menu D = diagnosztikai csomag. Ha elakad: frissites.cmd -Vissza.
+
+1. Frissites -> 8.04 - 5 perc
+   [ ] alfred-win-8.04.zip + .sha256 a Letoltesekbe -> C:\Alfred\frissites.cmd: hash egyezik, ~1472 teszt, 0 hiba.
+   [ ] menu fejlec: "Alfred 8.0 (win-8.04)".
+
+2. Teljes teszt - 5 perc
+   [ ] cmd: C:\Alfred\teszt.cmd -> a vegen "OSSZESITES: RENDBEN", 3 lepes OK, platform-onteszt rendben.
+   [ ] Alatta a kezi lista (ez a resz). A jelentes a vagolapon van (Ctrl+V egy jegyzetbe).
+   [ ] menu T ugyanezt futtatja.
+
 TESZTKARTYA win-8.03 (reggeli beszamolo+, korlevel, weboldal) - pontonkent: MUKODIK / HIBAS / NEM PROBALTAM
 Hibanal: kepernyokep + mit irtal + kb. mikor. menu D = diagnosztikai csomag. Ha elakad: frissites.cmd -Vissza.
 
