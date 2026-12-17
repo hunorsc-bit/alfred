@@ -1033,6 +1033,8 @@ def build_toolbox(store, clock=datetime.now, oracle=None, *, llm=None, bus=None,
                            else __import__("os").path.join(_ddir(), "storm.json")))
     from .olvaso import add_tools as _rss_tools                 # 7.1-C1: Olvasólista (saját RSS) + világhírek (Vision)
     _rss_tools(tb)
+    from .triage import add_tools as _triage_tools               # 7.1-C2: levél-triázs (modell nélkül) + csendes órák (Pepper)
+    _triage_tools(tb, store, clock)
     from .mailmerge import add_tools as _mm_tools               # „6 ötlet”: körlevél (Pepper) – küldés egyenként, jóváhagyással
     _mm_tools(tb)
     from .sitegen import add_tools as _site_tools               # „6 ötlet”: weboldal adatokból (Steve) – modell és feltöltés nélkül

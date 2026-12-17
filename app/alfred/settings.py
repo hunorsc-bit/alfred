@@ -165,6 +165,7 @@ SCHEMA = {
     "notify.quiet.from": ("22:00", _hhmm, "csendes órák kezdete"),
     "notify.quiet.to": ("07:00", _hhmm, "csendes órák vége"),
     "notify.dnd": ("0", _bool, "ne zavarj"),
+    "mail.vip": ("", _text(600), "VIP-feladók a levél-triázshoz: címek vagy domainek vesszővel (pl. fonok@ceg.hu, ugyfel.hu)"),
     "notify.game": ("1", _bool, "játék mód: játék közben nincs felugró"),
     "notify.windows": ("1", _bool, "Windows-értesítés"),
     "power.keepalive.ac": ("10", _int(0, 120), "modell memóriában tartása töltőn (perc)"),

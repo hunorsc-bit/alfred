@@ -523,7 +523,7 @@ class Mail:
             take = uids[-(60 if query else n):]
             rows = []
             if take:
-                typ, resp = m.uid("FETCH", b",".join(take), "(FLAGS BODY.PEEK[HEADER.FIELDS (FROM SUBJECT DATE)])")
+                typ, resp = m.uid("FETCH", b",".join(take), "(FLAGS BODY.PEEK[HEADER.FIELDS (FROM SUBJECT DATE LIST-UNSUBSCRIBE PRECEDENCE)])")
                 for part in resp or []:
                     if not isinstance(part, tuple):
                         continue
@@ -536,7 +536,8 @@ class Mail:
                     rows.append({"uid": mu.group(1), "from": str(h.get("From", "")).strip()[:120],
                                  "subject": re.sub(r"\s+", " ", str(h.get("Subject", ""))).strip()[:160] or "(nincs tárgy)",
                                  "date": self._short_date(str(h.get("Date", ""))),
-                                 "unread": "\\Seen" not in (flags.group(1) if flags else "")})
+                                 "unread": "\\Seen" not in (flags.group(1) if flags else ""),
+                                 "bulk": bool(h.get("List-Unsubscribe")) or str(h.get("Precedence", "")).strip().lower() in ("bulk", "list", "junk")})
             rows.sort(key=lambda r: int(r["uid"]), reverse=True)
             if query:
                 q = fold(query)
