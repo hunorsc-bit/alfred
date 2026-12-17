@@ -1,7 +1,7 @@
 # Ügynökök és eszközök
 
 > Ezt a fájlt az `app/alfred/docgen.py` állítja elő a `roster.py` és a `tools.py` alapján – kézzel ne szerkeszd.
-> Verzió: 8.0 · 33 ügynök (32 aktív) · 291 kiosztott eszköz.
+> Verzió: 8.0 · 34 ügynök (33 aktív) · 299 kiosztott eszköz.
 
 Kockázati szintek: **olvas** – nem változtat semmit · **ír** – helyi adatot módosít · **külső** – a gépen kívülre szól · **pusztító** – töröl vagy felülír. A nem olvasó eszköz a jóváhagyó kapun megy át.
 
@@ -39,6 +39,7 @@ Kockázati szintek: **olvas** – nem változtat semmit · **ír** – helyi ada
 | [Jerome](#jerome) | Zene | helyi zenefájlok (hangulat szerint is) és a saját rádiólistád – fiók és felhő nélkül | 10 | aktív |
 | [Hercules](#hercules) | Életmód | szokások sorozattal, napló, hangulat – helyben; esti áttekintés csak kérésre | 12 | aktív |
 | [Fury](#fury) | Kapcsolatok | kapcsolatok, kit kéne felhívni, születésnapok, ajándékötletek, tartozások – helyben; felvétel jóváhagyással, a tartozás pénzügyi adat | 15 | aktív |
+| [Mímir](#mimir) | Tudástár | a nagy tudástár: link, videó, weboldal, kép, jegyzet → elemzés, kategória, címkék, visszakeresés – helyben (8.06) | 8 | aktív |
 | [Storm](#storm) | Időjárás | időjárás most és 7 napra, levegő és pollen, figyelmeztetés (saját küszöbök), „mint tavaly”, mit vegyél fel – Open-Meteo, kulcs nélkül | 6 | aktív |
 | [Herald](#herald) | Hang | beszédátírás (whisper.cpp) és felolvasás (Piper) – helyben, felhő nélkül | 1 | aktív |
 | [Thor](#thor) | Ötletek | vállalkozási ötletek, stratégiai csomag | 0 | alszik |
@@ -596,6 +597,23 @@ kapcsolatok, kit kéne felhívni, születésnapok, ajándékötletek, tartozáso
 | `debt.note` | ír | tartozás rögzítése (name, amount Ft, direction: owe_me\|i_owe, note?) – pénzügyi, jóváhagyással |
 | `debt.list` | olvas | nyitott tartozások (name?) – pénzügyi adat, csak helyben |
 | `debt.settle` | ír | egy kapcsolat nyitott tartozásainak rendezése (name) – pénzügyi, jóváhagyással |
+
+<a id="mimir"></a>
+
+## Mímir – Tudástár
+
+a nagy tudástár: link, videó, weboldal, kép, jegyzet → elemzés, kategória, címkék, visszakeresés – helyben (8.06)
+
+| Eszköz | Kockázat | Mit csinál |
+|---|---|---|
+| `mimir.add_url` | külső | link (weboldal vagy videó) a tudástárba: letöltés, elemzés, csoportosítás (url, note?) |
+| `mimir.add_note` | ír | jegyzet vagy bemásolt szöveg a tudástárba, elemzéssel (text, title?) |
+| `mimir.add_image` | ír | kép a gépről a tudástárba: helyi képmodell írja le (path, note?) |
+| `mimir.search` | olvas | keresés a tudástárban (query, n?) |
+| `mimir.list` | olvas | a tudástár legutóbbi bejegyzései, kategória szerint is (category?, n?) |
+| `mimir.show` | olvas | egy tudástár-bejegyzés részletei (id) |
+| `mimir.categories` | olvas | a tudástár kategóriái és darabszámuk |
+| `mimir.delete` | pusztító | tudástár-bejegyzés törlése (id) – jóváhagyással |
 
 <a id="storm"></a>
 

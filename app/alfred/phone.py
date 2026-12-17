@@ -8,6 +8,7 @@ import json
 import secrets
 import shutil
 import subprocess
+from . import spawn
 
 MAX_FAILS = 5
 
@@ -16,7 +17,7 @@ def new_pin() -> str:
     return f"{secrets.randbelow(1_000_000):06d}"
 
 
-def tailscale_info(run=subprocess.run, exe="tailscale"):
+def tailscale_info(run=spawn.run, exe="tailscale"):
     """-> ({"ip": "100.x.y.z", "names": ["gep", "gep.tail1234.ts.net"]}, "") vagy (None, ok-szöveg)."""
     try:
         r = run([exe, "ip", "-4"], capture_output=True, text=True, timeout=8)
@@ -42,7 +43,7 @@ def tailscale_info(run=subprocess.run, exe="tailscale"):
     return {"ip": ip, "names": [n for n in dict.fromkeys(n for n in names if n)]}, ""
 
 
-def qr_text(url: str, run=subprocess.run) -> str:
+def qr_text(url: str, run=spawn.run) -> str:
     """Terminálos QR-kód, ha a `qrencode` telepítve van (sudo apt install qrencode); különben üres."""
     if not shutil.which("qrencode"):
         return ""

@@ -1460,6 +1460,7 @@ UI_EN = {
     'Munka · folyamatok': 'Work · processes',
     'Pénz és számlák': 'Money and invoices',
     'Dokumentumfeldolgozás': 'Document processing',
+    'Nagy tudástár': 'Big knowledge base',
     'Tudás · tudástár': 'Knowledge · library',
     'Életem · kapcsolatok': 'My life · relationships',
     'Életmód': 'Lifestyle',

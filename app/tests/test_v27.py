@@ -17,7 +17,8 @@ from tests.helpers import make
 
 INTENT_NO_TOOL = {"gcal.list", "gcal.add", "drive.search", "oracle.ask", "oracle.delegate", "timer.set",
                   "agent.create", "agent.edit", "agent.list", "agent.delete", "backup.now",
-                  "mail.compose", "mail.reply", "mail.revise", "mail.attach", "mail.show_draft", "mail.drop_draft"}
+                  "mail.compose", "mail.reply", "mail.revise", "mail.attach", "mail.show_draft", "mail.drop_draft",
+                  "mimir.add"}
 
 
 def route_key(rt):
@@ -82,6 +83,8 @@ class Catalog(unittest.TestCase):
         for name in self.a.toolbox.tools:
             if name.startswith("oracle.ask_"):
                 continue            # az oracle.ask a szolgáltatót a mondatból választja (Claude/ChatGPT/Gemini)
+            if name in ("mimir.add_url", "mimir.add_note", "mimir.add_image"):
+                continue            # 8.06: a „tudástárba vele” (mimir.add) a forrás szerint választ közülük
             if name in ("time.now", "task.cancel"):
                 continue            # időkérdés a /ido parancson át; lemondás a /feladat megse parancson át
             self.assertIn(name, covered, "nincs a Parancstárban: " + name)

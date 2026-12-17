@@ -13,6 +13,7 @@ import json
 import os
 import re
 import subprocess
+from . import spawn
 import sys
 from datetime import datetime
 
@@ -147,7 +148,7 @@ def summarize(code: str) -> str:
 
 
 class Coder:
-    def __init__(self, store, work_dir: str, llm_factory=None, app_dir: str = None, clock=datetime.now, run=subprocess.run,
+    def __init__(self, store, work_dir: str, llm_factory=None, app_dir: str = None, clock=datetime.now, run=spawn.run,
                  python=None):
         self.store, self.dir, self.llm_factory, self.clock, self.runp = store, work_dir, llm_factory, clock, run
         self.app_dir = app_dir or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

@@ -10,6 +10,7 @@ import os
 import re
 import shutil
 import subprocess
+from . import spawn
 import threading
 import time
 from datetime import date, datetime
@@ -79,7 +80,7 @@ def zim_age(name: str, today: date) -> tuple:
 
 
 class Wake:
-    def __init__(self, app, run=subprocess.run, sleep=time.sleep):
+    def __init__(self, app, run=spawn.run, sleep=time.sleep):
         self.app, self.runp, self.sleep = app, run, sleep
         self.state = "asleep"
         self.phases = [{"id": i, "title": t, "status": "wait", "detail": "", "lines": [], "ms": 0} for i, t in PHASES]

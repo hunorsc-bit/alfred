@@ -167,6 +167,14 @@ A pusztító, külső és pénzügyi eszköz mindig 3 (szabállyal csak tilthat�
 | `memory.remember` | megjegyzés: rólam (alap), egy ügynöknek (agent) vagy döntésként (ns=decision) – text | write | 2 értesít | – | **értesít** |
 | `memory.review` | mit tud rólam az Alfréd és az ügynökök (days?, agent?) | read | 1 önálló | – | **önálló** |
 | `metrics.show` | hatékonysági mérőszámok: késleltetés, modellhasználat, token/mp, jóváhagyások (days? 1–30) | read | 1 önálló | – | **önálló** |
+| `mimir.add_image` | kép a gépről a tudástárba: helyi képmodell írja le (path, note?) | write | 2 értesít | – | **értesít** |
+| `mimir.add_note` | jegyzet vagy bemásolt szöveg a tudástárba, elemzéssel (text, title?) | write | 2 értesít | – | **értesít** |
+| `mimir.add_url` | link (weboldal vagy videó) a tudástárba: letöltés, elemzés, csoportosítás (url, note?) | external | 3 jóváhagyás | – | **jóváhagyás** |
+| `mimir.categories` | a tudástár kategóriái és darabszámuk | read | 1 önálló | – | **önálló** |
+| `mimir.delete` | tudástár-bejegyzés törlése (id) – jóváhagyással | destructive | 3 jóváhagyás | – | **jóváhagyás** |
+| `mimir.list` | a tudástár legutóbbi bejegyzései, kategória szerint is (category?, n?) | read | 1 önálló | – | **önálló** |
+| `mimir.search` | keresés a tudástárban (query, n?) | read | 1 önálló | – | **önálló** |
+| `mimir.show` | egy tudástár-bejegyzés részletei (id) | read | 1 önálló | – | **önálló** |
 | `minutes.accept` | a jegyzőkönyv teendő-javaslatainak felvétele teendőnek (which? sorszámok, üres = mind) | write | 2 értesít | – | **értesít** |
 | `mode.set` | válaszstílus: short = tömör, 2–3 mondatos válaszok; normal = részletes | write | 2 értesít | – | **értesít** |
 | `model.bench` | a telepített helyi modellek mérése magyar feladatsoron (hibaszám + válaszidő); a legjobbat ajánlja | write | 2 értesít | – | **értesít** |

@@ -1,5 +1,6 @@
 """Eszközök (tool) + sémaellenőrzés. Minden eszköznek van kockázati szintje."""
 
+import re
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Callable
@@ -529,6 +530,87 @@ def build_toolbox(store, clock=datetime.now, oracle=None, *, llm=None, bus=None,
     tb.add(Tool("web.read", "weboldal letöltése és olvasása tiszta szövegként (summary=1: rövid összefoglaló)",
                 "external", {"url": (str, True), "summary": (int, False)}, web_read,
                 untrusted_output=True, prepare=web_prep))
+
+    # ---- MÍMIR (8.06): a nagy tudástár – link, videó, kép, jegyzet → elemzés, csoportosítás, visszakeresés
+    from . import mimir as _mm
+    tb.mimir = _mm.Mimir(store, llm=llm, clock=clock)
+
+    def mm_guard(fn):
+        def w(**k):
+            try:
+                return fn(**k)
+            except _mm.MimirError as e:
+                raise ToolError(str(e))
+        return w
+
+    def mm_url(url, note=""):
+        try:
+            r = tb.web.read(url, max_chars=12000)
+        except WebReadError as e:
+            raise ToolError(str(e))
+        text, kind = r["text"], _mm.kind_of(r["url"])
+        meta = " ".join(re.findall(r'(?is)<meta[^>]+(?:name|property)=["\'](?:og:)?description["\'][^>]+content=["\']([^"\']{1,600})',
+                                   r.get("html") or ""))[:1200]
+        if meta:
+            text = meta + "\n\n" + text
+        if kind == "video" and not note:
+            text = "(videó: csak a lap címe és leírása olvasható, maga a videó nem)\n" + text
+        it = tb.mimir.add(kind, r["url"], r["title"] or url, text, note)
+        return {"text": _mm.saved_text(it), "id": it["id"], "untrusted_external": True}
+
+    def mm_note(text, title=""):
+        it = tb.mimir.add("jegyzet", "", title or "", text)
+        return {"text": _mm.saved_text(it), "id": it["id"]}
+
+    def mm_image(path, note=""):
+        v = getattr(tb, "vision", None)
+        if v is None:
+            raise ToolError("nincs képmodell (menü V: qwen2.5vl)")
+        try:
+            d = v.describe(path, "Írd le részletesen magyarul, mi látható a képen, és olvasd ki a rajta lévő szöveget.")
+        except Exception as e:
+            raise ToolError(f"a képet nem tudtam leírni: {str(e)[:160]}")
+        import os as _os
+        it = tb.mimir.add("kep", _os.path.abspath(path), _os.path.basename(path), d.get("text", ""), note)
+        return {"text": _mm.saved_text(it), "id": it["id"], "untrusted_external": True}
+
+    def mm_search(query, n=5):
+        hits = tb.mimir.search(query, int(n or 5))
+        if not hits:
+            return {"text": f"Nem találtam a tudástárban erre: {query}", "count": 0}
+        return {"text": f"Tudástár – {len(hits)} találat:\n" + "\n".join(_mm.line(h) + (f"\n   {h['summary'][:160]}" if h["summary"] else "")
+                                                                for h in hits), "count": len(hits)}
+
+    def mm_list(category=None, n=20):
+        rows = tb.mimir.list(category, int(n or 20))
+        if not rows:
+            return {"text": "A tudástár még üres. Küldj egy linket, és mondd: „tudástárba vele”.", "count": 0}
+        return {"text": "Tudástár (legutóbbiak):\n" + "\n".join(_mm.line(r) for r in rows), "count": len(rows)}
+
+    def mm_show(id):
+        return {"text": _mm.detail(tb.mimir.get(int(id)))}
+
+    def mm_cats():
+        cs = tb.mimir.categories()
+        return {"text": ("Tudástár kategóriái:\n" + "\n".join(f"• {c}: {n}" for c, n in cs)) if cs else "A tudástár még üres."}
+
+    def mm_delete(id):
+        r = tb.mimir.delete(int(id))
+        return {"text": f"Törölve a tudástárból: #{r['id']} {r['title']}"}
+
+    tb.add(Tool("mimir.add_url", "link (weboldal vagy videó) a tudástárba: letöltés, elemzés, csoportosítás (url, note?)",
+                "external", {"url": (str, True), "note": (str, False)}, mm_guard(mm_url), untrusted_output=True,
+                prepare=web_prep, preview=lambda url, note="": f"Mímir letölti ezt az oldalt, és a nagy tudástárba teszi: {url}"))
+    tb.add(Tool("mimir.add_note", "jegyzet vagy bemásolt szöveg a tudástárba, elemzéssel (text, title?)", "write",
+                {"text": (str, True), "title": (str, False)}, mm_guard(mm_note)))
+    tb.add(Tool("mimir.add_image", "kép a gépről a tudástárba: helyi képmodell írja le (path, note?)", "write",
+                {"path": (str, True), "note": (str, False)}, mm_guard(mm_image), untrusted_output=True, sensitive=True))
+    tb.add(Tool("mimir.search", "keresés a tudástárban (query, n?)", "read", {"query": (str, True), "n": (int, False)}, mm_guard(mm_search)))
+    tb.add(Tool("mimir.list", "a tudástár legutóbbi bejegyzései, kategória szerint is (category?, n?)", "read",
+                {"category": (str, False), "n": (int, False)}, mm_guard(mm_list)))
+    tb.add(Tool("mimir.show", "egy tudástár-bejegyzés részletei (id)", "read", {"id": (int, True)}, mm_guard(mm_show)))
+    tb.add(Tool("mimir.categories", "a tudástár kategóriái és darabszámuk", "read", {}, mm_guard(mm_cats)))
+    tb.add(Tool("mimir.delete", "tudástár-bejegyzés törlése (id) – jóváhagyással", "destructive", {"id": (int, True)}, mm_guard(mm_delete)))
 
     # ---- SZERKESZTŐ: gépies fordulatok kiszedése (helyben; a kód ellenőrzi a számokat/linkeket)
     def hum(text):

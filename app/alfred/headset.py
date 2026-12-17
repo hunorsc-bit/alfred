@@ -13,6 +13,7 @@ import math
 import re
 import struct
 import subprocess
+from . import spawn
 import threading
 import time
 import wave
@@ -125,7 +126,7 @@ CUES = {"listen": tone((660, 990)), "ok": tone((990,), 70), "error": tone((440, 
 class Headset:
     """Eszközkeresés, felvétel és lejátszás (Windows: ffmpeg/dshow + winsound). A tesztek mindent kicserélnek."""
 
-    def __init__(self, voice, popen=subprocess.Popen, run=subprocess.run, player=None):
+    def __init__(self, voice, popen=spawn.popen, run=spawn.run, player=None):
         self.voice, self.popen, self.runp = voice, popen, run
         self.player = player
 

@@ -469,6 +469,10 @@ class Router:
     # ---- 1. szabályok
     def _rules(self, text: str):
         f = fold(text)
+        from .router_mimir import mimir_rules                   # 8.06: Mímir – a nagy tudástár (a parafrázis előtt)
+        r = mimir_rules(text, f)
+        if r:
+            return r
         if not getattr(self, "_w60_in", False):                 # 6.0: parafrázis → katalógusmondat (egyszer)
             from .router_w60 import rewrite
             nt = rewrite(text, f, self.clock())

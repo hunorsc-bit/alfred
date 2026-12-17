@@ -11,6 +11,7 @@ import glob
 import os
 import re
 import subprocess
+from . import spawn
 import sys
 import time
 from datetime import datetime
@@ -36,7 +37,7 @@ class PCError(Exception):
 
 
 class PC:
-    def __init__(self, popen=subprocess.Popen, run=subprocess.run, startfile=None, home=None, is_windows=None):
+    def __init__(self, popen=spawn.popen, run=spawn.run, startfile=None, home=None, is_windows=None):
         self.popen, self.run = popen, run
         self.startfile = startfile or getattr(os, "startfile", None)
         self.home = home or os.path.expanduser("~")

@@ -140,6 +140,11 @@ ROSTER = [
            "debt.note", "debt.list", "debt.settle"], "",
           intro_fallback="Mondd: „új kapcsolat: Kati (barát)”, „Kati születésnapja május 3”, „beszéltem Katival”, „kit kéne felhívni?”."),
     # ---- 7.0: Storm – időjárás (Open-Meteo, kulcs nélkül; csak a hely neve és koordinátái hagyják el a gépet)
+    Agent("mimir", "Mímir", "Tudástár", "#c2185b", "a nagy tudástár: link, videó, weboldal, kép, jegyzet → elemzés, kategória, címkék, "
+          "visszakeresés – helyben (8.06)",
+          ["mimir.add_url", "mimir.add_note", "mimir.add_image", "mimir.search", "mimir.list", "mimir.show", "mimir.categories",
+           "mimir.delete"], "", model="quick",
+          intro_fallback="Küldj egy linket, videót vagy képet, és mondd: „tudástárba vele”. Keresés: „keresd a nagy tudástárban: …”."),
     Agent("storm", "Storm", "Időjárás", "#38bdf8", "időjárás most és 7 napra, levegő és pollen, figyelmeztetés (saját küszöbök), "
           "„mint tavaly”, mit vegyél fel – Open-Meteo, kulcs nélkül",
           ["weather.now", "weather.forecast", "weather.air", "weather.alerts", "weather.history", "weather.outfit"], "",

@@ -1,6 +1,6 @@
 """UI-80 F4: az ügynökrendszer a felületen (Gép › Ügynökök).
 
-37 ügynök három kategóriában (7 fő, 20 al, 10 állandó) – a lista a docs/terv/8.0-ui-ux-terv.md 6.2 JSON-jából (A1 = 37, D14).
+38 ügynök három kategóriában (7 fő, 21 al, 10 állandó; 8.06: +Mímir) – a lista a docs/terv/8.0-ui-ux-terv.md 6.2 JSON-jából (A1 = 37, D14).
 Minden állapot VALÓS: a roster önellenőrzéséből (/api/team), a Forge ütemezett feladataiból, a nyomkövetésből (napló)
 és a futó kérésből. Amit a háttér még nem ad (cél, lépésterv, haladás), az „nincs adat”; a 4 új figyelő „hamarosan”.
 A szüneteltetés a meglévő, olvasás módban tiltott /api/w13/forge végponton megy (új POST végpont nincs).
@@ -92,6 +92,12 @@ AGENTS80 = [{'id': 'alfred',
   'lead': 'Athena',
   'role': 'Dokumentumfeldolgozás',
   'task': 'OCR, mezőkinyerés, összevetés, kitakarás.'},
+ {'id': 'mimir',
+  'name': 'Mímir',
+  'cat': 'al',
+  'lead': 'Dr. Strange',
+  'role': 'Nagy tudástár',
+  'task': 'Link, videó, weboldal, kép, jegyzet: elemzés, csoportosítás, visszakeresés.'},
  {'id': 'rocket',
   'name': 'Rocket',
   'cat': 'al',
@@ -515,7 +521,7 @@ function ag80List(){const box=$('ag80-list');if(!box)return;const D8=AG80.d;
  box.replaceChildren(...(out.length?out:[h('p',{class:'dim'},'Nincs találat.')]));
  if(AG80.focus){const f=$(AG80.focus);if(f)f.focus();AG80.focus=null}}
 function ag80Draw(){if(agentSel)return renderAgents();const v=$('v-agents');if(!v)return;$('title').textContent='Ügynökök';
- if(!$('ag80-list')){const q=h('input',{type:'search',class:'ag80-q',value:AG80.q,placeholder:'Keresés a 37 ügynök között','aria-label':'Keresés az ügynökök között',
+ if(!$('ag80-list')){const q=h('input',{type:'search',class:'ag80-q',value:AG80.q,placeholder:'Keresés az ügynökök között','aria-label':'Keresés az ügynökök között',
    oninput:()=>{AG80.q=q.value;ag80List()}});
   v.replaceChildren(h('div',{class:'ag80-wrap'},h('div',{class:'ag80-top'},h('div',{},h('h2',{id:'ag80-h'},'Ügynökök'),h('p',{class:'dim',id:'ag80-sum'},'')),q),
    h('p',{class:'dim ag80-note'},'Az állapot valós: önellenőrzésből, az ütemezőből és a naplóból. Amit a háttér még nem ad, ott „nincs adat” áll.'),

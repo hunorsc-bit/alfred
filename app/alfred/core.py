@@ -202,6 +202,7 @@ class Alfred:
             if w1 is not None:
                 tr["kind"] = "command"
                 return w1
+            self._note_ref(text)                                  # 8.06: Mímir – az utoljára küldött link/kép
             route = self.router.route(text)
             tr.update(kind=route.kind, name=route.name, tier=route.tier)
             if self.activity is not None:
@@ -744,6 +745,8 @@ class Alfred:
             return Reply(r["text"])
         if name in ("dev.add", "dev.list", "dev.done", "dev.task", "dev.publish"):
             return self._dev(name, a)
+        if name.startswith("mimir."):
+            return self._mimir(name, a)
         if name.startswith("news."):
             return self._news(name, a)
         if name == "web.read":
@@ -1305,6 +1308,51 @@ class Alfred:
         return Reply(f"Ismeretlen parancs: /{name}. Írd: /sugo")
 
     # ================================================================ ügynökök
+    def _note_ref(self, text: str):
+        """Mímir: a „tudástárba vele” az előző üzenetben küldött linkre/képre is vonatkozhat."""
+        from .router_mimir import URL, IMG
+        m = URL.search(text or "")
+        if m:
+            self.last_ref = {"url": m.group(0).rstrip(".,;)")}
+            return
+        m = IMG.search(text or "")
+        if m:
+            self.last_ref = {"path": m.group(0)}
+
+    def _mimir(self, name: str, a: dict) -> Reply:
+        from .router_mimir import _source
+        try:
+            if name == "mimir.add":
+                src = dict(a)
+                if src.get("text") and not (src.get("url") or src.get("path")):
+                    src = {**_source(src["text"]), **({"note": src["note"]} if src.get("note") else {})}
+                if not (src.get("url") or src.get("path") or src.get("text")):
+                    src = dict(getattr(self, "last_ref", None) or {})
+                if not src:
+                    self.slot = {"intent": "mimir.add", "args": {}, "missing": "text"}
+                    return Reply("Mit tegyek a tudástárba? Küldd a linket, a kép útvonalát vagy a szöveget.", "question")
+                if src.get("url"):
+                    st, r = self._run_gated("mimir.add_url", {"url": src["url"], **({"note": src["note"]} if src.get("note") else {})})
+                    if st != "approval":
+                        self.last_ref = None
+                    return r if st == "approval" else Reply(r["text"])
+                if src.get("path"):
+                    r = self._gated("mimir.add_image", {"path": src["path"], **({"note": src["note"]} if src.get("note") else {})})
+                    self.last_ref = None
+                    return Reply(r["text"])
+                r = self._gated("mimir.add_note", {"text": src["text"]})
+                return Reply(r["text"])
+            if name == "mimir.search" and not (a.get("query") or "").strip():
+                self.slot = {"intent": name, "args": a, "missing": "query"}
+                return Reply("Mit keressek a nagy tudástárban?", "question")
+            args = {k: v for k, v in a.items() if v not in (None, "") and k in self.toolbox.get(name).params}
+            r = self._gated(name, args)
+            return Reply(r["text"])
+        except ToolOffline:
+            return Reply("Nincs internet (offline mód), a linket most nem tudom letölteni. Később mondd újra: „tudástárba vele”.")
+        except ToolError as e:
+            return Reply(f"Mímir: {e}")
+
     def _dev(self, name: str, a: dict) -> Reply:
         from . import devreq
         try:

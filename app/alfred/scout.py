@@ -13,6 +13,7 @@ import os
 import re
 import shutil
 import subprocess
+from . import spawn
 import sys
 import urllib.parse
 from datetime import datetime
@@ -92,7 +93,7 @@ def parse(html_text: str) -> _Tables:
 
 
 class Scout:
-    def __init__(self, store, web, output=None, sget=lambda k: "", clock=datetime.now, run=subprocess.run, popen=None,
+    def __init__(self, store, web, output=None, sget=lambda k: "", clock=datetime.now, run=spawn.run, popen=None,
                  is_windows=None, edge=None, notify=None):
         self.store, self.web, self.output, self.sget, self.clock, self.runp = store, web, output, sget, clock, run
         self.popen = popen

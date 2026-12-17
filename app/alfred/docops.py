@@ -13,6 +13,7 @@ import hashlib
 import os
 import re
 import subprocess
+from . import spawn
 import sys
 import tempfile
 
@@ -76,7 +77,7 @@ class DocOpsError(Exception):
 class Ocr:
     """Windows OCR egy külön PowerShell-folyamatban (Windows PowerShell 5.1: a WinRT-típusok ott érhetők el)."""
 
-    def __init__(self, run=subprocess.run, is_windows=None, timeout=300):
+    def __init__(self, run=spawn.run, is_windows=None, timeout=300):
         self.run, self.timeout = run, timeout
         self.is_windows = (sys.platform == "win32") if is_windows is None else is_windows
 

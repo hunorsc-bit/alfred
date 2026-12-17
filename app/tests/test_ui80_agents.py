@@ -34,7 +34,7 @@ class Agents80Data(unittest.TestCase):
     @unittest.skipUnless(os.path.isfile(PLAN), "docs/ nincs a kiadási csomagban")
     def test_matches_plan(self):
         pl = plan_agents()
-        self.assertEqual(len(AGENTS80), 37)
+        self.assertEqual(len(AGENTS80), 38)
         self.assertEqual([a["name"] for a in AGENTS80], [p["name"] for p in pl])
         for a, p in zip(AGENTS80, pl):
             self.assertEqual((a["cat"], a["lead"], a["role"], a["task"]), (p["category"], p["lead"], p["role"], p["task"]), a["name"])
@@ -45,10 +45,10 @@ class Agents80Data(unittest.TestCase):
 
     def test_categories_and_ids(self):
         cnt = {c: sum(1 for a in AGENTS80 if a["cat"] == c) for c in ("fo", "al", "allando")}
-        self.assertEqual(cnt, {"fo": 7, "al": 20, "allando": 10})
+        self.assertEqual(cnt, {"fo": 7, "al": 21, "allando": 10})
         ids = [a["id"] for a in AGENTS80]
-        self.assertEqual(len(set(ids)), 37)
-        self.assertEqual(set(ids), {a.id for a in ROSTER} | set(FUTURE))       # A1 = 37: 33 roster + 4 új figyelő
+        self.assertEqual(len(set(ids)), 38)
+        self.assertEqual(set(ids), {a.id for a in ROSTER} | set(FUTURE))       # A1 = 37 + Mímir (8.06): 34 roster + 4 új figyelő
         self.assertEqual({a["id"] for a in AGENTS80 if a.get("new")}, set(FUTURE))
         for i in ids:
             self.assertIn(i, AGENT_ICONS)
@@ -104,8 +104,8 @@ class Agents80Api(unittest.TestCase):
     def test_needs_token_and_states_are_real(self):
         self.assertEqual(self.req("/api/agents80", token=False)[0], 401)
         d, by = self.get()
-        self.assertEqual(len(d["agents"]), 37)
-        self.assertEqual(d["counts"], {"fo": 7, "al": 20, "allando": 10})
+        self.assertEqual(len(d["agents"]), 38)
+        self.assertEqual(d["counts"], {"fo": 7, "al": 21, "allando": 10})
         self.assertEqual(by["thor"]["state"], "sleeping")                       # az alvó Thor ALSZIK
         for f in FUTURE:
             self.assertEqual((by[f]["state"], by[f]["reason"], by[f]["jobs"], by[f]["log"]), ("soon", SOON, [], []))
@@ -114,7 +114,7 @@ class Agents80Api(unittest.TestCase):
             self.assertIn(x["state"], ("ok", "limited", "error", "sleeping", "soon"))
             self.assertIsNone(x["now"])                                         # nincs futó kérés → nincs kitalált „most”
             self.assertEqual((x["log"], x["n24"]), ([], 0))
-        self.assertEqual(sum(d["states"].values()), 37)
+        self.assertEqual(sum(d["states"].values()), 38)
         team = {t["id"]: t["state"] for t in self.req("/api/team")[1]["tiles"]}
         for i, s in team.items():
             self.assertEqual(by[i]["state"], s, i)                              # ugyanaz, mint a csapat nézet

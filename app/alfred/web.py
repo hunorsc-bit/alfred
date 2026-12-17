@@ -19,7 +19,7 @@ import urllib.parse
 
 from . import __version__
 from .dashboard import Dashboard
-from .webui import INDEX_HTML, MANIFEST, SERVICE_WORKER, ICON_SVG
+from .webui import INDEX_HTML, MANIFEST, SERVICE_WORKER, ICON_SVG, OFFLINE_HTML
 
 COOKIE = "alfred_t"
 MAX_BODY = 20_000
@@ -838,9 +838,10 @@ def make_handler(app: WebApp):
                     return self._send(404, {"error": "nincs ilyen fájl"})
                 with open(os.path.join(FONT_DIR, name), "rb") as f:
                     return self._send(200, f.read(), "font/woff2", headers={"Cache-Control": "public, max-age=31536000, immutable"})
-            if u.path in ("/manifest.webmanifest", "/sw.js", "/icon.svg"):
+            if u.path in ("/manifest.webmanifest", "/sw.js", "/icon.svg", "/offline.html"):
                 body, ctype = {"/manifest.webmanifest": (MANIFEST, "application/manifest+json"),
                                "/sw.js": (SERVICE_WORKER, "text/javascript"),
+                               "/offline.html": (OFFLINE_HTML, "text/html; charset=utf-8"),
                                "/icon.svg": (ICON_SVG, "image/svg+xml")}[u.path]
                 return self._send(200, body, ctype)
             if not self._authed():

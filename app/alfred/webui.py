@@ -10,7 +10,32 @@ MANIFEST = '''{"name":"Alfréd","short_name":"Alfréd","start_url":"/","display"
 {"src":"/brand/ikon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
 {"src":"/brand/ikon-maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}'''.replace("@@BG@@", META_BG)
 
-SERVICE_WORKER = "self.addEventListener('fetch', () => {});"
+# 8.06: telefonos indítás – ha a gép nem érhető el (Tailscale ki, gép alszik), a kezdőképernyő-ikon nem fehér/hibás
+# Safari-oldalt ad, hanem a gyorsítótárból egy magyar „mit tegyél” oldalt, ami magától újrapróbál. Csak ezt az egy
+# statikus oldalt tárolja (adat, API-válasz soha nem kerül a gyorsítótárba).
+SERVICE_WORKER = r"""const C='alfred-offline-1';
+self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.add('/offline.html')).then(()=>self.skipWaiting()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener('fetch',e=>{if(e.request.mode!=='navigate')return;
+e.respondWith(fetch(e.request).catch(()=>caches.match('/offline.html').then(r=>r||new Response('Alfréd nem érhető el',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}}))))});"""
+
+OFFLINE_HTML = r"""<!doctype html><html lang="hu"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Alfréd – nem érhető el</title>
+<style>body{margin:0;min-height:100vh;background:#0e1116;color:#eef0f3;font:17px/1.5 -apple-system,system-ui,sans-serif;
+padding:max(24px,env(safe-area-inset-top)) 22px 24px}h1{font-size:26px;margin:8px 0 6px}ol{padding-left:22px}li{margin:10px 0}
+.s{color:#9aa3b2;font-size:15px}button{margin-top:18px;width:100%;min-height:52px;border:0;border-radius:14px;background:#0a5cff;
+color:#fff;font:600 18px -apple-system,system-ui,sans-serif}b{color:#fff}</style></head><body>
+<img src="/brand/apple-touch-icon.png" alt="" width="64" height="64" onerror="this.remove()">
+<h1>Nem érem el a dzsarviszt</h1><p class="s" id="st">Ellenőrzöm a kapcsolatot…</p>
+<ol><li><b>Tailscale az iPhone-on:</b> nyisd meg a Tailscale appot, és kapcsold be (Connected).</li>
+<li><b>A gép:</b> legyen bekapcsolva és ébren, és fusson rajta az Alfréd (tálca ikon; menü H vagy I).</li>
+<li>Ha a gépen most indítottad: várj fél percet.</li></ol>
+<button id="b" type="button">Újrapróbálom</button>
+<p class="s">Amint a gép válaszol, magától betöltöm az Alfrédet.</p>
+<script>{const st=document.getElementById('st');let n=0;
+async function t(){n++;try{const r=await fetch('/manifest.webmanifest',{cache:'no-store'});if(r.ok){st.textContent='Megvan, töltöm…';location.replace('/');return}}catch(e){}
+st.textContent='Nem válaszol ('+n+'. próba) – 5 mp múlva újra.';setTimeout(t,5000)}
+document.getElementById('b').addEventListener('click',()=>{n=0;t()});t()}</script></body></html>"""
 
 import os as _os
 import re

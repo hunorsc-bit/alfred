@@ -15,6 +15,7 @@ import io
 import os
 import re
 import subprocess
+from . import spawn
 import tempfile
 import wave
 
@@ -100,7 +101,7 @@ def tts_text(text: str) -> str:
 
 
 class Voice:
-    def __init__(self, base_dir: str, run=subprocess.run, threads: int = 4):
+    def __init__(self, base_dir: str, run=spawn.run, threads: int = 4):
         self.base, self.run, self.threads = base_dir, run, threads
 
     # ---- összetevők

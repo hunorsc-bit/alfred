@@ -58,6 +58,18 @@ A szabályok a `CLAUDE.md`-ben vannak (magyarul, tömören; kérdés választhat
 - A felhasználó célja: telefonról tesztel és hangon ad UI/UX- és eszköz-feladatot; ezeket te dolgozod ki (CLAUDE.md:
   Steve-feladatok), a kiadás távfrissítéssel megy a gépre (dzsarvisz).
 
+## Mímir, telefonos indítás, spawn-javítás (8.06, `mimir` ág)
+
+- **Mímir** (`mimir.py`, `router_mimir.py`; 34. ügynök, Dr. Strange alatt): „tudástárba vele” (+ link / kép útvonala / szöveg,
+  vagy az előző üzenetben küldött link/kép) → elemzés karanténban (JSON, kódból ellenőrizve; modell nélkül szabályalapú)
+  → kategória, címkék, összefoglaló → `mimir_items` tábla. Keresés: „keresd a nagy tudástárban: …”, „Mímir, keresd: …”.
+  A link letöltése external (web.read védelmei, jóváhagyás koppintással). A DocOps „tudástár” mondatai érintetlenek.
+- **Telefonos indítás**: a service worker gyorsítótárazza az `/offline.html`-t; ha a gép nem érhető el (Tailscale ki,
+  gép alszik), a kezdőképernyő-ikon magyar útmutatót mutat és 5 mp-enként újrapróbál. API-válasz nem kerül gyorsítótárba.
+- **Hibajavítás**: Windowson az önellenőrzés valódi „excel”-t indított (`popen=subprocess.Popen` importáláskor kötött
+  alapértelmezés kikerülte a homokozót). Most `spawn.popen/run` (késői kötés), őrteszt: tests/test_spawn.py.
+- Nyitott: képfeltöltés a telefonról (új POST végpont + felület) – még nincs; a videó tartalmát nem látja, csak a lap leírását.
+
 ## Munkamódszer
 
 - Teszt: `cd app && python -m unittest discover -s tests -t .` – idézd a kimenetet.

@@ -14,6 +14,7 @@ from . import plat
 import queue
 import re
 import subprocess
+from . import spawn
 import threading
 import tomllib
 
@@ -60,7 +61,7 @@ class McpError(Exception):
 class McpClient:
     """Minimális MCP-kliens (stdio, soronkénti JSON-RPC 2.0), csak standard könyvtár."""
 
-    def __init__(self, command, env=None, timeout=30.0, popen=subprocess.Popen):
+    def __init__(self, command, env=None, timeout=30.0, popen=spawn.popen):
         self.command, self.timeout, self.popen = list(command), timeout, popen
         base = {k: os.environ[k] for k in SAFE_ENV if k in os.environ}
         base.update({k: str(v) for k, v in (env or {}).items()})
@@ -152,7 +153,7 @@ class McpClient:
 class McpHub:
     """A mcp.toml beolvasása + kliensek kezelése + allow-list."""
 
-    def __init__(self, config_path=None, popen=subprocess.Popen, timeout=30.0):
+    def __init__(self, config_path=None, popen=spawn.popen, timeout=30.0):
         self.servers, self.specs, self.problems = {}, {}, []
         self.clients = {}
         self.popen, self.timeout = popen, timeout

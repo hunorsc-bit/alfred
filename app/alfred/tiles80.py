@@ -200,6 +200,13 @@ def _docops(ctx):
     return _w(ctx, "docops", len(cs), "tudástár-gyűjtemény", rows)
 
 
+def _mimir(ctx):
+    m = _tb(ctx, "mimir", "Mímir")
+    rows = [(r[0][:50], r[1]) for r in m.db.execute("SELECT title, category FROM mimir_items ORDER BY id DESC LIMIT 3")]
+    n = m.db.execute("SELECT COUNT(*) FROM mimir_items").fetchone()[0]
+    return _w(ctx, "mimir", n, "bejegyzés a nagy tudástárban", rows or [("Mentés", "„tudástárba vele”")])
+
+
 def _sentinel(ctx):
     st = ctx.alfred.store
     ok, bad = st.audit_verify()
@@ -264,6 +271,7 @@ SPEC = (   # id, cím, angol cím, ügynök, frissítés (mp), fetch
     ("w-atlas", "Trendek", "Trends", "atlas", 300, _atlas),
     ("w-spectre", "ÁSZF-ellenőrzés", "Terms check", "spectre", 300, _activity_only("spectre", "ellenőrzés (24 óra)")),
     ("w-docops", "Tudástár", "Knowledge base", "docops", 300, _docops),
+    ("w-mimir", "Nagy tudástár", "Big knowledge base", "mimir", 120, _mimir),
     ("w-sentinel", "Biztonság", "Security", "sentinel", 120, _sentinel),
     ("w-scout", "Figyelt oldalak", "Watched pages", "scout", 120, _scout),
     ("w-ultron", "Felügyelet", "Supervision", "ultron", 60, _ultron),

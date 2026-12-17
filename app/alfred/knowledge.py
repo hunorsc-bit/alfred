@@ -9,6 +9,7 @@ import glob
 import os
 import shutil
 import subprocess
+from . import spawn
 
 ZIM_MAGIC = b"ZIM\x04"            # 0x044D495A kis-endian
 SUGGESTED = [
@@ -26,7 +27,7 @@ class KnowledgeError(Exception):
 
 
 class Knowledge:
-    def __init__(self, zim_dir: str, kiwix=None, kiwix_dir: str = None, popen=subprocess.Popen):
+    def __init__(self, zim_dir: str, kiwix=None, kiwix_dir: str = None, popen=spawn.popen):
         self.dir, self.kiwix, self.kiwix_dir, self.popen = zim_dir, kiwix, kiwix_dir, popen
         self.proc = None
         self.dl = None                    # W3.4b: letöltő (kbdownload.Downloader), a tools köti be
