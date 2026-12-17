@@ -1,3 +1,21 @@
+TESZTKARTYA win-8.06 (Mimir, telefonos inditas) - pontonkent: MUKODIK / HIBAS / NEM PROBALTAM
+Hibanal: kepernyokep + mit irtal + kb. mikor. menu D = diagnosztikai csomag. Ha elakad: frissites.cmd -Vissza.
+
+1. Frissites -> 8.06 - 5 perc
+   [ ] frissites.cmd: hash egyezik, ~1503 teszt OK, kozben NINCS "excel nem talalhato" ablak.
+   [ ] C:\Alfred\teszt.cmd: OSSZESITES: RENDBEN.
+
+2. Mimir - 10 perc (telefonrol)
+   [ ] Kuldj egy linket (pl. hvg.hu cikk), utana: "tudastarba vele" -> jovahagyas koppintassal -> "Mimir eltette: #1 ..." kategoriaval.
+   [ ] "tudastarba vele: <YouTube-link>" -> elmenti (a videot nem nezi meg, a cimet/leirast igen).
+   [ ] "Mimir, mentsd el: a haromretegu uvegezes Ug-erteke 0,5-0,7" -> Epites es haz kategoria.
+   [ ] "keresd a nagy tudastarban: uvegezes" -> megtalalja. "nagy tudastar kategoriai" -> darabszamok.
+   [ ] Widgetek fulon: "Nagy tudastar" csempe a valodi darabszammal.
+
+3. Telefonos inditas - 5 perc
+   [ ] Safari -> Alfred cime -> Megosztas -> Fokepernyohoz -> ikon a kezdolapon, medve-logoval.
+   [ ] Tailscale KI az iPhone-on -> ikon -> "Nem erem el a dzsarviszt" oldal (nem Safari-hiba). Tailscale BE -> magatol betolt.
+
 TESZTKARTYA win-8.05 (fejlesztes hangbol) - pontonkent: MUKODIK / HIBAS / NEM PROBALTAM
 Hibanal: kepernyokep + mit irtal + kb. mikor. menu D = diagnosztikai csomag. Ha elakad: frissites.cmd -Vissza.
 

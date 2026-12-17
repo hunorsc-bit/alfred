@@ -1,3 +1,17 @@
+ALFRED 8.0 (win-8.06) - MIMIR, A NAGY TUDASTAR + TELEFONOS INDITAS
+
+KEZZEL: alfred-win-8.06.zip + .sha256 a Letoltesekbe -> C:\Alfred\frissites.cmd. Visszalepes: frissites.cmd -Vissza (az elozo valtozat).
+Az adatbazis: uj tabla (mimir_items), a meglevo adatok nem valtoznak.
+
+- MIMIR (uj ugynok, 34.): kuldj egy linket (weboldal, YouTube, Facebook-reel), es mondd: "tudastarba vele".
+  Vagy egyben: "tudastarba vele: https://..." / "tudastarba vele C:\Kepek\profil.jpg" / "Mimir, mentsd el: <szoveg>".
+  Mimir elemzi (helyi modell, karantenban), kategoriaba sorolja, cimkezi, osszefoglalja, es elmenti.
+  A link letoltese jovahagyast ker (koppintas; hangbol nem hagyhato jova). Videonal csak a lap cimet/leirasat latja.
+  Kereses: "keresd a nagy tudastarban: pdf szerkeszto" / "Mimir, keresd: hoszivattyu" / "nagy tudastar" / "nagy tudastar kategoriai".
+- TELEFONOS INDITAS: a kezdokepernyo-ikon (Safari -> Megosztas -> Fokepernyohoz) akkor is ertheto oldalt ad, ha a gep
+  nem erheto el: mit nezz meg (Tailscale bekapcsolva, gep ebren, Alfred fut), es 5 mp-enkent ujraprobal.
+- JAVITAS: a tesztek/onellenorzes Windowson nem indithatnak valodi programot (volt: "excel nem talalhato" ablak).
+
 ALFRED 8.0 (win-8.05) - FEJLESZTES HANGBOL (STEVE -> GITHUB -> CLAUDE CODE)
 
 KEZZEL: alfred-win-8.05.zip + .sha256 a Letoltesekbe -> C:\Alfred\frissites.cmd. Visszalepes: frissites.cmd -Vissza (az elozo valtozat).
