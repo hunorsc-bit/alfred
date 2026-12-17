@@ -29,3 +29,10 @@ A felhasználóval magyarul, tömören; cmd-t használ. Kérdést kiválaszthat�
 UI/UX-munkánál a terv: docs/terv/8.0-ui-ux-terv.md (fázisonként, jóváhagyással).
 
 Munkamenet-átadás (aktuális állapot, következő lépés): docs/FOLYTATAS.md – új munkamenet elején olvasd el.
+
+## Steve-feladatok (a felhasználó hangból adja, telefonról)
+- Munkamenet elején: `gh api "repos/hunorsc-bit/alfred/issues?labels=steve-feladat&state=open"` – ezek a nyitott feladatok.
+- Címke: `felulet` → a docs/terv/8.0-ui-ux-terv.md szerint; `eszkoz` → ügynökönként max. 15 eszköz, CATALOG-mondat,
+  docs újragenerálása. Az issue elfogadási feltételei kötelezőek.
+- Feladatonként külön ág (`steve-<szám>`), tesztek + önellenőrzés, a végén az issue lezárása a commit hivatkozásával.
+- Nem egyértelmű kérésnél kérdezz választható opciókkal (a felhasználó telefonról válaszol). Kiadás csak kérésre.

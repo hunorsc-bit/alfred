@@ -742,7 +742,7 @@ class Alfred:
         if name == "mode.set":
             r = self._gated("mode.set", {"mode": a["mode"]})
             return Reply(r["text"])
-        if name in ("dev.add", "dev.list", "dev.done"):
+        if name in ("dev.add", "dev.list", "dev.done", "dev.task", "dev.publish"):
             return self._dev(name, a)
         if name.startswith("news."):
             return self._news(name, a)
@@ -1312,6 +1312,10 @@ class Alfred:
                 args = devreq.parse_list_args(a.get("raw", ""), self.toolbox.known_agents())
                 args = {k: v for k, v in {**args, **{k: a[k] for k in ("agent", "status") if k in a}}.items() if v}
                 r = self._gated("dev.list", args)
+            elif name == "dev.task":
+                r = self._gated("dev.task", {"text": a.get("text", ""), "channel": getattr(self, "channel", "text")})
+            elif name == "dev.publish":
+                r = self._gated("dev.publish", {"id": int(a["id"])})
             else:
                 r = self._gated(name, a)
         except ToolError as e:

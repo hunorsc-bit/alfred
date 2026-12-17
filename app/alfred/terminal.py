@@ -154,6 +154,10 @@ def attach_ultron(a):
     from . import __build__
     from .updater import Updater
     ul.secrets = getattr(a, "secrets", None)
+    dt = getattr(a.toolbox, "devtasks", None)
+    if dt is not None:                                   # 8.05: Steve-feladat → GitHub-issue (titoktár + repó-beállítás)
+        dt.secrets = ul.secrets
+        dt.sget = getattr(a, "_sget", dt.sget)
     ul.backup_dir = getattr(a, "backup_dir", "") or ""
     ul.home = getattr(a, "home", "") or ""
     sget = getattr(a, "_sget", lambda k: "")

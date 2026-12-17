@@ -46,6 +46,18 @@ A szabályok a `CLAUDE.md`-ben vannak (magyarul, tömören; kérdés választhat
   Kimenet mappába, modell és feltöltés nélkül; minden érték escape-elve, külső link csak https.
 - **WhatsApp**: csak felmérés – `docs/terv/whatsapp-felmeres.md` (javaslat: vágólapos változat; nem hivatalos kliens nem).
 
+## Teljes teszt és Steve-feladatok (win-8.04, 8.05 előkészítve)
+
+- **Teljes teszt egy paranccsal** (win-8.04): `C:\Alfred\teszt.cmd` vagy menü T → `python -m alfred.fulltest`
+  (tesztcsomag + önellenőrzés + `--check` + a TESZTKARTYA kézi pontjai), egy jelentés a vágólapon.
+- **Fejlesztés hangból** (`devtask.py`, Steve; a `steve-feladat` ágon): „fejlesztés: …” → fejlesztési igény + feladatlap
+  (Kimenet/Fejlesztes); „küldd a githubra a N. feladatot” → GitHub-issue `steve-feladat` (+ `felulet`/`eszkoz`) címkével.
+  Külső művelet: előnézet, jóváhagyás csak koppintással/szövegben, hangból és Telegramról nem. Nyilvános repó: összeg, IBAN,
+  számlaszám, adószám, e-mail, telefonszám és titok esetén nem küldi ki. Token: Gépház → Titkok → `github.issues_token`
+  (finomhangolt, csak erre a repóra, Issues: írás).
+- A felhasználó célja: telefonról tesztel és hangon ad UI/UX- és eszköz-feladatot; ezeket te dolgozod ki (CLAUDE.md:
+  Steve-feladatok), a kiadás távfrissítéssel megy a gépre (dzsarvisz).
+
 ## Munkamódszer
 
 - Teszt: `cd app && python -m unittest discover -s tests -t .` – idézd a kimenetet.

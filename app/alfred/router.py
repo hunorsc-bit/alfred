@@ -15,6 +15,14 @@ from .text import fold, norm
 
 LLM_CONF_MIN = 0.6
 DEV_ADD_RE = re.compile(r"^\s*(?:uj\s+)?(?:fejlesztesi\s+(?:igeny|kereses?|otlet)|fejlesztendo)\s+(\S+?)\s*:\s*(.+)$", re.S)
+DEV_TASK_RE = re.compile(r"^\s*(?:steve\w*[\s,:-]+)?(?:(?:uj\s+)?fejlesztes|fejleszd|(?:uj\s+)?fejlesztesi\s+feladat|"
+                         r"feladat\s+steve-?nek)\s*[:,]\s*(.+)$", re.S)
+DEV_PUB_RE = re.compile(r"^(?:kuld(?:d|jed)?|tedd|tegyed)\s+(?:fel\s+|ki\s+)?(?:a\s+)?github-?ra\s+(?:a\s+)?#?(\d+)\.?"
+                        r"(?:\s+(?:szamu\s+)?(?:fejlesztesi\s+)?(?:feladatot|fejlesztest))?$|"
+                        r"^(?:a\s+)?#?(\d+)\.?\s+(?:szamu\s+)?(?:fejlesztesi\s+)?feladato?t?\s+(?:kuldd|tedd)\s+(?:fel\s+|ki\s+)?"
+                        r"(?:a\s+)?github-?ra$")
+DEV_TASKS_RE = re.compile(r"^(?:mutasd\s+(?:a\s+)?|mik\s+(?:a\s+)?)?(?:fejlesztesi\s+feladatok|steve\s+feladatai|"
+                          r"steve-?feladatok)$")
 DEV_DONE_RE = re.compile(r"^fejlesztesi\s+igeny\s*#?(\d+)\s*[:.]?\s*(kesz|megoldva|lezarva|lezart|ujra|ujranyit\w*)$")
 DEV_LIST_RE = re.compile(r"^(?:(?:az|a|mutasd|mutasd\s+a|listazd|kerem|mik|mi|lista|osszes|nyitott|kesz|lezart|minden)\s+)*"
                          r"fejlesztesi\s+igeny\w*")
@@ -572,6 +580,16 @@ class Router:
     def _dev_rules(self, text: str, f: str):
         """ALFRÉD: fejlesztési igények (a felület és a parancssor ugyanezeket a mondatokat küldi)."""
         ft = f.strip(" .!?")
+        m = DEV_PUB_RE.match(ft)
+        if m:
+            return Route("intent", "dev.publish", {"id": int(m.group(1) or m.group(2))}, 1, 0.95)
+        if DEV_TASKS_RE.match(ft):
+            return Route("intent", "dev.list", {"agent": "steve", "status": "open"}, 1, 0.9)
+        m = DEV_TASK_RE.match(f)
+        if m and len(text) == len(f):
+            return Route("intent", "dev.task", {"text": text[m.start(1):m.end(1)].strip()}, 1, 0.95)
+        if m:
+            return Route("intent", "dev.task", {"text": m.group(1).strip()}, 1, 0.95)
         m = DEV_DONE_RE.match(ft)
         if m:
             return Route("intent", "dev.done", {"id": int(m.group(1)),

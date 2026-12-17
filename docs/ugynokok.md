@@ -1,7 +1,7 @@
 # Ügynökök és eszközök
 
 > Ezt a fájlt az `app/alfred/docgen.py` állítja elő a `roster.py` és a `tools.py` alapján – kézzel ne szerkeszd.
-> Verzió: 8.0 · 33 ügynök (32 aktív) · 289 kiosztott eszköz.
+> Verzió: 8.0 · 33 ügynök (32 aktív) · 291 kiosztott eszköz.
 
 Kockázati szintek: **olvas** – nem változtat semmit · **ír** – helyi adatot módosít · **külső** – a gépen kívülre szól · **pusztító** – töröl vagy felülír. A nem olvasó eszköz a jóváhagyó kapun megy át.
 
@@ -28,7 +28,7 @@ Kockázati szintek: **olvas** – nem változtat semmit · **ír** – helyi ada
 | [Rocket](#rocket) | Elemzések | költés beszállító/kategória szerint, árelőzmény, ABC-elemzés, megtakarítás – helyben | 8 | aktív |
 | [Shuri](#shuri) | Angol | angol üzleti nyelv: kifejezések, levél-ellenőrzés, fordítás, szókártyák, kvíz | 6 | aktív |
 | [Jarvis](#jarvis) | Gép | PC-vezérlés 1. szint: program/fájl megnyitása, fájlkeresés, hangerő, fényerő, képernyőkép | 7 | aktív |
-| [Steve](#steve) | Kódolás | Python-szkript helyi kódmodellel: terv → kód → teszt; futtatás csak jóváhagyással | 12 | aktív |
+| [Steve](#steve) | Kódolás | Python-szkript helyi kódmodellel: terv → kód → teszt; futtatás csak jóváhagyással | 14 | aktív |
 | [Atlas](#atlas) | Trendek | követett témák említései a hírekben, heti trend-összefoglaló | 2 | aktív |
 | [Spectre](#spectre) | Szerződések | beszállítói ÁSZF ellenőrzőlista: kiemel és kérdést javasol (nem jogi tanács) | 1 | aktív |
 | [DocOps](#docops) | Dokumentumok | OCR, mezők, táblázat, besorolás, duplikátum, kitakarás, összevetés + tudástár-gyűjtemények forrásmegjelöléssel – helyben | 15 | aktív |
@@ -424,6 +424,8 @@ Python-szkript helyi kódmodellel: terv → kód → teszt; futtatás csak jóv�
 | `pkg.import` | ír | .alfred csomag telepítése ellenőrzéssel: hash, Sentinel, jóváhagyás (path) |
 | `pkg.export` | ír | saját eszköz kiírása .alfred csomagba a Kimenet mappába (name) |
 | `site.make` | ír | egyoldalas weboldal (HTML) a megadott adatokból a Kimenet mappába – modell és feltöltés nélkül (spec) |
+| `dev.task` | ír | fejlesztési feladat Steve-nek (hangból is): igény + feladatlap a Claude Code-nak (text) |
+| `dev.publish` | külső | Steve-feladat kiküldése GitHub-issue-ként a nyilvános repóba (id) – mindig jóváhagyással |
 
 <a id="atlas"></a>
 

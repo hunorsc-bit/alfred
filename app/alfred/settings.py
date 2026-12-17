@@ -233,7 +233,8 @@ SCHEMA = {
 
 SECRET_NAMES = ("github.token", "backup.password", "telegram.token", "ntfy.topic", "oracle.key", "mail.password", "google.token",
                 "ical.urls", "caldav.password", "todoist.token", "trello.key", "trello.token",     # W5.9–10
-                "brave.key")                                                                        # 6.0 (G4)
+                "brave.key",                                                                        # 6.0 (G4)
+                "github.issues_token")                                                              # 8.05: Steve-feladat → issue
 
 
 class Settings:

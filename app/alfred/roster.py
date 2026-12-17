@@ -98,7 +98,7 @@ ROSTER = [
           ["app.open", "file.find", "sys.volume", "sys.brightness", "screen.shot", "screen.ask", "vision.describe"], "",
           intro_fallback="A gépen segítek: programot nyitok, fájlt keresek. Telepíteni és törölni nem tudok."),
     Agent("steve", "Steve", "Kódolás", "#2dd4bf", "Python-szkript helyi kódmodellel: terv → kód → teszt; futtatás csak jóváhagyással",
-          ["code.write", "code.run", "code.explain", "code.list", "code.tool_add", "tool.make", "tool.from_flow", "tool.run", "tool.list", "pkg.import", "pkg.export", "site.make"], "", model="normal",
+          ["code.write", "code.run", "code.explain", "code.list", "code.tool_add", "tool.make", "tool.from_flow", "tool.run", "tool.list", "pkg.import", "pkg.export", "site.make", "dev.task", "dev.publish"], "", model="normal",
           intro_fallback="Kis Python-szkripteket írok (pl. Excelek összefűzése). Futtatni csak a jóváhagyásoddal tudom."),
     Agent("atlas", "Atlas", "Trendek", "#22d3ee", "követett témák említései a hírekben, heti trend-összefoglaló",
           ["trend.topics", "trend.digest"], "", offline=False,

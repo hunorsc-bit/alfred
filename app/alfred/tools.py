@@ -605,6 +605,45 @@ def build_toolbox(store, clock=datetime.now, oracle=None, *, llm=None, bus=None,
     tb.add(Tool("dev.done", "fejlesztési igény lezárása vagy újranyitása (id, state? done|open)", "write",
                 {"id": (int, True), "state": (str, False)}, dev_done))
 
+    # ---- STEVE (8.05): fejlesztési feladat hangból → feladatlap → GitHub-issue (jóváhagyással) → Claude Code
+    from .devtask import DevTasks, DevTaskError
+    from .roster import ROSTER
+    tb.devtasks = DevTasks(store, sget=lambda k: getattr(tb, "sget", lambda _k: "")(k),
+                           out_dir=lambda: getattr(getattr(tb, "office_out", None), "root", None), clock=clock, roster=ROSTER)
+
+    def dt_add(text, channel=None):
+        try:
+            r = tb.devtasks.add(text, "voice" if channel == "voice" else "text")
+        except DevTaskError as e:
+            raise ToolError(str(e))
+        ags = ", ".join(r["agents"]) or "a Claude Code dönti el"
+        kind = {"felulet": "felület", "eszkoz": "új eszköz", "vegyes": "felület + eszköz"}.get(r["kind"], "fejlesztés")
+        return {"text": f"Steve rögzítette: #{r['id']} {kind}-feladat (érintett: {ags}).\n"
+                        f"Feladatlap: {r['path']}\n"
+                        f"Claude Code-nak: „küldd a githubra a {r['id']}. feladatot” – koppintással hagyod jóvá.",
+                "id": r["id"], "path": r["path"]}
+
+    def dt_check(args):
+        try:
+            tb.devtasks.check_publish(int(args["id"]))
+        except DevTaskError as e:
+            raise ToolError(str(e))
+        return {"id": int(args["id"])}
+
+    def dt_publish(id):
+        try:
+            r = tb.devtasks.publish(int(id))
+        except DevTaskError as e:
+            raise ToolError(str(e))
+        return {"text": f"Kint van: {r['url']}\nA Claude Code a „steve-feladat” címkés issue-k közül veszi fel.",
+                "url": r["url"]}
+
+    tb.add(Tool("dev.task", "fejlesztési feladat Steve-nek (hangból is): igény + feladatlap a Claude Code-nak (text)", "write",
+                {"text": (str, True), "channel": (str, False)}, dt_add))
+    tb.add(Tool("dev.publish", "Steve-feladat kiküldése GitHub-issue-ként a nyilvános repóba (id) – mindig jóváhagyással",
+                "external", {"id": (int, True)}, dt_publish, prepare=dt_check, confirm=True,
+                preview=lambda id: tb.devtasks.preview(int(id))))
+
     # ---- SHERLOCK: magyar hírek (RSS/Atom csatornák; a lekérés külső hálózati művelet -> jóváhagyás)
     def news_online():
         if not tb.oracle.online():

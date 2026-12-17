@@ -57,6 +57,8 @@ A pusztító, külső és pénzügyi eszköz mindig 3 (szabállyal csak tilthat�
 | `dev.add` | fejlesztési igény rögzítése egy ügynökhöz (agent, text) | write | 2 értesít | – | **értesít** |
 | `dev.done` | fejlesztési igény lezárása vagy újranyitása (id, state? done|open) | write | 2 értesít | – | **értesít** |
 | `dev.list` | fejlesztési igények listázása (agent?, status? open|done|all) | read | 1 önálló | – | **önálló** |
+| `dev.publish` | Steve-feladat kiküldése GitHub-issue-ként a nyilvános repóba (id) – mindig jóváhagyással | external | 3 jóváhagyás | – | **jóváhagyás** |
+| `dev.task` | fejlesztési feladat Steve-nek (hangból is): igény + feladatlap a Claude Code-nak (text) | write | 2 értesít | – | **értesít** |
 | `digest.set` | a reggeli összefoglaló be/kikapcsolása (enabled=1/0) és időpontja (at=ÓÓ:PP) | write | 2 értesít | – | **értesít** |
 | `digest.status` | a reggeli összefoglaló beállítása: be van-e kapcsolva, mikor jön, mikor futott utoljára | read | 1 önálló | – | **önálló** |
 | `doc.check` | dokumentum szerkezeti ellenőrzése: típus, hash, makró/aktív elem, titok (nem vírusirtó) | read | 1 önálló | – | **önálló** |
@@ -158,6 +160,7 @@ A pusztító, külső és pénzügyi eszköz mindig 3 (szabállyal csak tilthat�
 | `mail.read` | egy levél elolvasása (ref: a lista sorszáma); nem jelöli olvasottnak | read | 1 önálló | – | **önálló** |
 | `mail.send` | levél elküldése (to, subject, body, attach?; jóváhagyás kell, a teljes szöveg előtte kiírva) | external | 3 jóváhagyás | – | **jóváhagyás** |
 | `mail.themes` | visszatérő témák a beérkezett levelekben (days?=7) | read | 1 önálló | – | **önálló** |
+| `mailmerge.prepare` | körlevél: címlista (xlsx/csv) + sablon ({Név} mezőkkel) → piszkozatok a küldési sorba; küldés egyenként, jóváhagyással (path, subject, body) | read | 1 önálló | – | **önálló** |
 | `measure.report` | a mérések összesítője: modellek, tudástár-minőség, hang, akku, saját használat napjai | read | 1 önálló | – | **önálló** |
 | `meeting.minutes` | jegyzőkönyv megbeszélés-jegyzetből (text, title?): összefoglaló, döntések, teendő-javaslatok, DOCX | write | 2 értesít | – | **értesít** |
 | `memory.export` | emlékek exportja Markdownba (Obsidianban is megnyitható) – a pénzügyi rész nélkül | write | 2 értesít | – | **értesít** |
@@ -198,6 +201,7 @@ A pusztító, külső és pénzügyi eszköz mindig 3 (szabállyal csak tilthat�
 | `oracle.ask_chatgpt` | ChatGPT megszólítása (szövegezés, fogalmazás) | external | 3 jóváhagyás | – | **jóváhagyás** |
 | `oracle.ask_claude` | Claude megszólítása (kódírás, hibajavítás, architektúra) | external | 3 jóváhagyás | – | **jóváhagyás** |
 | `oracle.ask_gemini` | Gemini megszólítása (friss webes tények, források) | external | 3 jóváhagyás | – | **jóváhagyás** |
+| `oracle.ask_nemotron` | Nemotron megszólítása (általános kérdés, ingyenes felhős keret) | external | 3 jóváhagyás | – | **jóváhagyás** |
 | `oracle.status` | internet és külső AI-k elérhetősége | read | 1 önálló | – | **önálló** |
 | `order.add` | beszerzési rendelés rögzítése (supplier, items: „tétel 500 db 12 Ft; …”, due?, currency?, number?) | write | 2 értesít | – | **értesít** |
 | `order.import` | rendelések betöltése saját Excel/CSV táblázatból (path) – fejléc alapján | write | 2 értesít | – | **értesít** |
@@ -239,6 +243,7 @@ A pusztító, külső és pénzügyi eszköz mindig 3 (szabállyal csak tilthat�
 | `rose.research_online` | online kutatás a Gemini-vel (jóváhagyás kell) | external | 3 jóváhagyás | – | **jóváhagyás** |
 | `rose.trend` | trendfigyelő: mi történt az elmúlt 30 napban egy témában (Gemini, jóváhagyás kell) | external | 3 jóváhagyás | – | **jóváhagyás** |
 | `savings.report` | megtakarítás-kimutatás az előző vételárakhoz képest (period?) | read | 1 önálló | – | **önálló** |
+| `screen.ask` | mi van a képernyőn: képernyőkép + kérdés a helyi képmodellnek, a kép utána törlődik (question?) | read | 1 önálló | – | **önálló** |
 | `screen.shot` | képernyőkép a Letöltések mappába | write | 2 értesít | – | **értesít** |
 | `security.audit_search` | keresés a naplóban (esemény- és kérésnapló) + a hash-lánc épsége (query?, n?) | read | 1 önálló | – | **önálló** |
 | `security.policy_check` | egy eszköz biztonsági szabályai: kockázat, jóváhagyási szint, hang/Telegram korlát, felelős (tool) | read | 1 önálló | – | **önálló** |
@@ -248,6 +253,7 @@ A pusztító, külső és pénzügyi eszköz mindig 3 (szabállyal csak tilthat�
 | `sheet.sort` | XLSX munkalap rendezése egy oszlop szerint – új fájlba, jóváhagyással (name, column, desc?, sheet?) | write | 3 jóváhagyás | – | **jóváhagyás** |
 | `sheet.update` | egy cella értéke egy XLSX-ben – új fájlba, előnézettel és jóváhagyással (name, cell, value, sheet?) | write | 3 jóváhagyás | – | **jóváhagyás** |
 | `shipdoc.fill` | szállítólevél / rakodási lista / CMR-adatlap a rendelésből (order, kind?, lang?) | write | 2 értesít | – | **értesít** |
+| `site.make` | egyoldalas weboldal (HTML) a megadott adatokból a Kimenet mappába – modell és feltöltés nélkül (spec) | write | 2 értesít | – | **értesít** |
 | `spend.by` | költéselemzés beszállító és kategória szerint (period?: „az elmúlt negyedévben”, „idén” …; by?: beszállító/kategória) | read | 1 önálló | – | **önálló** |
 | `status.report` | beszerzési státuszösszesítő: érkezett, késik, héten jön, teendők (days?=7, path?: Excel betöltése előbb) | read | 1 önálló | – | **önálló** |
 | `supplier.add` | új beszállító (name, email?, lang?: hu/en, currency?, lead_days?: munkanap, phone?, tax_id?, note?) | write | 2 értesít | – | **értesít** |
