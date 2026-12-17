@@ -47,6 +47,22 @@ def w50_rules(text: str, f: str):
         return Route("intent", "kb.correct", {"question": T(m, 1), "answer": text[m.start(2):m.end(2)].strip()}, 1, 0.9)
     if re.fullmatch(r"(merd meg a tudastar minoseget|tudastar[- ]minoseg\w*|mennyire jo a tudastar|minosegmero)\s*[?.!]*", s):
         return Route("intent", "kb.quality", {}, 1, 0.9)
+    # 7.1-C1: Olvasólista (saját RSS) és világhírek – Vision
+    m = re.match(r"^\s*(?:vision,?\s*)?(?:rss|olvasolista\w*|(?:add hozza|tedd|vedd fel|tedd fel) (?:az |a )?olvasolista\w*)\s*:?\s*"
+                 r"(https?://\S+)(?:\s+(?:neven\s+|nev\s*:\s*)?(.+?))?\s*$", f)
+    if m:
+        u = text[m.start(1):m.end(1)].rstrip(".,;")
+        return Route("intent", "rss.add", {"url": u, **({"name": text[m.start(2):m.end(2)].strip(" „”\"'")} if m.group(2) else {})}, 1, 0.9)
+    m = re.match(r"^\s*(?:vision,?\s*)?(?:keress|kereses|keresd)(?: meg)? (?:az |a )?olvasolista\w*(?: kozott)?\s*:?\s*(.+?)\s*[?!.]*$", f)
+    if m:
+        return Route("intent", "rss.search", {"query": text[m.start(1):m.end(1)].strip(" „”\"'")}, 1, 0.9)
+    if re.fullmatch(r"\s*(?:vision,?\s*)?(?:mutasd (?:az |a )?|mi uj (?:az |a )?|mi van (?:az |a )?)?(?:olvasolista\w*|sajat csatornai\w*|"
+                    r"sajat rss\w*)(?: tartalma)?\s*[?!.]*", f):
+        return Route("intent", "rss.list", {}, 1, 0.9)
+    m = re.match(r"^\s*(?:vision,?\s*)?(?:mutasd (?:a )?|mik (?:a )?)?(?:vilaghir\w*|nemzetkozi hir\w*|kulfoldi hir\w*|mi tortent a vilagban|"
+                 r"mi ujsag a vilagban)\s*(?::\s*(.+?))?\s*[?!.]*$", f)
+    if m:
+        return Route("intent", "news.world", {"query": text[m.start(1):m.end(1)].strip()} if m.group(1) else {}, 1, 0.9)
     # „6 ötlet”: weboldal adatokból (Steve)
     m = re.match(r"^\s*(?:steve,?\s*)?(?:keszits |csinalj )?(?:weboldal\w*|honlap\w*)(?: keszites\w*)?\s*:\s*(.+)$", f, re.S)
     if m and ";" in f:
