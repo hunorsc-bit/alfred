@@ -13,6 +13,7 @@ echo   2  Tesztek futtatasa (Python + mag)
 echo   3  Rendszerellenorzes (--check)
 echo   O  Onellenorzes: minden eszkoz, ugynok es kommunikacio (homokozoban)
 echo   4  Helyi inditas (ezen a gepen, Edge ablak)
+echo   P  TELEFON CSATLAKOZTATASA egy lepesben (Tailscale + HTTPS + PIN)
 echo   5  Telefon: HTTPS (Tailscale Serve)
 echo   6  Telefon: HTTP + PIN (egyszerubb, ha az 5 nem megy)
 echo   7  Ollama: integralt GPU bekapcsolasa
@@ -40,6 +41,7 @@ if "%v%"=="2" powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0alfred-w
 if /i "%v%"=="O" powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0alfred-win.ps1" -Mod Onellenorzes
 if "%v%"=="3" powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0alfred-win.ps1" -Mod Ellenorzes
 if "%v%"=="4" powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0alfred-win.ps1" -Mod Helyi
+if /i "%v%"=="P" powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0alfred-win.ps1" -Mod TelefonKapcsolat
 if "%v%"=="5" powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0alfred-win.ps1" -Mod TelefonServe
 if "%v%"=="6" powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0alfred-win.ps1" -Mod Telefon
 if "%v%"=="7" powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0alfred-win.ps1" -Mod OllamaIGPU

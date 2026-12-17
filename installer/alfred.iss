@@ -40,6 +40,7 @@ Source: "{#Src}\frissito\frissites.cmd"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 Name: "{userdesktop}\Alfréd"; Filename: "{sys}\wscript.exe"; Parameters: """{app}\aktualis\inditas-alfred.vbs"""; WorkingDir: "{tmp}"; IconFilename: "{app}\aktualis\alfred.ico"
+Name: "{userdesktop}\Alfréd – telefon"; Filename: "{app}\aktualis\telefon.cmd"; WorkingDir: "{app}\aktualis"; IconFilename: "{app}\aktualis\alfred.ico"
 Name: "{userdesktop}\Alfréd frissítése"; Filename: "{app}\frissites.cmd"; WorkingDir: "{app}"; IconFilename: "{app}\aktualis\alfred-frissites.ico"
 Name: "{userprograms}\Alfred"; Filename: "{sys}\wscript.exe"; Parameters: """{app}\aktualis\inditas-alfred.vbs"""; IconFilename: "{app}\aktualis\alfred.ico"; HotKey: ctrl+alt+a
 

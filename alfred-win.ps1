@@ -1,6 +1,6 @@
 ﻿# Alfréd 8.0 (win-8.06): beágyazott Python + a 3.0-s mag + Tailscale-elérés a telefonról + hang
-# Módok: Telepites | Tesztek | TeljesTeszt | Onellenorzes | Ellenorzes | Helyi | TelefonServe | Telefon | OllamaIGPU | TailscaleAllapot | Hang
-param([ValidateSet('Telepites', 'Tesztek', 'Ellenorzes', 'Helyi', 'TelefonServe', 'Telefon', 'OllamaIGPU', 'TailscaleAllapot', 'Hang', 'FrissitoFrissites', 'Diagnosztika', 'Biztonsagos', 'Eltavolitas', 'Kiwix', 'Telepito', 'Leallitas', 'Kodmodell', 'Beagyazo', 'Kepmodell', 'Indulas', 'IndulasVissza', 'Visszaallitas', 'Onellenorzes', 'TeljesTeszt')][string]$Mod = 'Tesztek', [string]$Modell = 'qwen3:4b')
+# Módok: Telepites | Tesztek | TeljesTeszt | TelefonKapcsolat | Onellenorzes | Ellenorzes | Helyi | TelefonServe | Telefon | OllamaIGPU | TailscaleAllapot | Hang
+param([ValidateSet('Telepites', 'Tesztek', 'Ellenorzes', 'Helyi', 'TelefonServe', 'Telefon', 'OllamaIGPU', 'TailscaleAllapot', 'Hang', 'FrissitoFrissites', 'Diagnosztika', 'Biztonsagos', 'Eltavolitas', 'Kiwix', 'Telepito', 'Leallitas', 'Kodmodell', 'Beagyazo', 'Kepmodell', 'Indulas', 'IndulasVissza', 'Visszaallitas', 'Onellenorzes', 'TeljesTeszt', 'TelefonKapcsolat')][string]$Mod = 'Tesztek', [string]$Modell = 'qwen3:4b')
 $ErrorActionPreference = 'Continue'
 $ProgressPreference = 'SilentlyContinue'
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
@@ -212,6 +212,59 @@ if ($Mod -eq 'TeljesTeszt') {
         if ($r.Code -eq 0) { L '  EREDMÉNY: RENDBEN (0). Most a fenti kézi pontokat próbáld ki.' } else { L ('  EREDMÉNY: HIBA (' + $r.Code + '). A jelentést küldd el a Claude Code-munkamenetnek.') }
     }
     Finish 'teljes-teszt'
+}
+
+if ($Mod -eq 'TelefonKapcsolat') {
+    try { Stop-Transcript | Out-Null } catch { }            # a PIN ne kerüljön az átirat-naplóba
+    Sec 'Telefon csatlakoztatása: Tailscale → HTTPS (Serve) → Alfréd → friss PIN (8.07)'
+    $script:cim = ''
+    Safe 'telefon' {
+        $py = EnsurePython
+        UseEnv
+        $cim = ''
+        for ($k = 1; $k -le 6; $k++) {
+            Push-Location $app
+            try { $r = Run $py @('-m', 'alfred.phonelink') 90 } finally { Pop-Location }
+            foreach ($ln in ($r.Text -split "`r?`n")) { if ($ln.Trim() -and $ln -notmatch '^CIM=') { L ('  ' + $ln.TrimEnd()) } elseif ($ln -match '^CIM=(.+)$') { $cim = $Matches[1].Trim() } }
+            if ($r.Code -eq 0) { break }
+            if ($r.Code -eq 3) {
+                $ans = Read-Host '  Telepítsem most a Tailscale-t a hivatalos oldalról (aláírás-ellenőrzéssel)? (i/n)'
+                if ($ans -ne 'i') { L '  Kihagyva. Később: menü 1.'; break }
+                & powershell -NoProfile -ExecutionPolicy Bypass -File $PSCommandPath -Mod Telepites
+                continue
+            }
+            if ($r.Code -eq 4) {
+                $gui = 'C:\Program Files\Tailscale\tailscale-ipn.exe'
+                if (Test-Path $gui) { Start-Process -FilePath $gui -ErrorAction SilentlyContinue }
+                L '  Kattints a tálcán a Tailscale ikonra (a ^ jel alatt lehet) → "Log in" / "Connect", UGYANAZZAL a fiókkal, mint az iPhone-on.'
+                L '  Várok, amíg bekapcsol (legfeljebb 3 perc)…'
+                $ts = FindTailscale
+                for ($i = 0; $i -lt 60; $i++) { Start-Sleep -Seconds 3; $inf = TsInfo; if ($inf -and $inf.BackendState -eq 'Running') { break } }
+                continue
+            }
+            if ($r.Code -eq 5) {
+                $lnk = ([regex]::Match($r.Text, 'https://login\.tailscale\.com\S*')).Value
+                if ($lnk) { Start-Process $lnk }
+                Read-Host '  A böngészőben kapcsold be a HTTPS-t (Enable HTTPS), majd nyomj Entert ide'
+                continue
+            }
+            if ($r.Code -eq 6) {
+                L '  Elindítom az Alfrédot a háttérben (tálca)…'
+                $vbs = Join-Path $dir 'inditas-alfred.vbs'
+                if (Test-Path $vbs) { Start-Process -FilePath (Join-Path $env:WINDIR 'System32\wscript.exe') -ArgumentList @(('"' + $vbs + '"'), '-NoWindow') }
+                $tf = Join-Path $env:ALFRED_HOME 'web.token'
+                for ($i = 0; $i -lt 30; $i++) { Start-Sleep -Seconds 3; try { if (Test-Path $tf) { Invoke-RestMethod -Uri 'http://127.0.0.1:8787/api/state' -Headers @{ Authorization = ('Bearer ' + (Get-Content $tf -Raw).Trim()) } -TimeoutSec 3 | Out-Null; break } } catch { } }
+                continue
+            }
+            break
+        }
+        $script:cim = $cim
+        if ($cim) { L ''; L '  A PIN-t nem írom a jelentésbe – csak ebben az ablakban látszik.' }
+        else { L '  A telefonos csatlakozás nem lett kész – a fenti pontnál akadt el.' }
+    }
+    $keep = @($script:out | Where-Object { $_ -notmatch 'PIN:' }); $script:out.Clear(); foreach ($x in $keep) { [void]$script:out.Add($x) }
+    Finish 'telefon'
+    if ($script:cim) { try { Set-Clipboard -Value $script:cim; Write-Host ('A CÍM a vágólapon van (Ctrl+V): ' + $script:cim) } catch { } }
 }
 
 if ($Mod -eq 'Ellenorzes') {
@@ -441,7 +494,7 @@ if ($Mod -eq 'Eltavolitas') {
     if (Test-Path $tf) {
         try { Invoke-RestMethod -Uri 'http://127.0.0.1:8787/api/shell/quit' -Headers @{ Authorization = ('Bearer ' + (Get-Content $tf -Raw).Trim()) } -Method Post -Body '{}' -ContentType 'application/json' -TimeoutSec 5 | Out-Null; L '  A futó Alfréd mentéssel leállt.'; Start-Sleep -Seconds 3 } catch { }
     }
-    foreach ($l in @((Join-Path ([Environment]::GetFolderPath('Startup')) 'Alfred.lnk'), (Join-Path ([Environment]::GetFolderPath('Programs')) 'Alfred.lnk'), (Join-Path ([Environment]::GetFolderPath('Desktop')) 'Alfréd.lnk'), (Join-Path ([Environment]::GetFolderPath('Desktop')) 'Alfréd frissítése.lnk'))) {
+    foreach ($l in @((Join-Path ([Environment]::GetFolderPath('Startup')) 'Alfred.lnk'), (Join-Path ([Environment]::GetFolderPath('Programs')) 'Alfred.lnk'), (Join-Path ([Environment]::GetFolderPath('Desktop')) 'Alfréd.lnk'), (Join-Path ([Environment]::GetFolderPath('Desktop')) 'Alfréd frissítése.lnk'), (Join-Path ([Environment]::GetFolderPath('Desktop')) 'Alfréd – telefon.lnk'))) {
         if (Test-Path $l) { Remove-Item $l -Force; L ('  Parancsikon törölve: ' + $l) }
     }
     $ep = Join-Path $env:LOCALAPPDATA 'Alfred\edge-profil'

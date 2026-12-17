@@ -76,6 +76,10 @@ function DesktopIcons {
     if (-not (Test-Path (Join-Path $desk 'Alfréd.lnk'))) {
         DeskLnk 'Alfréd' (Join-Path $env:WINDIR 'System32\wscript.exe') ('"' + (Join-Path $dir 'inditas-alfred.vbs') + '"') ([IO.Path]::GetTempPath()) (Join-Path $dir 'alfred.ico') 'Alfréd indítása / megnyitása (Ctrl+Alt+A)'
     }
+    $tc = Join-Path $dir 'telefon.cmd'                 # 8.07: telefon csatlakoztatása egy lépésben
+    if ((Test-Path $tc) -and -not (Test-Path (Join-Path $desk 'Alfréd – telefon.lnk'))) {
+        DeskLnk 'Alfréd – telefon' $tc '' $dir (Join-Path $dir 'alfred.ico') 'Telefon csatlakoztatása: Tailscale, HTTPS, új PIN és az iPhone-lépések'
+    }
     $fc = Join-Path $root 'frissites.cmd'
     if ((Test-Path $fc) -and -not (Test-Path (Join-Path $desk 'Alfréd frissítése.lnk'))) {
         DeskLnk 'Alfréd frissítése' $fc '' $root (Join-Path $dir 'alfred-frissites.ico') 'Az Alfréd frissítése a Letöltések mappában lévő csomagból'
@@ -134,6 +138,8 @@ $menu = New-Object System.Windows.Forms.ContextMenuStrip
 $mOpen = $menu.Items.Add('Megnyitás'); $mOpen.Font = New-Object System.Drawing.Font($mOpen.Font, [System.Drawing.FontStyle]::Bold)
 $mWake = $menu.Items.Add('Megjöttem – teljes indítás')
 $mPhone = $menu.Items.Add('Telefon: cím és PIN')
+$mPhoneLink = $menu.Items.Add('Telefon csatlakoztatása… (új PIN)')
+$mPhoneLink.add_Click({ $tc = Join-Path $dir 'telefon.cmd'; if (Test-Path $tc) { Start-Process -FilePath $tc -WorkingDirectory $dir } })
 $mStart = $menu.Items.Add('Alfréd indítása')
 $mStop = $menu.Items.Add('STOP (vészleállítás)')
 [void]$menu.Items.Add((New-Object System.Windows.Forms.ToolStripSeparator))

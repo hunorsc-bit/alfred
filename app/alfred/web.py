@@ -691,6 +691,13 @@ class WebApp:
             self.phone_url = "https://" + fq[0]
         return True
 
+    def rotate_pin(self) -> None:
+        """8.07: új PIN a telefonhoz (az Asztal „Alfréd – telefon” ikonja kéri); a rossz próbálkozások száma nullázódik."""
+        from .phone import new_pin
+        with self.pin_lock:
+            self.pin = new_pin()
+            self.pin_fails = 0
+
     def phone_status(self, local: bool) -> dict:
         """A PIN csak a gépről kérve kerül a válaszba (soha nem telefonra, naplóba vagy Telegramra)."""
         on = any(h.endswith(".ts.net") for h in self.allowed_hosts) or bool(self.pin)
@@ -1185,6 +1192,16 @@ def make_handler(app: WebApp):
                 out = rewrite(llm, txt, "baráti" if body.get("tone") == "baráti" else "üzleti") if llm is not None else rules(txt)
                 app.alfred.store.audit("clipboard_polish", {"chars": len(txt)}, "user")
                 return self._send(200, {"text": out})
+            if u.path == "/api/phone/link":                   # 8.07: telefon csatlakoztatása (telefon.cmd) – csak a gépről
+                if not self._loopback():
+                    return self._send(403, {"error": "csak a gépről"})
+                if app.alfred.read_only():
+                    return self._send(409, {"error": "csak olvasás mód van bekapcsolva – a módosítás tiltott"})
+                ok = _phone_names(app)
+                if ok and body.get("new_pin"):
+                    app.rotate_pin()
+                app.alfred.store.audit("phone_link", {"enabled": ok, "new_pin": bool(ok and body.get("new_pin"))}, "user")
+                return self._send(200, {**app.phone_status(local=True), "ok": ok})
             if u.path == "/api/shell/quit":                   # W4.1: kilépés mentéssel (tálca, frissítő) – csak a gépről
                 if not self._loopback():
                     return self._send(403, {"error": "csak a gépről"})

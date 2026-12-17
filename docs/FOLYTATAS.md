@@ -70,6 +70,15 @@ A szabályok a `CLAUDE.md`-ben vannak (magyarul, tömören; kérdés választhat
   alapértelmezés kikerülte a homokozót). Most `spawn.popen/run` (késői kötés), őrteszt: tests/test_spawn.py.
 - Nyitott: képfeltöltés a telefonról (új POST végpont + felület) – még nincs; a videó tartalmát nem látja, csak a lap leírását.
 
+## Telefon csatlakoztatása egy ikonnal (8.07, `telefon-ikon` ág)
+
+- Asztal: „Alfréd – telefon” (a tálca hozza létre; telepítő is), mögötte `telefon.cmd` → `alfred-win.ps1 -Mod TelefonKapcsolat`
+  → `python -m alfred.phonelink`. Menü P és tálca „Telefon csatlakoztatása…” ugyanez.
+- Lépések kilépési kóddal: 3 nincs Tailscale (telepítést ajánl), 4 nincs bejelentkezve (GUI + vár), 5 a tailnetben nincs HTTPS
+  (link a böngészőben), 6 nem fut az Alfréd (háttérindítás); 0: CÍM + új PIN + iPhone-lépések, a CÍM a vágólapra.
+- Új végpont: POST /api/phone/link – csak a gépről (loopback, továbbítás nélkül), tokennel, olvasás módban 409; új PIN, a
+  zárolás nullázódik. A PIN nem kerül naplóba, átiratba, jelentésbe.
+
 ## Munkamódszer
 
 - Teszt: `cd app && python -m unittest discover -s tests -t .` – idézd a kimenetet.
