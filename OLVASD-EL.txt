@@ -1,3 +1,16 @@
+ALFRED 8.0 (win-8.05) - FEJLESZTES HANGBOL (STEVE -> GITHUB -> CLAUDE CODE)
+
+KEZZEL: alfred-win-8.05.zip + .sha256 a Letoltesekbe -> C:\Alfred\frissites.cmd. Visszalepes: frissites.cmd -Vissza (az elozo valtozat).
+Az adatbazis NEM valtozik (11 marad).
+
+- FEJLESZTES HANGBOL: "Alfred, fejlesztes: legyen nagyobb a Ma oldal gombja" (telefonrol is)
+  -> Steve rogziti + feladatlap a Kimenet\Fejlesztes mappaba. Felulet (UI/UX) vagy uj eszkoz szerint mas feltetelek.
+  "fejlesztesi feladatok" -> Steve nyitott feladatai.
+- KIKULDES A CLAUDE CODE-NAK: "kuldd a githubra a 12. feladatot" -> elonezet -> jovahagyas KOPPINTASSAL
+  (hangbol es Telegramrol nem hagyhato jova) -> GitHub-issue steve-feladat cimkevel.
+  A repo nyilvanos: osszeg, IBAN, szamlaszam, adoszam, e-mail, telefonszam vagy titok eseten NEM kuldi ki.
+- EGYSZERI BEALLITAS: Gephaz -> Titkok -> github.issues_token (finomhangolt token, csak erre a repora, Issues: iras).
+
 ALFRED 8.0 (win-8.04) - TELJES TESZT EGY PARANCCSAL
 
 KEZZEL: alfred-win-8.04.zip + .sha256 a Letoltesekbe -> C:\Alfred\frissites.cmd. Visszalepes: frissites.cmd -Vissza (az elozo valtozat).

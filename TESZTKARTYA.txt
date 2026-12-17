@@ -1,3 +1,17 @@
+TESZTKARTYA win-8.05 (fejlesztes hangbol) - pontonkent: MUKODIK / HIBAS / NEM PROBALTAM
+Hibanal: kepernyokep + mit irtal + kb. mikor. menu D = diagnosztikai csomag. Ha elakad: frissites.cmd -Vissza.
+
+1. Frissites -> 8.05 - 5 perc
+   [ ] alfred-win-8.05.zip + .sha256 -> C:\Alfred\frissites.cmd: hash egyezik. Utana C:\Alfred\teszt.cmd: OSSZESITES: RENDBEN (~1483 teszt).
+   [ ] menu fejlec: "Alfred 8.0 (win-8.05)".
+
+2. Fejlesztes hangbol - 10 perc (telefonrol)
+   [ ] Gephaz -> Titkok: github.issues_token beallitva.
+   [ ] Hangon: "Alfred, fejlesztes: legyen sotet tema a Ma oldalon" -> "Steve rogzitette: #N felulet-feladat".
+   [ ] "fejlesztesi feladatok" -> a lista tartalmazza.
+   [ ] Hangon: "kuldd a githubra a N. feladatot" -> elonezet; hangon "igen" -> NEM megy ki; koppintas -> kint van (github.com link).
+   [ ] Osszeggel ("... 250 000 Ft ...") a kikuldes elutasitva, nyilvanos repo miatt.
+
 TESZTKARTYA win-8.04 (teljes teszt egy paranccsal) - pontonkent: MUKODIK / HIBAS / NEM PROBALTAM
 Hibanal: kepernyokep + mit irtal + kb. mikor. menu D = diagnosztikai csomag. Ha elakad: frissites.cmd -Vissza.
 

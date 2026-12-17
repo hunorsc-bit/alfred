@@ -1,4 +1,4 @@
-﻿# Alfréd 8.0 (win-8.04): beágyazott Python + a 3.0-s mag + Tailscale-elérés a telefonról + hang
+﻿# Alfréd 8.0 (win-8.05): beágyazott Python + a 3.0-s mag + Tailscale-elérés a telefonról + hang
 # Módok: Telepites | Tesztek | TeljesTeszt | Onellenorzes | Ellenorzes | Helyi | TelefonServe | Telefon | OllamaIGPU | TailscaleAllapot | Hang
 param([ValidateSet('Telepites', 'Tesztek', 'Ellenorzes', 'Helyi', 'TelefonServe', 'Telefon', 'OllamaIGPU', 'TailscaleAllapot', 'Hang', 'FrissitoFrissites', 'Diagnosztika', 'Biztonsagos', 'Eltavolitas', 'Kiwix', 'Telepito', 'Leallitas', 'Kodmodell', 'Beagyazo', 'Kepmodell', 'Indulas', 'IndulasVissza', 'Visszaallitas', 'Onellenorzes', 'TeljesTeszt')][string]$Mod = 'Tesztek', [string]$Modell = 'qwen3:4b')
 $ErrorActionPreference = 'Continue'
@@ -94,7 +94,7 @@ function TsInfo {
 }
 
 $start = Get-Date
-L 'Alfréd 8.0 (win-8.04): mag + telefon + iroda + hang + tálca + Univerzum + Tervező + integrációk + megjött apu + tudástár + távfrissítés + Ultron + Jerome + mérések + visszaállítás + angol felület + mérleg + számlák + dokumentum-asszisztens + kutatás + hang 2.0 + új menü + áttekintés + hírtérkép + csempék + medve-logó + szokások és napló + időjárás, kapcsolatok, árfolyam, hírtérkép-csempék + új felület (10 téma, 8 főpont, HUD) + önellenőrzés + képernyő-kérdés, ébresztőszó, Nemotron + reggeli beszámoló+, körlevél, weboldal + teljes teszt egy paranccsal'
+L 'Alfréd 8.0 (win-8.05): mag + telefon + iroda + hang + tálca + Univerzum + Tervező + integrációk + megjött apu + tudástár + távfrissítés + Ultron + Jerome + mérések + visszaállítás + angol felület + mérleg + számlák + dokumentum-asszisztens + kutatás + hang 2.0 + új menü + áttekintés + hírtérkép + csempék + medve-logó + szokások és napló + időjárás, kapcsolatok, árfolyam, hírtérkép-csempék + új felület (10 téma, 8 főpont, HUD) + önellenőrzés + képernyő-kérdés, ébresztőszó, Nemotron + reggeli beszámoló+, körlevél, weboldal + teljes teszt egy paranccsal + fejlesztés hangból (Steve)'
 L ('Időpont: ' + $start.ToString('yyyy-MM-dd HH:mm') + ' | mód: ' + $Mod)
 $os = Get-CimInstance Win32_OperatingSystem -ErrorAction SilentlyContinue
 if ($os) { L ('Windows: ' + $os.Caption + ' build ' + $os.BuildNumber) }
