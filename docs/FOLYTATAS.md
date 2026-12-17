@@ -91,6 +91,16 @@ A szabályok a `CLAUDE.md`-ben vannak (magyarul, tömören; kérdés választhat
   push a mainre, majd `gh workflow run kiadas.yml -R hunorsc-bit/alfred --ref main -f verzio=win-X.XX`.
   A munkafolyamat Windowson tesztel, és feltölti a zipet + `.sha256`-ot a Release-be.
 
+## Issue-feldolgozás C-sor (2026-12-17, a felhasználó döntése: sorban, lezárás kommenttel)
+
+- **C1 #28 kész** (main b838bdb): Olvasólista (`rss.add/list/search`), `news.world` (6 nemzetközi forrás), Olvasólista csempe.
+- **C2 #29 kész**: levél-triázs (`mail.triage`: Sürgős/Fontos/Tájékoztató/Mellőzhető, VIP: `mail.vip`), `mail.quiet` (csendes órák).
+- **C3 #30 kész** (main 14973a1): `market.watch` / `market.quote` (CoinGecko, Stooq; csak a szimbólum megy ki), Piac csempe.
+- **Mobil témák** (`temak-mobil` ág): a felhasználó 10 mobil kezdőlap-témája a meglévő 10 mellé (20 téma; terv 6.1).
+  Döntés: új keretrendszer nincs (stdlib + `h()`). Közben javítva: a fülsáv (#atabs) háttere `--surf2` (fekete `--line`-on olvashatatlan volt).
+- **Következő:** C4 #31 (xlsx.chart/pivot), C5 #32, C6 #33, C7 #34, C8 #35, C9 #36 – ágonként, CI, merge, issue lezárása kommenttel.
+- Gépen kipróbálandó: valós RSS/árfolyam-lekérés, IMAP-triázs valódi postafiókon, a témák a Legion Gón és telefonon.
+
 ## Nyitott munka (GitHub issue-k, 62 nyitott)
 
 - **E – ügynökök, 9.x** (#66–#72): Thor ébred, eszköz-hézagelemzés, 4 új ügynök (Quicksilver, Falcon, Wong, Ant-Man

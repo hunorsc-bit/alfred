@@ -790,7 +790,7 @@ from .uiw61 import NAV61_CSS, NAV61_JS  # noqa: E402
 from .uiw63 import O63_CSS, O63_JS  # noqa: E402
 from .uiw70 import T70_CSS, T70_JS  # noqa: E402
 from .uinews63 import N63_CSS, N63_JS  # noqa: E402
-from .ui80_tokens import T80_CSS, T80_JS  # noqa: E402  (UI-80 F1: tokenek, 10 téma)
+from .ui80_tokens import T80_CSS, T80_JS  # noqa: E402  (UI-80 F1: tokenek, 20 téma)
 from .ui80_widgets import W80_CSS, W80_JS  # noqa: E402  (UI-80: ügynök-widgetek, Widgetek fül)
 from .ui80_nav import NAV80_CSS, NAV80_JS  # noqa: E402  (UI-80 F3: navigáció)
 from .ui80_agents import AG80_CSS, AG80_JS  # noqa: E402  (UI-80 F4: ügynökrendszer)
