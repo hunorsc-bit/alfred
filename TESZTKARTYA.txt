@@ -1,3 +1,15 @@
+TESZTKARTYA win-8.07 (telefon egy ikonnal) - pontonkent: MUKODIK / HIBAS / NEM PROBALTAM
+Hibanal: kepernyokep + mit irtal + kb. mikor. menu D = diagnosztikai csomag. Ha elakad: frissites.cmd -Vissza.
+
+1. Frissites -> 8.07 - 5 perc
+   [ ] frissites.cmd: hash egyezik, ~1515 teszt OK. Utana az Asztalon megjelenik az "Alfred - telefon" ikon.
+
+2. Telefon egy ikonnal - 5 perc
+   [ ] Dupla katt az ikonra: 1-2-3 pont "fut"/"bekapcsolva", a vegen CIM + PIN keretben, alatta az iPhone-lepesek.
+   [ ] iPhone: Tailscale BE -> Safari -> a CIM -> a PIN -> bent vagy. (Ctrl+V a gepen: a CIM a vagolapon.)
+   [ ] Tailscale KI a gepen -> ikon -> megnyitja a Tailscale-t, var, majd folytatja.
+   [ ] Talca -> "Telefon csatlakoztatasa..." ugyanezt inditja. A jelentes-alfred-win-telefon.txt-ben NINCS PIN.
+
 TESZTKARTYA win-8.06 (Mimir, telefonos inditas) - pontonkent: MUKODIK / HIBAS / NEM PROBALTAM
 Hibanal: kepernyokep + mit irtal + kb. mikor. menu D = diagnosztikai csomag. Ha elakad: frissites.cmd -Vissza.
 

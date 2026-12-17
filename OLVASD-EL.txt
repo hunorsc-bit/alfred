@@ -1,3 +1,14 @@
+ALFRED 8.0 (win-8.07) - TELEFON CSATLAKOZTATASA EGY IKONNAL
+
+KEZZEL: alfred-win-8.07.zip + .sha256 a Letoltesekbe -> C:\Alfred\frissites.cmd. Visszalepes: frissites.cmd -Vissza (az elozo valtozat).
+Az adatbazis NEM valtozik.
+
+- UJ ASZTAL-IKON: "Alfred - telefon" (a talca hozza letre az elso indulaskor; menu P es talca -> "Telefon csatlakoztatasa..." ugyanez).
+  Sorban ellenoriz es javit: 1) Tailscale telepitve? (ha nem: felajanlja) 2) bejelentkezve/bekapcsolva? (megnyitja, var)
+  3) HTTPS-tovabbitas (Tailscale Serve) fut? (bekapcsolja; ha a tailnetben nincs engedelyezve, megnyitja a linket)
+  4) fut az Alfred? (elinditja a hatterben) 5) telefonos eleres + UJ PIN.
+  A vegen nagy betuvel: CIM + PIN, alatta az iPhone-lepesek. A CIM a vagolapra kerul. A PIN csak a kepernyon latszik.
+
 ALFRED 8.0 (win-8.06) - MIMIR, A NAGY TUDASTAR + TELEFONOS INDITAS
 
 KEZZEL: alfred-win-8.06.zip + .sha256 a Letoltesekbe -> C:\Alfred\frissites.cmd. Visszalepes: frissites.cmd -Vissza (az elozo valtozat).
