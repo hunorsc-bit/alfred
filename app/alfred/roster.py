@@ -59,7 +59,7 @@ ROSTER = [
           model="big", intro_fallback="A tudásbázis hozzáadása után kutatok neked."),
     Agent("sherlock", "Vision", "Hírek", "#a78bfa", "magyar hírek, portálok, követés",
           ["news.top", "news.search", "news.portals", "news.status", "news.refresh", "news.follow", "news.unfollow",
-           "news.add_feed", "news.brief"], "sherlock", offline=False, intro_fallback="A híreket a következő kapcsolódáskor hozom."),
+           "news.add_feed", "news.brief", "news.world", "rss.add", "rss.list", "rss.search"], "sherlock", offline=False, intro_fallback="A híreket a következő kapcsolódáskor hozom."),
     Agent("szerkeszto", "Veronica", "Szövegek", "#ef4444", "átfogalmazás, rövidítés, emberibb magyar szöveg",
           ["text.humanize", "text.polish", "polish.measure"], "szerkeszto", model="normal", intro_fallback="Szövegeidet emberibbé teszem. Add át, mit írjak át."),
     Agent("oracle", "Oracle", "Külső AI", "#2dd4bf", "külső AI-k hídja (csak kérésre), hálózat- és csatornaállapot",
@@ -193,7 +193,7 @@ def owner_of(tool: str) -> str:
         return TOOL_OWNER[tool]
     for pre, ag in (("calendar.", "chronos"), ("reminder.", "chronos"), ("task.", "friday"), ("brief.", "friday"),
                     ("note.", "archivum"), ("doc.", "archivum"), ("mail.", "pepper"), ("rose.", "rose"), ("research.", "rose"),
-                    ("news.", "sherlock"), ("oracle.", "oracle"), ("banner.", "banner"), ("model.", "banner"), ("measure.", "banner"), ("eval.", "banner"), ("text.", "szerkeszto"),
+                    ("news.", "sherlock"), ("rss.", "sherlock"), ("oracle.", "oracle"), ("banner.", "banner"), ("model.", "banner"), ("measure.", "banner"), ("eval.", "banner"), ("text.", "szerkeszto"),
                     ("habit.", "hercules"), ("weather.", "storm"),
                     ("contact.", "fury"), ("birthday.", "fury"), ("gift.", "fury"), ("debt.", "fury"), ("journal.", "hercules"), ("mood.", "hercules"), ("checkin.", "hercules")):
         if tool.startswith(pre):

@@ -134,6 +134,12 @@ const T70R={
     sz==='1x1'||!p.title?null:h('div',{class:'dim',style:'font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'},p.title))));
   return {head:h('span',{class:'dim',style:'font-size:11px'},'24 óra · '+d.placed+'/'+d.items+' helyhez kötve'),body:[h('div',{style:'display:flex;flex-direction:column;gap:4px'},L),
    h('button',{class:'o63-qb',style:'align-self:flex-start;min-height:38px;margin-top:auto',onclick:()=>open('')},'Térkép →')]}},
+ olvasolista(d,sz,t){const it=(d&&d.items)||[];
+  const hd=h('span',{class:'dim',style:'font-size:11px'},d&&d.feeds?d.feeds+' csatorna'+(d.failed?' · '+d.failed+' hibás':'')+(d.last_age?' · frissítve '+d.last_age:''):'');
+  if(!it.length)return {head:hd,body:[h('div',{class:'o63-empty dim'},d&&d.feeds?'Még nincs letöltött tétel. A hírfrissítés (jóváhagyással) a saját csatornáidat is hozza.':'Még nincs saját csatornád. Blogot, szakmai oldalt az RSS-címével vehetsz fel.'),
+   h('button',{class:'o63-qb',style:'align-self:flex-start',onclick:()=>d&&d.feeds?(go('chat'),say('frissítsd a híreket')):prefill('rss: https://','pl. rss: https://blog.pelda.hu/feed Szakmai blog')},d&&d.feeds?'Frissítés':'Csatorna felvétele')],noState:true};
+  return {head:hd,body:[h('div',{class:'o63-news',style:'display:flex;flex-direction:column;gap:8px'},it.slice(0,sz==='1x1'?2:sz==='2x2'?5:3).map(r=>h('div',{},/^https:\/\/[^\s<>"']+$/.test(r.link||'')?h('a',{class:'tt',href:r.link,target:'_blank',rel:'noopener noreferrer'},r.title):h('span',{class:'tt'},r.title),h('div',{class:'m'},r.feed+' · '+r.ago)))),
+   h('button',{class:'o63-qb',style:'align-self:flex-start;min-height:38px',onclick:()=>{go('chat');say('mutasd az olvasólistát')}},'Összes →')]}},
  hirek(d,sz,t){const it=(d&&d.items)||[],st=(d&&d.status)||{};
   const hd=h('span',{class:'dim',style:'font-size:11px'},st.last_age?'frissítve '+st.last_age:(st.feeds?'még nem frissült':''));
   if(!it.length)return {head:hd,body:[h('div',{class:'o63-empty dim'},t.state==='limited'&&/nincs bekötve/.test(t.reason)?'A hírolvasó (Sherlock) nincs bekötve.':'Még nincs betöltött hír. A lekérés a hírportálok szervereit érinti, ezért jóváhagyást kér.'),

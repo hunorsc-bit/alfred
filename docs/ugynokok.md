@@ -1,7 +1,7 @@
 # Ügynökök és eszközök
 
 > Ezt a fájlt az `app/alfred/docgen.py` állítja elő a `roster.py` és a `tools.py` alapján – kézzel ne szerkeszd.
-> Verzió: 8.0 · 34 ügynök (33 aktív) · 299 kiosztott eszköz.
+> Verzió: 8.0 · 34 ügynök (33 aktív) · 303 kiosztott eszköz.
 
 Kockázati szintek: **olvas** – nem változtat semmit · **ír** – helyi adatot módosít · **külső** – a gépen kívülre szól · **pusztító** – töröl vagy felülír. A nem olvasó eszköz a jóváhagyó kapun megy át.
 
@@ -16,7 +16,7 @@ Kockázati szintek: **olvas** – nem változtat semmit · **ír** – helyi ada
 | [Pepper](#pepper) | Levelezés | Gmail: olvasás, fogalmazás, küldés CSAK jóváhagyással | 9 | aktív |
 | [Dr. Strange](#archivum) | Tudástár | jegyzet, dokumentum, emlékezet, egységes keresés | 14 | aktív |
 | [Rose](#rose) | Kutatás | offline (Kiwix) és online kutatás, jelentés forráslistával | 15 | aktív |
-| [Vision](#sherlock) | Hírek | magyar hírek, portálok, követés | 9 | aktív |
+| [Vision](#sherlock) | Hírek | magyar hírek, portálok, követés | 13 | aktív |
 | [Veronica](#szerkeszto) | Szövegek | átfogalmazás, rövidítés, emberibb magyar szöveg | 3 | aktív |
 | [Oracle](#oracle) | Külső AI | külső AI-k hídja (csak kérésre), hálózat- és csatornaállapot | 5 | aktív |
 | [Banner](#banner) | Rendszer | gép, modell, energia, mérés, vészleállítás | 10 | aktív |
@@ -210,6 +210,10 @@ magyar hírek, portálok, követés
 | `news.unfollow` | ír | a folyamatos hírkövetés leállítása |
 | `news.add_feed` | külső | saját RSS/Atom csatorna felvétele (url, name?; jóváhagyás kell) |
 | `news.brief` | olvas | a letöltött hírek összefoglalása témára, helyre vagy kategóriára (topic?, hours? 6\|24\|48\|72) |
+| `news.world` | olvas | világhírek nemzetközi forrásokból (BBC, Guardian, DW …; n?, query?) – a már letöltöttekből |
+| `rss.add` | külső | saját RSS/Atom csatorna az Olvasólistára (blog, szakmai oldal; url, name?; jóváhagyás kell) |
+| `rss.list` | olvas | az Olvasólista: saját csatornák és a legújabb tételek (n?) – a már letöltöttekből |
+| `rss.search` | olvas | keresés a saját csatornák tételei között (query, n?) |
 
 <a id="szerkeszto"></a>
 

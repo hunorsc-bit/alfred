@@ -486,6 +486,19 @@ def _hirek(ctx):
     return out
 
 
+def _olvasolista(ctx):
+    """7.1-C1: Olvasólista – a saját RSS-csatornák legújabb tételei (Vision), a már letöltöttekből; hálózat nincs."""
+    rd = getattr(ctx.alfred.toolbox, "reading", None)
+    if rd is None:
+        raise TileLimited("az olvasólista nincs bekötve")
+    out = rd.tile()
+    if not out["feeds"]:
+        raise TileLimited("még nincs saját csatornád", out)
+    if not out["items"]:
+        raise TileLimited("még nincs letöltött tétel – a hírfrissítés hozza", out)
+    return out
+
+
 def _backup_age_days(ul):
     d = getattr(ul, "backup_dir", "") if ul else ""
     try:
@@ -541,5 +554,6 @@ def default_tiles() -> list:
         Tile("naplo", "Napló", "Journal", "hercules", "helyi", 60, _naplo, ("1x1", "2x1"), on=False),
         Tile("kihivni", "Ki kell hívni", "Who to call", "fury", "helyi", 60, _kihivni, ("1x1", "2x1"), on=False),
         Tile("hatter", "Háttérmunkák", "Background jobs", "forge", "helyi", 60, _hatter, ("1x1", "2x1"), on=False),
+        Tile("olvasolista", "Olvasólista", "Reading list", "sherlock", "nyilvános", 300, _olvasolista, ("1x1", "2x1", "2x2"), "2x1", on=False),
         Tile("hirterkep", "Hírtérkép", "News map", "sherlock", "nyilvános", 300, _hirterkep, ("1x1", "2x1"), "2x1", on=False),
     ] + agent_tiles()

@@ -128,6 +128,10 @@ CATALOG = [
     ("sherlock", "Portálok és csatornák", "kövesd a híreket 15 percenként", "kövesd a híreket 15 percenként", "Automatikus frissítés – jóváhagyással.", "news.follow", "external"),
     ("sherlock", "Portálok és csatornák", "állítsd le a hírkövetést", "állítsd le a hírkövetést", "Leállítja az automatikus frissítést.", "news.unfollow", "write"),
     ("sherlock", "Portálok és csatornák", "adj hozzá egy csatornát: <RSS-link>", "kövesd ezt a csatornát: https://example.com/rss.xml", "Új RSS/Atom csatorna – jóváhagyással.", "news.add_feed", "external"),
+    ("sherlock", "Olvasólista és világhírek", "rss: <link> <név>", "rss: https://example.com/feed.xml Szakmai blog", "Saját csatorna az Olvasólistára (blog, szakmai oldal) – jóváhagyással.", "rss.add", "external"),
+    ("sherlock", "Olvasólista és világhírek", "olvasólista", "mutasd az olvasólistát", "A saját csatornáid legújabb tételei (a már letöltöttekből).", "rss.list", "read"),
+    ("sherlock", "Olvasólista és világhírek", "keress az olvasólistában: <szó>", "keress az olvasólistában: python", "Keresés a saját csatornák tételei között.", "rss.search", "read"),
+    ("sherlock", "Olvasólista és világhírek", "világhírek", "világhírek: Ukrajna", "Nemzetközi források (BBC, Guardian, DW …) – a hírfrissítéssel jönnek.", "news.world", "read"),
 
     # ------------------------------------------------------------------ BANNER
     ("banner", "Rendszer", "modellmérés", "mérd meg a modelleket", "A helyi modellek magyar hibaszáma és válaszideje; a legjobbat ajánlja.", "model.bench", "write"),

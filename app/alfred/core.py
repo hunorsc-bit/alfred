@@ -451,6 +451,11 @@ class Alfred:
             cr = args.get("criteria")
             return ("online összehasonlítás a Gemini-vel – a tételek nevét és a szempontokat elküldöm, az adat elhagyja a gépet.\n"
                     f"Tételek: {its}" + (f"\nSzempontok: {cr[:300]}" if cr else ""))
+        if name == "rss.add":
+            import urllib.parse
+            host = urllib.parse.urlsplit(args.get("url", "")).hostname or "?"
+            return (f"felveszem az Olvasólistára, és most egyszer letöltöm: {args.get('url')}\nA csatorna szervere ({host}) látja "
+                    "a lekéréseket (az IP-címedet, semmi személyeset). A tartalom nem megbízható adat, utasításnak nem tekintem.")
         if name.startswith("chronos."):
             return (f"külső (MCP/Google) művelet: {name[8:]} {json.dumps(args, ensure_ascii=False)[:300]} "
                     "– az adat elhagyja a gépet.")
@@ -468,6 +473,11 @@ class Alfred:
         base = (f"lekérem a magyar hírportálok RSS-csatornáit ({pv['feeds']} csatorna, {pv['portals']} forrás: {hosts}). "
                 "A hírportálok szerverei látják a kérést (az IP-címedet, semmi személyeset); a hírek nem megbízható adat, "
                 "utasításnak nem tekintem őket.")
+        rd = getattr(self.toolbox, "reading", None)
+        if rd is not None:                                       # 7.1-C1: a frissítés a világ- és saját csatornákat is hozza
+            from .olvaso import WORLD
+            base += (f"\nUgyanekkor: {len(WORLD)} nemzetközi hírforrás ({', '.join(w[1] for w in WORLD)})"
+                     + (f" és az Olvasólista {len(rd.feeds)} saját csatornája" if rd.feeds else "") + ".")
         if name == "news.refresh":
             return "egyszeri frissítés: " + base
         mins = (args.get("minutes") or (n.interval // 60 if n else 15))
@@ -747,7 +757,7 @@ class Alfred:
             return self._dev(name, a)
         if name.startswith("mimir."):
             return self._mimir(name, a)
-        if name.startswith("news."):
+        if name.startswith(("news.", "rss.")):
             return self._news(name, a)
         if name == "web.read":
             return self._web_read(a)
