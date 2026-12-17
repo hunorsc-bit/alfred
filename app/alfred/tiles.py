@@ -486,6 +486,26 @@ def _hirek(ctx):
     return out
 
 
+def _piac(ctx):
+    """7.1-C3: Piac – a figyelőlista nyilvános árai (Gecko). A tárolt adatot mutatja, a frissítést háttérben kéri."""
+    mk = getattr(ctx.alfred.toolbox, "market", None)
+    if mk is None:
+        raise TileLimited("a piaci modul nincs bekötve")
+    if not ctx.alfred.read_only():
+        mk.kick()
+    rows = mk.rows()
+    out = {"rows": rows, "err": mk.err, "refreshing": bool(mk.running)}
+    if not rows:
+        raise TileLimited("üres a figyelőlista", out)
+    if mk.offline():
+        raise TileLimited("offline – tárolt árak", out)
+    if all(r.get("price") is None for r in rows):
+        raise TileLimited("lekérés folyamatban" if mk.running else (mk.err or "még nincs ár"), out)
+    if any(r.get("price") is not None and r["age_min"] > 60 for r in rows):
+        raise TileLimited(mk.err or "az árak egy óránál régebbiek", out)
+    return out
+
+
 def _olvasolista(ctx):
     """7.1-C1: Olvasólista – a saját RSS-csatornák legújabb tételei (Vision), a már letöltöttekből; hálózat nincs."""
     rd = getattr(ctx.alfred.toolbox, "reading", None)
@@ -554,6 +574,7 @@ def default_tiles() -> list:
         Tile("naplo", "Napló", "Journal", "hercules", "helyi", 60, _naplo, ("1x1", "2x1"), on=False),
         Tile("kihivni", "Ki kell hívni", "Who to call", "fury", "helyi", 60, _kihivni, ("1x1", "2x1"), on=False),
         Tile("hatter", "Háttérmunkák", "Background jobs", "forge", "helyi", 60, _hatter, ("1x1", "2x1"), on=False),
+        Tile("piac", "Piac", "Markets", "kassza", "nyilvános", 300, _piac, ("1x1", "2x1"), "2x1", on=False),
         Tile("olvasolista", "Olvasólista", "Reading list", "sherlock", "nyilvános", 300, _olvasolista, ("1x1", "2x1", "2x2"), "2x1", on=False),
         Tile("hirterkep", "Hírtérkép", "News map", "sherlock", "nyilvános", 300, _hirterkep, ("1x1", "2x1"), "2x1", on=False),
     ] + agent_tiles()

@@ -218,6 +218,9 @@ CATALOG = [
     # ------------------------------------------------------------------ Közös számolók, ellenőrzők, dokumentumok (W11)
     ("alfred", "Számolók", "mennyi <összeg> <pénznem> forintban", "mennyi ma 12 500 EUR forintban?", "MNB-árfolyamon, 30 napos összevetéssel.", "fx.convert", "read"),
     ("kassza", "Pénz", "hogyan alakult az <pénznem>", "hogyan alakult az euró az elmúlt 30 napban?", "MNB-árfolyam trendje: változás %, legalacsonyabb, legmagasabb (7.0).", "fx.history", "read"),
+    ("kassza", "Piac", "figyeld a <jel>-t", "figyeld a BTC-t", "Piaci figyelőlista (kripto, részvény) – helyben; csak a jel megy ki az árért.", "market.watch", "write"),
+    ("kassza", "Piac", "mennyi a <jel>?", "mennyi a bitcoin?", "Nyilvános ár (CoinGecko / Stooq), az adat korával – nem befektetési tanács.", "market.quote", "read"),
+    ("kassza", "Piac", "mi van a piacon?", "mi van a piacon?", "A figyelőlista árai és napi változása.", "market.quote", "read"),
     ("alfred", "Számolók", "mennyi az euró árfolyam", "mennyi az euró árfolyam", "MNB hivatalos árfolyam (offline: a legutóbbi tárolt).", "fx.rate", "read"),
     ("alfred", "Számolók", "mennyi <összeg> bruttóban", "mennyi 10000 Ft bruttóban?", "ÁFA: nettó→bruttó, vagy „bruttó nettója”.", "vat.calc", "read"),
     ("alfred", "Számolók", "<érték> <egység> <egység>-ban", "2,5 t kg-ban", "Mértékegység-váltás.", "unit.convert", "read"),

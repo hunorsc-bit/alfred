@@ -43,7 +43,7 @@ ROSTER = [
           ["calendar.add", "calendar.list", "calendar.delete", "reminder.add", "reminder.list", "reminder.delete",
            "digest.status", "digest.set", "ext.calendar", "ext.event_add", "calendar.free", "calendar.book"], "chronos", model="none", intro_fallback="Naptár és emlékeztetők készen."),
     Agent("kassza", "Gecko", "Pénz", "#f59e0b", "kiadás, havi összegzés, számlasor (bizonyosság, háromutas egyeztetés), árfolyam-trend (MNB) – csak helyben, külső AI-nak soha; rögzítés jóváhagyással",
-          ["kassza.add", "kassza.month", "invoice.queue", "invoice.scan", "invoice.enqueue", "invoice.approve", "invoice.reject", "invoice.match", "fx.history"], "", memory=("finance",),
+          ["kassza.add", "kassza.month", "invoice.queue", "invoice.scan", "invoice.enqueue", "invoice.approve", "invoice.reject", "invoice.match", "fx.history", "market.watch", "market.quote"], "", memory=("finance",),
           intro_fallback="A kiadásaidat itt tartom, csak helyben. Mondd: „kiadás 4500 Ft étterem”."),
     Agent("pepper", "Pepper", "Levelezés", "#fb7185", "Gmail: olvasás, fogalmazás, küldés CSAK jóváhagyással",
           ["mail.list", "mail.read", "mail.draft", "mail.send", "reply.prepare", "mail.themes", "mailmerge.prepare", "mail.triage", "mail.quiet", "kb.mail_folder", "kb.mail_sync"], "pepper", offline=False,
@@ -193,7 +193,7 @@ def owner_of(tool: str) -> str:
         return TOOL_OWNER[tool]
     for pre, ag in (("calendar.", "chronos"), ("reminder.", "chronos"), ("task.", "friday"), ("brief.", "friday"),
                     ("note.", "archivum"), ("doc.", "archivum"), ("mail.", "pepper"), ("rose.", "rose"), ("research.", "rose"),
-                    ("news.", "sherlock"), ("rss.", "sherlock"), ("oracle.", "oracle"), ("banner.", "banner"), ("model.", "banner"), ("measure.", "banner"), ("eval.", "banner"), ("text.", "szerkeszto"),
+                    ("news.", "sherlock"), ("rss.", "sherlock"), ("market.", "kassza"), ("oracle.", "oracle"), ("banner.", "banner"), ("model.", "banner"), ("measure.", "banner"), ("eval.", "banner"), ("text.", "szerkeszto"),
                     ("habit.", "hercules"), ("weather.", "storm"),
                     ("contact.", "fury"), ("birthday.", "fury"), ("gift.", "fury"), ("debt.", "fury"), ("journal.", "hercules"), ("mood.", "hercules"), ("checkin.", "hercules")):
         if tool.startswith(pre):
