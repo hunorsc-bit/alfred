@@ -80,6 +80,8 @@ CATALOG = [
     ("rose", "Olvasás", "olvasd el ezt: <link>", "olvasd el ezt: https://example.com/cikk", "Weboldal beolvasása és összefoglalás – jóváhagyással.", "web.read", "external"),
 
     # ------------------------------------------------------------------ PEPPER
+    ("pepper", "Levelek", "levél-triázs", "válogasd szét a leveleimet", "Sürgős / fontos / tájékoztató / mellőzhető – modell nélkül, feladó és tárgy alapján.", "mail.triage", "read"),
+    ("pepper", "Levelek", "csendes órák <tól>-<ig>", "csendes órák: 22:00-07:00", "Ekkor a külső értesítések (Windows, Telegram) várnak; a Postaládába minden bekerül.", "mail.quiet", "write"),
     ("pepper", "Levelezés", "mutasd a leveleimet", "mutasd a leveleimet", "A legutóbbi levelek a Gmailből, számozva (a levél tartalma külső adat).", "mail.list", "read"),
     ("pepper", "Levelezés", "olvasatlan levelek", "olvasatlan levelek", "Csak az olvasatlanok.", "mail.list", "read"),
     ("pepper", "Levelezés", "keress a leveleim között: <szó>", "keress a leveleim között: számla", "Feladóra és tárgyra szűr.", "mail.list", "read"),

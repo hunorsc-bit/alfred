@@ -1,7 +1,7 @@
 # Ügynökök és eszközök
 
 > Ezt a fájlt az `app/alfred/docgen.py` állítja elő a `roster.py` és a `tools.py` alapján – kézzel ne szerkeszd.
-> Verzió: 8.0 · 34 ügynök (33 aktív) · 303 kiosztott eszköz.
+> Verzió: 8.0 · 34 ügynök (33 aktív) · 305 kiosztott eszköz.
 
 Kockázati szintek: **olvas** – nem változtat semmit · **ír** – helyi adatot módosít · **külső** – a gépen kívülre szól · **pusztító** – töröl vagy felülír. A nem olvasó eszköz a jóváhagyó kapun megy át.
 
@@ -13,7 +13,7 @@ Kockázati szintek: **olvas** – nem változtat semmit · **ír** – helyi ada
 | [Friday](#friday) | Teendők | teendők, listák, napirend, esti zárás | 12 | aktív |
 | [Chronos](#chronos) | Naptár | naptár, emlékeztető, időzítő, ütközés | 12 | aktív |
 | [Gecko](#kassza) | Pénz | kiadás, havi összegzés, számlasor (bizonyosság, háromutas egyeztetés), árfolyam-trend (MNB) – csak helyben, külső AI-nak soha; rögzítés jóváhagyással | 9 | aktív |
-| [Pepper](#pepper) | Levelezés | Gmail: olvasás, fogalmazás, küldés CSAK jóváhagyással | 9 | aktív |
+| [Pepper](#pepper) | Levelezés | Gmail: olvasás, fogalmazás, küldés CSAK jóváhagyással | 11 | aktív |
 | [Dr. Strange](#archivum) | Tudástár | jegyzet, dokumentum, emlékezet, egységes keresés | 14 | aktív |
 | [Rose](#rose) | Kutatás | offline (Kiwix) és online kutatás, jelentés forráslistával | 15 | aktív |
 | [Vision](#sherlock) | Hírek | magyar hírek, portálok, követés | 13 | aktív |
@@ -143,6 +143,8 @@ Gmail: olvasás, fogalmazás, küldés CSAK jóváhagyással
 | `reply.prepare` | olvas | válasz-tervezet egy levélre (ref); a Gmail-piszkozat csak jóváhagyással készül |
 | `mail.themes` | olvas | visszatérő témák a beérkezett levelekben (days?=7) |
 | `mailmerge.prepare` | olvas | körlevél: címlista (xlsx/csv) + sablon ({Név} mezőkkel) → piszkozatok a küldési sorba; küldés egyenként, jóváhagyással (path, subject, body) |
+| `mail.triage` | olvas | levél-triázs: sürgős / fontos / tájékoztató / mellőzhető – modell nélkül, feladó és tárgy alapján (n?=20, all?=1: az olvasottak is) |
+| `mail.quiet` | ír | csendes órák megnézése/beállítása (on? be\|ki, start? ÓÓ:PP, end? ÓÓ:PP) – ekkor a külső értesítések várnak |
 | `kb.mail_folder` | ír | IMAP-levélmappa figyelése egy tudástár-gyűjteménybe, csak olvasva (collection, folder, stop?) |
 | `kb.mail_sync` | ír | a figyelt levélmappák új leveleinek betöltése a tudástárba most (collection?) |
 

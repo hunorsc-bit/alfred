@@ -47,6 +47,20 @@ def w50_rules(text: str, f: str):
         return Route("intent", "kb.correct", {"question": T(m, 1), "answer": text[m.start(2):m.end(2)].strip()}, 1, 0.9)
     if re.fullmatch(r"(merd meg a tudastar minoseget|tudastar[- ]minoseg\w*|mennyire jo a tudastar|minosegmero)\s*[?.!]*", s):
         return Route("intent", "kb.quality", {}, 1, 0.9)
+    # 7.1-C2: levél-triázs és csendes órák – Pepper
+    if re.fullmatch(r"\s*(?:pepper,?\s*)?(?:(?:valogasd|rendezd|szortirozd|triazsold) (?:szet |at |ossze )?(?:a |az )?"
+                    r"(?:(?:osszes|minden) )?(?:leveleimet|leveleket|levelet|levelek\w*|postaladat?|beerkezo\w*)|level(?:-| )?triazs\w*|triazs\w*|"
+                    r"mi (?:a )?surgos (?:a )?level\w*(?: kozott)?|van surgos level\w*|melyik level surgos)\s*[?!.]*", f):
+        return Route("intent", "mail.triage", {"all": 1} if re.search(r"\b(osszes|minden|olvasott)", f) else {}, 1, 0.9)
+    m = re.match(r"^\s*(?:pepper,?\s*)?csendes or\w*\s*(?::\s*)?(?:(\d{1,2})[:.]?(\d{2})?\s*(?:-|–|tol|ig|es)\s*(\d{1,2})[:.]?(\d{2})?\w*)?\s*[?!.]*$", f)
+    if m:
+        if m.group(1):
+            hm = lambda h, mm: f"{int(h):02d}:{mm or '00'}"
+            return Route("intent", "mail.quiet", {"start": hm(m.group(1), m.group(2)), "end": hm(m.group(3), m.group(4)), "on": "be"}, 1, 0.9)
+        return Route("intent", "mail.quiet", {}, 1, 0.9)
+    m = re.fullmatch(r"\s*(?:kapcsold|kapcsolja|kapcsolj) (be|ki) (?:a )?csendes or\w*\s*[?!.]*|\s*csendes or\w* (be|ki)\s*[?!.]*", f)
+    if m:
+        return Route("intent", "mail.quiet", {"on": m.group(1) or m.group(2)}, 1, 0.9)
     # 7.1-C1: Olvasólista (saját RSS) és világhírek – Vision
     m = re.match(r"^\s*(?:vision,?\s*)?(?:rss|olvasolista\w*|(?:add hozza|tedd|vedd fel|tedd fel) (?:az |a )?olvasolista\w*)\s*:?\s*"
                  r"(https?://\S+)(?:\s+(?:neven\s+|nev\s*:\s*)?(.+?))?\s*$", f)

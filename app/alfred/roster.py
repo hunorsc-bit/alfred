@@ -46,7 +46,7 @@ ROSTER = [
           ["kassza.add", "kassza.month", "invoice.queue", "invoice.scan", "invoice.enqueue", "invoice.approve", "invoice.reject", "invoice.match", "fx.history"], "", memory=("finance",),
           intro_fallback="A kiadásaidat itt tartom, csak helyben. Mondd: „kiadás 4500 Ft étterem”."),
     Agent("pepper", "Pepper", "Levelezés", "#fb7185", "Gmail: olvasás, fogalmazás, küldés CSAK jóváhagyással",
-          ["mail.list", "mail.read", "mail.draft", "mail.send", "reply.prepare", "mail.themes", "mailmerge.prepare", "kb.mail_folder", "kb.mail_sync"], "pepper", offline=False,
+          ["mail.list", "mail.read", "mail.draft", "mail.send", "reply.prepare", "mail.themes", "mailmerge.prepare", "mail.triage", "mail.quiet", "kb.mail_folder", "kb.mail_sync"], "pepper", offline=False,
           intro_fallback="A levelezésed bekötése után segítek, küldés csak jóváhagyással."),
     Agent("archivum", "Dr. Strange", "Tudástár", "#d946ef", "jegyzet, dokumentum, emlékezet, egységes keresés",
           ["note.add", "note.list", "note.search", "note.delete", "doc.list", "doc.read", "doc.check", "doc.import",

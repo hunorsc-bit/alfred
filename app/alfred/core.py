@@ -913,6 +913,9 @@ class Alfred:
             return self._mail_call("mail.list", args)
         if name == "mail.read":
             return self._mail_call("mail.read", {"ref": str(a.get("ref", ""))})
+        if name in ("mail.triage", "mail.quiet"):                    # 7.1-C2
+            ps = self.toolbox.get(name).params
+            return self._mail_call(name, {k: v for k, v in a.items() if k in ps and v not in (None, "")})
         if name == "mail.compose":
             return self._mail_compose(a)
         if name == "mail.reply":
