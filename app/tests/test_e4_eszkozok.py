@@ -291,3 +291,17 @@ class ReadOnlyAndTelegram(Base):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AttachmentNames(unittest.TestCase):
+    def test_safe_filename(self):
+        from alfred.e4tools import safe_filename
+        self.assertEqual(safe_filename("CON.pdf"), "_CON.pdf")
+        self.assertEqual(safe_filename("nul"), "_nul")
+        self.assertEqual(safe_filename("com1.txt"), "_com1.txt")
+        self.assertEqual(safe_filename("..\\..\\Windows\\evil.exe"), "evil.exe")
+        self.assertEqual(safe_filename("../../etc/passwd"), "passwd")
+        self.assertEqual(safe_filename(".."), "csatolmany")
+        self.assertEqual(safe_filename(None), "csatolmany")
+        self.assertEqual(safe_filename("számla 2026.pdf"), "számla 2026.pdf")
+        self.assertEqual(safe_filename("console.log"), "console.log")

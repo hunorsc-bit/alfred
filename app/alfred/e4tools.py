@@ -59,6 +59,17 @@ def _ym(s, today: date) -> str:
     return today.strftime("%Y-%m")
 
 
+_WIN_RESERVED = {"CON", "PRN", "AUX", "NUL", *(f"COM{i}" for i in range(1, 10)), *(f"LPT{i}" for i in range(1, 10))}
+
+
+def safe_filename(name) -> str:
+    """Idegen (csatolmány) fájlnév → biztonságos helyi név: útvonal le, tiltott jelek ki, Windows-foglalt név (CON, NUL…) elé „_”."""
+    base = re.sub(r"[^\w.\- ]", "_", os.path.basename((name or "").replace("\\", "/")))[:100].strip(" .") or "csatolmany"
+    if base.split(".")[0].strip().upper() in _WIN_RESERVED:
+        base = "_" + base
+    return base
+
+
 def spell_check(text: str) -> list:
     """-> [{"at", "found", "fix", "why"}] – csak a biztos szabályok (ahol van javaslat és ok)."""
     out = []
@@ -173,7 +184,7 @@ def add_tools(tb, store, clock=datetime.now, llm=None, settings_get=lambda k: ""
             return {"text": "Ennek a levélnek nincs csatolmánya."}
         saved = []
         for name, data in got[:10]:
-            base = re.sub(r"[^\w.\- ]", "_", os.path.basename(name or "csatolmany"))[:100].strip(" .") or "csatolmany"
+            base = safe_filename(name)
             stem, ext = os.path.splitext(base)
             p, i = os.path.join(docs.root, base), 1
             while os.path.exists(p):
