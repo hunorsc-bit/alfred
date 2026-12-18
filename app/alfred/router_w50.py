@@ -11,6 +11,11 @@ def w50_rules(text: str, f: str):
     T = lambda m, g: text[m.start(g):m.end(g)].strip(" .,;:!?\"„”") if m and m.group(g) else ""
     s = f.strip()
 
+    # ================================================================ C7: Terv mód
+    m = re.match(r"^\s*(?:tervezd meg|keszits tervet|terv)\s*:\s*(.+)$", f, re.S)
+    if m:
+        return Route("intent", "plan.make", {"text": text[m.start(1):].strip()}, 1, 0.95)
+
     # ================================================================ Ultron
     if re.fullmatch(r"(?:ultron,?\s*)?(ultron|hatterfelugyelet|ultron allapot\w*|mit lat ultron|rendben van minden a hatterben)\s*[?.!]*", s):
         return Route("intent", "ultron.status", {}, 1, 0.9)

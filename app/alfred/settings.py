@@ -213,6 +213,7 @@ SCHEMA = {
     "calendar.workday_swaps": ("", _text(400), "áthelyezett munkanapok: +ÉÉÉÉ-HH-NN munkanap, -ÉÉÉÉ-HH-NN pihenőnap"),
     "knowledge.quota_gb": ("60", _int(5, 500), "a letöltött tudásbázisok összmérete legfeljebb (GB)"),
     "mode.readonly": ("0", _bool, "csak olvasás mód: nem olvasó eszköz tiltva"),
+    "plan.mode": ("1", _bool, "terv mód: többlépéses kérésnél előbb terv, elfogadás után végrehajtás"),
     "telegram.mode": ("off", _choice("off", "notify", "command"), "Telegram: ki / csak értesítés / parancs-mód"),
     "telegram.allow": ("", _idlist, "engedélyezett numerikus Telegram-azonosítók"),
     "telegram.details": ("0", _bool, "Telegramon részletek (címek) is – alapból csak számok"),

@@ -74,7 +74,7 @@ A GitHubon minden szakasz egy mérföldkő, minden munkacsomag egy issue. A nagy
 | C4 ✅ | Stark: `xlsx.chart`, `xlsx.pivot` |
 | C5 ✅ | Forge: `job.from_sentence`, `job.board` (sávok: Ütemezve / Fut / Jóváhagyásra vár / Kész) |
 | C6 ✅ | Steve: `code.symbols`, `code.refs`; Scout: `page.snapshot`; Banner: `uptime.watch` |
-| C7 | Terv mód: többlépéses kérésnél előbb terv, elfogadás után végrehajtás |
+| C7 ✅ | Terv mód: többlépéses kérésnél előbb terv, elfogadás után végrehajtás |
 | C8 | OCR: Windows OCR, Tesseract tartalékkal (a 6.2-es döntés szerint) |
 | C9 | Dr. Strange: `vault.import` (Obsidian-mappa) |
 
