@@ -52,8 +52,8 @@ class D1Tests(unittest.TestCase):
         self.assertEqual(owner_of("chronos.drive_search"), "hulk")
 
     def test_without_agent_stays_with_alfred(self):
-        self._make(_cfg())
-        self.assertEqual(owner_of("chronos.gcal_list"), "alfred")
+        self._make(_cfg("", {"sajat_eszkoz": ""}))
+        self.assertEqual(owner_of("chronos.sajat_eszkoz"), "alfred")
 
     def test_sleeping_unknown_and_full_agent_refused(self):
         full = next(x.id for x in BY_ID.values() if x.active and len(x.tools) >= 15)
@@ -78,7 +78,7 @@ class D1Tests(unittest.TestCase):
 
     def test_rebuild_clears_old_assignment(self):
         self._make(_cfg("", {"drive_search": "pepper"}))
-        self._make(_cfg())
+        self._make(_cfg("", {"sajat_eszkoz": ""}))
         self.assertNotIn("chronos.drive_search", EXTERNAL_OWNER)
 
     def test_bad_agent_type(self):

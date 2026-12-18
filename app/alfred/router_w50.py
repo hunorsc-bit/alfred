@@ -11,6 +11,19 @@ def w50_rules(text: str, f: str):
     T = lambda m, g: text[m.start(g):m.end(g)].strip(" .,;:!?\"„”") if m and m.group(g) else ""
     s = f.strip()
 
+    # ================================================================ D3: Google Workspace (Gmail, Drive, Tasks) – csak olvasva
+    m = re.match(r"^\s*(?:keress (?:a |az )?gmail-?(?:ben|en|on)?|gmail(?:-| )?kereses|gmail-?ben keress)\s*:?\s*(.*?)\s*[?.!]*$", f)
+    if m:
+        return Route("intent", "gmail.search", {"query": text[m.start(1):m.end(1)].strip(" „”\"'")} if m.group(1) else {}, 1, 0.9)
+    m = re.match(r"^\s*(?:nyisd meg|olvasd (?:fel|el)|mutasd) (?:a |az )?gmail(?:-| )?level\w*\s*:?\s*(\S*)\s*[.!]*$", f)
+    if m:
+        return Route("intent", "gmail.read", {"id": text[m.start(1):m.end(1)]} if m.group(1) else {}, 1, 0.9)
+    m = re.match(r"^\s*(?:nyisd meg|olvasd (?:fel|el)|mutasd) (?:a |az )?drive(?:-| )?(?:fajl\w*|dokumentum\w*|doksi\w*)\s*:?\s*(\S*)\s*[.!]*$", f)
+    if m:
+        return Route("intent", "drive.read", {"id": text[m.start(1):m.end(1)]} if m.group(1) else {}, 1, 0.9)
+    if re.fullmatch(r"\s*(?:mik |mutasd )?(?:a )?google(?:-| )?(?:feladat\w*|tasks?|teendo\w*)\s*[?.!]*|\s*(?:mik a |mutasd a )?google tasks\w*\s*[?.!]*", f):
+        return Route("intent", "gtasks.list", {}, 1, 0.9)
+
     # ================================================================ D2: naptár-ütközések (helyi + iCal + Google)
     m = re.fullmatch(r"\s*(?:van(?:nak)? (?:valami )?)?(?:utkozes\w*|naptarutkozes\w*|utkozo (?:esemeny|idopont)\w*)"
                      r"(?: (?:a |az )?(?:naptar\w*|heten|jovo heten|kovetkezo (\d{1,2}) napban))?\s*[?.!]*", f) or \

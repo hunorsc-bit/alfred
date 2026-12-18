@@ -95,6 +95,10 @@ def _os_path_join_tmp(name):
     return os.path.join(_tf.gettempdir(), name)
 
 
+GOOGLE_DEFAULT_AGENTS = (("gcal_", ("chronos",)), ("gmail_", ("pepper",)), ("drive_", ("archivum", "mimir", "pepper")),
+                         ("gtasks_", ("friday",)))     # D3: ha a mcp.toml nem ad agent mezőt
+
+
 def build_toolbox(store, clock=datetime.now, oracle=None, *, llm=None, bus=None, sysmon=None,
                   kiwix=None, mcp=None, reports_dir=None, webreader=None, news=None, docs=None, mail=None,
                   office_dir=None, voice_dir=None) -> ToolBox:
@@ -820,6 +824,13 @@ def build_toolbox(store, clock=datetime.now, oracle=None, *, llm=None, bus=None,
                 err = assign_external(f"chronos.{cname}", sp["agent"])
                 if err:
                     mcp.problems.append(f"eszköz {cname}: {err} – Alfrédnél marad")
+            else:                                                # D3: szabványos Google-nevek alapértelmezett gazdája
+                for pre, cands in GOOGLE_DEFAULT_AGENTS:
+                    if cname.startswith(pre):
+                        for cand in cands:
+                            if assign_external(f"chronos.{cname}", cand) is None:
+                                break
+                        break
 
     # ---- CHRONOS: napi lista (sablon, LLM nélkül – gyors és determinisztikus)
     def brief_today():
