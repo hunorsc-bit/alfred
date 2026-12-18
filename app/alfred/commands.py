@@ -256,6 +256,8 @@ CATALOG = [
     ("shuri", "Szókártyák", "szókártya: <angol> = <magyar>", "szókártya: lead time = átfutási idő", "Saját szókártya.", "vocab.add", "write"),
     ("shuri", "Szókártyák", "készíts szókártyát a leveleimből", "készíts szókártyát a héten küldött angol partnerleveleimből", "Beszerzési kifejezések a saját angol leveleidből.", "vocab.card", "write"),
     ("shuri", "Szókártyák", "angol kvíz", "angol kvíz", "5 kérdés, ismétlés 1-2-4-8 naponként.", "vocab.quiz", "read"),
+    ("jarvis", "Otthon (opcionális)", "mi a helyzet otthon?", "mi a helyzet otthon?", "Home Assistant figyelt entitásai a helyi hálózatról, csak olvasva (Gépház → Integrációk).", "home.state", "read"),
+    ("jarvis", "Otthon (opcionális)", "home assistant: <entitás>", "home assistant: sensor.nappali_homerseklet", "Egy Home Assistant-entitás állapota; kapcsolni nem tud.", "home.state", "read"),
     ("jarvis", "Gép", "nyisd meg az <program>-t", "nyisd meg az Excelt", "Ismert program vagy Start menü-parancsikon (tetszőleges parancs nem).", "app.open", "write"),
     ("jarvis", "Gép", "keresd meg a gépen a <név> fájlt", "keresd meg a gépen az árlista 2027 fájlt, és nyisd meg a mappáját", "Keresés az Asztalon, Dokumentumokban, Letöltésekben, OneDrive-on.", "file.find", "read"),
     ("jarvis", "Gép", "hangerő <n>%", "hangerő 40%", "Hangerő (fel / le / némítás is).", "sys.volume", "write"),

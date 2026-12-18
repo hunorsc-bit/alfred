@@ -123,7 +123,7 @@ BUILTINS = [
     AgentSpec("jarvis", "gép (Jarvis): program és dokumentum megnyitása, fájlkeresés, hangerő, fényerő, képernyőkép – 1. szint (W11)",
               ["jarvis", "nyisd meg", "inditsd el", "hangero", "fenyero", "kepernyokep"],
               system="Te Jarvis vagy: a gépen segítesz alacsony kockázatú műveletekkel. Telepíteni, törölni, beállítást módosítani nem tudsz.",
-              tools=["app.open", "file.find", "sys.volume", "sys.brightness", "screen.shot", "screen.ask", "vision.describe"], builtin=True),
+              tools=["app.open", "file.find", "sys.volume", "sys.brightness", "screen.shot", "screen.ask", "vision.describe", "home.state"], builtin=True),
     AgentSpec("steve", "kódolás (Steve): Python-szkript írása helyi kódmodellel, futtatás korlátozottan és csak jóváhagyással (W11)",
               ["steve", "szkript", "python", "kod", "hibauzenet"],
               system=("Te Steve vagy, gondos Python-fejlesztő. Előbb rövid terv, aztán a legegyszerűbb működő kód, aztán teszt. "

@@ -960,6 +960,9 @@ def build_toolbox(store, clock=datetime.now, oracle=None, *, llm=None, bus=None,
     _flow_tools(tb, Flows(store, tb, clock=clock), None, llm=llm, store=store, clock=clock)
     from .integrations import Integrations, add_tools as _integ_tools   # W5.9–10: integrációk (a titoktárat az indítás köti be)
     _integ_tools(tb, Integrations(store, None, clock, mail=getattr(tb, "mail", None) or mail))
+    from .homeassist import HomeAssistant, add_tools as _ha_tools   # D4: Home Assistant (Jarvis), csak olvasva
+    tb.homeassist = HomeAssistant(tb.integrations)
+    _ha_tools(tb, tb.homeassist)
     from .knowledge import Knowledge                          # W3.4 (K14): Tudásbázisok (ZIM) – a mappát az indítás állítja
     tb.knowledge = Knowledge(_os_path_join_tmp("alfred-zim"), kiwix=kiwix)
     from .kbdownload import Downloader                       # W3.4b: ellenőrzött letöltés a Kiwix-tárhelyről

@@ -11,6 +11,14 @@ def w50_rules(text: str, f: str):
     T = lambda m, g: text[m.start(g):m.end(g)].strip(" .,;:!?\"„”") if m and m.group(g) else ""
     s = f.strip()
 
+    # ================================================================ D4: Home Assistant (Jarvis) – csak olvasva
+    m = re.match(r"^\s*(?:home ?assistant|ha)\s*:\s*([a-z_]+\.[a-z0-9_]+)\s*[?.!]*$", f)
+    if m:
+        return Route("intent", "home.state", {"entity": m.group(1)}, 1, 0.9)
+    if re.fullmatch(r"\s*(?:mi a helyzet otthon|mi van otthon|otthon(?:i)? allapot\w*|otthon|home ?assistant(?: allapot\w*)?|"
+                    r"mutasd a home ?assistant\w*|hogy all az otthon\w*)\s*[?.!]*", f):
+        return Route("intent", "home.state", {}, 1, 0.9)
+
     # ================================================================ D3: Google Workspace (Gmail, Drive, Tasks) – csak olvasva
     m = re.match(r"^\s*(?:keress (?:a |az )?gmail-?(?:ben|en|on)?|gmail(?:-| )?kereses|gmail-?ben keress)\s*:?\s*(.*?)\s*[?.!]*$", f)
     if m:

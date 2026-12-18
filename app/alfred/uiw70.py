@@ -160,6 +160,22 @@ const T70R={
    h('button',{class:'o63-qb',style:'align-self:flex-start',onclick:()=>d&&d.feeds?(go('chat'),say('frissítsd a híreket')):prefill('rss: https://','pl. rss: https://blog.pelda.hu/feed Szakmai blog')},d&&d.feeds?'Frissítés':'Csatorna felvétele')],noState:true};
   return {head:hd,body:[h('div',{class:'o63-news',style:'display:flex;flex-direction:column;gap:8px'},it.slice(0,sz==='1x1'?2:sz==='2x2'?5:3).map(r=>h('div',{},/^https:\/\/[^\s<>"']+$/.test(r.link||'')?h('a',{class:'tt',href:r.link,target:'_blank',rel:'noopener noreferrer'},r.title):h('span',{class:'tt'},r.title),h('div',{class:'m'},r.feed+' · '+r.ago)))),
    h('button',{class:'o63-qb',style:'align-self:flex-start;min-height:38px',onclick:()=>{go('chat');say('mutasd az olvasólistát')}},'Összes →')]}},
+ todoist(d,sz,t){const it=(d&&d.items)||[];
+  if(!d||!d.configured)return {body:[h('div',{class:'o63-empty dim'},'A Todoist nincs bekapcsolva. A Gépház → Integrációk alatt egy API-tokennel köthető be (csak olvasva szinkronizál).'),
+   h('button',{class:'o63-qb',style:'align-self:flex-start',onclick:()=>go('settings')},'Gépház')],noState:true};
+  const hd=h('span',{class:'dim',style:'font-size:11px'},d.last_sync?'szinkron '+d.last_sync:'');
+  return {head:hd,body:[h('div',{class:'big',style:d.overdue?'color:var(--warn)':''},d.n?d.n+' feladat':'Nincs feladat'),
+   ...t70Lines([[d.today?d.today+' mára':null,d.overdue?d.overdue+' lejárt':null].filter(Boolean).join(' · ')||'—']),
+   h('div',{style:'display:flex;flex-direction:column;gap:4px'},it.slice(0,sz==='1x1'?2:4).map(i=>h('div',{style:'display:flex;justify-content:space-between;gap:8px'},
+    h('span',{style:'min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'},i.title),h('span',{class:'dim',style:'white-space:nowrap'},i.due||''))))]}},
+ otthon(d,sz,t){const it=(d&&d.items)||[];
+  if(!d||!d.configured)return {body:[h('div',{class:'o63-empty dim'},'A Home Assistant nincs bekötve. Gépház → Integrációk: cím (helyi hálózat), token, figyelt entitások. Csak olvas, kapcsolni nem tud.'),
+   h('button',{class:'o63-qb',style:'align-self:flex-start',onclick:()=>go('settings')},'Gépház')],noState:true};
+  if(!it.length)return {body:[h('div',{class:'o63-empty dim'},'Nincs figyelt entitás. Add meg a Gépházban, pl. sensor.nappali_homerseklet.')],noState:true};
+  return {body:[h('div',{style:'display:flex;flex-direction:column;gap:6px'},it.slice(0,sz==='1x1'?3:6).map(r=>h('div',{style:'display:flex;justify-content:space-between;gap:8px;align-items:baseline'},
+   h('span',{style:'min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'},r.name),
+   h('b',{style:'white-space:nowrap'+(r.error?';color:var(--warn)':'')},r.error?'?':r.state+(r.unit?' '+r.unit:''))))),
+   h('div',{class:'dim',style:'font-size:11px;margin-top:auto'},'Helyi hálózat · csak olvasva')]}},
  hirek(d,sz,t){const it=(d&&d.items)||[],st=(d&&d.status)||{};
   const hd=h('span',{class:'dim',style:'font-size:11px'},st.last_age?'frissítve '+st.last_age:(st.feeds?'még nem frissült':''));
   if(!it.length)return {head:hd,body:[h('div',{class:'o63-empty dim'},t.state==='limited'&&/nincs bekötve/.test(t.reason)?'A hírolvasó (Sherlock) nincs bekötve.':'Még nincs betöltött hír. A lekérés a hírportálok szervereit érinti, ezért jóváhagyást kér.'),

@@ -1,7 +1,7 @@
 # Ügynökök és eszközök
 
 > Ezt a fájlt az `app/alfred/docgen.py` állítja elő a `roster.py` és a `tools.py` alapján – kézzel ne szerkeszd.
-> Verzió: 8.0 · 34 ügynök (33 aktív) · 317 kiosztott eszköz.
+> Verzió: 8.0 · 34 ügynök (33 aktív) · 318 kiosztott eszköz.
 
 Kockázati szintek: **olvas** – nem változtat semmit · **ír** – helyi adatot módosít · **külső** – a gépen kívülre szól · **pusztító** – töröl vagy felülír. A nem olvasó eszköz a jóváhagyó kapun megy át.
 
@@ -27,7 +27,7 @@ Kockázati szintek: **olvas** – nem változtat semmit · **ír** – helyi ada
 | [Hawkeye](#hawkeye) | Beszerzés | beszállítók, ajánlatkérés és -összevetés, megrendelés, visszaigazolás, beérkezések – helyben | 15 | aktív |
 | [Rocket](#rocket) | Elemzések | költés beszállító/kategória szerint, árelőzmény, ABC-elemzés, megtakarítás – helyben | 8 | aktív |
 | [Shuri](#shuri) | Angol | angol üzleti nyelv: kifejezések, levél-ellenőrzés, fordítás, szókártyák, kvíz | 6 | aktív |
-| [Jarvis](#jarvis) | Gép | PC-vezérlés 1. szint: program/fájl megnyitása, fájlkeresés, hangerő, fényerő, képernyőkép | 7 | aktív |
+| [Jarvis](#jarvis) | Gép | PC-vezérlés 1. szint: program/fájl megnyitása, fájlkeresés, hangerő, fényerő, képernyőkép | 8 | aktív |
 | [Steve](#steve) | Kódolás | Python-szkript helyi kódmodellel: terv → kód → teszt; futtatás csak jóváhagyással | 14 | aktív |
 | [Atlas](#atlas) | Trendek | követett témák említései a hírekben, heti trend-összefoglaló | 2 | aktív |
 | [Spectre](#spectre) | Szerződések | beszállítói ÁSZF ellenőrzőlista: kiemel és kérdést javasol (nem jogi tanács) | 1 | aktív |
@@ -419,6 +419,7 @@ PC-vezérlés 1. szint: program/fájl megnyitása, fájlkeresés, hangerő, fén
 | `screen.shot` | ír | képernyőkép a Letöltések mappába |
 | `screen.ask` | olvas | mi van a képernyőn: képernyőkép + kérdés a helyi képmodellnek, a kép utána törlődik (question?) |
 | `vision.describe` | olvas | kép leírása vagy kérdés egy képről helyi képmodellel (path, question?) |
+| `home.state` | olvas | Home Assistant állapot a helyi hálózatról, csak olvasva – egy entitás vagy a figyelt lista (entity?) |
 
 <a id="steve"></a>
 

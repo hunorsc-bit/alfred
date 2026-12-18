@@ -95,7 +95,7 @@ ROSTER = [
           ["phrase.suggest", "english.check", "english.translate", "vocab.add", "vocab.card", "vocab.quiz"], "", model="normal",
           memory=("work",), intro_fallback="Segítek angolul levelezni a partnerekkel. Kérj egy udvarias mondatot, vagy adj egy levelet ellenőrzésre."),
     Agent("jarvis", "Jarvis", "Gép", "#64748b", "PC-vezérlés 1. szint: program/fájl megnyitása, fájlkeresés, hangerő, fényerő, képernyőkép",
-          ["app.open", "file.find", "sys.volume", "sys.brightness", "screen.shot", "screen.ask", "vision.describe"], "",
+          ["app.open", "file.find", "sys.volume", "sys.brightness", "screen.shot", "screen.ask", "vision.describe", "home.state"], "",
           intro_fallback="A gépen segítek: programot nyitok, fájlt keresek. Telepíteni és törölni nem tudok."),
     Agent("steve", "Steve", "Kódolás", "#2dd4bf", "Python-szkript helyi kódmodellel: terv → kód → teszt; futtatás csak jóváhagyással",
           ["code.write", "code.run", "code.explain", "code.list", "code.tool_add", "tool.make", "tool.from_flow", "tool.run", "tool.list", "code.symbols", "code.refs", "site.make", "dev.task", "dev.publish"], "", model="normal",
@@ -231,7 +231,7 @@ def owner_of(tool: str) -> str:
     for pre, ag in (("calendar.", "chronos"), ("cal.", "chronos"), ("reminder.", "chronos"), ("task.", "friday"), ("brief.", "friday"),
                     ("note.", "archivum"), ("doc.", "archivum"), ("vault.", "archivum"), ("mail.", "pepper"), ("rose.", "rose"), ("research.", "rose"),
                     ("news.", "sherlock"), ("rss.", "sherlock"), ("market.", "kassza"), ("xlsx.", "stark"), ("job.", "forge"), ("oracle.", "oracle"), ("banner.", "banner"), ("model.", "banner"), ("measure.", "banner"), ("eval.", "banner"), ("text.", "szerkeszto"),
-                    ("habit.", "hercules"), ("weather.", "storm"),
+                    ("habit.", "hercules"), ("weather.", "storm"), ("home.", "jarvis"),
                     ("contact.", "fury"), ("birthday.", "fury"), ("gift.", "fury"), ("debt.", "fury"), ("journal.", "hercules"), ("mood.", "hercules"), ("checkin.", "hercules")):
         if tool.startswith(pre):
             return ag
