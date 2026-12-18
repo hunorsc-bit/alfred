@@ -213,7 +213,7 @@ class Menu63Tests(unittest.TestCase):
         js = uiw61.NAV61_JS
         self.assertIn("const PAIR63={calendar:'planner',agents:'team',news:'world'}", js)
         hidden = set(re.findall(r"'([a-z]+)'", js.split("const HIDE63=[")[1].split("]")[0]))
-        self.assertEqual(hidden, {"planner", "team", "world", "hud", "universe", "boot", "soon"})
+        self.assertEqual(hidden, {"planner", "team", "world", "hud", "universe", "boot", "soon", "ds"})   # U2: Megjelenítés › Dizájnrendszer fül
         self.assertIn("mView(a).map(", js)                     # a menü és a „Több” lap a rejtetteket nem mutatja
 
 

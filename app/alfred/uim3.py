@@ -3,11 +3,11 @@ elfogad / elvet / visszamér gombokkal, a javaslat teljes naplója, tanult szab�
 
 M3_CSS = r'''
 .m3-tbl{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
-.m3-tbl th,.m3-tbl td{text-align:right;padding:4px 6px;border-bottom:1px solid var(--line,#e5e7eb)}.m3-tbl th:first-child,.m3-tbl td:first-child{text-align:left}
+.m3-tbl th,.m3-tbl td{text-align:right;padding:4px 6px;border-bottom:1px solid var(--line,var(--pal-e5e7eb))}.m3-tbl th:first-child,.m3-tbl td:first-child{text-align:left}
 .m3-wrap{overflow-x:auto}
-.m3-s{border:1px solid var(--line,#ddd);border-radius:12px;padding:10px 12px;display:grid;gap:6px;margin-top:8px}
+.m3-s{border:1px solid var(--line,var(--uni-85));border-radius:12px;padding:10px 12px;display:grid;gap:6px;margin-top:8px}
 .m3-s .m3-top{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.m3-score{font-weight:700}
-.m3-trail{font-size:12px;color:var(--ink2,#555);display:grid;gap:2px;padding-left:4px;border-left:2px solid var(--line,#ddd)}
+.m3-trail{font-size:12px;color:var(--ink2,var(--pal-555555));display:grid;gap:2px;padding-left:4px;border-left:2px solid var(--line,var(--uni-85))}
 .m3-kpi{display:flex;gap:16px;flex-wrap:wrap;font-size:13px}.m3-kpi b{font-size:18px;display:block}
 '''
 

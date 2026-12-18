@@ -145,7 +145,7 @@ DOC_CSS = r'''
 .dq .row input{flex:1;min-width:200px}
 .dq .ans{margin-top:12px;line-height:1.6;font-size:14.5px}
 .dq .s{border-bottom:2px solid transparent;padding-bottom:1px}
-.dq .s.ok{border-color:#16a34a55}.dq .s.no{border-color:var(--crit);background:#dc262612}.dq .s.unc{border-color:#d9770666}
+.dq .s.ok{border-color:var(--pal-16a34a-a333)}.dq .s.no{border-color:var(--crit);background:var(--pal-dc2626-a071)}.dq .s.unc{border-color:var(--pal-d97706-a4)}
 .dq .cite{display:inline-block;min-width:22px;padding:0 6px;margin:0 2px;border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font-size:12px;cursor:pointer;line-height:20px}
 .dq .cite:focus-visible{outline:2px solid var(--acc)}
 .dq .legend{font-size:12px;color:var(--dim);margin-top:8px}
@@ -153,7 +153,7 @@ DOC_CSS = r'''
 .dq .srcs button{background:none;border:0;color:inherit;text-align:left;padding:3px 0;cursor:pointer;font:inherit;display:block}
 .dq-prev{white-space:pre-wrap;line-height:1.55;font-size:14px;max-height:60vh;overflow:auto}
 .dq-prev .ctx{color:var(--dim)}
-.dq-prev mark{background:#facc1566;color:inherit;border-radius:3px;padding:0 1px}
+.dq-prev mark{background:var(--pal-facc15-a4);color:inherit;border-radius:3px;padding:0 1px}
 '''
 
 DOC_JS = r'''
@@ -209,8 +209,8 @@ RES_CSS = r'''
 .rq .src a{color:inherit}
 .rq .warn{color:var(--crit-ink)}
 .rq .rep{line-height:1.6;font-size:14.5px}
-.rq .s{border-bottom:2px solid transparent}.rq .s.ok{border-color:#16a34a55}.rq .s.no{border-color:var(--crit);background:#dc262612}.rq .s.unc{border-color:#d9770666}
-.rq .cf{font-size:13px;padding:6px 10px;border-radius:10px;background:#d9770614;margin-top:6px}
+.rq .s{border-bottom:2px solid transparent}.rq .s.ok{border-color:var(--pal-16a34a-a333)}.rq .s.no{border-color:var(--crit);background:var(--pal-dc2626-a071)}.rq .s.unc{border-color:var(--pal-d97706-a4)}
+.rq .cf{font-size:13px;padding:6px 10px;border-radius:10px;background:var(--pal-d97706-a078);margin-top:6px}
 '''
 
 RES_JS = r'''

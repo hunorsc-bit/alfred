@@ -21,8 +21,11 @@ A szabályok a `CLAUDE.md`-ben vannak (magyarul, tömören; kérdés választhat
 - **Gépen tesztelendő:** figyelők valódi IMAP/MNB/naptárral, hang (whisper/Piper), akku, csatolmány-mentés, könyvelői CSV
   Excelben, M3U lista – TESZTKARTYA 9.50.
 - **U1 #73:** `docs/marka.md` + `brand/ikonkeszlet.svg` (94 ikon, `python -m alfred.ui80_icons`) kész, a 9. szakasz
-  döntései (M1–M4) a felhasználó jóváhagyására várnak; addig a #73 nyitva.
-- **Következő:** U2 #74 dizájnrendszer (a U1 jóváhagyása után), a `docs/terv/8.0-ui-ux-terv.md` szerint, fázisonként jóváhagyással.
+  döntései (M1–M4) jóváhagyva, #73 lezárva.
+- **U2 #74:** `ui_ds.py` (DS.btn/card/tile/list/field/dialog/toast + mintaoldal: Gép › Megjelenítés › Dizájnrendszer),
+  `ui80_tokens.VIEW_TOKENS` (a nézetek ~260 beégetett színe tokenben; `pal-*` = még téma nélküli palettaszín, a U3 olvasztja be),
+  illusztráció-kivétel csak jelölt blokkban (avatárok, két vászon). Számított stílus előtte/utána: azonos (240 nézetpár).
+- **Következő:** U3 #75 témák újratervezése (Alap, Jarvis, Fekete lyuk; világos/sötét/nagy kontraszt) – fázisonként jóváhagyással.
 
 ## Állapot (2026-12-13)
 

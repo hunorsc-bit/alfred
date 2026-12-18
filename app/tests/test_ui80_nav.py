@@ -42,9 +42,9 @@ class Nav80Data(unittest.TestCase):
             for i in (i for g in m["groups"] for i in g["items"]):
                 labels = [t["label"] for t in i["tabs"]]
                 ex = extra if m["id"] == "ma" else extra_talk if i["id"] == "beszelgetes.alfred" else \
-                    {"Holografikus HUD"} if i["id"] == "gep.megjelenites" else set()
+                    {"Holografikus HUD", "Dizájnrendszer"} if i["id"] == "gep.megjelenites" else set()
                 self.assertEqual([x for x in labels if x not in ex], plan[(m["id"], i["label"])], i["id"])
-        self.assertEqual(sum(len(i["tabs"]) for i in N.items()), 223 + 2 + 6)
+        self.assertEqual(sum(len(i["tabs"]) for i in N.items()), 223 + 2 + 6 + 1)   # U2: Megjelenítés › Dizájnrendszer
 
     def test_every_old_view_reachable(self):
         """Elfogadás: minden régi nézet elérhető a menüből (menüpont vagy fül)."""

@@ -11,18 +11,18 @@ T70_CSS = r"""
 .o63 .t70-1x1{grid-column:span 1}.o63 .t70-2x1{grid-column:span 2}.o63 .t70-2x2{grid-column:span 2;grid-row:span 2}
 .t70{position:relative;display:flex;flex-direction:column;gap:8px}
 .t70.nav{cursor:pointer}
-.t70-st{color:color-mix(in srgb,var(--st,var(--dim)) 55%,var(--ink));align-self:flex-start;font-size:11px;font-weight:700;letter-spacing:.06em;padding:2px 8px;border-radius:6px;background:rgba(0,0,0,.06)}
+.t70-st{color:color-mix(in srgb,var(--st,var(--dim)) 55%,var(--ink));align-self:flex-start;font-size:11px;font-weight:700;letter-spacing:.06em;padding:2px 8px;border-radius:6px;background:var(--black-a06)}
 .t70-why{font-size:12px;line-height:1.5;overflow-wrap:anywhere}
-.t70-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px;margin:-4px -6px 4px;border-radius:12px;background:rgba(20,35,29,.08)}
+.t70-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px;margin:-4px -6px 4px;border-radius:12px;background:var(--pal-14231d-a08)}
 .t70-bar b{font-size:12px;margin-right:auto;padding-left:4px}
 .t70-bar button,.t70-hid button{min-height:36px;min-width:36px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--surf);color:var(--ink);font:600 13px inherit;cursor:pointer}
 .t70-bar button:disabled{opacity:.4;cursor:default}
-.t70-edit .t70{outline:2px dashed rgba(31,107,79,.45);outline-offset:2px}
+.t70-edit .t70{outline:2px dashed var(--pal-1f6b4f-a45);outline-offset:2px}
 .t70-edit .t70[draggable=true]{cursor:grab}
 .t70.drag{opacity:.45}.t70.over{outline:3px solid var(--acc)}
 .t70-hid{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .hero.t70{flex-direction:row}
-.hero.t70 .t70-bar{background:rgba(255,255,255,.16);flex-basis:100%}.t70-edit .hero.t70{flex-wrap:wrap}.hero.t70 .t70-bar b{color:var(--on-strong)}
+.hero.t70 .t70-bar{background:var(--white-a16);flex-basis:100%}.t70-edit .hero.t70{flex-wrap:wrap}.hero.t70 .t70-bar b{color:var(--on-strong)}
 .t70-2x2 .o63-news>div{padding:12px 14px}
 @media (max-width:1100px){.o63 .t70-2x1,.o63 .t70-2x2{grid-column:1/-1}}
 @media (max-width:640px){.o63 .t70-1x1,.o63 .t70-2x1,.o63 .t70-2x2{grid-column:auto;grid-row:auto}.hero.t70{flex-wrap:wrap}}
@@ -49,10 +49,10 @@ const T70R={
   const head=c.overdue?(EN?['You have ',h('em',{},'overdue'),' tasks']:['Van ',h('em',{},'lejárt'),' teendőd']):c.today?(EN?[h('em',{},String(c.today)),' items waiting today']:['Mára ',h('em',{},String(c.today)),' tétel vár']):(EN?['A ',h('em',{},'calm'),' day ahead']:['Egy ',h('em',{},'nyugodt'),' nap előtted']);
   const lf=d.life,sub=(rad?rad+' döntés vár rád':'Nincs rád váró döntés')+' · '+(O63.team?ag.ok+' ügynök kész'+(ag.lim?', '+ag.lim+' korlátozva':''):'ügynökállapot betöltése…')
    +(lf?(lf.habits?' · szokás: '+lf.habits_done+'/'+lf.habits:'')+' · '+(lf.journal_today?'napló kész':'napló még üres'):'');
-  const list=sz==='2x2'?h('div',{style:'display:flex;flex-direction:column;gap:6px;margin-top:14px'},(d.items||[]).map(i=>h('div',{class:'o63-row',style:'background:rgba(255,255,255,.14)'},h('b',{style:'color:inherit'},fmtItem(i)||'–'),h('span',{},i.title)))):null;
+  const list=sz==='2x2'?h('div',{style:'display:flex;flex-direction:column;gap:6px;margin-top:14px'},(d.items||[]).map(i=>h('div',{class:'o63-row',style:'background:var(--white-a14)'},h('b',{style:'color:inherit'},fmtItem(i)||'–'),h('span',{},i.title)))):null;
   return {cls:'hero',body:[h('div',{style:'flex:1;min-width:0'},h('span',{class:'pill'},total?'Ma '+total+' tételből '+c.today_done+' kész':'Mára nincs ütemezett tétel'),h('h2',{},head),h('p',{},sub),
     h('div',{class:'acts',style:'display:flex;gap:10px;margin-top:16px;flex-wrap:wrap'},h('button',{class:'hb',onclick:()=>go('rad')},'Rád vár megnyitása'),h('button',{class:'hb gh',onclick:()=>go('tasks')},'Teendők')),list),
-   h('div',{class:'ring',role:'img','aria-label':'A mai tételek '+pct+'%-a kész',style:'background:conic-gradient(var(--on-strong) 0 '+pct+'%,rgba(255,255,255,.2) '+pct+'% 100%)'},
+   h('div',{class:'ring',role:'img','aria-label':'A mai tételek '+pct+'%-a kész',style:'background:conic-gradient(var(--on-strong) 0 '+pct+'%,var(--white-a2) '+pct+'% 100%)'},
     h('div',{},h('div',{},h('div',{class:'pc',style:'font-size:26px;font-weight:700'},pct+'%'),h('div',{style:'font-size:11px;opacity:.85'},'kész ma'))))]}},
  naptar(d){const tw=(d.week||[]).find(w=>w.today),it=d.items||[];
   return {body:[h('div',{style:'display:flex;align-items:baseline;gap:8px'},h('span',{style:'font-size:32px;font-weight:700;color:var(--ink)'},String(tw?tw.day:new Date().getDate())),h('span',{class:'dim',style:'font-size:13px'},d.date_label||'')),
@@ -88,7 +88,7 @@ const T70R={
    h('button',{class:'o63-qb',style:'justify-content:center;margin-top:auto',onclick:()=>prefill('ötlet: ','pl. helyi sajtbolt webshoppal #üzlet')},'+ Ötlet')]}},
  naplo(d,sz){const m=d.mood,M=d.mood7||[];
   const L=[d.today?'Ma '+d.today+' bejegyzés':'Ma még nincs bejegyzés',d.onthisday?'Ezen a napon: '+d.onthisday+' korábbi bejegyzés':null,'Hangulat ma: '+(m?m+'/5':'–')].filter(Boolean);
-  const bars=sz==='2x1'&&M.some(v=>v!=null)?h('div',{role:'img','aria-label':'Hangulat az elmúlt 7 napban',style:'display:flex;gap:4px;align-items:flex-end;height:28px'},M.map(v=>h('div',{style:'flex:1;border-radius:3px;background:'+(v==null?'rgba(127,127,127,.2)':'var(--ok)')+';height:'+(v==null?4:Math.round(v/5*28))+'px'}))):null;
+  const bars=sz==='2x1'&&M.some(v=>v!=null)?h('div',{role:'img','aria-label':'Hangulat az elmúlt 7 napban',style:'display:flex;gap:4px;align-items:flex-end;height:28px'},M.map(v=>h('div',{style:'flex:1;border-radius:3px;background:'+(v==null?'var(--gray-a2)':'var(--ok)')+';height:'+(v==null?4:Math.round(v/5*28))+'px'}))):null;
   const moods=sz==='2x1'?h('div',{style:'display:flex;gap:4px'},[1,2,3,4,5].map(n=>h('button',{class:'o63-qb',style:'flex:1;min-height:34px;justify-content:center;padding:0','aria-label':'Hangulat: '+n,onclick:()=>ask('hangulat: '+n)},String(n)))):null;
   return {body:[...t70Lines(L),bars,moods,h('button',{class:'o63-qb',style:'justify-content:center;margin-top:auto',onclick:()=>prefill('napló: ','pl. jó nap volt, sokat sétáltam')},'+ Napló')]}},
  arfolyam(d,sz,t){const R=d.rows||[];

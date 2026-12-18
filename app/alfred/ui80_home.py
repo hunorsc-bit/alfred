@@ -190,10 +190,10 @@ Object.assign(T70R,{
   if(sz==='1x1')return {to:'tasks',body:[h('div',{class:'big'},t.n?t.n+' teendő hátra':'Nincs hátra teendő'),...t70Lines([t.overdue?t.overdue+' lejárt':'nincs lejárt',done])]};
   const head=t.overdue?(EN?['You have ',h('em',{},'overdue'),' tasks']:['Van ',h('em',{},'lejárt'),' teendőd']):t.n?(EN?[h('em',{},String(t.n)),' tasks left']:['Mára ',h('em',{},String(t.n)),' teendő vár']):(EN?['A ',h('em',{},'calm'),' day ahead']:['Egy ',h('em',{},'nyugodt'),' nap előtted']);
   const lf=d.life,sub=lf?[(lf.habits?'szokás: '+lf.habits_done+'/'+lf.habits:null),(lf.journal_today?'napló kész':'napló még üres')].filter(Boolean).join(' · '):'';
-  const list=sz==='2x2'?h('div',{style:'display:flex;flex-direction:column;gap:6px;margin-top:14px'},(d.items||[]).map(i=>h('div',{class:'o63-row',style:'background:rgba(255,255,255,.16)'},h('b',{style:'color:inherit'},fmtItem(i)||'–'),h('span',{},i.title)))):null;
+  const list=sz==='2x2'?h('div',{style:'display:flex;flex-direction:column;gap:6px;margin-top:14px'},(d.items||[]).map(i=>h('div',{class:'o63-row',style:'background:var(--white-a16)'},h('b',{style:'color:inherit'},fmtItem(i)||'–'),h('span',{},i.title)))):null;
   return {cls:'hero',body:[h('div',{style:'flex:1;min-width:0'},h('span',{class:'pill'},done),h('h2',{},head),sub?h('p',{},sub):null,
     h('div',{class:'acts',style:'display:flex;gap:10px;margin-top:16px;flex-wrap:wrap'},h('button',{class:'hb',onclick:()=>go('tasks')},'Teendők')),list),
-   h('div',{class:'ring',role:'img','aria-label':'A mai tételek '+pct+'%-a kész',style:'background:conic-gradient(currentColor 0 '+pct+'%,rgba(127,127,127,.3) '+pct+'% 100%)'},
+   h('div',{class:'ring',role:'img','aria-label':'A mai tételek '+pct+'%-a kész',style:'background:conic-gradient(currentColor 0 '+pct+'%,var(--gray-a3) '+pct+'% 100%)'},
     h('div',{},h('div',{},h('div',{class:'pc',style:'font-size:26px;font-weight:700'},pct+'%'),h('div',{style:'font-size:11px;opacity:.85'},'kész ma'))))]}},
  levelek(d,sz,t){const ok=d&&d.configured;
   return {body:[h('div',{class:'big'},ok?'Postafiók bekötve':'Nincs postafiók'),...t70Lines([t&&t.reason?t.reason:'']),

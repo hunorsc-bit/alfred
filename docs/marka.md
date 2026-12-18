@@ -1,6 +1,6 @@
 # Alfréd márkakönyv (U1, #73)
 
-> Állapot: **jóváhagyásra vár.** A márkakönyv a már meglévő arculatot (7.0 medve-logó, 8.0 tokenek és ikoncsalád,
+> Állapot: **jóváhagyva (2026-12-18).** A márkakönyv a már meglévő arculatot (7.0 medve-logó, 8.0 tokenek és ikoncsalád,
 > W11 Alfréd-stílus) foglalja egy helyre, és rögzíti a szabályokat, amelyekre a U2–U10 épül. A 9. szakasz kérdései
 > a felhasználó döntései.
 
@@ -121,8 +121,11 @@ A márka **fekete-fehér** (logó), a felület színe a **témából** jön. A t
 
 ## 7. Illusztráció és kép
 
-- Alfréd felülete **adatot** mutat, nem díszt: nincs stock-fotó, nincs AI-generált emberalak, nincs kabalafigura a
-  medvén kívül.
+- Az ügynök-portrék (beágyazott SVG) és a kódból rajzolt vásznak saját palettát használnak; a kódban
+  `/* ILLUSZTRÁCIÓ: … */` blokkban állnak (U2), minden más felületi szín token.
+
+- Alfréd felülete **adatot** mutat, nem díszt: nincs stock-fotó, nincs AI-generált emberalak; új kabalafigura
+  a medvén és a meglévő ügynök-portrékon kívül nem kerül a felületre.
 - Üres állapot: a medve-jel (`jel.svg`, halványan, `--muted`) + egy mondat + egy elsődleges gomb (U8).
 - A kijelzős témák (Jarvis HUD, Fekete lyuk, Univerzum) saját, kódból rajzolt grafikát használnak (canvas/SVG);
   háttérkép csak a hírtérképen és a betöltőképernyőn.
@@ -135,13 +138,13 @@ A márka **fekete-fehér** (logó), a felület színe a **témából** jön. A t
 - `prefers-reduced-motion` esetén minden mozgás 1 ms.
 - A kijelzős témák háttéranimációja akkun lassul vagy leáll.
 
-## 9. Döntések – jóváhagyásra
+## 9. Döntések – eldöntve (2026-12-18)
 
-| # | Kérdés | Javaslat |
+| # | Kérdés | Döntés |
 |---|---|---|
 | M1 | Megszólítás | **tegezés** (a mostani gyakorlat) |
 | M2 | Végleges logó | **Circular Emblem**; a Minimal Tech vázlat nem kerül a felületre |
 | M3 | Alap téma | **rendszer szerint** (Mica / Grafit menta) – A4 megerősítése |
 | M4 | Ismétlődő ikonok | az ügynökök egyedi ikont kapnak a U2-ben |
 
-Jóváhagyás után: a 9. szakasz „Eldöntve” lesz, a #73 lezárul, és indul a U2 (#74, dizájnrendszer).
+A felhasználó mind a négyet jóváhagyta; a #73 lezárva, a U2 (#74, dizájnrendszer) erre épül.
