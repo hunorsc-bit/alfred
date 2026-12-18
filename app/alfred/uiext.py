@@ -11,7 +11,7 @@ EXT_CSS = r'''
 .navs{scrollbar-width:none}.nb{flex:none}
 @media(min-width:821px){.rail{gap:8px}.navs{overflow-y:auto}.nb{width:38px;height:38px}}
 .nb.more{display:none}
-.x-sheet-bg{position:fixed;inset:0;z-index:60;background:var(--pal-0a0a0f-a45)}
+.x-sheet-bg{position:fixed;inset:0;z-index:60;background:var(--scrim)}
 .x-sheet{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:61;background:var(--card);border-radius:26px;padding:14px;box-shadow:var(--shadow);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:520px;margin:0 auto}
 .x-sheet button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 6px;border-radius:18px;background:var(--soft);min-height:76px;font-size:13px;font-weight:600;position:relative}
 .x-sheet button.on{background:linear-gradient(150deg,var(--acc2),var(--acc));color:var(--on-acc)}
@@ -37,7 +37,7 @@ EXT_CSS = r'''
 .x-tab.on{background:var(--ink);color:var(--card)}
 .x-sp{flex:1}
 .x-chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;background:var(--soft);color:var(--dim)}
-.x-chip.ok{background:var(--pal-2fb36d-a16);color:color-mix(in srgb,var(--ok) 55%,var(--ink))}.x-chip.limited,.x-chip.warn{background:var(--boot-warn-a18);color:color-mix(in srgb,var(--warn) 55%,var(--ink))}
+.x-chip.ok{background:color-mix(in srgb,var(--ok) 16%,var(--surf));color:color-mix(in srgb,var(--ok) 55%,var(--ink))}.x-chip.limited,.x-chip.warn{background:color-mix(in srgb,var(--warn) 18%,var(--surf));color:color-mix(in srgb,var(--warn) 55%,var(--ink))}
 .x-chip.error,.x-chip.crit{background:var(--crit-a16);color:color-mix(in srgb,var(--crit) 65%,var(--ink))}.x-chip.sleeping{background:var(--soft);color:var(--dim)}
 .x-item{cursor:pointer;border-left:5px solid var(--line)}
 .x-item.lv-normal{border-left-color:var(--info)}.x-item.lv-important{border-left-color:var(--warn)}.x-item.lv-critical{border-left-color:var(--crit)}
@@ -50,11 +50,12 @@ EXT_CSS = r'''
 .x-tile{background:var(--card);border-radius:20px;padding:14px;box-shadow:var(--shadow);text-align:left;display:grid;gap:6px;min-height:118px;align-content:start;position:relative;overflow:hidden}
 .x-tile.sleeping{opacity:.62}
 .x-tile .x-top{display:flex;gap:10px;align-items:center}
-.x-orb{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--on-strong);font-weight:700;font-size:17px;flex:none;box-shadow:inset 0 -6px 12px var(--black-a18)}
+.x-orb.lt{color:var(--rail-on-ink)}
+.x-orb{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--on-strong);font-weight:700;font-size:19px;flex:none;box-shadow:inset 0 -6px 12px var(--black-a18)}
 .x-dot{width:10px;height:10px;border-radius:50%;background:var(--dim);margin-left:auto;flex:none}
 .x-dot.ok{background:var(--ok)}.x-dot.limited{background:var(--warn)}.x-dot.error{background:var(--crit)}
 .x-tile .x-line{font-size:13px;color:var(--dim);overflow-wrap:anywhere}
-.x-modal-bg{position:fixed;inset:0;background:var(--pal-0a0a0f-a55);z-index:90;display:grid;place-items:end center;padding:0}
+.x-modal-bg{position:fixed;inset:0;background:var(--scrim);z-index:90;display:grid;place-items:end center;padding:0}
 .x-modal{background:var(--card);border-radius:26px 26px 0 0;padding:18px;width:100%;max-width:560px;max-height:86dvh;overflow:auto;display:grid;gap:10px}
 @media(min-width:821px){.x-modal-bg{place-items:center;padding:16px}.x-modal{border-radius:26px}}
 .x-map{width:100%;height:auto;display:block;background:var(--soft);border-radius:18px;touch-action:manipulation}
@@ -165,7 +166,12 @@ function xSafeUrl(u){return typeof u==='string'&&/^https:\/\//i.test(u)?u:''}
 function xBtn(label,fn,cls){return h('button',{class:'x-b '+(cls||''),onclick:fn},label)}
 function xSure(label,fn,cls){let armed=false,t=null;const b=h('button',{class:'x-b '+(cls||'ghost'),onclick:()=>{if(!armed){armed=true;b.textContent=xt('sure');b.classList.add('warn');t=setTimeout(()=>{armed=false;b.textContent=label;b.classList.remove('warn')},4000)}else{clearTimeout(t);fn()}}},label);return b}
 function xModal(...kids){const bg=h('div',{class:'x-modal-bg',onclick:e=>{if(e.target===bg)bg.remove()}},h('div',{class:'x-modal'},...kids,h('div',{style:'text-align:right'},xBtn(xt('close'),()=>bg.remove(),'ghost'))));document.body.appendChild(bg);return bg}
-function xOrb(color,letter,size){const o=h('span',{class:'x-orb',style:'background:radial-gradient(circle at 30% 25%,'+color+'cc,'+color+');'+(size?'width:'+size+'px;height:'+size+'px':'')},letter);return o}
+function xOrb(color,letter,size){const o=h('span',{class:'x-orb'+(xLight(color)?' lt':''),style:'background:radial-gradient(circle at 30% 25%,color-mix(in srgb,'+color+' 80%,var(--white)),'+color+');'+(size?'width:'+size+'px;height:'+size+'px':'')},letter);return o}
+/* U3: a korong két színpontja: a szín és 20%-kal világosított párja. Fehér betű a világosabbon, sötét a sötétebben a gyenge pont –
+   amelyik ott jobb kontrasztot ad, az nyer (a fehér a sárgán 2:1 alatti volt). */
+function xLight(c){const m=/^#([0-9a-f]{6})$/i.exec(c||'');if(!m)return false;const n=parseInt(m[1],16),f=x=>{x/=255;return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4)};
+ const L=k=>.2126*f(k(n>>16))+.7152*f(k(n>>8&255))+.0722*f(k(n&255)),lo=L(x=>x),hi=L(x=>x*.8+51);
+ return (lo+.05)/.0585>1.05/(hi+.05)}
 
 /* ---------- Postaláda ---------- */
 async function xLoadInbox(){EX.at.inbox=Date.now();try{const d=await xapi('/api/inbox');EX.inbox=d;xBadge()}catch(e){}if(view==='inbox')xInbox()}

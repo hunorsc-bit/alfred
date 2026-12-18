@@ -13,11 +13,11 @@ T70_CSS = r"""
 .t70.nav{cursor:pointer}
 .t70-st{color:color-mix(in srgb,var(--st,var(--dim)) 55%,var(--ink));align-self:flex-start;font-size:11px;font-weight:700;letter-spacing:.06em;padding:2px 8px;border-radius:6px;background:var(--black-a06)}
 .t70-why{font-size:12px;line-height:1.5;overflow-wrap:anywhere}
-.t70-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px;margin:-4px -6px 4px;border-radius:12px;background:var(--pal-14231d-a08)}
+.t70-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px;margin:-4px -6px 4px;border-radius:12px;background:color-mix(in srgb,var(--ink) 8%,transparent)}
 .t70-bar b{font-size:12px;margin-right:auto;padding-left:4px}
 .t70-bar button,.t70-hid button{min-height:36px;min-width:36px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--surf);color:var(--ink);font:600 13px inherit;cursor:pointer}
 .t70-bar button:disabled{opacity:.4;cursor:default}
-.t70-edit .t70{outline:2px dashed var(--pal-1f6b4f-a45);outline-offset:2px}
+.t70-edit .t70{outline:2px dashed color-mix(in srgb,var(--acc) 45%,transparent);outline-offset:2px}
 .t70-edit .t70[draggable=true]{cursor:grab}
 .t70.drag{opacity:.45}.t70.over{outline:3px solid var(--acc)}
 .t70-hid{display:flex;flex-wrap:wrap;gap:8px;align-items:center}

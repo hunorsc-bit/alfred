@@ -29,7 +29,7 @@ body.boot #navs,body.boot .side,body.boot header,body.boot .top,body.boot .tabba
 @media(max-width:820px){.w12-sleep span{flex-basis:100%;order:2}.w12-sleep button{order:3}}
 .w12-sleep{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:linear-gradient(90deg,var(--boot-main-a14),var(--boot-ok-a10));
  border:1px solid var(--info-a35);border-radius:var(--r);padding:12px 16px;margin:0 0 14px}
-.w12-sleep b{font-size:15px}.w12-sleep span{color:var(--dim);font-size:13px;flex:1;min-width:200px}
+.w12-sleep b{font-size:15px}.w12-sleep span{color:var(--ink);font-size:13px;flex:1;min-width:200px}
 '''
 
 W12_JS = r'''

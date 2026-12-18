@@ -2,14 +2,14 @@
 Szöveg textContent-tel (h()); a jelszó csak a POST törzsében megy, nem tároljuk a böngészőben."""
 
 M1_CSS = r'''
-.m1-ov{position:fixed;inset:0;z-index:60;background:var(--pal-0a0e16-a55);display:flex;align-items:center;justify-content:center;padding:16px}
-.m1-box{background:var(--card,var(--white));color:var(--ink,var(--pal-111111));border-radius:16px;max-width:420px;width:100%;padding:20px;box-shadow:0 20px 60px var(--black-a35);display:grid;gap:10px}
-.m1-box h2{font-size:18px;margin:0}.m1-box p{margin:0;font-size:14px;line-height:1.45;color:var(--ink2,var(--pal-444444))}
-.m1-box input{font:inherit;font-size:15px;padding:10px 12px;border-radius:10px;border:1px solid var(--line,var(--pal-cccccc));background:var(--bg,var(--white));color:inherit;width:100%;box-sizing:border-box}
-.m1-err{color:var(--danger,var(--pal-b91c1c));font-size:13px;min-height:1em}
-.m5-list{display:grid;gap:4px;margin:6px 0}.m5-row{display:flex;gap:8px;align-items:baseline;font-size:14px}.m5-row b{flex:none;width:18px}.m5-row span{flex:1 1 0;min-width:0}.m5-row small{color:var(--ink2,var(--pal-555555))}
+.m1-ov{position:fixed;inset:0;z-index:60;background:var(--scrim);display:flex;align-items:center;justify-content:center;padding:16px}
+.m1-box{background:var(--surf);color:var(--ink);border-radius:16px;max-width:420px;width:100%;padding:20px;box-shadow:0 20px 60px var(--black-a35);display:grid;gap:10px}
+.m1-box h2{font-size:18px;margin:0}.m1-box p{margin:0;font-size:14px;line-height:1.45;color:var(--ink)}
+.m1-box input{font:inherit;font-size:15px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surf);color:inherit;width:100%;box-sizing:border-box}
+.m1-err{color:var(--crit-ink);font-size:13px;min-height:1em}
+.m5-list{display:grid;gap:4px;margin:6px 0}.m5-row{display:flex;gap:8px;align-items:baseline;font-size:14px}.m5-row b{flex:none;width:18px}.m5-row span{flex:1 1 0;min-width:0}.m5-row small{color:var(--dim)}
 @media (max-width:600px){.m5-row{flex-wrap:wrap;row-gap:0}.m5-row small{flex-basis:100%;padding-left:26px}}
-.m5-ok{color:var(--ok,var(--pal-15803d))}.m5-warn{color:var(--warn,var(--pal-b45309))}.m5-fail{color:var(--danger,var(--pal-b91c1c))}.m5-info{color:var(--ink2,var(--uni-39))}
+.m5-ok{color:var(--ok)}.m5-warn{color:var(--warn)}.m5-fail{color:var(--crit-ink)}.m5-info{color:var(--dim)}
 .m1-acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 '''
 

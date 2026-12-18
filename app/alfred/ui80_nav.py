@@ -475,7 +475,7 @@ html[data-nav] .areas{display:none!important}
  background:none;border:0;cursor:pointer;width:100%}
 .n80-i:hover{color:var(--rail-on-bg);background:var(--white-a06)}
 .n80-i.on{color:var(--rail-on-bg);font-weight:600;background:var(--white-a12)}
-.n80-soon{margin-left:auto;font-size:10.5px;opacity:.55;font-weight:400}
+.n80-soon{margin-left:auto;font-size:10.5px;opacity:.8;font-weight:400}
 .n80-hint{color:var(--rail-dim);font-size:12px;line-height:1.45;padding:12px 10px 0;margin:0}
 #nav80 button:focus-visible,#nav80sub button:focus-visible,#atabs button:focus-visible,.n80-sheet button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 /* oldalsáv (236 px) */

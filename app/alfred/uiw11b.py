@@ -35,9 +35,9 @@ body.kiosk #navs,body.kiosk .side,body.kiosk header,body.kiosk .top,body.kiosk .
 .ks-orb{position:relative;min-height:0}.ks-orb canvas{position:absolute;inset:0;width:100%;height:100%}
 .ks-side{display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto}
 .ks-kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.ks-kpi{background:var(--pal-78aaff-a08);border:1px solid var(--pal-78aaff-a18);border-radius:16px;padding:12px 14px}
+.ks-kpi{background:var(--ks-hl-a08);border:1px solid var(--ks-hl-a18);border-radius:16px;padding:12px 14px}
 .ks-kpi b{display:block;font-size:30px;font-weight:300}.ks-kpi span{font-size:12px;color:var(--ks-dim)}.ks-kpi.bad b{color:var(--ks-bad)}
-.ks-card{background:var(--pal-78aaff-a06);border:1px solid var(--pal-78aaff-a15);border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.5;white-space:pre-wrap}
+.ks-card{background:var(--ks-hl-a06);border:1px solid var(--ks-hl-a15);border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.5;white-space:pre-wrap}
 .ks-card h4{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ks-dim);margin-bottom:6px;font-weight:600}
 .ks-foot{grid-column:1/3;font-size:12px;color:var(--ks-foot);display:flex;gap:16px}
 @media(max-width:820px){.ks{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 38vh auto auto;overflow:auto;padding:16px}.ks-top,.ks-foot{grid-column:1;flex-wrap:wrap}.ks-time{font-size:40px}.ks-sp{flex-basis:100%}.ks-side{overflow:visible;min-width:0}.ks-kpis{min-width:0}}

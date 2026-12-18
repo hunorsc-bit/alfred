@@ -5,8 +5,8 @@ E3_CSS = r'''
 .e3-w{border:1px solid var(--line,var(--uni-85));border-radius:12px;padding:10px 12px;display:grid;gap:6px;margin-top:8px}
 .e3-top{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.e3-top b{font-size:15px}
 .e3-st{font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;border:1px solid currentColor}
-.e3-ok{color:var(--pal-15803d)}.e3-limited{color:var(--pal-b45309)}.e3-paused{color:var(--pal-64748b)}.e3-error{color:var(--pal-b91c1c)}
-.e3-meta{font-size:12px;color:var(--ink2,var(--pal-555555))}
+.e3-ok{color:var(--ok)}.e3-limited{color:var(--warn)}.e3-paused{color:var(--dim)}.e3-error{color:var(--crit-ink)}
+.e3-meta{font-size:12px;color:var(--dim)}
 '''
 
 E3_JS = r'''
