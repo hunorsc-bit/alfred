@@ -6,6 +6,8 @@ from unittest import mock
 
 from alfred import portable
 
+ORIG_BASE = portable.base_dir
+
 
 def _touch(path):
     with open(path, "w"):
@@ -22,6 +24,10 @@ class PortableTest(unittest.TestCase):
         self.root = tempfile.mkdtemp()
         self.prog = os.path.join(self.root, "program")
         os.makedirs(self.prog)
+        # Windowson a valódi gyökér C:\Alfred lenne – a teszt soha ne írjon oda: ideiglenes mappára irányítjuk
+        p = mock.patch.object(portable, "base_dir", lambda prog: os.path.join(self.root, "Alfred"))
+        p.start()
+        self.addCleanup(p.stop)
 
     def test_no_flag_changes_nothing(self):
         env = {"ALFRED_DATA": "x"}
@@ -37,13 +43,14 @@ class PortableTest(unittest.TestCase):
         base = os.path.join(self.root, "Alfred")
         for k in ("ALFRED_HOME", "ALFRED_DATA", "OLLAMA_MODELS", "ALFRED_OUT", "ALFRED_PROFILE", "TEMP", "TMP"):
             self.assertTrue(env[k].startswith(base), k)
-            self.assertNotIn("AppData", env[k])
+            self.assertFalse(env[k].startswith(local), k)
             self.assertTrue(os.path.isdir(env[k]), k)
         self.assertEqual(env["ALFRED_PORTABLE"], "1")
         self.assertEqual(set(p) & {"ALFRED_HOME", "ALFRED_DATA", "OLLAMA_MODELS"}, {"ALFRED_HOME", "ALFRED_DATA", "OLLAMA_MODELS"})
 
     def test_windows_drive_paths(self):
-        p = portable.paths(r"E:\Alfred\program")
+        with mock.patch.object(portable, "base_dir", ORIG_BASE):
+            p = portable.paths(r"E:\Alfred\program")
         self.assertEqual(p["ALFRED_DATA"], r"E:\Alfred\data")
         self.assertEqual(p["OLLAMA_MODELS"], r"E:\Alfred\modellek")
         self.assertEqual(p["ALFRED_HOME"], r"E:\Alfred\home")
@@ -123,7 +130,7 @@ class UnplugTest(unittest.TestCase):
         self.assertIn("-Mod Hordozhato", c)
         self.assertIn("hordozhato.flag", c)
         w = _rd(os.path.join(root, "alfred-win.ps1"), encoding="utf-8-sig")
-        self.assertIn("'Hordozhato')][string]$Mod", w)
+        self.assertRegex(w, r"ValidateSet\([^)]*'Hordozhato'")
         self.assertIn("ollama\\ollama.exe", w)
         self.assertIn("--user-data-dir=", w)
         self.assertIn("hordozhato.flag", _rd(os.path.join(root, ".gitignore"), encoding="utf-8"))
