@@ -105,6 +105,15 @@ class Planner:
                 out.append({"ref": f"x:{e['id']}", "title": e["title"], "day": e["day"], "start": e["start"], "end": e["end"],
                             "lane": "naptar", "status": "booked", "kind": "meeting", "follows": None, "task": None,
                             "note": e["source"], "movable": False, "allday": bool(e["allday"]), "ext": e["source"]})
+        gc = getattr(self.tb, "gcal", None) if self.tb is not None else None
+        if gc is not None:                                     # D2: Google Naptár – csak olvasható (a Google-ban szerkeszthető)
+            seen = {(i["title"], i["day"], i["start"]) for i in out}
+            for e in gc.events(d0, days):
+                if (e["title"], e["day"], e["start"]) in seen:
+                    continue                                   # már bent van (pl. ugyanaz a naptár iCal-ként is)
+                out.append({"ref": f"x:{e['id']}", "title": e["title"], "day": e["day"], "start": e["start"], "end": e["end"],
+                            "lane": "naptar", "status": "booked", "kind": "meeting", "follows": None, "task": None,
+                            "note": "Google", "movable": False, "allday": bool(e["allday"]), "ext": "Google"})
         pr = getattr(self.tb, "procurement", None) if self.tb is not None else None
         if pr is not None:                                     # W11: Hawkeye – várt beérkezések (csak olvasható)
             for o in pr.arrivals(d0, days):

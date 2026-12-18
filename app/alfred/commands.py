@@ -39,7 +39,8 @@ CATALOG = [
     ("alfred", "Súgó", "/ido", "/ido", "Pontos idő és dátum.", "command:ido", "read"),
 
     # ------------------------------------------------------------------ CHRONOS
-    ("chronos", "Naptár", "van szabad időpontom <nap>?", "van szabad időpontom kedden?", "Szabad sávok munkaidőben (8–18) a naptár, a Tervező és a külső naptár alapján; hangból is. „egy órára”, „délután” is megadható.", "calendar.free", "read"),
+    ("chronos", "Naptár", "van ütközés a naptárban?", "van ütközés a naptárban?", "Egymást átfedő időpontok a következő 7 napban – helyi naptár, Tervező, iCal és Google Naptár együtt.", "cal.conflicts", "read"),
+    ("chronos", "Naptár", "van szabad időpontom <nap>?", "van szabad időpontom kedden?", "Szabad sávok munkaidőben (8–18) a naptár, a Tervező, a külső naptár és (ha be van kapcsolva) a Google Naptár alapján; hangból is. „egy órára”, „délután” is megadható.", "calendar.free", "read"),
     ("chronos", "Naptár", "foglald le <nap> <idő>: <cím>", "foglald le kedden 10-re: megbeszélés Péterrel", "Foglalás ütközésvizsgálattal; mindig előnézet + jóváhagyás. Hangból csak koppintással hagyható jóvá.", "calendar.book", "write"),
     ("chronos", "Emlékeztető", "emlékeztess <mikor>, hogy <mit>", "emlékeztess holnap 9-kor, hogy hívjam Pétert", "Pontos időre szóló emlékeztető; a háttérfigyelő 5 mp-enként ellenőrzi.", "reminder.add", "write"),
     ("chronos", "Emlékeztető", "mik az emlékeztetőim", "mik az emlékeztetőim", "A nyitott emlékeztetők.", "reminder.list", "read"),
