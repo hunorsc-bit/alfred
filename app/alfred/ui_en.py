@@ -287,6 +287,7 @@ UI_EN = {
     "Háttérmunkák": "Background jobs",
     "Feladattábla": "Job board",
     "Otthon": "Home",
+    "Ügyfelek →": "Clients →",
     "Helyi hálózat · csak olvasva": "Local network · read-only",
     "Nincs figyelt entitás. Add meg a Gépházban, pl. sensor.nappali_homerseklet.": "No watched entity. Add one in Settings, e.g. sensor.living_room_temperature.",
     "A Home Assistant nincs bekötve. Gépház → Integrációk: cím (helyi hálózat), token, figyelt entitások. Csak olvas, kapcsolni nem tud.": "Home Assistant is not connected. Settings → Integrations: address (local network), token, watched entities. Read-only, it cannot switch anything.",

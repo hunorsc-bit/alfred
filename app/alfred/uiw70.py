@@ -176,6 +176,10 @@ const T70R={
    h('span',{style:'min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'},r.name),
    h('b',{style:'white-space:nowrap'+(r.error?';color:var(--warn)':'')},r.error?'?':r.state+(r.unit?' '+r.unit:''))))),
    h('div',{class:'dim',style:'font-size:11px;margin-top:auto'},'Helyi hálózat · csak olvasva')]}},
+ ugyfelek(d,sz,t){const it=(d&&d.recent)||[];
+  return {body:[h('div',{class:'big'},(d.clients||0)+' ügyfél'),...t70Lines([(d.prices||0)+' árlista-tétel · '+(d.open_quotes||0)+' nyitott ajánlat']),
+   h('div',{style:'display:flex;flex-direction:column;gap:4px'},it.slice(0,sz==='1x1'?1:3).map(c=>h('div',{style:'min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'},c.name+(c.company?' · '+c.company:'')))),
+   h('button',{class:'o63-qb',style:'align-self:flex-start;min-height:38px',onclick:()=>{go('chat');say('ügyfelek')}},'Ügyfelek →')]}},
  hirek(d,sz,t){const it=(d&&d.items)||[],st=(d&&d.status)||{};
   const hd=h('span',{class:'dim',style:'font-size:11px'},st.last_age?'frissítve '+st.last_age:(st.feeds?'még nem frissült':''));
   if(!it.length)return {head:hd,body:[h('div',{class:'o63-empty dim'},t.state==='limited'&&/nincs bekötve/.test(t.reason)?'A hírolvasó (Sherlock) nincs bekötve.':'Még nincs betöltött hír. A lekérés a hírportálok szervereit érinti, ezért jóváhagyást kér.'),

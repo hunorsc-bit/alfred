@@ -941,11 +941,13 @@ def build_toolbox(store, clock=datetime.now, oracle=None, *, llm=None, bus=None,
     tb.add(Tool("time.now", "aktuális dátum és idő", "read", {}, now_tool))
     # W3B: irodai fájlmotor (Kimenet mappa) + Zeus (Ügyfelek)
     from .office import Output
-    from .clients import Clients, add_tools as _client_tools
     tb.office_out = Output(office_dir or tempfile.mkdtemp(prefix="alfred-kimenet-"))
-    _client_tools(tb, Clients(store, tb.office_out, clock))
+    tb.clients = None
     from .inquiry import Inquiry, add_tools as _inquiry_tools      # W3B.5: levélosztályozás (karantén-hívás)
-    _inquiry_tools(tb, Inquiry(tb.mail, llm, tb.clients))
+    _inquiry_tools(tb, Inquiry(tb.mail, llm, None))
+    from .modules import ModuleManager                       # M2: modulok (első: Zeus Ügyfelek) – a mag nélkülük is fut
+    tb.modules = ModuleManager(store, tb, clock)
+    tb.modules.load_all()
     tb.brief.client_mail = tb.inquiry.brief_items          # W3B.11: brief v2 – Zeus-blokk, modell nélkül
     from .stark import Stark, add_tools as _stark_tools     # W3B.2–3: Iroda (Stark)
     _stark_tools(tb, Stark(tb.office_out, docs=tb.docs))

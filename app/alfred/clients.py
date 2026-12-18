@@ -392,3 +392,40 @@ def add_tools(tb, clients: "Clients"):
                 guard(q_create), sensitive=True))
     tb.add(Tool("quote.list", "ajánlatok listája (client? szűrő)", "read", {"client": (str, False)}, guard(q_list), sensitive=True))
     tb.clients = clients
+
+
+# ---------------------------------------------------------------- M2.4: Zeus Ügyfelek modulként
+def module_load(ctx):
+    """A modulrendszer hívja (alfred/mods/ugyfelek/module.toml): eszközök + csempe. A táblákat a migráció hozta létre."""
+    ctx.require("db.read")
+    tb = ctx.tb
+    out = getattr(tb, "office_out", None)
+    add_tools(tb, Clients(ctx.store, out, ctx.clock))
+    inq = getattr(tb, "inquiry", None)
+    if inq is not None:
+        inq.clients = tb.clients
+    from .tiles import Tile, MODULE_TILES
+    MODULE_TILES["ugyfelek"] = Tile("ugyfelek", "Ügyfelek", "Clients", "zeus", "helyi", 120, _tile, ("1x1", "2x1"), "1x1", on=False)
+
+
+def module_unload(ctx):
+    tb = ctx.tb
+    if getattr(tb, "clients", None) is not None:
+        tb.clients = None
+    inq = getattr(tb, "inquiry", None)
+    if inq is not None:
+        inq.clients = None
+
+
+def _tile(tctx):
+    """Ügyfelek csempe (Zeus): ügyfelek, árlista-tételek, nyitott ajánlatok száma – valós adatból."""
+    cl = getattr(tctx.alfred.toolbox, "clients", None)
+    from .tiles import TileLimited
+    if cl is None:
+        raise TileLimited("az Ügyfelek modul ki van kapcsolva (Gépház → Modulok)")
+    db = cl.store.db
+    n = db.execute("SELECT COUNT(*) FROM clients").fetchone()[0]
+    p = db.execute("SELECT COUNT(*) FROM prices").fetchone()[0]
+    q = db.execute("SELECT COUNT(*) FROM quotes WHERE status='tervezet'").fetchone()[0]
+    last = [dict(r) for r in db.execute("SELECT name, company FROM clients ORDER BY updated DESC LIMIT 3").fetchall()]
+    return {"clients": n, "prices": p, "open_quotes": q, "recent": last}

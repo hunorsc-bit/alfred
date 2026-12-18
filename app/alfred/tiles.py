@@ -598,6 +598,9 @@ def _otthon(ctx):
     return out
 
 
+MODULE_TILES = {}                   # M2: a modulok csempéi (id -> Tile); eltávolításkor a modulkezelő kiveszi
+
+
 def default_tiles() -> list:
     """Alapsorrend (UI-80 F5, terv 6.6): Rád vár 2×2, Ügynökök most 2×1, Napom, Időjárás, Árfolyam, Levelek, Figyelők 2×1,
     majd a gépállapot és a hírek (UI-80 élő alapcsempék), utána a többi; a végén az ügynök-widgetek (tiles80), alapból kikapcsolva."""
@@ -626,4 +629,4 @@ def default_tiles() -> list:
         Tile("hirterkep", "Hírtérkép", "News map", "sherlock", "nyilvános", 300, _hirterkep, ("1x1", "2x1"), "2x1", on=False),
         Tile("todoist", "Todoist", "Todoist", "friday", "fiókos", 120, _todoist, ("1x1", "2x1"), "2x1", on=False),
         Tile("otthon", "Otthon", "Home", "jarvis", "fiókos", 60, _otthon, ("1x1", "2x1"), "2x1", on=False),
-    ] + agent_tiles()
+    ] + list(MODULE_TILES.values()) + agent_tiles()

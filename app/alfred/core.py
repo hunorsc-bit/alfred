@@ -268,6 +268,12 @@ class Alfred:
         if route.kind == "command":
             return self._command(route.name, route.args.get("arg", ""))
         if route.kind == "intent":
+            mods = getattr(self.toolbox, "modules", None)          # M2: kikapcsolt/eltávolított modul útvonala nem él
+            if mods is not None and route.name not in self.toolbox.tools:
+                m = mods.module_of_tool(route.name)
+                if m is not None:
+                    return Reply(f"A(z) {m['title']} modul most nincs bekapcsolva, ezért ezt nem tudom intézni. "
+                                 "Bekapcsolás: Gépház → Modulok.", "text")
             return self._intent(route, text)
         if route.kind == "agent":
             return self._run_agent(route.name, text, on_token)
