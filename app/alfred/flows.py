@@ -70,7 +70,7 @@ class Flows:
             if "foreach_file" in st:
                 ff = st["foreach_file"]
                 if not ff.get("folder") or not ff.get("arg"):
-                    raise FlowError(f"{i}. lépés: a foreach_file-hoz folder és arg kell")
+                    raise FlowError(f"{i}. lépés: a foreach_file-hoz kell a „folder” és az „arg” mező")
             elif not isinstance(st.get("args", {}), dict):
                 raise FlowError(f"{i}. lépés: az args objektum kell legyen")
         trig = spec.get("trigger") or {"type": "manual"}

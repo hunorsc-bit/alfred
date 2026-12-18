@@ -88,9 +88,11 @@ def token_confidence(path: str):
 
 
 def tts_text(text: str) -> str:
-    """Felolvasható szöveg: jelölések, URL-ek, emojik nélkül, legfeljebb 600 karakter, mondathatáron vágva."""
+    """Felolvasható szöveg: jelölések, URL-ek, emojik nélkül, számok/dátumok betűvel (M6.2), legfeljebb 600 karakter, mondathatáron vágva."""
     t = re.sub(r"https?://\S+", " link ", str(text or ""))
     t = re.sub(r"[`*_#>|•✓✗⚠→←]+", " ", t)
+    from .hufmt import speakable
+    t = speakable(t)                                  # M6.2: dátum, idő, összeg, szám betűvel (a Piper így ejti jól)
     t = re.sub(r"[^\w\s.,;:!?()'\"%/+\-–—„”€$]", " ", t)
     t = " ".join(t.split())
     if len(t) > MAX_TTS_CHARS:
