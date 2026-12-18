@@ -470,7 +470,7 @@ OCR, mezők, táblázat, besorolás, duplikátum, kitakarás, összevetés + tud
 
 | Eszköz | Kockázat | Mit csinál |
 |---|---|---|
-| `doc.ocr` | olvas | szövegfelismerés képről vagy szkennelt PDF-ről – Windows OCR, helyben (path, lang?: hu) |
+| `doc.ocr` | olvas | szövegfelismerés képről vagy szkennelt PDF-ről – Windows OCR, Tesseract tartalékkal, helyben (path? – üresen: állapot, lang?: hu) |
 | `doc.extract_fields` | olvas | mezők kinyerése dokumentumból: adószám, IBAN, dátumok, összegek, bizonylatszám, cég (path? \| text?, fields?) |
 | `doc.table_extract` | olvas | táblázatok megmutatása egy dokumentumból (path) |
 | `doc.classify` | olvas | dokumentum besorolása: számla, szállítólevél, megrendelés, ajánlat, szerződés, szabvány … (path? \| text?) |
