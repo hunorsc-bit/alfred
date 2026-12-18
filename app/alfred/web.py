@@ -995,6 +995,12 @@ def make_handler(app: WebApp):
                     return self._send(404, {"error": "nincs postaláda"})
                 return self._send(200, {"unread": nt.unread_count(),
                                         "items": nt.inbox(unread_only=(q.get("unread") or ["0"])[0] == "1")})
+            if u.path == "/api/selfdev":                      # M4: foltok (diff, tesztkimenet, kockázat)
+                sd = getattr(app.alfred.toolbox, "selfdev", None)
+                if sd is None:
+                    return self._send(404, {"error": "nincs önfejlesztés"})
+                from .selfdev import PROTECTED
+                return self._send(200, {"patches": sd.list(), "protected": list(PROTECTED)})
             if u.path == "/api/learning":                     # M3: heti mérés + javaslat-rangsor + tanult szabályok
                 lr = getattr(app.alfred.toolbox, "learning", None)
                 if lr is None:
@@ -1431,6 +1437,29 @@ def make_handler(app: WebApp):
                 return self._send(200, app.world().refresh())
             if u.path.startswith(("/api/memory/", "/api/brief/", "/api/telegram/", "/api/permissions/", "/api/security/")) and app.alfred.read_only():
                 return self._send(409, {"error": "csak olvasás mód van bekapcsolva – a módosítás tiltott"})
+            if u.path.startswith("/api/selfdev/"):            # M4: csak a Gépházból (eszköz nincs → hangból, Telegramról soha)
+                if app.alfred.read_only():
+                    return self._send(409, {"error": "csak olvasás mód van bekapcsolva – a módosítás tiltott"})
+                from .selfdev import SelfDevError
+                sd = getattr(app.alfred.toolbox, "selfdev", None)
+                if sd is None:
+                    return self._send(404, {"error": "nincs önfejlesztés"})
+                try:
+                    pid = int(body.get("id") or 0)
+                    if u.path == "/api/selfdev/propose":
+                        ctx = [str(x) for x in (body.get("files") or [])][:3]
+                        return self._send(200, sd.propose(str(body.get("task", "")), context_files=ctx))
+                    if u.path == "/api/selfdev/apply":
+                        if body.get("confirm") != "ALKALMAZ":
+                            return self._send(400, {"error": "a folt alkalmazásához külön megerősítés kell (confirm: ALKALMAZ)"})
+                        return self._send(200, sd.apply(pid, str(body.get("sha", "")), channel="web"))
+                    if u.path == "/api/selfdev/undo":
+                        return self._send(200, sd.undo(pid, channel="web"))
+                    if u.path == "/api/selfdev/reject":
+                        return self._send(200, sd.reject(pid))
+                except (SelfDevError, ValueError) as e:
+                    return self._send(400, {"error": str(e)})
+                return self._send(404, {"error": "ismeretlen"})
             if u.path.startswith("/api/learning/"):           # M3: felvétel, elfogadás, elvetés, visszamérés – olvasás módban tiltott
                 if app.alfred.read_only():
                     return self._send(409, {"error": "csak olvasás mód van bekapcsolva – a módosítás tiltott"})
