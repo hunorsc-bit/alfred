@@ -14,6 +14,7 @@ CATALOG = [
     # ------------------------------------------------------------------ ALFRÉD
     ("alfred", "Beszélgetés és mód", "röviden", "röviden", "Rövid válaszok (2–3 mondat) amíg vissza nem kapcsolod.", "mode.set", "write"),
     ("alfred", "Beszélgetés és mód", "normál mód", "normál mód", "Visszaáll a teljes hosszúságú válaszra.", "mode.set", "write"),
+    ("alfred", "Terv mód", "tervezd meg: <lépés>, majd <lépés>", "tervezd meg: feladat: tej vásárlás, majd feladat: kenyér", "Többlépéses kérés: előbb terv (lépés, eszköz, kockázat), „mehet a terv” után lépésenként fut; jóváhagyást kérő lépésnél megáll. Kikapcsolás: „terv mód ki”.", "plan.make", "write"),
     ("alfred", "Ügynökök", "hozz létre egy új ügynököt", "hozz létre egy új ügynököt", "Varázsló: név, leírás, kulcsszavak, eszközök – jóváhagyással ment.", "agent.create", "write"),
     ("alfred", "Ügynökök", "szerkeszd a <név> ügynököt", "szerkeszd a recept ügynököt", "Egyéni ügynök módosítása a varázslóval – önteszttel, hibánál a régi marad.", "agent.edit", "write"),
     ("alfred", "Ügynökök", "ügynökök listája", "mutasd az ügynököket", "Beépített és egyéni ügynökök.", "agent.list", "read"),

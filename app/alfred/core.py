@@ -28,6 +28,7 @@ from .registry import AgentSpec, Registry, validate_spec, NAME_RE, MAX_AGENT_TOO
 from .router import Router, Route, clean_title, duration_seconds
 from .store import Store
 from .text import fold
+from . import planmode
 from .tools import ToolBox, ToolError, ToolOffline
 
 APPROVAL_TTL = 300  # mp
@@ -88,6 +89,8 @@ class Alfred:
         self.history = []
         self.pending = None      # függő jóváhagyás
         self.slot = None         # hiányzó adat bekérése
+        self.plan_pending = None  # C7: elfogadásra váró terv
+        self.plan_run = None      # C7: futó terv (jóváhagyásnál megáll)
         self.wizard = None       # ügynök-varázsló állapota
         self.tainted = False
         self.home = None         # beállítások könyvtára (ellenőrzéshez)
@@ -200,10 +203,20 @@ class Alfred:
                 r = self._slot_answer(text)
                 if r:
                     return r
-            w1 = self._w1_command(text)
+            if self.plan_pending:
+                tr["kind"] = "plan"
+                r = planmode.answer(self, text)
+                if r:
+                    return r
+                tr["kind"] = ""
+            w1 = self._w1_command(text) or planmode.mode_command(self, text)
             if w1 is not None:
                 tr["kind"] = "command"
                 return w1
+            pl = planmode.offer(self, text)                      # C7: többlépéses kérés → előbb terv
+            if pl is not None:
+                tr["kind"] = "plan"
+                return pl
             self._note_ref(text)                                  # 8.06: Mímir – az utoljára küldött link/kép
             route = self.router.route(text)
             tr.update(kind=route.kind, name=route.name, tier=route.tier)
@@ -535,7 +548,8 @@ class Alfred:
             if fw and fl is not None:                     # W3B.12: a lánc a jóváhagyott lépés után folytatódik
                 nxt = fl.resume(self, fw, r.text)
                 return nxt if nxt is not None else r
-            return r
+            nxt = planmode.after_approval(self, r, True)  # C7: a terv a jóváhagyott lépés után folytatódik
+            return nxt if nxt is not None else r
         self.pending = None
         if getattr(self, "_trace", None) is not None:
             self._trace["approval"] = "denied"
@@ -544,6 +558,7 @@ class Alfred:
         fl = getattr(self.toolbox, "flows", None)
         if fw and fl is not None:
             fl.stop(fw, "a felhasználó nem hagyta jóvá")
+        planmode.after_approval(self, None, False)
         if f in NO:
             return Reply("Rendben, nem csináltam semmit.")
         return None  # új kérés: a függő műveletet elvetettük, megy tovább a feldolgozás
@@ -682,6 +697,8 @@ class Alfred:
 
     def _intent(self, route, text: str) -> Reply:
         name, a = route.name, route.args
+        if name == "plan.make":                                  # C7: „tervezd meg: …” – mindig terv
+            return planmode.offer(self, a.get("text", ""), forced=True)
         if name.split(".")[0] in ("client", "price", "quote", "inquiry", "reply", "sheet", "deck", "office", "kassza", "invoice",
                                   "files", "flow", "report", "meeting", "minutes", "voice", "integ", "ext") or \
                 name in ("doc.make", "doc.fill", "doc.edit", "doc.pdf") or name.split(".")[0] in self.W11_PREFIXES or name in self.W11_NAMES or \
