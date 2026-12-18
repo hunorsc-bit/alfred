@@ -35,7 +35,10 @@ SAMPLE_CONFIG = '''# CHRONOS – külső MCP-szerverek (pl. Google Naptár / Dri
 # agent = "chronos"                    # D1: a szerver eszközei ehhez az ügynökhöz kerülnek (eszközönként felülírható)
 # env = { GOOGLE_CREDENTIALS_FILE = "/home/tom/.config/alfred/google-cred.json" }
 #
-# Szabványos belső nevek: gcal_list (days/date), gcal_add (title/when), drive_search (query), drive_read (id)
+# Szabványos belső nevek: gcal_list (days/date), gcal_add (title/when), drive_search (query), drive_read (id),
+#   gmail_search (query), gmail_read (id), gtasks_list ()   – D3: Google Workspace, alapból csak olvasva
+# Alapértelmezett gazda (ha nincs agent): gcal_* → Chronos, gmail_* → Pepper, drive_* → Dr. Strange (ha tele: Mímir, Pepper),
+#   gtasks_* → Friday. Hangból külső fiókba írni soha nem lehet.
 # [tools.gcal_list]
 # server = "google"
 # tool = "list_events"                 # a szerver saját eszköznév

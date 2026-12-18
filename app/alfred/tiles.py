@@ -561,6 +561,43 @@ def _feladattabla(ctx):
     return board(fg, getattr(ctx.alfred, "pending", None), limit=4)
 
 
+def _todoist(ctx):
+    """7.2-D4: Todoist (Friday) – a meglévő integráció szinkronizált feladatai, csak olvas (hálózat itt nincs)."""
+    ig = getattr(ctx.alfred.toolbox, "integrations", None)
+    if ig is None:
+        raise TileLimited("az integrációk nincsenek bekötve")
+    row = _safe_call(lambda: ig._row("todoist"), {}) or {}
+    if not row.get("enabled"):
+        raise TileLimited("a Todoist nincs bekapcsolva (Gépház → Integrációk)", {"configured": False})
+    today = ctx.alfred.clock().date().isoformat()
+    ts = [t for t in (_safe_call(ig.tasks, []) or []) if t.get("source") == "todoist"]
+    items = [{"title": t["title"], "due": (t.get("due") or "")[:10], "url": t.get("url") or ""} for t in ts]
+    out = {"configured": True, "n": len(items), "overdue": sum(1 for i in items if i["due"] and i["due"] < today),
+           "today": sum(1 for i in items if i["due"] == today), "items": items[:5],
+           "last_sync": (row.get("last_sync") or "")[:16].replace("T", " ")}
+    if not row.get("last_ok") and row.get("last_sync"):
+        raise TileLimited("az utolsó szinkron nem sikerült: " + str(row.get("last_status") or "")[:80], out)
+    return out
+
+
+def _otthon(ctx):
+    """7.2-D4: Otthon (Jarvis) – a Home Assistant figyelt entitásai a helyi hálózatról, csak olvasva."""
+    ha = getattr(ctx.alfred.toolbox, "homeassist", None)
+    if ha is None:
+        raise TileLimited("a Home Assistant nincs bekötve")
+    st, why = ha.state()
+    if st == "ALSZIK" or not ha.configured():
+        raise TileLimited(why, {"configured": False})
+    if not ha.entities():
+        raise TileLimited("nincs figyelt entitás (Gépház → Integrációk → Home Assistant)", {"configured": True, "items": []})
+    rows = ha.summary()
+    out = {"configured": True, "items": [{k: r.get(k, "") for k in ("name", "state", "unit", "error")} for r in rows]}
+    bad = [r for r in rows if r.get("error")]
+    if bad and len(bad) == len(rows):
+        raise TileLimited(bad[0]["error"], out)
+    return out
+
+
 def default_tiles() -> list:
     """Alapsorrend (UI-80 F5, terv 6.6): Rád vár 2×2, Ügynökök most 2×1, Napom, Időjárás, Árfolyam, Levelek, Figyelők 2×1,
     majd a gépállapot és a hírek (UI-80 élő alapcsempék), utána a többi; a végén az ügynök-widgetek (tiles80), alapból kikapcsolva."""
@@ -587,4 +624,6 @@ def default_tiles() -> list:
         Tile("piac", "Piac", "Markets", "kassza", "nyilvános", 300, _piac, ("1x1", "2x1"), "2x1", on=False),
         Tile("olvasolista", "Olvasólista", "Reading list", "sherlock", "nyilvános", 300, _olvasolista, ("1x1", "2x1", "2x2"), "2x1", on=False),
         Tile("hirterkep", "Hírtérkép", "News map", "sherlock", "nyilvános", 300, _hirterkep, ("1x1", "2x1"), "2x1", on=False),
+        Tile("todoist", "Todoist", "Todoist", "friday", "fiókos", 120, _todoist, ("1x1", "2x1"), "2x1", on=False),
+        Tile("otthon", "Otthon", "Home", "jarvis", "fiókos", 60, _otthon, ("1x1", "2x1"), "2x1", on=False),
     ] + agent_tiles()

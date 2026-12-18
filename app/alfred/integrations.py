@@ -51,8 +51,11 @@ ADAPTERS = {
     "todoist": {"label": "Todoist", "secrets": ["todoist.token"], "fields": ["project"]},
     "trello": {"label": "Trello", "secrets": ["trello.key", "trello.token"], "fields": ["board", "list"]},
     "brave": {"label": "Brave Search (webkeresés a kutatáshoz)", "secrets": ["brave.key"], "fields": []},   # 6.0 (G4)
+    "homeassistant": {"label": "Home Assistant (helyi hálózat, csak olvasva)", "secrets": ["ha.token"],
+                      "fields": ["url", "entities"]},                                                            # 7.2 (D4)
 }
-SECRET_NAMES = ("mail.password", "ical.urls", "caldav.password", "todoist.token", "trello.key", "trello.token", "brave.key")
+SECRET_NAMES = ("mail.password", "ical.urls", "caldav.password", "todoist.token", "trello.key", "trello.token", "brave.key",
+                "ha.token")
 WINDOW_BACK, WINDOW_FWD = 30, 120          # naptár-szinkron ablak (nap)
 
 
@@ -255,8 +258,17 @@ class Integrations:
             if k not in meta["fields"]:
                 raise IntegError(f"ismeretlen mező: {k}")
             v = " ".join(str(v or "").split())[:300]
-            if k == "url" and v:
+            if k == "url" and v and adapter == "homeassistant":      # D4: helyi hálózaton http is (a token nem megy ki)
+                from .homeassist import check_url, HAError
+                try:
+                    v = check_url(v)
+                except HAError as e:
+                    raise IntegError(str(e))
+            elif k == "url" and v:
                 v = _safe_url(v)
+            if k == "entities" and v:
+                from .homeassist import parse_entities
+                v = ", ".join(parse_entities(v))
             if k == "provider" and v and v not in MAIL_PRESETS:
                 raise IntegError("szolgáltató: gmail, icloud vagy egyéb")
             if k in ("imap", "smtp") and v and not re.fullmatch(r"[A-Za-z0-9.-]+:\d{2,5}", v):
@@ -358,6 +370,9 @@ class Integrations:
                     except Exception:
                         pass
                 text = "Bejelentkezés rendben (IMAP)."
+            elif adapter == "homeassistant":               # D4: GET /api/ – csak olvas
+                from .homeassist import HomeAssistant
+                text = "Home Assistant: " + HomeAssistant(self).ping(force=True)
             elif adapter == "brave":                       # 6.0 (G4): egy semleges próbakeresés
                 from .research60 import BraveClient
                 n = len(BraveClient(lambda: self._secret("brave.key")).search("Budapest", 1))

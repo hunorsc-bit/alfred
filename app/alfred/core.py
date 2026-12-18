@@ -378,6 +378,9 @@ class Alfred:
             self.store.audit("personal_blocked", {"tool": name}, "gate")
             raise ToolError("személyes adat (naptár/jegyzet/feladat) van a munkamenetben – "
                             "külső AI-nak nem küldhető")
+        if getattr(self, "channel", "text") == "voice" and name.startswith("chronos.") and tool.risk != "read":
+            self.store.audit("voice_blocked", {"tool": name}, "gate")
+            raise ToolError("hangból külső fiókba (Google) írni nem lehet – írd be, vagy koppints a felületen")
         if getattr(self, "channel", "text") == "voice" and tool.risk == "destructive":
             self.store.audit("voice_blocked", {"tool": name}, "gate")
             raise ToolError("hangból pusztító művelet nem indítható (W6) – írd be, vagy koppints a felületen")
@@ -617,7 +620,7 @@ class Alfred:
                     "report", "agents", "focus", "polish", "activity", "outbox", "nb", "beszamolo", "kiosk")
     W11_NAMES = ("doc.convert", "price.history", "text.polish", "mail.themes")
     W13_PREFIXES = ("kb", "security", "browser", "forge", "ultron", "music", "radio", "vision", "tool", "pkg", "model", "measure", "eval", "research",
-                    "habit", "journal", "mood", "checkin", "weather", "contact", "birthday", "gift", "debt", "mailmerge", "site", "market", "xlsx", "job", "page", "uptime", "vault", "cal")
+                    "habit", "journal", "mood", "checkin", "weather", "contact", "birthday", "gift", "debt", "mailmerge", "site", "market", "xlsx", "job", "page", "uptime", "vault", "cal", "home")
     W13_NAMES = ("doc.ocr", "doc.extract_fields", "doc.table_extract", "doc.classify", "doc.dedupe", "doc.redact", "doc.index",
                  "doc.compare", "calendar.free", "calendar.book")
 
@@ -786,7 +789,7 @@ class Alfred:
             return self._web_read(a)
         if name == "text.humanize":
             return self._humanize(a)
-        if name in ("gcal.list", "gcal.add", "drive.search", "drive.read"):
+        if name in ("gcal.list", "gcal.add", "drive.search", "drive.read", "gmail.search", "gmail.read", "gtasks.list"):
             return self._chronos_ext(name, a)
         if name.startswith("doc."):
             return self._doc(name, a)
@@ -1128,7 +1131,9 @@ class Alfred:
     # ---- CHRONOS: Google (MCP) – csak ha az mcp.toml beállítja
     def _chronos_ext(self, name: str, a: dict) -> Reply:
         tool = {"gcal.list": "chronos.gcal_list", "gcal.add": "chronos.gcal_add",
-                "drive.search": "chronos.drive_search", "drive.read": "chronos.drive_read"}[name]
+                "drive.search": "chronos.drive_search", "drive.read": "chronos.drive_read",
+                "gmail.search": "chronos.gmail_search", "gmail.read": "chronos.gmail_read",       # D3: Google Workspace, csak olvasva
+                "gtasks.list": "chronos.gtasks_list"}[name]
         if tool not in self.toolbox.tools:
             return Reply("Ez a Google-funkció nincs beállítva. Add meg a saját MCP-szervered a "
                          "~/.config/alfred/mcp.toml fájlban (a minta benne van), aztán indítsd újra.")
@@ -1139,9 +1144,12 @@ class Alfred:
             if not a.get("when"):
                 self.slot = {"intent": name, "args": a, "missing": "when"}
                 return Reply("Mikorra? (pl. holnap 14:00)", "question")
-        if name == "drive.search" and not a.get("query"):
+        if name in ("drive.search", "gmail.search") and not a.get("query"):
             self.slot = {"intent": name, "args": a, "missing": "query"}
-            return Reply("Mit keressek a Drive-on?", "question")
+            return Reply("Mit keressek a Drive-on?" if name == "drive.search" else "Mit keressek a Gmailben?", "question")
+        if name in ("drive.read", "gmail.read") and not a.get("id"):
+            self.slot = {"intent": name, "args": a, "missing": "id"}
+            return Reply("Melyiket nyissam meg? (az azonosító a keresési listából)", "question")
         params = self.toolbox.get(tool).params
         args = {k: v for k, v in a.items() if k in params and v}
         args.setdefault("days", 7) if "days" in params and "date" not in args else None

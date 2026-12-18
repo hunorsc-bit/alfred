@@ -84,8 +84,8 @@ A GitHubon minden szakasz egy mérföldkő, minden munkacsomag egy issue. A nagy
 |---|---|
 | D1 ✅ | `mcp.toml`: `agent = "…"` mező – a külső MCP-szerver eszközei a megadott ügynökhöz kerülnek |
 | D2 ✅ | Google Naptár (Chronos: `cal.conflicts`; a szabad időpontot a meglévő `calendar.free` adja, Google-lal bővítve) |
-| D3 | Google Workspace olvasás (Pepper, Dr. Strange) |
-| D4 | Todoist (Friday), Home Assistant (Jarvis: `home.state`) – opcionális csempékkel |
+| D3 ✅ | Google Workspace olvasás (Pepper: Gmail; Dr. Strange: Drive; Friday: Tasks) |
+| D4 ✅ | Todoist (Friday), Home Assistant (Jarvis: `home.state`) – opcionális csempékkel |
 
 Mindegyik csak a Gépházban bekapcsolva működik. Az írás külön jóváhagyás, és hangból soha nem fut.
 

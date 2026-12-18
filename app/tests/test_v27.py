@@ -15,7 +15,7 @@ from alfred.hudview import HUD_JS
 from alfred.registry import BUILTINS
 from tests.helpers import make
 
-INTENT_NO_TOOL = {"plan.make", "gcal.list", "gcal.add", "drive.search", "oracle.ask", "oracle.delegate", "timer.set",
+INTENT_NO_TOOL = {"plan.make", "gmail.search", "gmail.read", "gtasks.list", "drive.read", "gcal.list", "gcal.add", "drive.search", "oracle.ask", "oracle.delegate", "timer.set",
                   "agent.create", "agent.edit", "agent.list", "agent.delete", "backup.now",
                   "mail.compose", "mail.reply", "mail.revise", "mail.attach", "mail.show_draft", "mail.drop_draft",
                   "mimir.add"}

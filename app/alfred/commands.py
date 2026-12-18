@@ -60,6 +60,10 @@ CATALOG = [
     ("chronos", "Reggeli összefoglaló", "kapcsold ki a reggeli összefoglalót", "kapcsold ki a reggeli összefoglalót", "Ki-/bekapcsolás („kapcsold be …”). Csak futó Alfrédnél jön; később indulva délig pótolja.", "digest.set", "write"),
     ("chronos", "Napi és heti terv", "heti terv", "heti terv", "A következő 7 nap naptára, emlékeztetői, határidői.", "brief.week", "read"),
     ("chronos", "Google (opcionális)", "mi van a Google naptáramban?", "mi van a Google naptáramban?", "Csak ha az mcp.toml be van állítva; olvasás.", "gcal.list", "read"),
+    ("pepper", "Google (opcionális)", "keress a Gmailben: <szó>", "keress a Gmailben: árajánlat", "Gmail-keresés a mcp.toml szerverén át, csak olvasva (az eredmény idegen tartalom).", "gmail.search", "read"),
+    ("pepper", "Google (opcionális)", "nyisd meg a Gmail-levelet: <azonosító>", "nyisd meg a Gmail-levelet: 18c2f0a1", "Egy Gmail-levél szövege a keresési lista azonosítójával; csak olvasva.", "gmail.read", "read"),
+    ("chronos", "Google (opcionális)", "Google feladatok", "mik a Google feladataim?", "Google Tasks lista a mcp.toml szerverén át, csak olvasva.", "gtasks.list", "read"),
+    ("chronos", "Google (opcionális)", "nyisd meg a Drive-fájlt: <azonosító>", "nyisd meg a Drive-fájlt: 1AbCdEf", "Drive-dokumentum szövege azonosító alapján; csak olvasva.", "drive.read", "read"),
     ("chronos", "Google (opcionális)", "keress a Drive-on: <szó>", "keress a Drive-on: számla", "Csak ha az mcp.toml be van állítva; olvasás.", "drive.search", "read"),
 
     # ------------------------------------------------------------------ JEGYZET
@@ -252,6 +256,8 @@ CATALOG = [
     ("shuri", "Szókártyák", "szókártya: <angol> = <magyar>", "szókártya: lead time = átfutási idő", "Saját szókártya.", "vocab.add", "write"),
     ("shuri", "Szókártyák", "készíts szókártyát a leveleimből", "készíts szókártyát a héten küldött angol partnerleveleimből", "Beszerzési kifejezések a saját angol leveleidből.", "vocab.card", "write"),
     ("shuri", "Szókártyák", "angol kvíz", "angol kvíz", "5 kérdés, ismétlés 1-2-4-8 naponként.", "vocab.quiz", "read"),
+    ("jarvis", "Otthon (opcionális)", "mi a helyzet otthon?", "mi a helyzet otthon?", "Home Assistant figyelt entitásai a helyi hálózatról, csak olvasva (Gépház → Integrációk).", "home.state", "read"),
+    ("jarvis", "Otthon (opcionális)", "home assistant: <entitás>", "home assistant: sensor.nappali_homerseklet", "Egy Home Assistant-entitás állapota; kapcsolni nem tud.", "home.state", "read"),
     ("jarvis", "Gép", "nyisd meg az <program>-t", "nyisd meg az Excelt", "Ismert program vagy Start menü-parancsikon (tetszőleges parancs nem).", "app.open", "write"),
     ("jarvis", "Gép", "keresd meg a gépen a <név> fájlt", "keresd meg a gépen az árlista 2027 fájlt, és nyisd meg a mappáját", "Keresés az Asztalon, Dokumentumokban, Letöltésekben, OneDrive-on.", "file.find", "read"),
     ("jarvis", "Gép", "hangerő <n>%", "hangerő 40%", "Hangerő (fel / le / némítás is).", "sys.volume", "write"),
