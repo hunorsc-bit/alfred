@@ -69,6 +69,16 @@ def _upchoice(*opts):
     return f
 
 
+def _dirpath(n=300):
+    """Mappa útvonala – Windows-os „\\” is (a _text tiltotta, így Windowson nem lehetett beállítani)."""
+    def f(v):
+        v = str(v).strip().strip('"')
+        if len(v) > n or re.search(r"[<>{}|?*\x00-\x1f]", v):
+            raise SettingError(f"legfeljebb {n} karakteres mappaútvonal, tiltott jelek nélkül")
+        return v
+    return f
+
+
 def _text(n):
     def f(v):
         v = " ".join(str(v).split())
@@ -221,8 +231,8 @@ SCHEMA = {
     "update.repo": ("", _repo, "a távfrissítés forrása: GitHub-repó tulajdonos/név alakban (csak olvasó tokennel)"),
     "update.auto_download": ("1", _bool, "Ultron magától letölti (de NEM telepíti) az újabb kiadást"),
     "ultron.enabled": ("1", _bool, "Ultron háttérfelügyelet (engedélylista: figyel, javít, letölt)"),
-    "jerome.music_dir": ("", _text(300), "Jerome helyi zenemappája (üres = a Windows Zene mappa)"),
-    "invoice.watch_dir": ("", _text(300), "számlák figyelt mappája: az ide kerülő számla az ellenőrzési sorba megy (6.0)"),
+    "jerome.music_dir": ("", _dirpath(), "Jerome helyi zenemappája (üres = a Windows Zene mappa)"),
+    "invoice.watch_dir": ("", _dirpath(), "számlák figyelt mappája: az ide kerülő számla az ellenőrzési sorba megy (6.0)"),
     "invoice.mail_folder": ("", _text(120), "levélmappa, amelynek számla-mellékletei az ellenőrzési sorba mennek (pl. Szamlak)"),
     "invoice.model": ("1", _bool, "hiányzó számlamezőnél a helyi modell karanténban próbálkozhat (eszköz nélkül, kóddal ellenőrizve)"),
     "eval.auto": ("1", _bool, "új verzió első indulásakor lefut az Alfréd-mérleg (kódos csoportok, modell nélkül)"),
