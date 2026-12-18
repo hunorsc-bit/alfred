@@ -41,7 +41,7 @@ ROSTER = [
           "chronos", model="none", memory=("general", "work"), intro_fallback="Készen állok a napirendedre."),
     Agent("chronos", "Chronos", "Naptár", "#38bdf8", "naptár, emlékeztető, időzítő, ütközés",
           ["calendar.add", "calendar.list", "calendar.delete", "reminder.add", "reminder.list", "reminder.delete",
-           "digest.status", "digest.set", "ext.calendar", "ext.event_add", "calendar.free", "calendar.book"], "chronos", model="none", intro_fallback="Naptár és emlékeztetők készen."),
+           "digest.status", "digest.set", "ext.calendar", "ext.event_add", "calendar.free", "calendar.book", "cal.conflicts"], "chronos", model="none", intro_fallback="Naptár és emlékeztetők készen."),
     Agent("kassza", "Gecko", "Pénz", "#f59e0b", "kiadás, havi összegzés, számlasor (bizonyosság, háromutas egyeztetés), árfolyam-trend (MNB) – csak helyben, külső AI-nak soha; rögzítés jóváhagyással",
           ["kassza.add", "kassza.month", "invoice.queue", "invoice.scan", "invoice.enqueue", "invoice.approve", "invoice.reject", "invoice.match", "fx.history", "market.watch", "market.quote"], "", memory=("finance",),
           intro_fallback="A kiadásaidat itt tartom, csak helyben. Mondd: „kiadás 4500 Ft étterem”."),
@@ -228,7 +228,7 @@ def owner_of(tool: str) -> str:
         return TOOL_OWNER[tool]
     if tool in EXTERNAL_OWNER:
         return EXTERNAL_OWNER[tool]
-    for pre, ag in (("calendar.", "chronos"), ("reminder.", "chronos"), ("task.", "friday"), ("brief.", "friday"),
+    for pre, ag in (("calendar.", "chronos"), ("cal.", "chronos"), ("reminder.", "chronos"), ("task.", "friday"), ("brief.", "friday"),
                     ("note.", "archivum"), ("doc.", "archivum"), ("vault.", "archivum"), ("mail.", "pepper"), ("rose.", "rose"), ("research.", "rose"),
                     ("news.", "sherlock"), ("rss.", "sherlock"), ("market.", "kassza"), ("xlsx.", "stark"), ("job.", "forge"), ("oracle.", "oracle"), ("banner.", "banner"), ("model.", "banner"), ("measure.", "banner"), ("eval.", "banner"), ("text.", "szerkeszto"),
                     ("habit.", "hercules"), ("weather.", "storm"),

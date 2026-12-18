@@ -11,6 +11,13 @@ def w50_rules(text: str, f: str):
     T = lambda m, g: text[m.start(g):m.end(g)].strip(" .,;:!?\"„”") if m and m.group(g) else ""
     s = f.strip()
 
+    # ================================================================ D2: naptár-ütközések (helyi + iCal + Google)
+    m = re.fullmatch(r"\s*(?:van(?:nak)? (?:valami )?)?(?:utkozes\w*|naptarutkozes\w*|utkozo (?:esemeny|idopont)\w*)"
+                     r"(?: (?:a |az )?(?:naptar\w*|heten|jovo heten|kovetkezo (\d{1,2}) napban))?\s*[?.!]*", f) or \
+        re.fullmatch(r"\s*(?:mi|mik|milyen esemenyek) utkozik?(?: (?:a |az )?naptar\w*)?(?: (?:a )?kovetkezo (\d{1,2}) napban)?\s*[?.!]*", f)
+    if m:
+        return Route("intent", "cal.conflicts", {"days": int(m.group(1))} if m.group(1) else {}, 1, 0.9)
+
     # ================================================================ C9: Obsidian-tár → tudástár
     m = re.match(r"^\s*(?:importald|toltsd be|olvasd be)\s+(?:az?\s+)?obsidian[- ]?(?:tarat|tarom|jegyzeteimet|jegyzeteket|vaultot|mappat)?"
                  r"(?:\s+a tudastarba)?\s*:?\s*(.*?)\s*(?:\((.+?)\))?\s*[.!]*$", f)

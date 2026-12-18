@@ -1,7 +1,7 @@
 # Ügynökök és eszközök
 
 > Ezt a fájlt az `app/alfred/docgen.py` állítja elő a `roster.py` és a `tools.py` alapján – kézzel ne szerkeszd.
-> Verzió: 8.0 · 34 ügynök (33 aktív) · 316 kiosztott eszköz.
+> Verzió: 8.0 · 34 ügynök (33 aktív) · 317 kiosztott eszköz.
 
 Kockázati szintek: **olvas** – nem változtat semmit · **ír** – helyi adatot módosít · **külső** – a gépen kívülre szól · **pusztító** – töröl vagy felülír. A nem olvasó eszköz a jóváhagyó kapun megy át.
 
@@ -11,7 +11,7 @@ Kockázati szintek: **olvas** – nem változtat semmit · **ír** – helyi ada
 |---|---|---|---|---|
 | [Alfréd](#alfred) | Alfréd | főszervező: útválasztás, beszélgetés, jóváhagyó kapu | 15 | aktív |
 | [Friday](#friday) | Teendők | teendők, listák, napirend, esti zárás | 12 | aktív |
-| [Chronos](#chronos) | Naptár | naptár, emlékeztető, időzítő, ütközés | 12 | aktív |
+| [Chronos](#chronos) | Naptár | naptár, emlékeztető, időzítő, ütközés | 13 | aktív |
 | [Gecko](#kassza) | Pénz | kiadás, havi összegzés, számlasor (bizonyosság, háromutas egyeztetés), árfolyam-trend (MNB) – csak helyben, külső AI-nak soha; rögzítés jóváhagyással | 11 | aktív |
 | [Pepper](#pepper) | Levelezés | Gmail: olvasás, fogalmazás, küldés CSAK jóváhagyással | 11 | aktív |
 | [Dr. Strange](#archivum) | Tudástár | jegyzet, dokumentum, emlékezet, egységes keresés | 15 | aktív |
@@ -109,6 +109,7 @@ naptár, emlékeztető, időzítő, ütközés
 | `ext.event_add` | külső | esemény felvétele a CalDAV-naptárba (title, day, start, end) – jóváhagyással |
 | `calendar.free` | olvas | szabad időpontok egy napon munkaidőben (day?, minutes? 30, part? delelott/delutan/…) |
 | `calendar.book` | ír | időpont foglalása a naptárba ütközésvizsgálattal – mindig jóváhagyással, hangból csak koppintással (title, day, start, end? vagy minutes?) |
+| `cal.conflicts` | olvas | naptár-ütközések a következő napokban – helyi naptár, Tervező, külső iCal és Google Naptár együtt (days? 7) |
 
 <a id="kassza"></a>
 

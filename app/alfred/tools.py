@@ -964,6 +964,9 @@ def build_toolbox(store, clock=datetime.now, oracle=None, *, llm=None, bus=None,
         except Exception:
             return ""
     tb.sget = _sget
+    from .gcal import GoogleCal, add_tools as _gcal_tools      # D2: Google Naptár (MCP-n át, csak olvasva) + ütközések
+    tb.gcal = GoogleCal(mcp, _sget, clock)
+    _gcal_tools(tb, tb.gcal, clock)
     from .calc import FX, add_tools as _calc_tools            # W11: számolók, ellenőrzők (MNB, ÁFA, munkanap …)
     _calc_tools(tb, FX(store, clock), _sget)
     from .docconv import add_tools as _doc_tools              # W11: dokumentum-átalakító + táblázat-eszközök

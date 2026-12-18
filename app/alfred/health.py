@@ -141,9 +141,14 @@ def _banner(alfred) -> list:
 
 def _chronos(alfred) -> list:
     mcp = getattr(alfred.toolbox, "mcp", None)
+    gc = getattr(alfred.toolbox, "gcal", None)
+    gline = []
+    if gc is not None and gc.enabled():                            # D2: Google Naptár állapota (csak ha bekapcsolták)
+        st, why = gc.state()
+        gline = [Check("ok" if st == "KÉSZ" else "warn", "Google Naptár", f"{st} – {why}")]
     if mcp is None:
-        return [Check("info", "Chronos (Google MCP)", "nincs bekötve (opcionális: ~/.config/alfred/mcp.toml)")]
-    out = []
+        return [Check("info", "Chronos (Google MCP)", "nincs bekötve (opcionális: ~/.config/alfred/mcp.toml)")] + gline
+    out = list(gline)
     if mcp.specs:
         from .roster import owner_of, BY_ID
         def _who(n):
