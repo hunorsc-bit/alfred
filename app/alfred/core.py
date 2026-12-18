@@ -18,6 +18,36 @@ from .dateparse import parse, human
 from .llm import LLMError, EmergencyStop
 
 
+
+def backup_verify(d, name="") -> str:
+    """9.4 (E4): mentés ellenőrzése visszaállítás nélkül – csak olvasó megnyitás, PRAGMA integrity_check, alaptáblák."""
+    import sqlite3
+    if not d or not os.path.isdir(d):
+        return "Ebben a példányban nincs mentési könyvtár."
+    fs = sorted(f for f in os.listdir(d) if f.startswith("alfred-") and f.endswith(".db"))
+    if not fs:
+        return "Még nincs mentés – előbb: „ments most”."
+    name = os.path.basename((name or "").strip()) or fs[-1]
+    if name not in fs:
+        return f"Nincs ilyen mentés: {name} (meglévők: {', '.join(fs[-3:])})"
+    p = os.path.join(d, name)
+    try:
+        con = sqlite3.connect("file:" + p.replace("\\", "/") + "?mode=ro", uri=True)
+        try:
+            ok = str(con.execute("PRAGMA integrity_check").fetchone()[0])
+            tabs = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+            miss = [t for t in ("events", "notes", "tasks", "audit") if t not in tabs]
+            n = {t: con.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0] for t in ("events", "notes", "tasks") if t in tabs}
+        finally:
+            con.close()
+    except sqlite3.DatabaseError as e:
+        return f"{name}: NEM visszaállítható – a fájl sérült ({str(e)[:80]})."
+    if ok != "ok" or miss:
+        return f"{name}: NEM visszaállítható – " + (f"épség: {ok[:80]}" if ok != "ok" else "hiányzó táblák: " + ", ".join(miss))
+    kb = os.path.getsize(p) // 1024
+    return (f"{name}: rendben, visszaállítható ({kb} KB; {n.get('events', 0)} naptárbejegyzés, {n.get('notes', 0)} jegyzet, "
+            f"{n.get('tasks', 0)} teendő). A visszaállítás külön, jóváhagyással megy (menu.cmd).")
+
 class ApprovalNeeded(Exception):
     """W1.11: egy felhasználói szabály miatt jóváhagyás kell; a handle() a jóváhagyás-kérést adja vissza."""
 
@@ -631,9 +661,11 @@ class Alfred:
                     "report", "agents", "focus", "polish", "activity", "outbox", "nb", "beszamolo", "kiosk")
     W11_NAMES = ("doc.convert", "price.history", "text.polish", "mail.themes")
     W13_PREFIXES = ("kb", "security", "browser", "forge", "ultron", "music", "radio", "vision", "tool", "pkg", "model", "measure", "eval", "research",
-                    "habit", "journal", "mood", "checkin", "weather", "contact", "birthday", "gift", "debt", "mailmerge", "site", "market", "xlsx", "job", "page", "uptime", "vault", "cal", "home", "idea", "watch")
+                    "habit", "journal", "mood", "checkin", "weather", "contact", "birthday", "gift", "debt", "mailmerge", "site", "market", "xlsx", "job", "page", "uptime", "vault", "cal", "home", "idea", "watch", "budget", "goal", "playlist")
     W13_NAMES = ("doc.ocr", "doc.extract_fields", "doc.table_extract", "doc.classify", "doc.dedupe", "doc.redact", "doc.index",
-                 "doc.compare", "calendar.free", "calendar.book")
+                 "doc.compare", "calendar.free", "calendar.book",
+                 "task.edit", "task.search", "calendar.move", "reminder.snooze", "mail.attachments", "mimir.related",   # E4
+                 "text.summarize", "text.check", "backup.verify")
 
     def _send_next(self) -> Reply:
         """W11: a sorban álló beszállítói levelek közül a következő – a mail.send kapuján (jóváhagyás + teljes szöveg)."""
@@ -841,6 +873,8 @@ class Alfred:
             fs = sorted(f for f in os.listdir(d) if f.startswith("alfred-") and f.endswith(".db")) if d and os.path.isdir(d) else []
             return {"text": ("Mentések (legújabb elöl): " + ", ".join(reversed(fs))) if fs else "Még nincs mentés."}
         tb.add(Tool("backup.list", "a meglévő mentések listája", "read", {}, lst))
+        tb.add(Tool("backup.verify", "visszaállítható-e a mentés: épség-ellenőrzés csak olvasva (name? = a legutóbbi)", "read",
+                    {"name": (str, False)}, lambda name="": {"text": backup_verify(self.backup_dir, name)}))
         tb.add(Tool("doctor.run", "gyors rendszerellenőrzés (adatbázis, titkok, lemez, modell), javítás nélkül", "read", {},
                     lambda: {"text": health.format_report(health.run_checks(self, deep=False))}))
 

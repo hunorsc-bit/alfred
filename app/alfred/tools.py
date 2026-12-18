@@ -1113,4 +1113,6 @@ def build_toolbox(store, clock=datetime.now, oracle=None, *, llm=None, bus=None,
     from .settings import Settings as _WS                        # 9.0 (E3): négy állandó figyelő (Quicksilver, Falcon, Wong, Ant-Man)
     from .watch90 import Watch, add_tools as _watch_tools
     _watch_tools(tb, Watch(store, tb, _WS(store), clock, power_ref=lambda: getattr(tb, "power", None)))
+    from .e4tools import add_tools as _e4_tools                  # 9.0 (E4): a hiánylista eszközei (9.1–9.4)
+    _e4_tools(tb, store, clock, llm)
     return tb

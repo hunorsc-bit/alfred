@@ -28,7 +28,12 @@ class HianylistaTest(unittest.TestCase):
             self.assertIn(tool, p[dst])
 
     def test_hibat_jelez_ha_foglalt(self):
-        self.assertTrue(any("már létező" in e for e in toolgap.problems(["task.edit"])))
+        old = toolgap.GAPS
+        try:                                          # egy sor, amelynek eszköze már egy másik ügynöknél van
+            toolgap.GAPS = old + [(99, "friday", "mail.list", "9.1", "read", "teszt", "teszt", r"x")]
+            self.assertTrue(any("már létező" in e for e in toolgap.problems()))
+        finally:
+            toolgap.GAPS = old
 
     def test_kerdesnaplo_ujrarangsorol(self):
         db = sqlite3.connect(":memory:")

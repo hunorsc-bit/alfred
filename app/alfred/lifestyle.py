@@ -375,4 +375,5 @@ def add_tools(tb, life: Lifestyle):
 
 
 HERCULES_TOOLS = ["habit.add", "habit.check", "habit.uncheck", "habit.list", "habit.archive", "journal.add", "journal.search",
-                  "journal.recent", "journal.onthisday", "mood.log", "mood.week", "checkin.evening"]
+                  "journal.recent", "journal.onthisday", "mood.log", "mood.week", "checkin.evening",
+                  "habit.stats", "goal.add", "goal.list"]                                   # E4: kimutatás, célok

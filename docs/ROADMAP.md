@@ -93,7 +93,7 @@ Minden szakasz egy GitHub-mérföldkő, minden sor egy issue: M1–M6 → #41–
 | E1 ✅ | Thor ébred – Ötletek: ötletnapló, ötlet → teendő/terv, Ötletek csempe | ≤15 eszköz, tesztek, mérleg-mondatok, képernyőkép |
 | E2 ✅ | Eszköz-hézagelemzés ügynökönként | rangsorolt hiánylista (`docs/eszkoz-hianylista.md`) |
 | E3 ✅ | Új figyelők: Quicksilver (levél), Falcon (árfolyam), Wong (naptár-szinkron), Ant-Man (beérkező számlák) | 38 ügynök (37 + Mímir), valós állapot, tesztek zöldek (D17) |
-| E4 | Meglévő ügynökök eszközbővítése (9.1–9.4) | a hiánylista sorai kipipálva, egyik ügynök sem lépi át a 15-öt |
+| E4 ✅ | Meglévő ügynökök eszközbővítése (9.1–9.4) | 26 új eszköz, a hiánylista minden sora ✅, egyik ügynök sem lépi át a 15-öt (Chronos 14: hely a Google Naptárnak) |
 | E5 | Több ügynököt érintő kérések (a 7.1 Terv módra építve) | 10 többlépéses mérleg-mondat zöld |
 | E6 | Eszközminőség-kapu a CI-ban | piros, ha egy eszköznek nincs tesztje, szintje, példája |
 | E7 | 9.50 zárás | TESZTKARTYA 9.50 zöld a Legion Gón |

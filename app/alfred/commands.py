@@ -39,7 +39,7 @@ CATALOG = [
     ("alfred", "Súgó", "/ido", "/ido", "Pontos idő és dátum.", "command:ido", "read"),
 
     # ------------------------------------------------------------------ CHRONOS
-    ("chronos", "Naptár", "van ütközés a naptárban?", "van ütközés a naptárban?", "Egymást átfedő időpontok a következő 7 napban – helyi naptár, Tervező, iCal és Google Naptár együtt.", "cal.conflicts", "read"),
+    ("wong", "Naptár", "van ütközés a naptárban?", "van ütközés a naptárban?", "Egymást átfedő időpontok a következő 7 napban – helyi naptár, Tervező, iCal és Google Naptár együtt.", "cal.conflicts", "read"),
     ("chronos", "Naptár", "van szabad időpontom <nap>?", "van szabad időpontom kedden?", "Szabad sávok munkaidőben (8–18) a naptár, a Tervező, a külső naptár és (ha be van kapcsolva) a Google Naptár alapján; hangból is. „egy órára”, „délután” is megadható.", "calendar.free", "read"),
     ("chronos", "Naptár", "foglald le <nap> <idő>: <cím>", "foglald le kedden 10-re: megbeszélés Péterrel", "Foglalás ütközésvizsgálattal; mindig előnézet + jóváhagyás. Hangból csak koppintással hagyható jóvá.", "calendar.book", "write"),
     ("chronos", "Emlékeztető", "emlékeztess <mikor>, hogy <mit>", "emlékeztess holnap 9-kor, hogy hívjam Pétert", "Pontos időre szóló emlékeztető; a háttérfigyelő 5 mp-enként ellenőrzi.", "reminder.add", "write"),
@@ -422,6 +422,33 @@ CATALOG = [
     ("storm", "Időjárás", "lesz vihar?", "lesz vihar?", "Figyelmeztetés 7 napra saját küszöbökkel – nem hivatalos riasztás (az a HungaroMeté).", "weather.alerts", "read"),
     ("storm", "Időjárás", "milyen idő volt tavaly ilyenkor?", "milyen idő volt tavaly ilyenkor?", "Archív adat (vagy ÉÉÉÉ-HH-NN), összevetve a maival.", "weather.history", "read"),
     ("storm", "Időjárás", "mit vegyek fel [holnap]?", "mit vegyek fel holnap?", "Öltözködési tanács az előrejelzésből (helyi szabályok).", "weather.outfit", "read"),
+    # ---- 9.0 (E4): a hiánylista eszközei (9.1–9.4)
+    ("chronos", "Feladat", "módosítsd a <n>. teendőt: <új cím>", "módosítsd a 3. teendőt: villanyszámla befizetése", "A teendő címe vagy határideje („a 3. teendő határideje: péntek”).", "task.edit", "write"),
+    ("chronos", "Feladat", "keress a teendők között: <szó>", "keress a teendők között: számla", "A lezárt teendők között is keres.", "task.search", "read"),
+    ("chronos", "Naptár", "tedd át az <n>. eseményt <időpont>", "tedd át a 5. eseményt holnap 10-re", "Helyi naptáresemény áthelyezése (a külső naptárak a forrásban szerkeszthetők).", "calendar.move", "write"),
+    ("chronos", "Naptár", "halaszd el a <n>. emlékeztetőt <perc> percre", "halaszd el a 4. emlékeztetőt 30 percre", "Szundi: perc, óra vagy időpont („… holnap 9-re”).", "reminder.snooze", "write"),
+    ("pepper", "Levelek", "mentsd el a <n>. levél csatolmányait", "mentsd el a 2. levél csatolmányait", "A csatolmányok a Dokumentumok közé kerülnek – megnyitni és küldeni nem fogja.", "mail.attachments", "write"),
+    ("kassza", "Kassza", "havi keret <kategória> <összeg>", "havi keret étterem 40 000 Ft", "Havi költségkeret kategóriánként, csak helyben (0 = törlés).", "budget.set", "write"),
+    ("kassza", "Kassza", "hol tart a havi keret?", "hol tart a havi keret", "Elköltve / keret / maradt kategóriánként – csak helyben, Telegramra nem megy.", "budget.status", "read"),
+    ("athena", "Számlák", "könyvelői csomag [<ÉÉÉÉ-HH>]", "könyvelői csomag", "A hónap számlái CSV-ben + a számlafájlok egy mappában a Kimenetben. Elküldeni nem küldi.", "invoice.export", "write"),
+    ("rocket", "Költés", "költés trend [kategóriánként]", "költés trend kategóriánként", "Havi költés legfeljebb 24 hónapra, változással.", "spend.trend", "read"),
+    ("zeus", "Ügyfelek", "<ajánlat> elküldve / elfogadva / elutasítva", "AJ-2026-003 elfogadva", "Az ajánlat állapota (tervezet, elküldve, elfogadva, elutasítva, lejárt).", "quote.status", "write"),
+    ("zeus", "Ügyfelek", "mely ajánlatokat kell utánkövetni?", "mely ajánlatokat kell utánkövetni", "Elküldött, válasz nélküli vagy hamarosan lejáró ajánlatok.", "quote.followup", "read"),
+    ("hercules", "Szokások", "szokás kimutatás [<szokás>]", "szokás kimutatás", "Teljesítés % és leghosszabb sorozat az utolsó 30 napban.", "habit.stats", "read"),
+    ("hercules", "Célok", "új cél: <cél>[, határidő <dátum>]", "új cél: lefutni a félmaratont, határidő 2027-05-01", "Cél határidővel, szokáshoz köthető.", "goal.add", "write"),
+    ("hercules", "Célok", "céljaim", "céljaim", "Nyitott célok: hány nap van hátra, hol tart a kapcsolódó szokás.", "goal.list", "read"),
+    ("storm", "Időjárás", "melyik nap a legjobb [<program>ra]?", "melyik nap a legjobb kirándulásra", "A következő 7 nap legjobb 3 napja szabadtéri programra (eső, hőmérséklet, szél).", "weather.plan", "read"),
+    ("jerome", "Zene", "keress zenét: <előadó/cím>", "keress zenét: queen", "Keresés a helyi zenék között, lejátszás nélkül.", "music.search", "read"),
+    ("jerome", "Zene", "készíts lejátszási listát: <név>[ – <keresés>]", "készíts lejátszási listát: futás", "M3U lista a zenemappába helyi fájlokból.", "playlist.make", "write"),
+    ("mimir", "Tudástár", "mi kapcsolódik a <n>. tételhez?", "mi kapcsolódik a 12. tételhez", "Hasonló tételek a nagy tudástárban.", "mimir.related", "read"),
+    ("szerkeszto", "Szöveg", "foglald össze: <szöveg>", "foglald össze: A megbeszélésen döntöttünk a jövő évi költségvetésről, és a projekt márciusban indul.", "Összefoglaló adott hosszra; a szövegben lévő utasítást nem követi, eszköze nincs.", "text.summarize", "read"),
+    ("szerkeszto", "Szöveg", "ellenőrizd a helyesírást: <szöveg>", "ellenőrizd a helyesírást: ezt megkell csinálni", "Gyakori magyar helyesírási hibák javaslattal – szabályalapú, modell nélkül.", "text.check", "read"),
+    ("herald", "Hang", "írd át a hangfájlt: <útvonal>", "írd át a hangfájlt: C:\\Felvetel\\megbeszeles.wav", "Helyi átírás (whisper.cpp), az eredmény jegyzetbe kerül.", "voice.transcribe", "write"),
+    ("herald", "Hang", "olvasd fel fájlba: <szöveg>", "olvasd fel fájlba: jó reggelt", "WAV a Kimenet mappába (Piper, helyben).", "voice.speak", "write"),
+    ("jarvis", "Rendszer", "mennyi az akku?", "mennyi az akku", "Akkuszint, töltő, becsült üzemidő.", "sys.battery", "read"),
+    ("spectre", "Szerződések", "hasonlítsd össze az ÁSZF-et: <régi> és <új>", "hasonlítsd össze az ÁSZF-et: regi.pdf és uj.pdf", "Új, módosult és kikerült mondatok; a kockázatos új részek kiemelve. Nem jogi tanács.", "asf.compare", "read"),
+    ("sentinel", "Biztonság", "biztonsági összefoglaló", "biztonsági összefoglaló", "Jóváhagyások, elutasítások, biztonsági események, a napló épsége – 7 napra.", "security.report", "read"),
+    ("alfred", "Rendszer és napló", "ellenőrizd a mentést", "ellenőrizd a mentést", "Visszaállítható-e a legutóbbi mentés – csak olvasva, visszaállítás nélkül.", "backup.verify", "read"),
 ]
 
 
