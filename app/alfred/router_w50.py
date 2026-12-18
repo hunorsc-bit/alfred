@@ -47,6 +47,36 @@ def w50_rules(text: str, f: str):
         return Route("intent", "kb.correct", {"question": T(m, 1), "answer": text[m.start(2):m.end(2)].strip()}, 1, 0.9)
     if re.fullmatch(r"(merd meg a tudastar minoseget|tudastar[- ]minoseg\w*|mennyire jo a tudastar|minosegmero)\s*[?.!]*", s):
         return Route("intent", "kb.quality", {}, 1, 0.9)
+    # 7.1-C6: kódeszközök (Steve), oldal-pillanatkép (Scout), elérhetőség (Banner)
+    m = re.match(r"^\s*(?:steve,?\s*)?(?:milyen (?:fuggvenyek|osztalyok)\w* (?:vannak )?(?:ebben|itt|a|az)?|szimbolumok\w*|fuggvenyek(?: listaja)?|kod ?terkep\w*|mutasd a fuggvenyeket)\s*(?::|\s)?\s*(?:ebben|itt)?\s*:?\s*(.*?)\s*[?.!]*$", f)
+    if m and (m.group(1) or re.search(r"szimbolum|kod ?terkep|fuggveny", f)):
+        a = {"path": text[m.start(1):m.end(1)].strip(" „”\"'")} if m.group(1) else {}
+        return Route("intent", "code.symbols", a, 1, 0.9)
+    m = re.match(r"^\s*(?:steve,?\s*)?(?:hol (?:hasznalom|hasznaljuk|van hasznalva|hivom|szerepel)|ki hivja|hivatkozasok\w*|keresd a hivatkozasokat)\s*:?\s*(?:a |az )?„?([a-z_$][\w$.]*)”?"
+                 r"(?:\s+(?:fuggveny\w*|osztaly\w*|valtozo\w*|metodus\w*))?(?:\s+(?:a |az )?(?:kodban|kodomban))?"
+                 r"(?:\s*(?:a |az )?([a-z]:\\[^?!]*?|/[^?!\s]*?)(?:\s*(?:-?ban|-?ben|mappa\w*|fajl\w*))*)?\s*[?.!]*$", f)
+    nm = text[m.start(1):m.end(1)] if m else ""
+    if m and (re.search(r"[_.$]|[a-z][A-Z]|^[A-Z][a-z]+[A-Z]", nm) or re.search(r"(fuggveny|osztaly|valtozo|metodus)\w*|hivatkozas", f)
+              or nm.isascii() and nm[:1].isupper()) and nm.isascii():
+        a = {"name": nm}
+        if m.group(2):
+            a["path"] = text[m.start(2):m.end(2)].strip(" „”\"'")
+        return Route("intent", "code.refs", a, 1, 0.9)
+    m = re.match(r"^\s*(?:scout,?\s*)?(?:keszits |csinalj |mentsd el (?:az oldalt|egy)\s*)?(?:pillanatkep\w*|oldal-?pillanatkep\w*|mentsd el az oldalt|archivald az oldalt)\s*(?:rola|errol|az oldalrol)?\s*:?\s*(https://\S+)", f)
+    if m:
+        return Route("intent", "page.snapshot", {"url": text[m.start(1):m.end(1)].rstrip(".,;:!?)")}, 1, 0.9)
+    m = re.match(r"^\s*(?:banner,?\s*)?(?:figyeld|kovesd|nezd)\s+(?:az?\s+)?elerhetoseg\w*(?:et)?\s*:?\s*(https://\S+)(?:\s*\(([^)]+)\))?", f) or \
+        re.match(r"^\s*(?:banner,?\s*)?(?:uptime|elerhetoseg-?figyel\w*)\s*:?\s*(https://\S+)(?:\s*\(([^)]+)\))?", f)
+    if m:
+        a = {"url": text[m.start(1):m.end(1)].rstrip(".,;:!?)")}
+        if m.group(2):
+            a["label"] = text[m.start(2):m.end(2)]
+        return Route("intent", "uptime.watch", a, 1, 0.9)
+    m = re.match(r"^\s*(?:banner,?\s*)?(?:ne figyeld|allitsd le|hagyd abba)\s+(?:az?\s+)?elerhetoseg\w*(?:et|-figyelest)?\s*:?\s*(\S+)", f)
+    if m:
+        return Route("intent", "uptime.watch", {"url": text[m.start(1):m.end(1)].rstrip(".,;:!?)"), "stop": 1}, 1, 0.9)
+    if re.fullmatch(r"(?:banner,?\s*)?(elerhetoseg\w*|uptime|mi erheto el|elerhetok-?e az oldalaim|oldalak elerhetosege)\s*[?.!]*", s):
+        return Route("intent", "uptime.watch", {}, 1, 0.9)
     # 7.1-C5: ütemezés egy mondatból + feladattábla (Forge)
     if re.fullmatch(r"(?:forge,?\s*)?(?:mutasd (?:a )?)?(feladattabla\w*|feladat-?tabla\w*|job ?board|mi fut a hatterben|mi var jovahagyasra es mi fut)\s*[?.!]*", s):
         return Route("intent", "job.board", {}, 1, 0.9)

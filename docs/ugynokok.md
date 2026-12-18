@@ -1,7 +1,7 @@
 # Ügynökök és eszközök
 
 > Ezt a fájlt az `app/alfred/docgen.py` állítja elő a `roster.py` és a `tools.py` alapján – kézzel ne szerkeszd.
-> Verzió: 8.0 · 34 ügynök (33 aktív) · 311 kiosztott eszköz.
+> Verzió: 8.0 · 34 ügynök (33 aktív) · 315 kiosztott eszköz.
 
 Kockázati szintek: **olvas** – nem változtat semmit · **ír** – helyi adatot módosít · **külső** – a gépen kívülre szól · **pusztító** – töröl vagy felülír. A nem olvasó eszköz a jóváhagyó kapun megy át.
 
@@ -19,8 +19,8 @@ Kockázati szintek: **olvas** – nem változtat semmit · **ír** – helyi ada
 | [Vision](#sherlock) | Hírek | magyar hírek, portálok, követés | 13 | aktív |
 | [Veronica](#szerkeszto) | Szövegek | átfogalmazás, rövidítés, emberibb magyar szöveg | 3 | aktív |
 | [Oracle](#oracle) | Külső AI | külső AI-k hídja (csak kérésre), hálózat- és csatornaállapot | 5 | aktív |
-| [Banner](#banner) | Rendszer | gép, modell, energia, mérés, vészleállítás | 10 | aktív |
-| [Hulk](#hulk) | Karbantartás | offline-őr: mentés, diagnosztika (helyreállítás külön jóváhagyással) | 3 | aktív |
+| [Banner](#banner) | Rendszer | gép, modell, energia, mérés, vészleállítás | 11 | aktív |
+| [Hulk](#hulk) | Karbantartás | offline-őr: mentés, diagnosztika (helyreállítás külön jóváhagyással) | 5 | aktív |
 | [Stark](#stark) | Iroda | Word, Excel, PowerPoint, PDF – új fájlba, szerkesztés előnézettel és jóváhagyással | 15 | aktív |
 | [Zeus](#zeus) | Ügyfelek | ügyfelek, árlista, ajánlat (összegek és ÁFA kódból) – helyben | 10 | aktív |
 | [Athena](#athena) | Folyamatok | számla (kódos ellenőrzéssel), esedékesség, fájlrendezés, riport, láncok | 15 | aktív |
@@ -33,7 +33,7 @@ Kockázati szintek: **olvas** – nem változtat semmit · **ír** – helyi ada
 | [Spectre](#spectre) | Szerződések | beszállítói ÁSZF ellenőrzőlista: kiemel és kérdést javasol (nem jogi tanács) | 1 | aktív |
 | [DocOps](#docops) | Dokumentumok | OCR, mezők, táblázat, besorolás, duplikátum, kitakarás, összevetés + tudástár-gyűjtemények forrásmegjelöléssel – helyben | 15 | aktív |
 | [Sentinel](#sentinel) | Biztonság | szabályellenőrzés, titokkeresés, promptinjekció-szűrés, naplókeresés, homokozó – csak olvas | 6 | aktív |
-| [Scout](#scout) | Webfelderítés | weboldal olvasása és adatkinyerés (Edge, külön profil), képernyőkép, változásfigyelés – csak https | 6 | aktív |
+| [Scout](#scout) | Webfelderítés | weboldal olvasása és adatkinyerés (Edge, külön profil), képernyőkép, változásfigyelés – csak https | 7 | aktív |
 | [Forge](#forge) | Ütemezés | csak olvasó eszközök ütemezett futtatása, eredmény a Postaládába – írni, küldeni, törölni nem tud | 9 | aktív |
 | [Ultron](#ultron) | Háttérmunkák | háttérfelügyelet szigorú engedélylistával: figyel, hibás feladatot egyszer újrafuttat, újraindexel, helyben ment, frissítést LETÖLT – telepíteni, törölni, küldeni nem tud | 6 | aktív |
 | [Jerome](#jerome) | Zene | helyi zenefájlok (hangulat szerint is) és a saját rádiólistád – fiók és felhő nélkül | 10 | aktív |
@@ -263,6 +263,7 @@ gép, modell, energia, mérés, vészleállítás
 | `eval.compare` | ír | két helyi modell összevetése az aranykészleten (a, b: modellnevek) |
 | `eval.prompt_ab` | ír | rendszerprompt-összevetés: az alap és az új prompt válaszait a bíró vakon hasonlítja (prompt) |
 | `eval.observe` | olvas | napi működés a naplóból: kérések, hibák, válaszidők, leggyakoribb eszközök (days?=7) |
+| `uptime.watch` | ír | https-cím elérhetőségének figyelése (url, label?), stop=1: leállítás; url nélkül: az állapotlista |
 
 <a id="hulk"></a>
 
@@ -275,6 +276,8 @@ offline-őr: mentés, diagnosztika (helyreállítás külön jóváhagyással)
 | `backup.now` | – | a teljes alkalmazás indításakor kötődik be |
 | `backup.list` | – | a teljes alkalmazás indításakor kötődik be |
 | `doctor.run` | – | a teljes alkalmazás indításakor kötődik be |
+| `pkg.import` | ír | .alfred csomag telepítése ellenőrzéssel: hash, Sentinel, jóváhagyás (path) |
+| `pkg.export` | ír | saját eszköz kiírása .alfred csomagba a Kimenet mappába (name) |
 
 <a id="stark"></a>
 
@@ -432,8 +435,8 @@ Python-szkript helyi kódmodellel: terv → kód → teszt; futtatás csak jóv�
 | `tool.from_flow` | ír | meglévő lánc saját eszközként, rövid néven (name, flow) |
 | `tool.run` | ír | saját eszköz futtatása homokozóban (name) – mindig jóváhagyással |
 | `tool.list` | olvas | saját eszközök (szkriptek és lánc-eszközök) |
-| `pkg.import` | ír | .alfred csomag telepítése ellenőrzéssel: hash, Sentinel, jóváhagyás (path) |
-| `pkg.export` | ír | saját eszköz kiírása .alfred csomagba a Kimenet mappába (name) |
+| `code.symbols` | olvas | függvények, osztályok, konstansok listája egy forrásfájlban vagy mappában (path?: alapból Steve mappája) – csak olvas |
+| `code.refs` | olvas | egy azonosító összes előfordulása a kódban, a definícióval (name, path?) – csak olvas |
 | `site.make` | ír | egyoldalas weboldal (HTML) a megadott adatokból a Kimenet mappába – modell és feltöltés nélkül (spec) |
 | `dev.task` | ír | fejlesztési feladat Steve-nek (hangból is): igény + feladatlap a Claude Code-nak (text) |
 | `dev.publish` | külső | Steve-feladat kiküldése GitHub-issue-ként a nyilvános repóba (id) – mindig jóváhagyással |
@@ -512,6 +515,7 @@ weboldal olvasása és adatkinyerés (Edge, külön profil), képernyőkép, vá
 | `browser.screenshot` | ír | képernyőkép egy weboldalról a Kimenet mappába (Edge, külön profil) (url) |
 | `browser.monitor` | ír | weboldal változásfigyelése (url, label?), stop=1: leállítás; url nélkül: a figyelt oldalak |
 | `kb.save_web` | ír | weboldal szövegének mentése egy tudástár-gyűjteménybe, injekciószűréssel (url, collection) |
+| `page.snapshot` | ír | weboldal szöveges pillanatképe Markdownként a Kimenet mappába, összevetve az előzővel (url) – csak https |
 
 <a id="forge"></a>
 
