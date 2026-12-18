@@ -995,6 +995,10 @@ def make_handler(app: WebApp):
                     return self._send(404, {"error": "nincs postaláda"})
                 return self._send(200, {"unread": nt.unread_count(),
                                         "items": nt.inbox(unread_only=(q.get("unread") or ["0"])[0] == "1")})
+            if u.path == "/api/install/report":               # M5.3: telepítés utáni ellenőrzés jelentése
+                from . import postinstall
+                from .terminal import data_dir as _dd
+                return self._send(200, {"report": postinstall.load(_dd())})
             if u.path == "/api/security/portable":            # M1.4: hordozható mód – zárolt-e (jelszó soha)
                 pp = getattr(app.alfred, "portport", None)
                 return self._send(200, pp.status() if pp else {"active": False})
@@ -1416,6 +1420,17 @@ def make_handler(app: WebApp):
                 return self._send(200, app.world().refresh())
             if u.path.startswith(("/api/memory/", "/api/brief/", "/api/telegram/", "/api/permissions/", "/api/security/")) and app.alfred.read_only():
                 return self._send(409, {"error": "csak olvasás mód van bekapcsolva – a módosítás tiltott"})
+            if u.path == "/api/install/check":                # M5.3: újrafuttatás (helyi modellkérdés) – olvasás módban tiltott
+                if app.alfred.read_only():
+                    return self._send(409, {"error": "csak olvasás mód van bekapcsolva – a módosítás tiltott"})
+                from . import postinstall
+                from .terminal import data_dir as _dd
+                if not app.lock.acquire(blocking=False):
+                    return self._send(409, {"error": "az Alfréd éppen dolgozik – várd meg, vagy nyomd a STOP-ot"})
+                try:
+                    return self._send(200, {"report": postinstall.run(app.alfred, _dd())})
+                finally:
+                    app.lock.release()
             if u.path == "/api/security/portable":            # M1.4: jelszó beállítása / feloldás / zárolás
                 from .passport import PortLocked
                 pp = getattr(app.alfred, "portport", None)
