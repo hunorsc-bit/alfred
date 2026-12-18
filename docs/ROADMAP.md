@@ -105,7 +105,7 @@ Az alap az UI-80 ágon készül ([terv](terv/8.0-ui-ux-terv.md), #86–#95); itt
 | # | Munkacsomag | Kész, ha |
 |---|---|---|
 | U1 ✅ | Márkakönyv: név, medve-logó, hangnem, színek, tipográfia, ikonok (`docs/marka.md`) | a felhasználó jóváhagyta (2026-12-18) |
-| U2 | Dizájnrendszer: tokenek + komponenskönyvtár a `h()` segédre, mintaoldal | nincs beégetett szín a nézetekben (teszt) |
+| U2 ✅ | Dizájnrendszer: tokenek + komponenskönyvtár a `h()` segédre, mintaoldal | nincs beégetett szín a nézetekben (teszt: `test_u2_dizajn`) |
 | U3 | Témák: Alap, Jarvis, Fekete lyuk + világos / sötét / nagy kontraszt | minden téma minden nézetben átnézve |
 | U4 | Információs architektúra és navigáció | minden nézet legfeljebb 2 lépésből elérhető |
 | U5 | Telefonos felület teljes átdolgozása (390 px-től, PWA) | nincs vízszintes görgetés, TESZTKARTYA telefonon |

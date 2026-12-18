@@ -57,14 +57,14 @@ html.tal-on,body.tal-on,body.tal-on main,body.tal-on .main{background:var(--t-bg
 .t-vl{position:absolute;top:34px;bottom:0;width:1px;background:var(--t-line)}
 .t-blk{position:absolute;height:var(--bh);top:calc((var(--rh) - var(--bh))/2);border-radius:999px;display:flex;align-items:center;gap:9px;
  padding:0 12px 0 6px;font-size:14px;white-space:nowrap;overflow:hidden;cursor:grab;user-select:none;touch-action:none;
- background:var(--t-solid);color:var(--t-on);box-shadow:0 2px 6px rgba(0,0,0,.12);z-index:2;transition:box-shadow .15s}
+ background:var(--t-solid);color:var(--t-on);box-shadow:0 2px 6px var(--black-a12);z-index:2;transition:box-shadow .15s}
 .t-blk.pencilled{background:var(--t-card2);color:var(--t-ink);border:1.5px solid color-mix(in srgb,var(--t-ink) 18%,transparent)}
 .t-blk.done{background:var(--t-soft);color:var(--t-mut);box-shadow:none}
 .t-blk .ic{width:calc(var(--bh) - 12px);height:calc(var(--bh) - 12px);border-radius:50%;display:grid;place-items:center;flex:none;
  background:color-mix(in srgb,currentColor 14%,transparent)}
 .t-blk .tx{min-width:0;overflow:hidden;text-overflow:ellipsis;line-height:1.2}.t-blk .tx small{display:block;font-size:11.5px;opacity:.72}
 .t-blk.ext,.t-ev.ext{background:transparent;color:var(--t-ink);border:1.5px dashed color-mix(in srgb,var(--t-ink) 45%,transparent);box-shadow:none;cursor:pointer}
-.t-blk.drag{cursor:grabbing;box-shadow:0 10px 26px rgba(0,0,0,.25);z-index:5}
+.t-blk.drag{cursor:grabbing;box-shadow:0 10px 26px var(--black-a25);z-index:5}
 .t-blk.rem{width:var(--bh)!important;padding:0;justify-content:center}
 .t-arrows{position:absolute;inset:0;pointer-events:none;z-index:1}
 .t-legend{display:flex;gap:24px;font-size:13.5px;color:var(--t-ink);margin-top:14px;flex-wrap:wrap;align-items:center}
@@ -110,7 +110,7 @@ html.tal-on,body.tal-on,body.tal-on main,body.tal-on .main{background:var(--t-bg
 .t-cal .tc-hrs,.t-cal .tc-corner{position:sticky;left:0;z-index:4;background:var(--t-card)}
 .t-cal .tc-c{height:48px;border-top:1px solid var(--t-line)}
 .t-ev{position:absolute;left:4px;right:4px;min-width:0;border-radius:14px;padding:6px 10px;font-size:13px;overflow:hidden;cursor:grab;user-select:none;touch-action:none;
- background:var(--t-solid);color:var(--t-on);box-shadow:0 2px 6px rgba(0,0,0,.12)}
+ background:var(--t-solid);color:var(--t-on);box-shadow:0 2px 6px var(--black-a12)}
 .t-ev.pencilled{background:var(--t-card2);color:var(--t-ink);border:1.5px solid color-mix(in srgb,var(--t-ink) 18%,transparent)}
 .t-ev.done{background:var(--t-soft);color:var(--t-mut)}.t-ev small{display:block;opacity:.7;font-size:11.5px}
 .t-month{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
@@ -119,15 +119,15 @@ html.tal-on,body.tal-on,body.tal-on main,body.tal-on .main{background:var(--t-bg
 .t-month .md b{font-size:15px;font-weight:500}.t-month .md .e{margin-top:5px;font-size:12px;background:var(--t-solid);color:var(--t-on);border-radius:999px;padding:2px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .t-month .md .e.pencilled{background:transparent;color:var(--t-ink);border:1px solid var(--t-line)}
 /* felugró, toast, ablak */
-.t-pop{position:fixed;z-index:80;background:var(--t-card2);color:var(--t-ink);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.2);border:1px solid var(--t-line);padding:8px;min-width:210px}
+.t-pop{position:fixed;z-index:80;background:var(--t-card2);color:var(--t-ink);border-radius:16px;box-shadow:0 12px 40px var(--black-a2);border:1px solid var(--t-line);padding:8px;min-width:210px}
 .t-pop .ti{font-size:14px;font-weight:600;padding:8px 10px 4px}.t-pop .tm{font-size:12.5px;color:var(--t-mut);padding:0 10px 8px}
 .t-pop button{display:block;width:100%;text-align:left;padding:9px 10px;border-radius:10px;font-size:14px;color:var(--t-ink)}.t-pop button:hover{background:var(--t-soft)}
 .t-pop button.red{color:var(--crit-ink)}
 .t-toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:90;background:var(--dark);color:var(--on-strong);border-radius:999px;display:flex;align-items:center;gap:16px;
- padding:10px 10px 10px 22px;font-size:15px;box-shadow:0 12px 36px rgba(0,0,0,.3);max-width:92vw}
-.t-toast button{background:rgba(255,255,255,.14);color:var(--on-strong);border-radius:999px;height:36px;padding:0 16px;font-size:14px}
-.t-modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:85;display:grid;place-items:center;padding:16px}
-.t-modal{background:var(--t-card);color:var(--t-ink);border-radius:24px;padding:22px;width:min(480px,100%);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+ padding:10px 10px 10px 22px;font-size:15px;box-shadow:0 12px 36px var(--black-a3);max-width:92vw}
+.t-toast button{background:var(--white-a14);color:var(--on-strong);border-radius:999px;height:36px;padding:0 16px;font-size:14px}
+.t-modal-bg{position:fixed;inset:0;background:var(--black-a35);z-index:85;display:grid;place-items:center;padding:16px}
+.t-modal{background:var(--t-card);color:var(--t-ink);border-radius:24px;padding:22px;width:min(480px,100%);box-shadow:0 20px 60px var(--black-a3)}
 .t-modal h3{margin:0 0 14px;font-size:20px;font-weight:500}
 .t-modal label{display:block;font-size:13px;color:var(--t-mut);margin:10px 0 4px}
 .t-modal input,.t-modal select{width:100%;height:44px;border-radius:12px;border:1px solid var(--t-line);background:var(--t-card2);color:var(--t-ink);padding:0 12px;font-size:15px}
@@ -204,7 +204,7 @@ function tModal(kind,pre){pre=pre||{};const bg=h('div',{class:'t-modal-bg',oncli
  bg.appendChild(f);document.body.appendChild(bg)}
 /* ---------- idővonal (Főoldal: sávok; Tervező: napok) ---------- */
 function tTimeline(rows,items,o){o=o||{};const H0=o.from||8*60,H1=o.to||19*60+30,LW=o.lw||200,RH=o.rh||64,BH=o.bh||40,GAP=6;
- const grid=h('div',{class:'t-grid',style:'--lw:'+LW+'px;--bh:'+BH+'px'});
+ const grid=h('div',{class:'t-grid',style:'--lw:'+LW+'px;--bh:'+BH+'px;--rh:'+RH+'px'});
  const hdr=h('div',{class:'t-hdr'},h('div',{class:'who'},o.who||'Ki'));grid.appendChild(hdr);
  const body=h('div',{style:'position:relative'});grid.appendChild(body);
  /* alsávok: az egy sorba eső, egymást átfedő elemek külön alsávba kerülnek; a sor magassága ehhez igazodik */

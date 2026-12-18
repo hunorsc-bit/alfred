@@ -13,8 +13,8 @@ W3_CSS = r'''
 body.pad-nav :focus,body.pad-nav .pad-cur{outline:3px solid var(--amber)!important;outline-offset:3px!important}
 body.kb-open .nav,body.kb-open #navs{display:none!important}
 /* varázsló */
-.w-bg{position:fixed;inset:0;z-index:95;background:rgba(10,10,10,.55);display:grid;place-items:center;padding:16px}
-.w-box{background:var(--card);color:var(--ink);border-radius:26px;width:min(560px,100%);padding:26px;box-shadow:0 24px 70px rgba(0,0,0,.35)}
+.w-bg{position:fixed;inset:0;z-index:95;background:var(--pal-0a0a0a-a55);display:grid;place-items:center;padding:16px}
+.w-box{background:var(--card);color:var(--ink);border-radius:26px;width:min(560px,100%);padding:26px;box-shadow:0 24px 70px var(--black-a35)}
 .w-box h2{margin:0 0 6px;font-size:26px;font-weight:600}.w-box p{color:var(--dim);line-height:1.5;margin:6px 0 14px}
 .w-steps{display:flex;gap:6px;margin-bottom:18px}.w-steps i{flex:1;height:4px;border-radius:3px;background:var(--line)}.w-steps i.on{background:var(--ink)}
 .w-st{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:var(--soft);margin:8px 0;font-size:14.5px}

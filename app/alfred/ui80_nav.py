@@ -447,7 +447,8 @@ NAV80 = [{'id': 'ma',
                          'tabs': [{'label': 'Kijelző mód', 'view': 'kiosk'},
                                   {'label': 'Univerzum', 'view': 'universe'},
                                   {'label': 'Töltőképernyő', 'view': 'boot'},
-                                  {'label': 'Holografikus HUD', 'view': 'hud'}],
+                                  {'label': 'Holografikus HUD', 'view': 'hud'},
+                                  {'label': 'Dizájnrendszer', 'view': 'ds'}],
                          'view': 'kiosk'}]}]}]
 
 MAX_FAV = 6
@@ -464,7 +465,7 @@ html[data-nav] .areas{display:none!important}
 #nav80{display:flex;flex-direction:column;gap:2px;width:100%;min-height:0}
 .n80-m{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:12px;color:var(--rail-ink);font:inherit;font-size:15px;
  background:none;border:0;cursor:pointer;width:100%;text-align:left;position:relative}
-.n80-m:hover{background:rgba(255,255,255,.08);color:var(--rail-on-bg)}
+.n80-m:hover{background:var(--white-a08);color:var(--rail-on-bg)}
 .n80-m.on{background:var(--rail-on-bg);color:var(--rail-on-ink);font-weight:600}
 .n80-m svg{flex:none}
 .n80-bd{margin-left:auto;min-width:20px;height:20px;border-radius:10px;background:var(--crit);color:var(--on-strong);font-size:11.5px;font-weight:700;display:grid;place-items:center;padding:0 6px}
@@ -472,8 +473,8 @@ html[data-nav] .areas{display:none!important}
 .n80-gt{color:var(--rail-dim);font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;padding:10px 12px 3px}
 .n80-i{display:flex;align-items:center;gap:6px;min-height:34px;padding:0 12px;border-radius:9px;color:var(--rail-ink2);font:inherit;font-size:14px;text-align:left;
  background:none;border:0;cursor:pointer;width:100%}
-.n80-i:hover{color:var(--rail-on-bg);background:rgba(255,255,255,.06)}
-.n80-i.on{color:var(--rail-on-bg);font-weight:600;background:rgba(255,255,255,.12)}
+.n80-i:hover{color:var(--rail-on-bg);background:var(--white-a06)}
+.n80-i.on{color:var(--rail-on-bg);font-weight:600;background:var(--white-a12)}
 .n80-soon{margin-left:auto;font-size:10.5px;opacity:.55;font-weight:400}
 .n80-hint{color:var(--rail-dim);font-size:12px;line-height:1.45;padding:12px 10px 0;margin:0}
 #nav80 button:focus-visible,#nav80sub button:focus-visible,#atabs button:focus-visible,.n80-sheet button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -535,7 +536,7 @@ html[data-nav=rail] #nav80sub,html[data-nav=top] #nav80sub,html[data-nav=phone] 
 /* Ctrl K: menü- és fültalálatok */
 .cmd{position:relative}
 #n80-sug{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:60;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;
- box-shadow:0 12px 32px rgba(0,0,0,.18);padding:6px;list-style:none;margin:0}
+ box-shadow:0 12px 32px var(--black-a18);padding:6px;list-style:none;margin:0}
 #n80-sug[hidden]{display:none}
 #n80-sug li{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:9px;cursor:pointer;font-size:14px}
 #n80-sug li[aria-selected=true],#n80-sug li:hover{background:var(--acc-soft)}

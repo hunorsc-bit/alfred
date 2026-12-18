@@ -121,8 +121,11 @@ A márka **fekete-fehér** (logó), a felület színe a **témából** jön. A t
 
 ## 7. Illusztráció és kép
 
-- Alfréd felülete **adatot** mutat, nem díszt: nincs stock-fotó, nincs AI-generált emberalak, nincs kabalafigura a
-  medvén kívül.
+- Az ügynök-portrék (beágyazott SVG) és a kódból rajzolt vásznak saját palettát használnak; a kódban
+  `/* ILLUSZTRÁCIÓ: … */` blokkban állnak (U2), minden más felületi szín token.
+
+- Alfréd felülete **adatot** mutat, nem díszt: nincs stock-fotó, nincs AI-generált emberalak; új kabalafigura
+  a medvén és a meglévő ügynök-portrékon kívül nem kerül a felületre.
 - Üres állapot: a medve-jel (`jel.svg`, halványan, `--muted`) + egy mondat + egy elsődleges gomb (U8).
 - A kijelzős témák (Jarvis HUD, Fekete lyuk, Univerzum) saját, kódból rajzolt grafikát használnak (canvas/SVG);
   háttérkép csak a hírtérképen és a betöltőképernyőn.

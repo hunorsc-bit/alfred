@@ -2,11 +2,11 @@
 az adat törlése külön megerősítéssel. Szöveg textContent-tel (h()); natív gombok (kontrollerrel is fókuszálhatók)."""
 
 M2_CSS = r'''
-.m2-mod{border:1px solid var(--line,#ddd);border-radius:12px;padding:12px;display:grid;gap:6px;margin-top:8px}
+.m2-mod{border:1px solid var(--line,var(--uni-85));border-radius:12px;padding:12px;display:grid;gap:6px;margin-top:8px}
 .m2-top{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.m2-top b{font-size:15px}.m2-top .dim{font-size:12px}
-.m2-pill{font-size:11px;border-radius:999px;padding:2px 8px;background:var(--chip,#eef)}.m2-pill.on{background:var(--ok-bg,#dcfce7);color:var(--ok,#15803d)}.m2-pill.off{background:var(--warn-bg,#fef3c7);color:var(--warn,#92400e)}
+.m2-pill{font-size:11px;border-radius:999px;padding:2px 8px;background:var(--chip,var(--pal-eeeeff))}.m2-pill.on{background:var(--ok-bg,var(--pal-dcfce7));color:var(--ok,var(--pal-15803d))}.m2-pill.off{background:var(--warn-bg,var(--pal-fef3c7));color:var(--warn,var(--pal-92400e))}
 .m2-perm{display:flex;gap:8px;align-items:center;font-size:13px;min-height:32px}.m2-perm input{width:20px;height:20px}
-.m2-tools{font-size:12px;color:var(--ink2,#555);word-break:break-word}
+.m2-tools{font-size:12px;color:var(--ink2,var(--pal-555555));word-break:break-word}
 '''
 
 M2_JS = r'''

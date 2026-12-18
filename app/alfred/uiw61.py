@@ -15,7 +15,7 @@ NAV61_CSS = r'''
  #navs>.nb{display:none!important}
  .areas{display:flex;flex-direction:column;gap:2px}
  .ar{display:flex;align-items:center;gap:12px;height:44px;padding:0 12px;border-radius:12px;color:var(--rail-ink);font-size:15px;text-align:left;position:relative;width:100%}
- .ar:hover{background:rgba(255,255,255,.08);color:var(--on-strong)}
+ .ar:hover{background:var(--white-a08);color:var(--on-strong)}
  .ar.on{background:var(--on-strong);color:var(--rail-on-ink);font-weight:600}
  .ar .a-bd{margin-left:auto;min-width:20px;height:20px;border-radius:10px;background:var(--crit);color:var(--on-strong);font-size:11.5px;font-weight:700;display:grid;place-items:center;padding:0 6px}
  .ar .a-bd[hidden]{display:none}
@@ -36,10 +36,10 @@ NAV61_CSS = r'''
 #atabs{display:flex;gap:4px;background:var(--line);padding:4px;border-radius:12px;width:fit-content;max-width:100%;overflow-x:auto;scrollbar-width:none;margin:0 0 14px}
 #atabs[hidden]{display:none}
 #pair63{display:flex;gap:4px;background:var(--line);padding:4px;border-radius:12px;width:fit-content;max-width:100%;margin:0 0 14px}#pair63[hidden]{display:none}
-#pair63 button{min-height:36px;padding:0 16px;border:0;border-radius:9px;background:transparent;color:var(--ink);font:600 13px inherit;cursor:pointer}#pair63 button.on{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+#pair63 button{min-height:36px;padding:0 16px;border:0;border-radius:9px;background:transparent;color:var(--ink);font:600 13px inherit;cursor:pointer}#pair63 button.on{background:var(--card);box-shadow:0 1px 3px var(--black-a12)}
 @media(min-width:1101px){#atabs{display:none}}
 #atabs button{height:38px;padding:0 14px;border-radius:9px;font-size:14px;color:var(--dim);white-space:nowrap;flex:none}
-#atabs button.on{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+#atabs button.on{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 3px var(--black-a08)}
 @media(max-width:820px){
  #navs>.nb,.rail .lrow{display:none!important}
  .areas{display:flex;flex-direction:row;width:100%;justify-content:space-around;align-items:center}
@@ -48,13 +48,13 @@ NAV61_CSS = r'''
  .ar[data-a=talk],.ar[data-a=work],.ar[data-a=sys],.ar-sub,.areas .a-hint{display:none}
  .ar .a-bd{position:absolute;top:2px;right:8px;min-width:16px;height:16px;border-radius:8px;background:var(--crit);color:var(--on-strong);font-size:10px;font-weight:700;display:grid;place-items:center;padding:0 4px}
  .ar .a-bd[hidden]{display:none}
- .ar.mic61{width:62px;height:62px;border-radius:50%;background:var(--crit);color:var(--on-strong);margin-top:-30px;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+ .ar.mic61{width:62px;height:62px;border-radius:50%;background:var(--crit);color:var(--on-strong);margin-top:-30px;box-shadow:0 6px 18px var(--black-a3)}
  .ar.mic61.rec{animation:mic61 1.2s ease-out infinite}
  .ar.mic61 .lbl{display:none}
  #atabs{margin:0 0 10px}
  .apbar .ap-sum{max-height:4.4em;overflow:hidden}
 }
-@keyframes mic61{0%{box-shadow:0 0 0 0 rgba(229,72,62,.5)}100%{box-shadow:0 0 0 16px rgba(229,72,62,0)}}
+@keyframes mic61{0%{box-shadow:0 0 0 0 var(--pal-e5483e-a5)}100%{box-shadow:0 0 0 16px var(--pal-e5483e-a0)}}
 .a-sheet-bg{position:fixed;inset:0;background:#0006;z-index:70}
 .a-sheet{position:fixed;left:0;right:0;bottom:0;z-index:71;background:var(--card);color:var(--ink);border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:80vh;overflow:auto;display:flex;flex-direction:column;gap:14px}
 .a-sheet h3{font-size:13px;color:var(--dim);font-weight:600;margin:0 0 6px}
@@ -90,10 +90,10 @@ const AREAS=[
  {id:'talk',hu:'Beszélgetés',en:'Conversation',ic:'chat',views:['chat','talk','inbox']},
  {id:'work',hu:'Munka',en:'Work',ic:'work',views:['buy','reports']},
  {id:'know',hu:'Tudás',en:'Knowledge',ic:'know',views:['kb','notes','mem','news','world']},
- {id:'sys',hu:'Gép és ügynökök',en:'Machine & agents',ic:'sys',views:['settings','agents','team','tools','kiosk','hud','universe','boot','soon']}];
+ {id:'sys',hu:'Gép és ügynökök',en:'Machine & agents',ic:'sys',views:['settings','agents','team','tools','kiosk','hud','universe','boot','soon','ds']}];
 /* 6.3: összevont párok (egy menüpont, két fül) és menüből rejtett oldalak (a HUD és az Univerzum az Áttekintés témája lett) */
 const PAIR63={calendar:'planner',agents:'team',news:'world'},SUB63=Object.fromEntries(Object.entries(PAIR63).map(([a,b])=>[b,a]));
-const HIDE63=['planner','team','world','hud','universe','boot','soon'];
+const HIDE63=['planner','team','world','hud','universe','boot','soon','ds'];
 const mView=a=>a.views.filter(id=>!HIDE63.includes(id));
 const isOn=id=>id===view||SUB63[view]===id;
 const aLbl=a=>EX.lang==='en'?a.en:a.hu;

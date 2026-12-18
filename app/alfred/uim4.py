@@ -2,12 +2,12 @@
 diff, tesztkimenet, kockázat → Alkalmazás (megerősítéssel) → Visszavonás. Csak itt hagyható jóvá; szöveg textContent-tel."""
 
 M4_CSS = r'''
-.m4-p{border:1px solid var(--line,#ddd);border-radius:12px;padding:10px 12px;display:grid;gap:6px;margin-top:8px}
+.m4-p{border:1px solid var(--line,var(--uni-85));border-radius:12px;padding:10px 12px;display:grid;gap:6px;margin-top:8px}
 .m4-top{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
-.m4-pre{font:12px/1.4 ui-monospace,Consolas,monospace;white-space:pre;overflow:auto;max-height:260px;background:var(--chip,#f4f4f5);border-radius:8px;padding:8px;margin:0}
-.m4-pre .add{color:var(--ok,#15803d)}.m4-pre .del{color:var(--bad,#b91c1c)}
-.m4-risk.alacsony{color:var(--ok,#15803d)}.m4-risk.közepes{color:var(--warn,#92400e)}.m4-risk.magas{color:var(--bad,#b91c1c)}
-.m4-in{width:100%;min-height:64px;box-sizing:border-box;border-radius:10px;border:1px solid var(--line,#ddd);padding:8px;font:inherit}
+.m4-pre{font:12px/1.4 ui-monospace,Consolas,monospace;white-space:pre;overflow:auto;max-height:260px;background:var(--chip,var(--pal-f4f4f5));border-radius:8px;padding:8px;margin:0}
+.m4-pre .add{color:var(--ok,var(--pal-15803d))}.m4-pre .del{color:var(--bad,var(--pal-b91c1c))}
+.m4-risk.alacsony{color:var(--ok,var(--pal-15803d))}.m4-risk.közepes{color:var(--warn,var(--pal-92400e))}.m4-risk.magas{color:var(--bad,var(--pal-b91c1c))}
+.m4-in{width:100%;min-height:64px;box-sizing:border-box;border-radius:10px;border:1px solid var(--line,var(--uni-85));padding:8px;font:inherit}
 '''
 
 M4_JS = r'''

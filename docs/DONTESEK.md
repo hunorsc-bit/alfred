@@ -253,3 +253,14 @@ A mérleg: `cd app && python -m alfred.eval60 --fails` (kódos csoportok, modell
 - **Döntés (felhasználó):** M1 tegezés · M2 végleges logó a Circular Emblem medve · M3 alap téma rendszer szerint
   (Mica / Grafit menta) · M4 minden ügynök egyedi ikont kap. Forrás: `docs/marka.md`.
 - **Következmény:** a U2 dizájnrendszer a márkakönyv tokenjeire és ikoncsaládjára épül; az ismétlődő ügynök-ikonokat a U2 cseréli.
+
+## D22 – Dizájnrendszer: nézet-tokenek egy helyen, illusztráció-kivétel jelölve (U2, 2026-12-18)
+
+- **Döntés:** a nézetek beégetett színei (≈260 előfordulás) gépi átírással a `ui80_tokens.VIEW_TOKENS`-be kerültek (alapszín vagy
+  meglévő token + `-aNN` átlátszóság; `pal-RRGGBB`: még téma nélküli palettaszín). Kivétel csak `/* ILLUSZTRÁCIÓ */` blokkban:
+  ügynök-portrék, kijelző-gömb, Univerzum-vászon (a teszt legfeljebb 3 blokkot enged, CSS-szabályt nem).
+- **Ellenőrzés:** 4 téma × 2 méret × 30 nézet számított stílusa előtte/utána azonos; az egyetlen szándékos eltérés a HUD-gyűrű
+  háttere (`rgba(…,.16)` → tokenszín + `stroke-opacity:.16`, azonos megjelenés).
+- **Komponensek:** `ui_ds.py` (gomb 4 fajta, kártya, csempe 7 állapottal, lista, űrlapmező, natív `<dialog>`, értesítés `aria-live`-val);
+  mintaoldal: Gép › Megjelenítés › Dizájnrendszer, valós adat és végponthívás nélkül.
+- **Következmény:** a U3 témái a `pal-*` színeket témánként felülírhatják; a régi nézetek a U5–U6-ban térnek át a `DS.*` komponensekre.

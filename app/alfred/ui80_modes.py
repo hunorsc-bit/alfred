@@ -94,13 +94,13 @@ M80_CSS = r'''
 .m80-esc{margin-left:auto;font-size:var(--fs-xs);color:var(--dim)}
 .m80-src{font-size:var(--fs-xs);color:var(--dim);margin-top:auto;padding-top:8px}
 /* Jarvis HUD */
-.m80-hud{--hc:var(--hud-c);--hg:var(--hud-g);--ha:var(--hud-a);--hr:var(--hud-r);--ht:var(--hud-t);--hdim:var(--hud-dim);--hl:rgba(62,230,255,.28);
+.m80-hud{--hc:var(--hud-c);--hg:var(--hud-g);--ha:var(--hud-a);--hr:var(--hud-r);--ht:var(--hud-t);--hdim:var(--hud-dim);--hl:var(--hud-c-a28);
  background:radial-gradient(ellipse at 50% 30%,var(--hud-bg0) 0,var(--hud-bg1) 55%,var(--hud-bg2) 100%);color:var(--ht);border-radius:var(--r);padding:16px;gap:14px}
-.m80-hud .m80-bar button{background:rgba(62,230,255,.06);color:var(--ht);border-color:var(--hl)}
+.m80-hud .m80-bar button{background:var(--hud-c-a06);color:var(--ht);border-color:var(--hl)}
 .m80-hud .m80-bar button.on{background:var(--hc);color:var(--hud-on);border-color:var(--hc)}
 .m80-hud .m80-esc,.m80-hud .m80-src{color:var(--hdim)}
 .m80-hg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:stretch}
-.m80-pn{border:1px solid var(--hl);border-radius:12px;padding:14px;background:rgba(2,20,28,.55);display:flex;flex-direction:column;gap:10px;min-width:0}
+.m80-pn{border:1px solid var(--hl);border-radius:12px;padding:14px;background:var(--hud-on-a55);display:flex;flex-direction:column;gap:10px;min-width:0}
 .m80-pn h3{margin:0;font-size:var(--fs-xs);letter-spacing:.14em;text-transform:uppercase;color:var(--hc);font-weight:700}
 .m80-kv{display:flex;justify-content:space-between;gap:8px;font-size:var(--fs-s)}.m80-kv b{font-weight:700}
 .m80-chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -112,11 +112,11 @@ M80_CSS = r'''
 .m80-ring{position:relative;aspect-ratio:1/1;max-height:440px;width:100%;margin:0 auto}
 .m80-ring::before{content:"";position:absolute;inset:14%;border-radius:50%;border:1px dashed var(--hl)}
 .m80-core{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:42%;aspect-ratio:1/1;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
- border:2px solid var(--hc);box-shadow:0 0 28px rgba(62,230,255,.35),inset 0 0 22px rgba(62,230,255,.18);background:rgba(2,20,28,.8);cursor:pointer;color:var(--ht);font:inherit;padding:6px}
+ border:2px solid var(--hc);box-shadow:0 0 28px var(--hud-c-a35),inset 0 0 22px var(--hud-c-a18);background:var(--hud-on-a8);cursor:pointer;color:var(--ht);font:inherit;padding:6px}
 .m80-core small{font-size:var(--fs-xs);letter-spacing:.2em;color:var(--hc);text-transform:uppercase}
 .m80-core b{font-size:clamp(34px,6vw,56px);line-height:1;font-weight:700}
 .m80-core span{font-size:var(--fs-xs);color:var(--hdim)}
-.m80-orb{position:absolute;transform:translate(-50%,-50%);width:26%;min-height:44px;padding:6px 8px;border-radius:12px;border:1px solid var(--hl);background:rgba(2,20,28,.85);color:var(--ht);font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.m80-orb{position:absolute;transform:translate(-50%,-50%);width:26%;min-height:44px;padding:6px 8px;border-radius:12px;border:1px solid var(--hl);background:var(--hud-on-a85);color:var(--ht);font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
 .m80-orb b{font-size:var(--fs-s)}.m80-orb span{font-size:var(--fs-xs);color:var(--hdim);display:flex;align-items:center;gap:5px}
 .m80-orb i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--hdim)}
 .m80-orb em{font-style:normal;font-size:var(--fs-xs);color:var(--hc);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
@@ -126,10 +126,10 @@ M80_CSS = r'''
 .m80-rv .b{display:flex;gap:8px;flex-wrap:wrap}
 .m80-hud .d80-pri,.m80-hud .d80-link{color:var(--ht)}
 .m80-fk{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
-.m80-fk button{min-height:52px;border-radius:10px;border:1px solid var(--hl);background:rgba(62,230,255,.06);color:var(--ht);font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;padding:6px 10px;text-align:left;min-width:0}
+.m80-fk button{min-height:52px;border-radius:10px;border:1px solid var(--hl);background:var(--hud-c-a06);color:var(--ht);font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;padding:6px 10px;text-align:left;min-width:0}
 .m80-fk kbd{font:600 var(--fs-xs)/1 ui-monospace,Menlo,monospace;color:var(--hc)}
 .m80-fk b{font-size:var(--fs-s);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
-@media (hover:hover){.m80-fk button:hover,.m80-orb:hover{background:rgba(62,230,255,.14)}}
+@media (hover:hover){.m80-fk button:hover,.m80-orb:hover{background:var(--hud-c-a14)}}
 /* Napilap */
 .m80-paper{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:20px 24px;font-family:Georgia,"Times New Roman",serif;color:var(--ink)}
 .m80-mast{text-align:center;border-bottom:3px double var(--line);padding-bottom:10px}

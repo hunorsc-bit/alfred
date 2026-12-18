@@ -10,7 +10,7 @@ N63_CSS = r"""
 #v-news .n63bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
 #v-news .n63seg{display:inline-flex;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
 #v-news .n63seg button{border:0;background:transparent;color:var(--dim);font:inherit;font-size:13px;padding:6px 12px;border-radius:999px;cursor:pointer;min-height:32px}
-#v-news .n63seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12);font-weight:600}
+#v-news .n63seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px var(--black-a12);font-weight:600}
 #v-news .n63cats{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
 #v-news .n63cat{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 11px;font:inherit;font-size:13px;cursor:pointer;min-height:32px}
 #v-news .n63cat i{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
@@ -28,8 +28,8 @@ N63_CSS = r"""
 #v-news .n63svg .dot:focus{outline:none;stroke:var(--on-strong);stroke-width:2.6}
 #v-news .n63svg text{fill:var(--map-ink);paint-order:stroke;stroke:var(--map-sea);stroke-linejoin:round;pointer-events:none;font-weight:600}
 #v-news .n63zoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
-#v-news .n63zoom button{width:36px;height:36px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(15,29,42,.82);color:var(--map-ink);font-size:18px;cursor:pointer}
-#v-news .n63leg{position:absolute;left:10px;bottom:8px;font-size:11px;color:var(--map-dim);background:rgba(15,29,42,.75);padding:3px 8px;border-radius:8px}
+#v-news .n63zoom button{width:36px;height:36px;border-radius:10px;border:1px solid var(--white-a18);background:var(--map-sea-a82);color:var(--map-ink);font-size:18px;cursor:pointer}
+#v-news .n63leg{position:absolute;left:10px;bottom:8px;font-size:11px;color:var(--map-dim);background:var(--map-sea-a75);padding:3px 8px;border-radius:8px}
 #v-news .n63stat{font-size:13px;color:var(--dim);margin:0 0 10px}
 #v-news .n63list{display:flex;flex-direction:column;gap:2px;max-height:640px;overflow:auto}
 #v-news .n63it{padding:10px 4px;border-bottom:1px solid var(--line)}

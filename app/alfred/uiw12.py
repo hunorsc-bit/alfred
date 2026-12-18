@@ -11,7 +11,7 @@ body.boot #navs,body.boot .side,body.boot header,body.boot .top,body.boot .tabba
 .bt-bar{height:8px;border-radius:6px;background:var(--boot-track);overflow:hidden}.bt-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--info),var(--boot-ok));transition:width .4s}
 .bt-list{display:grid;gap:6px}
 .bt-ph{border:1px solid var(--boot-line);border-radius:10px;padding:8px 12px;background:var(--boot-panel)}
-.bt-ph.run{border-color:var(--boot-acc);box-shadow:0 0 0 1px rgba(56,189,248,.25) inset}
+.bt-ph.run{border-color:var(--boot-acc);box-shadow:0 0 0 1px var(--info-a25) inset}
 .bt-row{display:flex;gap:10px;align-items:baseline;cursor:pointer;min-width:0}
 .bt-st{flex:none;width:72px;font-weight:700;white-space:pre}.bt-st.ok{color:var(--boot-ok)}.bt-st.warn{color:var(--boot-warn)}.bt-st.fail{color:var(--boot-fail)}.bt-st.run{color:var(--info)}.bt-st.wait{color:var(--boot-wait)}
 .bt-t{flex:none;color:var(--on-strong);font-weight:600}.bt-d{color:var(--boot-ink2);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.bt-ms{flex:none;color:var(--boot-ms);font-size:12px}
@@ -27,8 +27,8 @@ body.boot #navs,body.boot .side,body.boot header,body.boot .top,body.boot .tabba
 .bt-cur::after{content:"▋";animation:btc 1s steps(1) infinite;color:var(--info);margin-left:4px}@keyframes btc{50%{opacity:0}}
 @media(max-width:820px){.bt{padding:18px 14px 30px}.bt-row{flex-wrap:wrap;gap:4px 8px}.bt-d{flex-basis:100%;white-space:normal;padding-left:0;font-size:13px}.bt-lines{margin-left:0}.bt-st{width:auto;font-size:13px}.bt-ms{margin-left:auto}}
 @media(max-width:820px){.w12-sleep span{flex-basis:100%;order:2}.w12-sleep button{order:3}}
-.w12-sleep{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:linear-gradient(90deg,rgba(29,78,216,.14),rgba(34,197,94,.10));
- border:1px solid rgba(56,189,248,.35);border-radius:var(--r);padding:12px 16px;margin:0 0 14px}
+.w12-sleep{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:linear-gradient(90deg,var(--boot-main-a14),var(--boot-ok-a10));
+ border:1px solid var(--info-a35);border-radius:var(--r);padding:12px 16px;margin:0 0 14px}
 .w12-sleep b{font-size:15px}.w12-sleep span{color:var(--dim);font-size:13px;flex:1;min-width:200px}
 '''
 
