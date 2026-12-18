@@ -1,7 +1,7 @@
 # Ügynökök és eszközök
 
 > Ezt a fájlt az `app/alfred/docgen.py` állítja elő a `roster.py` és a `tools.py` alapján – kézzel ne szerkeszd.
-> Verzió: 8.0 · 34 ügynök (33 aktív) · 309 kiosztott eszköz.
+> Verzió: 8.0 · 34 ügynök (33 aktív) · 311 kiosztott eszköz.
 
 Kockázati szintek: **olvas** – nem változtat semmit · **ír** – helyi adatot módosít · **külső** – a gépen kívülre szól · **pusztító** – töröl vagy felülír. A nem olvasó eszköz a jóváhagyó kapun megy át.
 
@@ -34,7 +34,7 @@ Kockázati szintek: **olvas** – nem változtat semmit · **ír** – helyi ada
 | [DocOps](#docops) | Dokumentumok | OCR, mezők, táblázat, besorolás, duplikátum, kitakarás, összevetés + tudástár-gyűjtemények forrásmegjelöléssel – helyben | 15 | aktív |
 | [Sentinel](#sentinel) | Biztonság | szabályellenőrzés, titokkeresés, promptinjekció-szűrés, naplókeresés, homokozó – csak olvas | 6 | aktív |
 | [Scout](#scout) | Webfelderítés | weboldal olvasása és adatkinyerés (Edge, külön profil), képernyőkép, változásfigyelés – csak https | 6 | aktív |
-| [Forge](#forge) | Ütemezés | csak olvasó eszközök ütemezett futtatása, eredmény a Postaládába – írni, küldeni, törölni nem tud | 7 | aktív |
+| [Forge](#forge) | Ütemezés | csak olvasó eszközök ütemezett futtatása, eredmény a Postaládába – írni, küldeni, törölni nem tud | 9 | aktív |
 | [Ultron](#ultron) | Háttérmunkák | háttérfelügyelet szigorú engedélylistával: figyel, hibás feladatot egyszer újrafuttat, újraindexel, helyben ment, frissítést LETÖLT – telepíteni, törölni, küldeni nem tud | 6 | aktív |
 | [Jerome](#jerome) | Zene | helyi zenefájlok (hangulat szerint is) és a saját rádiólistád – fiók és felhő nélkül | 10 | aktív |
 | [Hercules](#hercules) | Életmód | szokások sorozattal, napló, hangulat – helyben; esti áttekintés csak kérésre | 12 | aktív |
@@ -528,6 +528,8 @@ csak olvasó eszközök ütemezett futtatása, eredmény a Postaládába – ír
 | `forge.resume` | ír | szüneteltetett feladat folytatása (name) |
 | `forge.delete` | pusztító | ütemezett feladat törlése (name) |
 | `forge.history` | olvas | ütemezett futások előzménye (name?, n?) |
+| `job.from_sentence` | ír | ismétlődő, csak olvasó feladat egy mondatból (text: „minden reggel 7:30-kor nézd meg a híreket”) – jóváhagyással |
+| `job.board` | olvas | feladattábla: Ütemezve / Fut / Jóváhagyásra vár / Kész (24 óra) |
 
 <a id="ultron"></a>
 

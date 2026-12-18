@@ -113,6 +113,16 @@ const T70R={
   if(!J.length)L.push(c.paused?c.paused+' szüneteltetett feladat':'Ütemezett feladat még nincs (pl. „minden reggel 7-kor: hírek”).');
   L.push('Ultron: '+(d.ultron_on?'figyel':'kikapcsolva')+' · mentés: '+(bd==null?'nincs adat':bd<0?'még nincs':bd===0?'ma':bd+' napja'));
   return {to:'settings',body:[big,...t70Lines(L)]}},
+ feladattabla(d,sz){const L=d.lanes||{},C=d.counts||{};
+  const lanes=[['scheduled','Ütemezve'],['running','Fut'],['waiting','Jóváhagyásra vár'],['done','Kész']];
+  const it=(k,x)=>h('div',{class:'o63-row',style:'display:block;padding:5px 8px;font-size:12px'},
+   k==='done'?(x.ok?'✓ ':'✗ ')+x.at+' '+x.name:k==='waiting'?x.name:x.name+' · '+(x.next||'').slice(11,16));
+  const col=([k,t])=>h('div',{style:'display:flex;flex-direction:column;gap:4px;min-width:0'},
+   h('div',{class:'dim',style:'font-size:11px;font-weight:700;text-transform:uppercase'},t+' · '+(C[k]||0)),
+   ...(L[k]||[]).slice(0,sz==='2x2'?4:2).map(x=>it(k,x)),(L[k]||[]).length?null:h('div',{class:'dim',style:'font-size:12px'},'–'));
+  const empty=!Object.values(C).some(Boolean);
+  return {body:[h('div',{style:'display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px'},lanes.map(col)),
+   empty?h('button',{class:'o63-qb',style:'justify-content:center;margin-top:auto',onclick:()=>prefill('minden reggel 7:30-kor ','pl. nézd meg a híreket')},'+ Ismétlődő feladat'):null]}},
  idojaras(){const s=o63Weather();return {el:s}},
  idojarasplusz(d,sz){if(!d.ok)return {body:[h('div',{class:'o63-empty dim'},'Még nincs előrejelzés.')]};const n=d.now,D7=(d.days||[]).slice(0,sz==='2x2'?7:5);
   const L=[];(d.alerts||[]).forEach(a=>L.push((a.level===2?'⚠⚠ ':'⚠ ')+(a.date===new Date().toISOString().slice(0,10)?'ma':a.date.slice(5).replace('-','. ')+'.')+': '+a.text));

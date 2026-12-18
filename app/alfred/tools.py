@@ -1021,6 +1021,8 @@ def build_toolbox(store, clock=datetime.now, oracle=None, *, llm=None, bus=None,
     _vision_tools(tb, Vision(host=getattr(llm, "host", "http://127.0.0.1:11434") if type(llm).__name__ == "OllamaLLM" else "http://127.0.0.1:11434", sget=_sget))
     from .forge import Forge, add_tools as _forge_tools
     _forge_tools(tb, Forge(store, tb, clock, lambda: getattr(tb, "perms", None), notify=_notify))
+    from .jobboard import add_tools as _job_tools              # 7.1-C5: ütemezés mondatból + feladattábla
+    _job_tools(tb, tb.forge)
     from .ultron import Ultron, add_tools as _ultron_tools     # 5.0: Ultron – háttérfelügyelet szigorú engedélylistával
     _ultron_tools(tb, Ultron(store, tb, clock, _sget))
     from .jerome import Jerome, add_tools as _jerome_tools     # 5.0: Jerome – helyi zene és saját rádiólista
