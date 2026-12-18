@@ -212,3 +212,17 @@ A mérleg: `cd app && python -m alfred.eval60 --fails` (kódos csoportok, modell
   A 6.0-s 10 perces számlaszkennelést Ant-Man vette át 30 perces ütemmel.
 - **Ügynökszám:** 38 (a D14 37-e + Mímir), mind ébren.
 
+
+## D18 – A hiánylista 26 eszköze és a helycserék (E4, 2026-12-18)
+
+- **Döntés:** a 9.1–9.4 eszközök egy modulban (`e4tools`) a meglévő motorokra épülnek (Store, Kassza, Lifestyle, Storm, Jerome,
+  Mímir, Voice, docconv); a Zeus ajánlat-állapota a Ügyfelek modulban (manifest + új hash), a `backup.verify` a mag Hulk-eszközei
+  között. Új tábla csak helyi: `budgets`, `goals`, `playlists`.
+- **15-ös korlát:** a `flow.list`/`flow.run` Athenától Forge-hoz került (ütemezés = Forge); a `cal.conflicts` Chronostól Wonghoz
+  (naptár-szinkron = Wong), így Chronos 14 eszközt visz, és marad hely a Google Naptár MCP-eszközének. A registry Chronosa a
+  `brief.week`/`brief.evening` helyett az áthelyezést és a szundit kapta (a beszámolók Friday-nél és az útválasztóban maradnak),
+  Pepper registry-ből a `kb.mail_sync` kikerült (az útválasztó továbbra is eléri).
+- **Biztonság:** `text.summarize` modellhívásának nincs eszköze, a szövegben lévő utasítást nem követi; a csatolmány-mentés csak
+  a Dokumentumok közé ír, megnyitni és küldeni nem tud; a keret, a költés és a könyvelői csomag érzékeny (külső AI-hoz és
+  Telegramra nem megy); a könyvelői csomagot nem küldi el. A helyesírás-ellenőrzés szabályalapú, modell nélkül.
+- **Javítás közben:** a mappaútvonal-beállítások (`invoice.watch_dir`, `jerome.music_dir`) Windows-útvonalat is elfogadnak.

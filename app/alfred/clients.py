@@ -300,6 +300,37 @@ class Clients:
         return [dict(r) for r in rows]
 
 
+QUOTE_STATUS = ("tervezet", "elküldve", "elfogadva", "elutasítva", "lejárt")
+
+
+def quote_set_status(clients, number, status) -> dict:
+    from .text import fold
+    st = next((x for x in QUOTE_STATUS if fold(x).startswith(fold(status or "").strip()[:4])), None) if status else None
+    if not st:
+        raise ClientError("állapot: " + ", ".join(QUOTE_STATUS))
+    num = str(number or "").strip().lstrip("#")
+    db = clients.store.db
+    r = db.execute("SELECT * FROM quotes WHERE number=? OR (number LIKE ? AND ? != '')", (num, f"%-{int(num):03d}" if num.isdigit() else "", num if num.isdigit() else "")).fetchall()
+    if len(r) != 1:
+        raise ClientError(f"nincs egyértelmű ajánlat: {number} (pl. AJ-2026-003 vagy 3)")
+    db.execute("UPDATE quotes SET status=? WHERE id=?", (st, r[0]["id"]))
+    db.commit()
+    return dict(r[0], status=st)
+
+
+def quote_followups(clients, days=7, today=None) -> list:
+    """9.2 (E4): elküldött, de válasz nélküli ajánlatok – a küldés óta eltelt napok szerint, vagy hamarosan lejárók."""
+    today = today or clients.clock().date()
+    out = []
+    for q in clients.store.db.execute("SELECT * FROM quotes WHERE status='elküldve' ORDER BY created"):
+        age = (today - datetime.fromisoformat(q["created"][:19]).date()).days
+        left = (datetime.fromisoformat(q["valid_until"]).date() - today).days if q["valid_until"] else None
+        if age >= days or (left is not None and left <= 3):
+            c = clients.store.db.execute("SELECT name FROM clients WHERE id=?", (q["client_id"],)).fetchone()
+            out.append({"number": q["number"], "client": c["name"] if c else "?", "age": age, "left": left, "gross": q["gross"]})
+    return out
+
+
 def add_tools(tb, clients: "Clients"):
     """A Zeus eszközei (≤ 15). Ügyféladat = személyes: sensitive (külső AI-nak nem küldhető)."""
     from .tools import Tool, ToolError
@@ -376,6 +407,19 @@ def add_tools(tb, clients: "Clients"):
         return {"text": "\n".join(f"{r['number']} · {r['created'][:10]} · bruttó {ft(Decimal(r['gross']))} · {r['status']}"
                                   for r in rows[:20])}
 
+    def q_status(number, status):
+        q = quote_set_status(clients, number, status)
+        return {"text": f"{q['number']} állapota: {q['status']}"}
+
+    def q_followup(days=7):
+        rows = quote_followups(clients, max(1, int(days or 7)))
+        if not rows:
+            return {"text": "Nincs utánkövetendő ajánlat (elküldött, válasz nélküli)."}
+        return {"text": "Utánkövetés kellene:\n" + "\n".join(
+            f"• {r['number']} – {r['client']}: {r['age']} napja elküldve" +
+            (f", {r['left']} nap múlva lejár" if r["left"] is not None and r["left"] >= 0 else ", már lejárt" if r["left"] is not None else "")
+            for r in rows) + "\nLevél-piszkozat: „írj emlékeztető levelet …-nak” (küldés csak jóváhagyással)."}
+
     tb.add(Tool("client.add", "új ügyfél felvétele (name, company?, email?, phone?, tax_id?, note?)", "write",
                 {"name": (str, True), "company": (str, False), "email": (str, False), "phone": (str, False),
                  "tax_id": (str, False), "note": (str, False)}, guard(c_add)))
@@ -391,6 +435,10 @@ def add_tools(tb, clients: "Clients"):
                 "write", {"client": (str, True), "items": (str, True), "valid_days": (int, False), "note": (str, False)},
                 guard(q_create), sensitive=True))
     tb.add(Tool("quote.list", "ajánlatok listája (client? szűrő)", "read", {"client": (str, False)}, guard(q_list), sensitive=True))
+    tb.add(Tool("quote.status", "ajánlat állapota: tervezet / elküldve / elfogadva / elutasítva / lejárt (number, status)", "write",
+                {"number": (str, True), "status": (str, True)}, guard(q_status)))
+    tb.add(Tool("quote.followup", "elküldött, válasz nélküli ajánlatok utánkövetésre (days?=7)", "read",
+                {"days": (int, False)}, guard(q_followup), sensitive=True))
     tb.clients = clients
 
 

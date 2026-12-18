@@ -8,11 +8,11 @@ version = "1.0.0"
 host = "zeus"
 description = "Ügyfél-nyilvántartás, árlista-import, árajánlat sablonból – összegek és ÁFA kódból, helyben."
 entry = "alfred.clients:module_load"
-tools = ["client.add", "client.list", "client.show", "client.note", "price.import", "price.list", "quote.create", "quote.list"]
+tools = ["client.add", "client.list", "client.show", "client.note", "price.import", "price.list", "quote.create", "quote.list", "quote.status", "quote.followup"]
 tiles = ["ugyfelek"]
 tables = ["clients", "prices", "quotes"]
 permissions = ["db.read", "db.write", "files.write", "files.read"]
 
 [files]
 "migrations/001_alap.sql" = "b31da1365604d9931ca9b8b134c900ce15dda382ae41da4bc61376c39275802f"
-"clients.py" = "1e6ec4aec5904043d58ae1fb25fcd35e6feb5e93ba7fefd7e6d226d2ae3bacbe"
+"clients.py" = "cb46dd40b1dd0e3d568138cecbd658da7c64c896efe87903554270eef22e92c5"

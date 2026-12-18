@@ -26,6 +26,20 @@ E. Thor es a negy figyelo (9.0) - 20 perc
    [ ] Ant-Man: Gephaz -> invoice.watch_dir = egy mappa, bele egy PDF-szamla -> 30 percen belul a Szamlasorban (Rad var).
    [ ] Hangbol/Telegramrol: "figyelok allapota" -> lista; jovahagyni vagy kikapcsolni innen NEM lehet.
 
+G. Uj eszkozok a meglevo ugynokoknel (9.1-9.4) - 20 perc
+   [ ] "modositsd a 3. teendot: villanyszamla" -> cim valtozik; "keress a teendok kozott: villany" -> a lezartak is.
+   [ ] "tedd at az 5. esemenyt holnap 10-re"; emlekezteto felugrik -> "halaszd el a 4. emlekeztetot 10 percre" -> 10 perc mulva ujra.
+   [ ] "mutasd a leveleimet" -> "mentsd el a 2. level csatolmanyait" -> a fajlok a Dokumentumok kozott (megnyitas nelkul).
+   [ ] "havi keret etterem 40 000 Ft" -> "hol tart a havi keret" -> elkoltve/maradt. Telegramrol NEM jon osszeg.
+   [ ] "konyveloi csomag" -> Kimenet\Konyvelonek-EEEE-HH mappa: CSV (Excelben ekezetesen) + a szamlafajlok. Kuldes nincs.
+   [ ] "AJ-2026-001 elkuldve" -> 7 nap mulva "mely ajanlatokat kell utankovetni" listazza.
+   [ ] "szokas kimutatas", "uj cel: ...", "celjaim"; "melyik nap a legjobb kirandulasra"; "keress zenet: ...";
+       "keszits lejatszasi listat: futas" -> futas.m3u a zenemappaban, Windows Media Playerben lejatszhato.
+   [ ] "ird at a hangfajlt: C:\...\felvetel.wav" -> jegyzet az atirattal; "olvasd fel fajlba: jo reggelt" -> WAV a Kimenetben.
+   [ ] "mennyi az akku" -> a Legion Go valos szazaleka. "ellenorizd a mentest" -> "rendben, visszaallithato".
+   [ ] "biztonsagi osszefoglalo"; "hasonlitsd ossze az ASZF-et: C:\...\regi.pdf es C:\...\uj.pdf".
+   [ ] Gephaz -> jerome.music_dir es invoice.watch_dir: Windows-utvonal (C:\...) elfogadva.
+
 H. Hordozhato mod (pendrive) - 20 perc, IDEGEN Windows 11 gepen
    [ ] A kibontott Alfred mappa a pendrive-on (pl. E:\Alfred\program). Dupla katt: Alfred-hordozhato.cmd.
    [ ] Telepites nelkul indul (beagyazott Python a meghajtorol); E:\Alfred\data, \home, \modellek letrejon.

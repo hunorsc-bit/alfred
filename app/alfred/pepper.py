@@ -574,8 +574,20 @@ class Mail:
             return self.index[i - 1]["uid"]
         raise MailError("előbb kérd a levelek listáját („mutasd a leveleimet”), aztán hivatkozz a sorszámra")
 
-    def read(self, ref, max_chars: int = 4000) -> dict:
-        uid = self.uid_for(ref)
+    def attachments(self, ref) -> list:
+        """9.1 (E4): egy levél csatolmányai [(név, bájtok)] – csak olvasás (BODY.PEEK), legfeljebb 10, MAX_FILE-ig."""
+        msg = email.message_from_bytes(self._raw(self.uid_for(ref))[:MAX_FILE], policy=email.policy.default)
+        out = []
+        for a in msg.iter_attachments():
+            try:
+                data_ = a.get_payload(decode=True) or b""
+            except Exception:
+                continue
+            if 0 < len(data_) <= MAX_FILE:
+                out.append((os.path.basename(a.get_filename() or "melleklet"), data_))
+        return out[:10]
+
+    def _raw(self, uid) -> bytes:
         m = self._imap()
         try:
             m.select("INBOX", readonly=True)
@@ -587,6 +599,11 @@ class Mail:
             raise MailError("a levél lekérése nem sikerült")
         finally:
             self._logout(m)
+        return raw
+
+    def read(self, ref, max_chars: int = 4000) -> dict:
+        uid = self.uid_for(ref)
+        raw = self._raw(uid)
         msg = email.message_from_bytes(raw[:MAX_FILE], policy=email.policy.default)
         body = msg.get_body(preferencelist=("plain", "html"))
         text = ""

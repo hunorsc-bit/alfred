@@ -1,7 +1,7 @@
 # Ügynökök és eszközök
 
 > Ezt a fájlt az `app/alfred/docgen.py` állítja elő a `roster.py` és a `tools.py` alapján – kézzel ne szerkeszd.
-> Verzió: 8.0 · 38 ügynök (38 aktív) · 333 kiosztott eszköz.
+> Verzió: 8.0 · 38 ügynök (38 aktív) · 359 kiosztott eszköz.
 
 Kockázati szintek: **olvas** – nem változtat semmit · **ír** – helyi adatot módosít · **külső** – a gépen kívülre szól · **pusztító** – töröl vagy felülír. A nem olvasó eszköz a jóváhagyó kapun megy át.
 
@@ -10,42 +10,42 @@ Kockázati szintek: **olvas** – nem változtat semmit · **ír** – helyi ada
 | Ügynök | Terület | Szerep | Eszközök | Állapot |
 |---|---|---|---|---|
 | [Alfréd](#alfred) | Alfréd | főszervező: útválasztás, beszélgetés, jóváhagyó kapu | 15 | aktív |
-| [Friday](#friday) | Teendők | teendők, listák, napirend, esti zárás | 12 | aktív |
-| [Chronos](#chronos) | Naptár | naptár, emlékeztető, időzítő, ütközés | 13 | aktív |
-| [Gecko](#kassza) | Pénz | kiadás, havi összegzés, számlasor (bizonyosság, háromutas egyeztetés) – csak helyben, külső AI-nak soha; rögzítés jóváhagyással | 8 | aktív |
-| [Pepper](#pepper) | Levelezés | Gmail: olvasás, fogalmazás, küldés CSAK jóváhagyással | 11 | aktív |
+| [Friday](#friday) | Teendők | teendők, listák, napirend, esti zárás | 14 | aktív |
+| [Chronos](#chronos) | Naptár | naptár, emlékeztető, időzítő, ütközés | 14 | aktív |
+| [Gecko](#kassza) | Pénz | kiadás, havi összegzés, számlasor (bizonyosság, háromutas egyeztetés) – csak helyben, külső AI-nak soha; rögzítés jóváhagyással | 10 | aktív |
+| [Pepper](#pepper) | Levelezés | Gmail: olvasás, fogalmazás, küldés CSAK jóváhagyással | 12 | aktív |
 | [Dr. Strange](#archivum) | Tudástár | jegyzet, dokumentum, emlékezet, egységes keresés | 15 | aktív |
 | [Rose](#rose) | Kutatás | offline (Kiwix) és online kutatás, jelentés forráslistával | 15 | aktív |
 | [Vision](#sherlock) | Hírek | magyar hírek, portálok, követés | 13 | aktív |
-| [Veronica](#szerkeszto) | Szövegek | átfogalmazás, rövidítés, emberibb magyar szöveg | 3 | aktív |
+| [Veronica](#szerkeszto) | Szövegek | átfogalmazás, rövidítés, emberibb magyar szöveg | 5 | aktív |
 | [Oracle](#oracle) | Külső AI | külső AI-k hídja (csak kérésre), hálózat- és csatornaállapot | 5 | aktív |
 | [Banner](#banner) | Rendszer | gép, modell, energia, mérés, vészleállítás | 11 | aktív |
-| [Hulk](#hulk) | Karbantartás | offline-őr: mentés, diagnosztika (helyreállítás külön jóváhagyással) | 5 | aktív |
+| [Hulk](#hulk) | Karbantartás | offline-őr: mentés, diagnosztika (helyreállítás külön jóváhagyással) | 6 | aktív |
 | [Stark](#stark) | Iroda | Word, Excel, PowerPoint, PDF – új fájlba, szerkesztés előnézettel és jóváhagyással | 15 | aktív |
-| [Zeus](#zeus) | Ügyfelek | ügyfelek, árlista, ajánlat (összegek és ÁFA kódból) – helyben | 10 | aktív |
-| [Athena](#athena) | Folyamatok | számla (kódos ellenőrzéssel), esedékesség, fájlrendezés, riport, láncok | 15 | aktív |
+| [Zeus](#zeus) | Ügyfelek | ügyfelek, árlista, ajánlat (összegek és ÁFA kódból) – helyben | 12 | aktív |
+| [Athena](#athena) | Folyamatok | számla (kódos ellenőrzéssel), esedékesség, fájlrendezés, riport, láncok | 14 | aktív |
 | [Hawkeye](#hawkeye) | Beszerzés | beszállítók, ajánlatkérés és -összevetés, megrendelés, visszaigazolás, beérkezések – helyben | 15 | aktív |
-| [Rocket](#rocket) | Elemzések | költés beszállító/kategória szerint, árelőzmény, ABC-elemzés, megtakarítás – helyben | 8 | aktív |
+| [Rocket](#rocket) | Elemzések | költés beszállító/kategória szerint, árelőzmény, ABC-elemzés, megtakarítás – helyben | 9 | aktív |
 | [Shuri](#shuri) | Angol | angol üzleti nyelv: kifejezések, levél-ellenőrzés, fordítás, szókártyák, kvíz | 6 | aktív |
-| [Jarvis](#jarvis) | Gép | PC-vezérlés 1. szint: program/fájl megnyitása, fájlkeresés, hangerő, fényerő, képernyőkép | 8 | aktív |
+| [Jarvis](#jarvis) | Gép | PC-vezérlés 1. szint: program/fájl megnyitása, fájlkeresés, hangerő, fényerő, képernyőkép | 9 | aktív |
 | [Steve](#steve) | Kódolás | Python-szkript helyi kódmodellel: terv → kód → teszt; futtatás csak jóváhagyással | 14 | aktív |
 | [Atlas](#atlas) | Trendek | követett témák említései a hírekben, heti trend-összefoglaló | 2 | aktív |
-| [Spectre](#spectre) | Szerződések | beszállítói ÁSZF ellenőrzőlista: kiemel és kérdést javasol (nem jogi tanács) | 1 | aktív |
+| [Spectre](#spectre) | Szerződések | beszállítói ÁSZF ellenőrzőlista: kiemel és kérdést javasol (nem jogi tanács) | 2 | aktív |
 | [DocOps](#docops) | Dokumentumok | OCR, mezők, táblázat, besorolás, duplikátum, kitakarás, összevetés + tudástár-gyűjtemények forrásmegjelöléssel – helyben | 15 | aktív |
-| [Sentinel](#sentinel) | Biztonság | szabályellenőrzés, titokkeresés, promptinjekció-szűrés, naplókeresés, homokozó – csak olvas | 6 | aktív |
+| [Sentinel](#sentinel) | Biztonság | szabályellenőrzés, titokkeresés, promptinjekció-szűrés, naplókeresés, homokozó – csak olvas | 7 | aktív |
 | [Scout](#scout) | Webfelderítés | weboldal olvasása és adatkinyerés (Edge, külön profil), képernyőkép, változásfigyelés – csak https | 7 | aktív |
-| [Forge](#forge) | Ütemezés | csak olvasó eszközök ütemezett futtatása, eredmény a Postaládába – írni, küldeni, törölni nem tud | 10 | aktív |
+| [Forge](#forge) | Ütemezés | csak olvasó eszközök ütemezett futtatása, eredmény a Postaládába – írni, küldeni, törölni nem tud | 12 | aktív |
 | [Ultron](#ultron) | Háttérmunkák | háttérfelügyelet szigorú engedélylistával: figyel, hibás feladatot egyszer újrafuttat, újraindexel, helyben ment, frissítést LETÖLT – telepíteni, törölni, küldeni nem tud | 6 | aktív |
-| [Jerome](#jerome) | Zene | helyi zenefájlok (hangulat szerint is) és a saját rádiólistád – fiók és felhő nélkül | 10 | aktív |
-| [Hercules](#hercules) | Életmód | szokások sorozattal, napló, hangulat – helyben; esti áttekintés csak kérésre | 12 | aktív |
+| [Jerome](#jerome) | Zene | helyi zenefájlok (hangulat szerint is) és a saját rádiólistád – fiók és felhő nélkül | 12 | aktív |
+| [Hercules](#hercules) | Életmód | szokások sorozattal, napló, hangulat – helyben; esti áttekintés csak kérésre | 15 | aktív |
 | [Fury](#fury) | Kapcsolatok | kapcsolatok, kit kéne felhívni, születésnapok, ajándékötletek, tartozások – helyben; felvétel jóváhagyással, a tartozás pénzügyi adat | 15 | aktív |
-| [Mímir](#mimir) | Tudástár | a nagy tudástár: link, videó, weboldal, kép, jegyzet → elemzés, kategória, címkék, visszakeresés – helyben (8.06) | 8 | aktív |
-| [Storm](#storm) | Időjárás | időjárás most és 7 napra, levegő és pollen, figyelmeztetés (saját küszöbök), „mint tavaly”, mit vegyél fel – Open-Meteo, kulcs nélkül | 6 | aktív |
-| [Herald](#herald) | Hang | beszédátírás (whisper.cpp) és felolvasás (Piper) – helyben, felhő nélkül | 1 | aktív |
+| [Mímir](#mimir) | Tudástár | a nagy tudástár: link, videó, weboldal, kép, jegyzet → elemzés, kategória, címkék, visszakeresés – helyben (8.06) | 9 | aktív |
+| [Storm](#storm) | Időjárás | időjárás most és 7 napra, levegő és pollen, figyelmeztetés (saját küszöbök), „mint tavaly”, mit vegyél fel – Open-Meteo, kulcs nélkül | 7 | aktív |
+| [Herald](#herald) | Hang | beszédátírás (whisper.cpp) és felolvasás (Piper) – helyben, felhő nélkül | 3 | aktív |
 | [Thor](#thor) | Ötletek | ötletnapló címkékkel, ötlet → teendő vagy tervvázlat; heti áttekintés csak kérésre | 10 | aktív |
 | [Quicksilver](#quicksilver) | Levélfigyelő | új levelek 30 percenként (csendes órákban szünetel), sürgős és fontos levélnél Rád vár kártya – csak feladó és tárgy, a szöveget nem olvassa | 1 | aktív |
 | [Falcon](#falcon) | Árfolyamfigyelő | MNB-árfolyam, figyelt devizák, 30 napos trend; küszöb fölötti napi változásnál Rád vár kártya | 4 | aktív |
-| [Wong](#wong) | Naptár-szinkron | külső naptárak beolvasása 30 percenként, ütközésnél Rád vár kártya | 1 | aktív |
+| [Wong](#wong) | Naptár-szinkron | külső naptárak beolvasása 30 percenként, ütközésnél Rád vár kártya | 2 | aktív |
 | [Ant-Man](#antman) | Beérkező-figyelő | figyelt számlamappa és számla-levélmappa 30 percenként; az új számla a számlasorba kerül, jóváhagyásra | 1 | aktív |
 
 <a id="alfred"></a>
@@ -92,6 +92,8 @@ teendők, listák, napirend, esti zárás
 | `ext.task_add` | külső | feladat felvétele Todoistba vagy Trellóba (title, service?, due?, list?) – jóváhagyással |
 | `workday.calc` | olvas | munkanap-számítás magyar ünnepekkel (days: +/- munkanap, start?: dátum, alap: ma; end?: két dátum közötti munkanapok) |
 | `flow.suggest` | olvas | tanuló láncjavaslatok: ismétlődő kérések, amikből lánc lehetne |
+| `task.edit` | ír | teendő módosítása (id, title? új cím, due? határidő: ÉÉÉÉ-HH-NN / holnap / péntek) |
+| `task.search` | olvas | keresés a teendők között – a lezártak is (query) |
 
 <a id="chronos"></a>
 
@@ -113,7 +115,8 @@ naptár, emlékeztető, időzítő, ütközés
 | `ext.event_add` | külső | esemény felvétele a CalDAV-naptárba (title, day, start, end) – jóváhagyással |
 | `calendar.free` | olvas | szabad időpontok egy napon munkaidőben (day?, minutes? 30, part? delelott/delutan/…) |
 | `calendar.book` | ír | időpont foglalása a naptárba ütközésvizsgálattal – mindig jóváhagyással, hangból csak koppintással (title, day, start, end? vagy minutes?) |
-| `cal.conflicts` | olvas | naptár-ütközések a következő napokban – helyi naptár, Tervező, külső iCal és Google Naptár együtt (days? 7) |
+| `calendar.move` | ír | helyi naptáresemény áthelyezése másik időpontra (id, when) |
+| `reminder.snooze` | ír | emlékeztető elhalasztása (id, minutes?=10 vagy when?: „holnap 9”) |
 
 <a id="kassza"></a>
 
@@ -131,6 +134,8 @@ kiadás, havi összegzés, számlasor (bizonyosság, háromutas egyeztetés) –
 | `invoice.approve` | ír | egy sorban álló számla jóváhagyása és nyilvántartásba vétele (id) |
 | `invoice.reject` | ír | egy sorban álló számla elutasítása (id, note?) |
 | `invoice.match` | olvas | háromutas egyeztetés: megrendelés ↔ visszaigazolás ↔ számla, eltérésnél reklamáció-piszkozat (id) |
+| `budget.set` | ír | havi keret kategóriánként (category, amount; 0 = törlés) – csak helyben |
+| `budget.status` | olvas | hol tart a havi keret, mennyi maradt (month? ÉÉÉÉ-HH) – csak helyben |
 
 <a id="pepper"></a>
 
@@ -151,6 +156,7 @@ Gmail: olvasás, fogalmazás, küldés CSAK jóváhagyással
 | `mail.quiet` | ír | csendes órák megnézése/beállítása (on? be\|ki, start? ÓÓ:PP, end? ÓÓ:PP) – ekkor a külső értesítések várnak |
 | `kb.mail_folder` | ír | IMAP-levélmappa figyelése egy tudástár-gyűjteménybe, csak olvasva (collection, folder, stop?) |
 | `kb.mail_sync` | ír | a figyelt levélmappák új leveleinek betöltése a tudástárba most (collection?) |
+| `mail.attachments` | ír | egy levél csatolmányainak mentése a Dokumentumok közé (ref: a lista sorszáma) – küldés nincs |
 
 <a id="archivum"></a>
 
@@ -233,6 +239,8 @@ magyar hírek, portálok, követés
 | `text.humanize` | olvas | szöveg emberibbé tétele: gépies fordulatok kiszedése, tartalom változatlan |
 | `text.polish` | olvas | magyar szöveg csiszolása: udvarias üzleti (magázó) vagy baráti hang, angolos fordulatok, tipográfia (text, tone?) |
 | `polish.measure` | ír | magyar szövegmérés: 10 feladat nyersen és csiszolva, hibaszám + Excel |
+| `text.summarize` | olvas | szöveg összefoglalása megadott hosszra (text, words?=60) – az idegen szövegnek nincs eszköze |
+| `text.check` | olvas | magyar helyesírás-ellenőrzés gyakori hibákra, javaslattal (text) – szabályalapú, modell nélkül |
 
 <a id="oracle"></a>
 
@@ -281,6 +289,7 @@ offline-őr: mentés, diagnosztika (helyreállítás külön jóváhagyással)
 | `doctor.run` | – | a teljes alkalmazás indításakor kötődik be |
 | `pkg.import` | ír | .alfred csomag telepítése ellenőrzéssel: hash, Sentinel, jóváhagyás (path) |
 | `pkg.export` | ír | saját eszköz kiírása .alfred csomagba a Kimenet mappába (name) |
+| `backup.verify` | – | a teljes alkalmazás indításakor kötődik be |
 
 <a id="stark"></a>
 
@@ -324,6 +333,8 @@ Word, Excel, PowerPoint, PDF – új fájlba, szerkesztés előnézettel és jó
 | `quote.list` | olvas | ajánlatok listája (client? szűrő) |
 | `inquiry.scan` | olvas | olvasatlan levelek osztályozása, sürgős és ügyfél elöl (n?) |
 | `inquiry.classify` | olvas | egy levél osztályozása (kategória, sürgős, ügyfél) – karantén-hívással (ref) |
+| `quote.status` | ír | ajánlat állapota: tervezet / elküldve / elfogadva / elutasítva / lejárt (number, status) |
+| `quote.followup` | olvas | elküldött, válasz nélküli ajánlatok utánkövetésre (days?=7) |
 
 <a id="athena"></a>
 
@@ -345,9 +356,8 @@ számla (kódos ellenőrzéssel), esedékesség, fájlrendezés, riport, láncok
 | `files.apply` | ír | a javasolt áthelyezés végrehajtása (folder?) – jóváhagyással, visszavonható |
 | `files.undo` | ír | egy fájlrendezési futás visszavonása (run) – 30 napig |
 | `files.log` | olvas | az elmúlt 30 nap fájlrendezési futásai |
-| `flow.list` | olvas | a láncok (beépített és saját) és a legutóbbi futások |
-| `flow.run` | olvas | lánc indítása név szerint (name); minden lépés a jóváhagyási kapun megy át, jóváhagyásnál megáll |
 | `report.weekly` | ír | heti riport XLSX + DOCX (pdf=1: PDF is) a Kimenet mappába (teendők, ajánlatok, számlák, kiadások) – modell nélkül |
+| `invoice.export` | ír | havi számlacsomag a könyvelőnek: CSV + számlafájlok egy mappába a Kimenetben (month? ÉÉÉÉ-HH) – küldés nélkül |
 
 <a id="hawkeye"></a>
 
@@ -389,6 +399,7 @@ költés beszállító/kategória szerint, árelőzmény, ABC-elemzés, megtakar
 | `fx.convert` | olvas | pénznem-átváltás MNB-árfolyamon (amount, frm, to?=HUF, day?) – 30 napos összevetéssel |
 | `vat.calc` | olvas | ÁFA-számítás: nettó→bruttó vagy gross=1 esetén bruttó→nettó (amount, rate?=27) |
 | `unit.convert` | olvas | mértékegység-váltás (value, frm, to): tömeg, hossz, térfogat, terület, darab |
+| `spend.trend` | olvas | költés havonta, legfeljebb 24 hónapra (by?: kategória/beszállító, months?=12) |
 
 <a id="shuri"></a>
 
@@ -421,6 +432,7 @@ PC-vezérlés 1. szint: program/fájl megnyitása, fájlkeresés, hangerő, fén
 | `screen.ask` | olvas | mi van a képernyőn: képernyőkép + kérdés a helyi képmodellnek, a kép utána törlődik (question?) |
 | `vision.describe` | olvas | kép leírása vagy kérdés egy képről helyi képmodellel (path, question?) |
 | `home.state` | olvas | Home Assistant állapot a helyi hálózatról, csak olvasva – egy entitás vagy a figyelt lista (entity?) |
+| `sys.battery` | olvas | akkuállapot és becsült üzemidő |
 
 <a id="steve"></a>
 
@@ -465,6 +477,7 @@ beszállítói ÁSZF ellenőrzőlista: kiemel és kérdést javasol (nem jogi ta
 | Eszköz | Kockázat | Mit csinál |
 |---|---|---|
 | `asf.check` | olvas | beszállítói ÁSZF átnézése ellenőrzőlistával (path? \| text?) – kiemel és kérdést javasol, nem jogi tanács |
+| `asf.compare` | olvas | két ÁSZF / szerződésváltozat eltérései (old_path/new_path vagy old_text/new_text) – nem jogi tanács |
 
 <a id="docops"></a>
 
@@ -504,6 +517,7 @@ szabályellenőrzés, titokkeresés, promptinjekció-szűrés, naplókeresés, h
 | `security.audit_search` | olvas | keresés a naplóban (esemény- és kérésnapló) + a hash-lánc épsége (query?, n?) |
 | `security.sandbox_status` | olvas | Steve kódfuttató homokozójának állapota és korlátai |
 | `kb.quality` | olvas | a tudástár magyar kérdés-válasz minőségének mérése a javításaid alapján (collection?) |
+| `security.report` | olvas | biztonsági összefoglaló: jóváhagyások, elutasítások, biztonsági események, napló épsége (days?=7) |
 
 <a id="scout"></a>
 
@@ -539,6 +553,8 @@ csak olvasó eszközök ütemezett futtatása, eredmény a Postaládába – ír
 | `job.from_sentence` | ír | ismétlődő, csak olvasó feladat egy mondatból (text: „minden reggel 7:30-kor nézd meg a híreket”) – jóváhagyással |
 | `job.board` | olvas | feladattábla: Ütemezve / Fut / Jóváhagyásra vár / Kész (24 óra) |
 | `watch.status` | olvas | a négy figyelő (Quicksilver, Falcon, Wong, Ant-Man) állapota egy listában |
+| `flow.list` | olvas | a láncok (beépített és saját) és a legutóbbi futások |
+| `flow.run` | olvas | lánc indítása név szerint (name); minden lépés a jóváhagyási kapun megy át, jóváhagyásnál megáll |
 
 <a id="ultron"></a>
 
@@ -573,6 +589,8 @@ helyi zenefájlok (hangulat szerint is) és a saját rádiólistád – fiók é
 | `radio.play` | ír | rádió indítása a listádról (name) |
 | `radio.add` | ír | rádió felvétele a listára (name, url: https) |
 | `radio.remove` | pusztító | rádió levétele a listáról (name) |
+| `music.search` | olvas | keresés a helyi zenék között lejátszás nélkül (query, n?) |
+| `playlist.make` | ír | lejátszási lista helyi zenékből (name, query? előadó/cím, mood?) |
 
 <a id="hercules"></a>
 
@@ -594,6 +612,9 @@ szokások sorozattal, napló, hangulat – helyben; esti áttekintés csak kér�
 | `mood.log` | ír | hangulat rögzítése (score 1–5, note?) |
 | `mood.week` | olvas | hangulat az elmúlt 7 napban |
 | `checkin.evening` | olvas | esti áttekintés – csak kérésre (szokások, napló, hangulat ma) |
+| `habit.stats` | olvas | szokás-kimutatás: teljesítés % és leghosszabb sorozat (name?, days?=30) |
+| `goal.add` | ír | cél felvétele (title, due? határidő, habit? kapcsolódó szokás) |
+| `goal.list` | olvas | nyitott célok és haladás (határidő, kapcsolódó szokás sorozata) |
 
 <a id="fury"></a>
 
@@ -635,6 +656,7 @@ a nagy tudástár: link, videó, weboldal, kép, jegyzet → elemzés, kategóri
 | `mimir.show` | olvas | egy tudástár-bejegyzés részletei (id) |
 | `mimir.categories` | olvas | a tudástár kategóriái és darabszámuk |
 | `mimir.delete` | pusztító | tudástár-bejegyzés törlése (id) – jóváhagyással |
+| `mimir.related` | olvas | kapcsolódó tételek a nagy tudástárban egy tételhez (id, n?) |
 
 <a id="storm"></a>
 
@@ -650,6 +672,7 @@ időjárás most és 7 napra, levegő és pollen, figyelmeztetés (saját küsz�
 | `weather.alerts` | olvas | figyelmeztetés az előrejelzésből saját küszöbökkel – nem hivatalos (place?) |
 | `weather.history` | olvas | múltbeli nap időjárása (date?: ÉÉÉÉ-HH-NN, alap: tavaly ma; place?) |
 | `weather.outfit` | olvas | öltözködési tanács az előrejelzésből (when?: ma/holnap, place?) |
+| `weather.plan` | olvas | melyik nap a legjobb egy szabadtéri programra a következő 7-ből (activity?, place?) |
 
 <a id="herald"></a>
 
@@ -660,6 +683,8 @@ beszédátírás (whisper.cpp) és felolvasás (Piper) – helyben, felhő nélk
 | Eszköz | Kockázat | Mit csinál |
 |---|---|---|
 | `voice.status` | olvas | a hang állapota: beszédfelismerés (whisper.cpp) és felolvasás (Piper) telepítve van-e |
+| `voice.transcribe` | ír | hangfájl átírása szöveggé helyben (whisper.cpp), jegyzetbe (path) |
+| `voice.speak` | ír | szöveg felolvasása hangfájlba (Piper), a Kimenet mappába (text, name?) |
 
 <a id="thor"></a>
 
@@ -712,6 +737,7 @@ külső naptárak beolvasása 30 percenként, ütközésnél Rád vár kártya
 | Eszköz | Kockázat | Mit csinál |
 |---|---|---|
 | `watch.calendar` | olvas | Wong naptár-szinkron: külső naptárak beolvasása, ütközések (now?=1: futtasd most) |
+| `cal.conflicts` | olvas | naptár-ütközések a következő napokban – helyi naptár, Tervező, külső iCal és Google Naptár együtt (days? 7) |
 
 <a id="antman"></a>
 

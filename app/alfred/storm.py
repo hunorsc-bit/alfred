@@ -490,4 +490,4 @@ def add_tools(tb, storm: Storm):
                 {"when": (str, False), **P}, guard(t_outfit), untrusted_output=True))
 
 
-STORM_TOOLS = ["weather.now", "weather.forecast", "weather.air", "weather.alerts", "weather.history", "weather.outfit"]
+STORM_TOOLS = ["weather.now", "weather.forecast", "weather.air", "weather.alerts", "weather.history", "weather.outfit", "weather.plan"]

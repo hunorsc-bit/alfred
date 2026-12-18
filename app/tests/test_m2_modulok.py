@@ -45,7 +45,7 @@ class ManifestTest(unittest.TestCase):
     def test_builtin_manifest_valid(self):
         doc = modules.load_manifest(os.path.join(modules.BASE, "ugyfelek"), set(roster.BY_ID))
         self.assertEqual(doc["module"]["host"], "zeus")
-        self.assertEqual(len(doc["module"]["tools"]), 8)
+        self.assertEqual(len(doc["module"]["tools"]), 10)      # E4: quote.status, quote.followup
 
     def test_bad_manifest_hungarian_errors(self):
         doc = modules.parse('[module]\nname = "Rossz Név"\nversion = "egy"\nhost = "senki"\nentry = "os:system"\ntools = ["X"]\n'
