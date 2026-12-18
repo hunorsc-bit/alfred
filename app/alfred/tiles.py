@@ -552,6 +552,15 @@ def _hatter(ctx):
     return out
 
 
+def _feladattabla(ctx):
+    """Feladattábla (7.1-C5): Ütemezve / Fut / Jóváhagyásra vár / Kész – a Forge valós adataiból, csak olvas."""
+    from .jobboard import board
+    fg = getattr(ctx.alfred.toolbox, "forge", None)
+    if fg is None:
+        raise TileLimited("az ütemező (Forge) nincs bekötve")
+    return board(fg, getattr(ctx.alfred, "pending", None), limit=4)
+
+
 def default_tiles() -> list:
     """Alapsorrend (UI-80 F5, terv 6.6): Rád vár 2×2, Ügynökök most 2×1, Napom, Időjárás, Árfolyam, Levelek, Figyelők 2×1,
     majd a gépállapot és a hírek (UI-80 élő alapcsempék), utána a többi; a végén az ügynök-widgetek (tiles80), alapból kikapcsolva."""
@@ -574,6 +583,7 @@ def default_tiles() -> list:
         Tile("naplo", "Napló", "Journal", "hercules", "helyi", 60, _naplo, ("1x1", "2x1"), on=False),
         Tile("kihivni", "Ki kell hívni", "Who to call", "fury", "helyi", 60, _kihivni, ("1x1", "2x1"), on=False),
         Tile("hatter", "Háttérmunkák", "Background jobs", "forge", "helyi", 60, _hatter, ("1x1", "2x1"), on=False),
+        Tile("feladattabla", "Feladattábla", "Job board", "forge", "helyi", 30, _feladattabla, ("2x1", "2x2"), "2x2", on=False),
         Tile("piac", "Piac", "Markets", "kassza", "nyilvános", 300, _piac, ("1x1", "2x1"), "2x1", on=False),
         Tile("olvasolista", "Olvasólista", "Reading list", "sherlock", "nyilvános", 300, _olvasolista, ("1x1", "2x1", "2x2"), "2x1", on=False),
         Tile("hirterkep", "Hírtérkép", "News map", "sherlock", "nyilvános", 300, _hirterkep, ("1x1", "2x1"), "2x1", on=False),

@@ -107,6 +107,8 @@ class Alfred:
         self.perms = Permissions(store, toolbox, clock)      # W1.11 (A40): kockázati szintek + felhasználói szabályok
         toolbox.perms = self.perms                            # W13: Sentinel/Forge olvassa
         toolbox.notify_ref = lambda: getattr(self, "notifier", None)
+        toolbox.route_ref = lambda t: self.router.route(t)       # C5: job.from_sentence a teendőt az útválasztóval érti meg
+        toolbox.pending_ref = lambda: self.pending               # C5: feladattábla „Jóváhagyásra vár” sávja
         self.router.kb_names = lambda: [c["name"] for c in self.toolbox.kbase.collections()] if getattr(self.toolbox, "kbase", None) else []
         if getattr(toolbox, "merleg", None) is not None:      # 6.0 (G1): a mérleg ugyanazt az útválasztót méri
             toolbox.merleg.router = self.router
@@ -591,14 +593,15 @@ class Alfred:
                   "kb.cite": ("question", "Mit keressek a tudástárban?"),
                   "doc.ocr": ("path", "Melyik képet vagy szkennelt PDF-et olvassam be? (teljes útvonal)"),
                   "doc.redact": ("path", "Melyik dokumentumról készítsek kitakart másolatot? (teljes útvonal)"),
-                  "forge.run": ("name", "Melyik ütemezett feladatot futtassam?")}
+                  "forge.run": ("name", "Melyik ütemezett feladatot futtassam?"),
+                  "job.from_sentence": ("text", "Mit és mikor csináljak rendszeresen? (pl. „minden reggel 7:30-kor nézd meg a híreket”)")}
     W11_PREFIXES = ("supplier", "order", "rfq", "offer", "po", "letter", "status", "shipdoc", "fx", "vat", "unit", "workday",
                     "taxid", "iban", "incoterms", "pdf", "pricelist", "excel", "spend", "abc", "savings", "phrase", "english",
                     "vocab", "quiz", "code", "app", "file", "sys", "screen", "memory", "decision", "trend", "asf", "nb",
                     "report", "agents", "focus", "polish", "activity", "outbox", "nb", "beszamolo", "kiosk")
     W11_NAMES = ("doc.convert", "price.history", "text.polish", "mail.themes")
     W13_PREFIXES = ("kb", "security", "browser", "forge", "ultron", "music", "radio", "vision", "tool", "pkg", "model", "measure", "eval", "research",
-                    "habit", "journal", "mood", "checkin", "weather", "contact", "birthday", "gift", "debt", "mailmerge", "site", "market", "xlsx")
+                    "habit", "journal", "mood", "checkin", "weather", "contact", "birthday", "gift", "debt", "mailmerge", "site", "market", "xlsx", "job")
     W13_NAMES = ("doc.ocr", "doc.extract_fields", "doc.table_extract", "doc.classify", "doc.dedupe", "doc.redact", "doc.index",
                  "doc.compare", "calendar.free", "calendar.book")
 

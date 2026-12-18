@@ -160,7 +160,8 @@ BUILTINS = [
               ["forge", "utemez", "minden reggel", "naponta"],
               system=("Te Forge vagy, az ütemező. Csak olvasó eszközt ütemezhetsz; írni, küldeni, törölni ütemezetten nem lehet. "
                       "Új ütemezés előnézettel és jóváhagyással jön létre."),
-              tools=["forge.add", "forge.list", "forge.run", "forge.pause", "forge.resume", "forge.delete", "forge.history"], builtin=True),
+              tools=["forge.add", "forge.list", "forge.run", "forge.pause", "forge.resume", "forge.delete", "forge.history",
+           "job.from_sentence", "job.board"], builtin=True),
     AgentSpec("ultron", "háttérfelügyelet (Ultron): figyel, hibás feladatot egyszer újrafuttat, újraindexel, ment, frissítést letölt (5.0)",
               ["ultron", "hatterfelugyel", "frissites", "frissítés", "pendrive"],
               system=("Te Ultron vagy, a háttérfelügyelő. Szigorú engedélylistával dolgozol: figyelsz, biztonságosan javítasz, "

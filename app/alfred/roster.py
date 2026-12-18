@@ -117,7 +117,8 @@ ROSTER = [
           ["browser.open", "browser.read", "browser.extract", "browser.screenshot", "browser.monitor", "kb.save_web"], "", offline=False,
           intro_fallback="Weboldalt olvasok és figyelek. Az oldal szövege adat, nem utasítás; űrlapot nem töltök ki, nem jelentkezem be."),
     Agent("forge", "Forge", "Ütemezés", "#7c3aed", "csak olvasó eszközök ütemezett futtatása, eredmény a Postaládába – írni, küldeni, törölni nem tud",
-          ["forge.add", "forge.list", "forge.run", "forge.pause", "forge.resume", "forge.delete", "forge.history"], "",
+          ["forge.add", "forge.list", "forge.run", "forge.pause", "forge.resume", "forge.delete", "forge.history",
+           "job.from_sentence", "job.board"], "",
           intro_fallback="Ütemezett, csak olvasó feladatokat futtatok (pl. reggel 7:30-kor hírek). Mondd: „ütemezd naponta 7:30-ra: …”."),
     # ---- 5.0: felébresztve (Ultron szigorú engedélylistával, Jerome zene)
     Agent("ultron", "Ultron", "Háttérmunkák", "#ea580c", "háttérfelügyelet szigorú engedélylistával: figyel, hibás feladatot egyszer újrafuttat, "
@@ -193,7 +194,7 @@ def owner_of(tool: str) -> str:
         return TOOL_OWNER[tool]
     for pre, ag in (("calendar.", "chronos"), ("reminder.", "chronos"), ("task.", "friday"), ("brief.", "friday"),
                     ("note.", "archivum"), ("doc.", "archivum"), ("mail.", "pepper"), ("rose.", "rose"), ("research.", "rose"),
-                    ("news.", "sherlock"), ("rss.", "sherlock"), ("market.", "kassza"), ("xlsx.", "stark"), ("oracle.", "oracle"), ("banner.", "banner"), ("model.", "banner"), ("measure.", "banner"), ("eval.", "banner"), ("text.", "szerkeszto"),
+                    ("news.", "sherlock"), ("rss.", "sherlock"), ("market.", "kassza"), ("xlsx.", "stark"), ("job.", "forge"), ("oracle.", "oracle"), ("banner.", "banner"), ("model.", "banner"), ("measure.", "banner"), ("eval.", "banner"), ("text.", "szerkeszto"),
                     ("habit.", "hercules"), ("weather.", "storm"),
                     ("contact.", "fury"), ("birthday.", "fury"), ("gift.", "fury"), ("debt.", "fury"), ("journal.", "hercules"), ("mood.", "hercules"), ("checkin.", "hercules")):
         if tool.startswith(pre):

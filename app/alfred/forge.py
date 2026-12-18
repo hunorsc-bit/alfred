@@ -99,6 +99,7 @@ def parse_args(text: str) -> dict:
 class Forge:
     def __init__(self, store, toolbox, clock=datetime.now, perms_ref=lambda: None, notify=None):
         self.store, self.tb, self.clock, self.perms_ref, self.notify = store, toolbox, clock, perms_ref, notify
+        self.running = set()                     # C5: a feladattábla „Fut” sávja
         store.db.executescript(SCHEMA)
         store.db.commit()
 
@@ -182,12 +183,15 @@ class Forge:
     def run(self, name: str, manual=True) -> dict:
         j = self.get(name)
         t0 = time.monotonic()
+        self.running.add(j["name"])
         try:
             a = self.check_tool(j["tool"], json.loads(j["args"] or "{}"))
             res = self.tb.get(j["tool"]).fn(**a)
             text, ok = str((res or {}).get("text", "") if isinstance(res, dict) else res or "")[:6000], True
         except Exception as e:
             text, ok = f"hiba: {e}"[:600], False
+        finally:
+            self.running.discard(j["name"])
         ms = int((time.monotonic() - t0) * 1000)
         now = self.clock()
         nxt = next_run(json.loads(j["sched"]), now).isoformat(timespec="seconds")

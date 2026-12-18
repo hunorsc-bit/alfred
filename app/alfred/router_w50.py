@@ -47,6 +47,20 @@ def w50_rules(text: str, f: str):
         return Route("intent", "kb.correct", {"question": T(m, 1), "answer": text[m.start(2):m.end(2)].strip()}, 1, 0.9)
     if re.fullmatch(r"(merd meg a tudastar minoseget|tudastar[- ]minoseg\w*|mennyire jo a tudastar|minosegmero)\s*[?.!]*", s):
         return Route("intent", "kb.quality", {}, 1, 0.9)
+    # 7.1-C5: ütemezés egy mondatból + feladattábla (Forge)
+    if re.fullmatch(r"(?:forge,?\s*)?(?:mutasd (?:a )?)?(feladattabla\w*|feladat-?tabla\w*|job ?board|mi fut a hatterben|mi var jovahagyasra es mi fut)\s*[?.!]*", s):
+        return Route("intent", "job.board", {}, 1, 0.9)
+    m = re.match(r"^\s*(?:forge,?\s*)?(?:utemezd|rendszeresen|ismetlodo feladat)\s*:?\s+(.+)$", f, re.S)
+    if m and not re.search(r"[–—-]\s*[a-z][a-z0-9_]*\.[a-z0-9_.]+", f):
+        return Route("intent", "job.from_sentence", {"text": text[m.start(1):].strip()}, 1, 0.9)
+    if re.match(r"^\s*(?:minden (?:nap|reggel|este|delben|delutan|hetkoznap|hetfo|kedd|szerd|csutortok|pentek|szombat|vasarnap|ora)|naponta|hetkoznaponkent|hetkoznap|hetente|\d{0,2}\s*orankent)", f) \
+            and not re.search(r"\b(emlekeztes\w*|szolj|jelezz|ebressz\w*|riaszt\w*|ird be|vedd fel|naptar\w*)\b", f):
+        from .jobboard import split_sentence
+        try:
+            split_sentence(text)
+            return Route("intent", "job.from_sentence", {"text": text.strip()}, 1, 0.85)
+        except Exception:
+            pass
     # 7.1-C4: kimutatás és diagram táblázatból (Stark) – csak ha van .xlsx/.csv fájlnév a mondatban
     mf = re.search(r"((?:[a-z]:\\[^;,]*?|[^\s:;,„”\"']+?)\.(?:xlsx|csv))(?:-?(?:bol|ben|rol|t)\b)?", f)
     if mf and re.search(r"\b(kimutatas\w*|pivot\w*|osszesitsd|osszesites\w*|\w*diagram\w*|grafikon\w*|abrazold|chart)\b", f[:mf.start()] + " " + f[mf.end():]):
