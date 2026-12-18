@@ -74,25 +74,149 @@ class DocOpsError(Exception):
     pass
 
 
-class Ocr:
-    """Windows OCR egy külön PowerShell-folyamatban (Windows PowerShell 5.1: a WinRT-típusok ott érhetők el)."""
+TESS_LANG = {"hu": "hun", "en": "eng", "de": "deu"}
+TESS_WIN_PATHS = (r"C:\Program Files\Tesseract-OCR\tesseract.exe", r"C:\Program Files (x86)\Tesseract-OCR\tesseract.exe")
 
-    def __init__(self, run=spawn.run, is_windows=None, timeout=300):
+
+def find_tesseract(which=None) -> str:
+    """C8: Tesseract helye – ALFRED_TESSERACT környezeti változó, PATH, vagy a szokásos Windows-telepítési hely."""
+    import shutil
+    which = which or shutil.which
+    env = os.environ.get("ALFRED_TESSERACT", "")
+    if env and os.path.isfile(env):
+        return env
+    w = which("tesseract")
+    if w:
+        return w
+    cands = list(TESS_WIN_PATHS)
+    la = os.environ.get("LOCALAPPDATA")
+    if la:
+        cands.append(os.path.join(la, "Programs", "Tesseract-OCR", "tesseract.exe"))
+    return next((c for c in cands if os.path.isfile(c)), "") if sys.platform == "win32" else ""
+
+
+class Ocr:
+    """C8: Windows OCR (elsődleges, külön PowerShell-folyamatban), Tesseract tartalékkal (a 6.2-es döntés szerint).
+    A tartalék akkor fut, ha nincs Windows OCR, vagy az hibával áll le (pl. nincs telepített OCR-nyelv). Szkennelt PDF a
+    Tesseracthoz pdftoppm-mel (Poppler) lesz kép. Minden helyben fut; shell nincs, a parancs lista."""
+
+    def __init__(self, run=spawn.run, is_windows=None, timeout=300, tesseract=None, pdftoppm=None):
+        import shutil
         self.run, self.timeout = run, timeout
         self.is_windows = (sys.platform == "win32") if is_windows is None else is_windows
+        self.tesseract = find_tesseract() if tesseract is None else tesseract
+        self.pdftoppm = (shutil.which("pdftoppm") or "") if pdftoppm is None else pdftoppm
+
+    def engines(self) -> list:
+        return (["Windows OCR"] if self.is_windows else []) + (["Tesseract"] if self.tesseract else [])
 
     def available(self) -> bool:
-        return bool(self.is_windows)
+        return bool(self.engines())
+
+    def status(self) -> str:
+        e = self.engines()
+        if not e:
+            return ("Szövegfelismerés: nincs elérhető motor. Windowson a beépített OCR-hez a magyar nyelvi csomag kell; "
+                    "tartaléknak telepítsd a Tesseractot (UB-Mannheim, magyar nyelvvel).")
+        tail = ""
+        if self.tesseract:
+            langs = self._tess_langs()
+            tail = f" · Tesseract nyelvek: {', '.join(langs) or '?'}" + ("" if self.pdftoppm else " (szkennelt PDF-hez pdftoppm is kell)")
+        return "Szövegfelismerés: " + " → ".join(e) + (" (tartalék)" if len(e) > 1 else "") + tail
 
     def recognize(self, path: str, lang="hu", max_pages=OCR_MAX_PAGES) -> dict:
-        """-> {"pages": [(oldal, szöveg)], "lang": "hu", "more": összes oldal vagy 0}"""
+        """-> {"pages": [(oldal, szöveg)], "lang": "hu", "more": összes oldal vagy 0, "engine": motor}"""
         if not self.available():
-            raise DocOpsError("a szövegfelismerés (Windows OCR) csak Windowson érhető el")
+            raise DocOpsError("a szövegfelismeréshez Windows OCR vagy Tesseract kell (egyik sem érhető el)")
         path = os.path.abspath(path)
         if not os.path.isfile(path):
             raise DocOpsError("nincs ilyen fájl (teljes útvonal kell)")
         if not path.lower().endswith(IMG_EXTS + (".pdf",)):
             raise DocOpsError("OCR-hez kép (PNG, JPG, TIFF, BMP) vagy PDF kell")
+        if not self.is_windows:
+            return self._tess(path, lang, max_pages)
+        try:
+            return dict(self._win(path, lang, max_pages), engine="Windows OCR")
+        except DocOpsError as e:
+            if not self.tesseract or "nem találtam felismerhető szöveget" in str(e):
+                raise
+            try:
+                r = self._tess(path, lang, max_pages)
+            except DocOpsError as e2:
+                raise DocOpsError(f"{e}; a Tesseract-tartalék sem sikerült: {e2}")
+            r["note"] = f"A Windows OCR nem ment ({e}) – Tesseracttal olvastam."
+            return r
+
+    # ---- Tesseract
+    def _exec(self, cmd):
+        try:
+            return self.run(cmd, capture_output=True, timeout=self.timeout, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        except subprocess.TimeoutExpired:
+            raise DocOpsError("a szövegfelismerés túl sokáig tartott")
+        except OSError as e:
+            raise DocOpsError(f"a szövegfelismerő nem indult ({type(e).__name__})")
+
+    @staticmethod
+    def _dec(b):
+        return b.decode("utf-8", "replace") if isinstance(b, bytes) else (b or "")
+
+    def _tess_langs(self) -> list:
+        try:
+            r = self._exec([self.tesseract, "--list-langs"])
+        except DocOpsError:
+            return []
+        out = self._dec(r.stdout) + "\n" + self._dec(r.stderr)
+        return [l.strip() for l in out.splitlines() if re.fullmatch(r"[a-z]{3}(?:_[a-z]+)?", l.strip()) and l.strip() != "osd"]
+
+    def _tess(self, path, lang, max_pages) -> dict:
+        if not self.tesseract:
+            raise DocOpsError("nincs Tesseract")
+        have = self._tess_langs()
+        want = TESS_LANG.get((lang or "hu")[:2].lower(), "hun")
+        langs = [l for l in (want, "eng") if l in have] if have else [want]
+        if not langs:
+            raise DocOpsError(f"a Tesseractból hiányzik a(z) {want} nyelv – telepítsd a nyelvi csomagot")
+        if path.lower().endswith(".pdf"):
+            imgs, more, tmp = self._pdf_pages(path, max_pages)
+        else:
+            imgs, more, tmp = [(1, path)], 0, None
+        pages = []
+        try:
+            for no, img in imgs:
+                r = self._exec([self.tesseract, img, "stdout", "-l", "+".join(langs)])
+                if r.returncode != 0:
+                    err = self._dec(r.stderr).strip().splitlines()
+                    raise DocOpsError("a Tesseract hibával állt le" + (f": {err[-1][:160]}" if err else ""))
+                pages.append((no, self._dec(r.stdout).replace("\f", "").strip()))
+        finally:
+            if tmp:
+                import shutil
+                shutil.rmtree(tmp, ignore_errors=True)
+        if not any(t for _, t in pages):
+            raise DocOpsError("a képen/PDF-ben nem találtam felismerhető szöveget")
+        used = {"hun": "hu", "eng": "en", "deu": "de"}.get(langs[0], langs[0])
+        return {"pages": pages, "lang": used, "more": more, "engine": "Tesseract"}
+
+    def _pdf_pages(self, path, max_pages):
+        if not self.pdftoppm:
+            raise DocOpsError("szkennelt PDF-hez Tesseracttal a pdftoppm (Poppler) is kell – képet tud olvasni")
+        try:
+            with open(path, "rb") as fh:                          # oldalszám becslése (a „több oldal” jelzéshez)
+                n = len(re.findall(rb"/Type\s*/Page(?![a-zA-Z])", fh.read(50 * 1024 * 1024)))
+        except OSError:
+            n = 0
+        tmp = tempfile.mkdtemp(prefix="alfred-ocr-")
+        r = self._exec([self.pdftoppm, "-r", "200", "-png", "-f", "1", "-l", str(int(max_pages)), path, os.path.join(tmp, "o")])
+        files = sorted(f for f in os.listdir(tmp) if f.endswith(".png"))
+        if r.returncode != 0 or not files:
+            import shutil
+            shutil.rmtree(tmp, ignore_errors=True)
+            raise DocOpsError("a PDF oldalait nem sikerült képpé alakítani")
+        imgs = [(int(re.sub(r"\D", "", f.rsplit("-", 1)[-1]) or i + 1), os.path.join(tmp, f)) for i, f in enumerate(files)]
+        return imgs, (n if n > max_pages else 0), tmp
+
+    # ---- Windows OCR
+    def _win(self, path, lang, max_pages) -> dict:
         fd, script = tempfile.mkstemp(prefix="alfred-ocr-", suffix=".ps1")
         try:
             with os.fdopen(fd, "w", encoding="utf-8-sig") as f:
@@ -353,11 +477,15 @@ def add_tools(tb, output, ocr: Ocr = None, kb=None):
                 raise
         return w
 
-    def t_ocr(path, lang="hu"):
+    def t_ocr(path="", lang="hu"):
+        if not (path or "").strip():
+            return {"text": ocr.status()}
         r = ocr.recognize(path, lang=lang or "hu")
         body = "\n\n".join((f"— {p}. oldal —\n" if len(r["pages"]) > 1 else "") + t for p, t in r["pages"])
         more = f"\n(A PDF {r['more']} oldalas; az első {OCR_MAX_PAGES} oldalt olvastam.)" if r["more"] else ""
-        return {"text": f"Felismert szöveg – {os.path.basename(path)} (nyelv: {r['lang']}; ellenőrizd a számokat):\n\n{body[:12000]}{more}"}
+        eng = f"; motor: {r['engine']}" if r.get("engine") else ""
+        note = f"\n({r['note']})" if r.get("note") else ""
+        return {"text": f"Felismert szöveg – {os.path.basename(path)} (nyelv: {r['lang']}{eng}; ellenőrizd a számokat):\n\n{body[:12000]}{more}{note}"}
 
     def t_fields(path="", text="", fields=""):
         t, name, _ = _text_of(path, text)
@@ -467,8 +595,8 @@ def add_tools(tb, output, ocr: Ocr = None, kb=None):
         return {"text": txt + f"\nKérdezz így: „mit ír a(z) {collection} …?”"}
 
     U = dict(untrusted_output=True, sensitive=True)
-    tb.add(Tool("doc.ocr", "szövegfelismerés képről vagy szkennelt PDF-ről – Windows OCR, helyben (path, lang?: hu)", "read",
-                {"path": (str, True), "lang": (str, False)}, guard(t_ocr), **U))
+    tb.add(Tool("doc.ocr", "szövegfelismerés képről vagy szkennelt PDF-ről – Windows OCR, Tesseract tartalékkal, helyben (path? – üresen: állapot, lang?: hu)", "read",
+                {"path": (str, False), "lang": (str, False)}, guard(t_ocr), **U))
     tb.add(Tool("doc.extract_fields", "mezők kinyerése dokumentumból: adószám, IBAN, dátumok, összegek, bizonylatszám, cég (path? | text?, fields?)",
                 "read", {"path": (str, False), "text": (str, False), "fields": (str, False)}, guard(t_fields), **U))
     tb.add(Tool("doc.table_extract", "táblázatok megmutatása egy dokumentumból (path)", "read", {"path": (str, True)}, guard(t_tables), **U))

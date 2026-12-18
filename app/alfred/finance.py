@@ -7,7 +7,7 @@ Athena – számla-kinyerés KÓDDAL ellenőrzött mezőkkel:
   - a fizetési határidő dátumként értelmezhető.
   A kinyerést szabályok végzik (modell nélkül); a hibás vagy hiányzó mező „figyelmeztetés”, nem találgatás.
   Nyilvántartásba vétel jóváhagyással; esedékességi emlékeztető a Naptárban; opcionálisan kiadás a Kasszában.
-Szöveg forrása: TXT, DOCX, XLSX, PDF (pdftotext, ha van), kép (Windows beépített OCR, ha van) – lásd `ocr_image`.
+Szöveg forrása: TXT, DOCX, XLSX, PDF (pdftotext, ha van), kép (Windows OCR, Tesseract tartalékkal) – lásd `ocr_image`.
 """
 import json
 import os
@@ -83,35 +83,14 @@ def check_hu_account(acc: str) -> bool:
 
 
 # ------------------------------------------------------------------ szöveg kinyerése
-def ocr_image(path: str, timeout: int = 60) -> str:
-    """A Windows beépített OCR-je (Windows.Media.Ocr) PowerShellből, rögzített szkripttel, shell nélkül.
-    Más rendszeren vagy hiányzó OCR-nyelvnél FinanceError. (A W0 mérte; itt nem futtatható – kipróbálatlan rész.)"""
-    if os.name != "nt":
-        raise FinanceError("képes számlához a Windows OCR kell (ezen a gépen nem érhető el)")
-    ps = shutil.which("powershell") or shutil.which("pwsh")
-    if not ps:
-        raise FinanceError("a PowerShell nem érhető el az OCR-hez")
-    script = (
-        "$ErrorActionPreference='Stop';"
-        "Add-Type -AssemblyName System.Runtime.WindowsRuntime;"
-        "$null=[Windows.Storage.StorageFile,Windows.Storage,ContentType=WindowsRuntime];"
-        "$null=[Windows.Media.Ocr.OcrEngine,Windows.Foundation,ContentType=WindowsRuntime];"
-        "$null=[Windows.Graphics.Imaging.BitmapDecoder,Windows.Graphics,ContentType=WindowsRuntime];"
-        "function Await($op,$t){$m=[System.WindowsRuntimeSystemExtensions].GetMethods()|?{$_.Name -eq 'AsTask' -and "
-        "$_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1'};"
-        "$g=$m[0].MakeGenericMethod($t);$task=$g.Invoke($null,@($op));$task.Wait();$task.Result};"
-        "$f=Await ([Windows.Storage.StorageFile]::GetFileFromPathAsync($env:ALFRED_OCR_FILE)) ([Windows.Storage.StorageFile]);"
-        "$s=Await ($f.OpenAsync([Windows.Storage.FileAccessMode]::Read)) ([Windows.Storage.Streams.IRandomAccessStream]);"
-        "$d=Await ([Windows.Graphics.Imaging.BitmapDecoder]::CreateAsync($s)) ([Windows.Graphics.Imaging.BitmapDecoder]);"
-        "$b=Await ($d.GetSoftwareBitmapAsync()) ([Windows.Graphics.Imaging.SoftwareBitmap]);"
-        "$e=[Windows.Media.Ocr.OcrEngine]::TryCreateFromUserProfileLanguages();"
-        "if(-not $e){throw 'nincs OCR-nyelv'};$r=Await ($e.RecognizeAsync($b)) ([Windows.Media.Ocr.OcrResult]);"
-        "[Console]::OutputEncoding=[Text.Encoding]::UTF8;$r.Lines|%{$_.Text}")
-    r = subprocess.run([ps, "-NoProfile", "-NonInteractive", "-Command", script], capture_output=True, timeout=timeout,
-                       env=dict(os.environ, ALFRED_OCR_FILE=os.path.abspath(path)))
-    if r.returncode != 0:
-        raise FinanceError("az OCR nem sikerült: " + r.stderr.decode("utf-8", "replace")[:200])
-    return r.stdout.decode("utf-8", "replace")
+def ocr_image(path: str, timeout: int = 60, ocr=None) -> str:
+    """C8: a közös szövegfelismerő (docops.Ocr) – Windows OCR, Tesseract tartalékkal. Ha egyik sincs: FinanceError."""
+    from .docops import Ocr, DocOpsError
+    try:
+        r = (ocr or Ocr(timeout=max(timeout, 60))).recognize(path)
+    except DocOpsError as e:
+        raise FinanceError(f"képes számlához szövegfelismerés kell: {e}")
+    return "\n".join(t for _, t in r["pages"])
 
 
 def extract_text(path: str) -> str:

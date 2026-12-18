@@ -122,7 +122,7 @@ class OcrTests(unittest.TestCase):
         def run(cmd, **k):
             seen["cmd"] = cmd
             return subprocess.CompletedProcess(cmd, 0, "@@NYELV hu\n@@OLDAL 1\nSzállítólevél\nÁtvevő: Kiss\n@@OLDAL 2\nMásodik\n@@TOBB 55\n".encode(), b"")
-        r = Ocr(run=run, is_windows=True).recognize(p)
+        r = Ocr(run=run, is_windows=True, tesseract="").recognize(p)
         self.assertEqual(r["pages"][0], (1, "Szállítólevél\nÁtvevő: Kiss"))
         self.assertEqual(r["more"], 55)
         self.assertIn("powershell.exe", seen["cmd"][0])
@@ -132,10 +132,10 @@ class OcrTests(unittest.TestCase):
         d = tempfile.mkdtemp()
         p = write(d, "x.png", "x")
         with self.assertRaises(DocOpsError):
-            Ocr(is_windows=False).recognize(p)
+            Ocr(is_windows=False, tesseract="").recognize(p)
         run = lambda cmd, **k: subprocess.CompletedProcess(cmd, 0, b"@@HIBA nincs magyar OCR-nyelv\n", b"")
         with self.assertRaises(DocOpsError) as cm:
-            Ocr(run=run, is_windows=True).recognize(p)
+            Ocr(run=run, is_windows=True, tesseract="").recognize(p)
         self.assertIn("magyar", str(cm.exception))
 
 

@@ -140,6 +140,8 @@ def w13_rules(text: str, f: str, kb_names=()):
         return Route("intent", "kb.source_audit", {}, 1, 0.9)
 
     # ================================================================ DocOps: dokumentum-műveletek
+    if re.fullmatch(r"\s*(?:ocr|szovegfelismer\w*)(?: allapot\w*| motor\w*)?\s*[?.!]*|\s*(?:milyen|van) (?:ocr|szovegfelismer\w*)(?: motor\w*)?(?: van)?\s*[?.!]*", f):
+        return Route("intent", "doc.ocr", {}, 1, 0.9)
     if not paths:
         return None
     p = paths[0]
