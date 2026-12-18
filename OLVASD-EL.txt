@@ -1,3 +1,20 @@
+ALFRED 9.5 (win-9.50) - THOR, NEGY FIGYELO, 26 UJ ESZKOZ, KOORDINATOR  [elokeszitve, kiadas keresre]
+
+KEZZEL: alfred-win-9.50.zip + .sha256 a Letoltesekbe -> C:\Alfred\frissites.cmd. Visszalepes: frissites.cmd -Vissza (az elozo valtozat).
+Az adatbazis: uj tablak (ideas, watch_state, watch_cards, budgets, goals, playlists); a meglevo adatok nem valtoznak.
+
+- THOR (otletnaplo): "otlet: ..." -> Otletek csempe; "az 1. otletbol legyen teendo / terv".
+- NEGY FIGYELO (38 ugynok): Quicksilver (levelek), Falcon (arfolyam, piac), Wong (naptar-szinkron, utkozesek),
+  Ant-Man (beerkezo szamlak). 30 percenkent (akkun 60), csendes orakban a levelfigyelo szunetel. Kulso forrashoz egyszeri
+  jovahagyas: Gephaz -> Figyelok. Donteshez kartya a "Rad var" sorban.
+- 26 UJ ESZKOZ: teendo modositasa/keresese, esemeny athelyezese, emlekezteto halasztasa, levelcsatolmany mentese,
+  havi keret, konyveloi csomag, koltes-trend, ajanlat allapota/utankovetese, szokas-kimutatas, celok, legjobb nap
+  szabadteri programra, zenekereses, lejatszasi lista, kapcsolodo tudastar-tetelek, osszefoglalo, helyesiras,
+  hangfajl atirasa/felolvasasa, akku, ASZF-osszevetes, biztonsagi osszefoglalo, mentes ellenorzese.
+- TOBB UGYNOKOS KERES: "mennyi az akku es figyelok allapota" -> egy valasz ugynokonkent; ha valamelyik lepes ir,
+  elobb terv ("mehet").
+- JAVITAS: a szamlamappa es a zenemappa beallitasa Windows-utvonallal (C:\...) is mukodik.
+
 ALFRED 8.0 (win-8.07) - TELEFON CSATLAKOZTATASA EGY IKONNAL
 
 KEZZEL: alfred-win-8.07.zip + .sha256 a Letoltesekbe -> C:\Alfred\frissites.cmd. Visszalepes: frissites.cmd -Vissza (az elozo valtozat).
