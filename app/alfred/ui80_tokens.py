@@ -5,6 +5,7 @@ A régi változók (--card, --soft, --accSoft, --acc2, --dark) a téma tokenjeir
 A betűk helyben, vendorolva (app/alfred/fonts, OFL), Google Fonts hivatkozás nincs.
 """
 import os
+import re
 
 FONT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fonts")
 
@@ -305,7 +306,7 @@ THEMES = [{'name': 'Mica',
   'surf2': '#2a1530',
   'line': 'rgba(255,255,255,.16)',
   'text': '#ffffff',
-  'muted': '#d6c4dd',
+  'muted': '#ecdff1',
   'acc': '#E46CFF',
   'onAcc': '#2E0F35',
   'acc2': '#3d1a45',
@@ -461,12 +462,12 @@ THEMES = [{'name': 'Mica',
   'purpose': 'Puha, domború felület: kevés szín, a mélységet az árnyék adja.'},
  {'name': 'Üveghatás',
   'layout': 'top',
-  'bg': 'linear-gradient(135deg, #2563EB 0%, #7C3AED 55%, #EC4899 100%)',
+  'bg': 'linear-gradient(135deg, #1d4ed8 0%, #6d28d9 55%, #be185d 100%)',
   'surf': '#2d2a7a',
   'surf2': '#3a3590',
   'line': 'rgba(255,255,255,.22)',
   'text': '#ffffff',
-  'muted': '#dcd6ff',
+  'muted': '#ebe7ff',
   'acc': '#ffffff',
   'onAcc': '#3b1c8c',
   'acc2': '#4a3fa0',
@@ -722,13 +723,31 @@ def _stack(fam, mono=False):
     return f"'{fam}',{tail}"
 
 
-def theme_css(t):
+CRIT = "#e5484d"
+
+
+def _mix(a, b, p):
+    A, B = _rgb(a), _rgb(b)
+    return "#" + "".join("%02x" % round(255 * (x * p + y * (1 - p))) for x, y in zip(A, B))
+
+
+def crit_ink(t):
+    """U3: hibaszín szöveghez – a piros és a téma szövegszínének keveréke, témánként úgy, hogy a felületeken ≥ 4,5:1 legyen."""
+    grounds = [t["surf"], t["surf2"]] + ([t["acc2"]] if re.fullmatch(r"#[0-9a-fA-F]{6}", t["acc2"]) else [])
+    for k in range(70, 0, -5):
+        c = _mix(CRIT, t["text"], k / 100)
+        if all(contrast(c, g) >= 4.5 for g in grounds):
+            return c
+    return t["text"]
+
+
+def theme_css(t, scope=None):
     dark = is_dark(t)
     bg = SOLID_BG.get(t["id"], t["bg"])
     v = {
         "--bg": bg, "--surf": t["surf"], "--surf2": t["surf2"], "--line": t["line"],
         "--ink": t["text"], "--dim": t["muted"], "--acc": t["acc"], "--on-acc": t["onAcc"],
-        "--acc-soft": t["acc2"], "--acc-ink": t["accInk"], "--warn": t["warn"], "--ok": t["ok"],
+        "--acc-soft": t["acc2"], "--acc-ink": t["accInk"], "--warn": t["warn"], "--ok": t["ok"], "--crit-ink": crit_ink(t),
         "--on-warn": "#ffffff" if contrast("#ffffff", t["warn"]) >= 4.5 else "#1a1206",
         "--on-ok": "#ffffff" if contrast("#ffffff", t["ok"]) >= 4.5 else "#0b1a10",
         "--nav-bg": t["navBg"], "--cmd-bg": t["cmdBg"], "--cmd-ink": t["cmdText"],
@@ -741,7 +760,11 @@ def theme_css(t):
         "--dark": t["navBg"] if dark else t["text"],
         "color-scheme": "dark" if dark else "light",
     }
+    if t["navBg"].startswith("rgba"):        # U3: áttetsző menü (üveg-témák) – a felirat a téma szövegszíne, nem a sötét sávra szabott szürke
+        v.update({"--rail-ink": t["text"], "--rail-ink2": t["text"], "--rail-dim": t["muted"]})
     body = ";".join(f"{k}:{val}" for k, val in v.items())
+    if scope:                    # U3: bőr (pl. az Áttekintés Jarvis/Fekete lyuk nézete) = a téma tokenjei egy elemre szűkítve
+        return f"{scope}{{{body.rsplit(';color-scheme', 1)[0]};color-scheme:{v['color-scheme']}}}\n"
     css = f"[data-theme={t['id']}]{{{body}}}\n"
     if t["bg"] != bg:
         css += f"[data-theme={t['id']}] body{{background:{t['bg']};background-attachment:fixed}}\n"
@@ -754,17 +777,20 @@ def _font_faces():
                    for fam, name, w, sub in font_files())
 
 
+# U3 (#75): az Áttekintés bőrei egy-egy téma tokenjeiből épülnek (nincs saját palettájuk); az Alap bőr a választott témát követi.
+SKINS = {".o63w.jarvis": "jarvishud", ".o63w.fekete": "feketelyuk"}
+
 META_BG = "#000000"          # böngészősáv / PWA-háttér (manifest, meta theme-color)
 
 BASE_CSS = """:root{--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:40px;
 --fs-xs:12px;--fs-s:13px;--fs-m:14px;--fs-l:16px;--fs-xl:20px;--fs-2xl:24px;--fs-3xl:30px;--fs-4xl:40px;--lh:1.45;--target:44px;
 --ease-out:cubic-bezier(0.23,1,0.32,1);--t-in:250ms;--t-out:200ms;--t-press:120ms;--stagger:40ms;--stop-bg:#c52a30;--pad-a:#237032;--pad-b:#c2410c;--pad-x:#1971c2;--pad-y:#8a6a00;
 --crit:#e5484d;--crit-ink:color-mix(in srgb,var(--crit) 70%,var(--ink));--on-strong:#ffffff;--info:#38bdf8;--violet:#a78bfa;--amber:#f59e0b;
---rail-ink:#c9c8d0;--rail-ink2:#b9b8c0;--rail-dim:#8c8c99;--rail-on-bg:#ffffff;--rail-on-ink:#16161a;
+--rail-ink:#c9c8d0;--rail-ink2:#b9b8c0;--rail-dim:#a9a9b5;--rail-on-bg:#ffffff;--rail-on-ink:#16161a;
 --hud-c:#3ee6ff;--hud-g:#4dffb0;--hud-a:#ffb347;--hud-r:#ff6b78;--hud-t:#d6f3ff;--hud-dim:#8fb6c8;--hud-on:#02141c;--hud-bg0:#0b2230;--hud-bg1:#05121b;--hud-bg2:#02080d;
---boot-bg:#05070c;--boot-ink:#cfe3ff;--boot-dim:#7f9cc9;--boot-track:#111a2b;--boot-ok:#22c55e;--boot-line:#142036;--boot-panel:#0a101c;--boot-acc:#2a6fb0;--boot-warn:#f0a020;--boot-fail:#ef4444;--boot-wait:#4b5d7a;--boot-ink2:#9fb6d9;--boot-ms:#4f6a93;--boot-log:#8aa3c8;--boot-btn:#0d1a2e;--boot-main:#1d4ed8;--boot-say:#d9f7e4;
+--boot-bg:#05070c;--boot-ink:#cfe3ff;--boot-dim:#7f9cc9;--boot-track:#111a2b;--boot-ok:#22c55e;--boot-line:#142036;--boot-panel:#0a101c;--boot-acc:#2a6fb0;--boot-warn:#f0a020;--boot-fail:#ef4444;--boot-wait:#6a7fa3;--boot-ink2:#9fb6d9;--boot-ms:#4f6a93;--boot-log:#8aa3c8;--boot-btn:#0d1a2e;--boot-main:#1d4ed8;--boot-say:#d9f7e4;
 --ks-bg0:#0b1730;--ks-bg1:#04070f;--ks-ink:#dbe7ff;--ks-dim:#8fb3ff;--ks-bad:#ff8a8a;--ks-foot:#6f8fc9;--ks-up:#bfe9ff;--map-sea:#0f1d2a;--map-land:#1e3346;--map-coast:#36536b;--map-hu:#2f5f49;--map-hu-line:#7fd1a8;--map-ink:#e8eef3;--map-dim:#b6c4cf;
---jv-c:#7fe3ff;--jv-ink:#e6faff;--jv-dim:#9fd8ea;--jv-bg:#02080f;--jv-m:#7fa9ba;--jv-glow:#0c3550;--fk-ink:#f1eaff;--fk-gold:#ffcf9a;--fk-lbl:#c9b8e8;--fk-dim:#b3a6c9;--fk-h3:#ffd9a0;--fk-h4:#ffc46b;--fk-h2:#ff9a3d;--fk-h5:#b8458a;--fk-h1:#2a0d05;--fk-bg0:#1b1030;--fk-on:#1a0f05;--fk-bg1:#05030a;
+--fk-h3:#ffd9a0;--fk-h2:#ff9a3d;--fk-h5:#b8458a;--fk-h1:#2a0d05;
 --uni-00:#000000;--uni-09:#191919;--uni-10:#1c1c1c;--uni-13:#232323;--uni-14:#262626;--uni-16:#2a2a2a;--uni-39:#666666;--uni-44:#727272;--uni-46:#777777;--uni-47:#7b7b7b;--uni-48:#7d7d7d;--uni-52:#888888;--uni-53:#8a8a8a;--uni-59:#9a9a9a;--uni-60:#9d9d9d;--uni-66:#aaaaaa;--uni-72:#bbbbbb;--uni-78:#c9c9c9;--uni-80:#cfcfcf;--uni-82:#d5d5d5;--uni-83:#d8d8d8;--uni-84:#d9d9d9;--uni-85:#dddddd;--uni-87:#e2e2e2;--uni-90:#e9e9e9;--uni-91:#ececec;--uni-92:#eeeeee;--uni-93:#f2f2f2;--uni-94:#f3f3f3;--uni-95:#f5f5f5;--uni-97:#fafafa;--uni-99:#ffffff;--uni-blue:#3b82f6;--uni-due:#e39a55;--uni-green:#22c55e;--uni-late:#ef6b55;--uni-link:#7fcf9f;--uni-link-hi:#a8f0c4;--uni-orange:#f97316;--uni-purple:#a855f7;--uni-violet:#8b5cf6;--fk-h0:#000000}
 html[data-theme] body{font-family:var(--font)}
 html[data-theme] h1,html[data-theme] h2,html[data-theme] h3{font-family:var(--font-head);font-weight:var(--hw);text-transform:var(--case)}
@@ -774,7 +800,7 @@ html[data-theme] .card.hot,html[data-theme] .me,html[data-theme] #send,html[data
 /* fülsáv: a --line egyes témákban (Brutalista, Nagy kontraszt) fekete – a halvány felirat a --surf2-n garantáltan ≥4,5:1 */
 html[data-theme] #atabs{background:var(--surf2);box-shadow:inset 0 0 0 1px var(--line)}
 html[data-theme] .nb.on{box-shadow:0 6px 16px color-mix(in srgb,var(--acc) 40%,transparent)}
-html[data-theme] .hot .lab{color:var(--on-acc);opacity:.75}
+html[data-theme] .hot .lab{color:var(--on-acc)}
 html[data-theme] .hot .round{background:color-mix(in srgb,var(--on-acc) 16%,transparent);color:var(--on-acc)}
 html[data-theme] .pill[style*="color:var(--acc)"]{background:var(--acc)!important;color:var(--on-acc)!important}
 @media (prefers-reduced-motion:reduce){*{animation-duration:1ms!important;transition-duration:1ms!important}}
@@ -793,8 +819,13 @@ html[data-theme] .pill[style*="color:var(--acc)"]{background:var(--acc)!importan
 
 
 # U2 (#74): a nézetek színei egy helyen. A régi rétegek beégetett színei ide kerültek (név: alapszín vagy meglévő token +
-# „-aNN” átlátszóság; „pal-RRGGBB”: még téma nélküli palettaszín – a U3 témái ezeket olvasztják be). Nézet csak var(--…)-t használ.
+# „-aNN” átlátszóság; „hud-x-…”, „uni-x-…”: a HUD és az Univerzum rajzpalettája; U3 óta téma nélküli „pal-” szín nincs). Nézet csak var(--…)-t használ.
 VIEW_TOKENS = {
+    'scrim': 'rgba(10,10,15,.5)',
+    'ks-hl-a06': 'rgba(120,170,255,.06)',
+    'ks-hl-a08': 'rgba(120,170,255,.08)',
+    'ks-hl-a15': 'rgba(120,170,255,.15)',
+    'ks-hl-a18': 'rgba(120,170,255,.18)',
     'black': '#000000',
     'black-a06': 'rgba(0,0,0,.06)',
     'black-a07': 'rgba(0,0,0,.07)',
@@ -852,79 +883,26 @@ VIEW_TOKENS = {
     'info-a35': 'rgba(56,189,248,.35)',
     'info-a4': 'rgba(56,189,248,.4)',
     'info-a5': 'rgba(56,189,248,.5)',
-    'jv-c-a35': 'rgba(127,227,255,.35)',
-    'jv-c-a45': 'rgba(127,227,255,.45)',
-    'jv-c-a75': 'rgba(127,227,255,.75)',
-    'pal-020a0f-a8': 'rgba(2,10,15,.8)',
-    'pal-02121a': '#02121a',
-    'pal-041018-a62': 'rgba(4,16,24,.62)',
-    'pal-04222c': '#04222c',
-    'pal-061826-a72': 'rgba(6,24,38,.72)',
-    'pal-061826-a8': 'rgba(6,24,38,.8)',
-    'pal-092230-a62': 'rgba(9,34,48,.62)',
-    'pal-0a0a0a-a55': 'rgba(10,10,10,.55)',
-    'pal-0a0a0f-a45': 'rgba(10,10,15,.45)',
-    'pal-0a0a0f-a5': 'rgba(10,10,15,.5)',
-    'pal-0a0a0f-a55': 'rgba(10,10,15,.55)',
-    'pal-0a0e16-a55': 'rgba(10,14,22,.55)',
-    'pal-0a283c-a8': 'rgba(10,40,60,.8)',
-    'pal-111111': '#111111',
-    'pal-111111-a94': 'rgba(17,17,17,.94)',
-    'pal-14101e-a6': 'rgba(20,16,30,.6)',
-    'pal-14101e-a8': 'rgba(20,16,30,.8)',
-    'pal-141414-a95': 'rgba(20,20,20,.95)',
-    'pal-14231d-a08': 'rgba(20,35,29,.08)',
-    'pal-15803d': '#15803d',
-    'pal-16a34a-a333': '#16a34a55',
-    'pal-1e182c-a75': 'rgba(30,24,44,.75)',
-    'pal-1e182c-a8': 'rgba(30,24,44,.8)',
-    'pal-1e1e1e-a72': 'rgba(30,30,30,.72)',
-    'pal-1f6b4f-a45': 'rgba(31,107,79,.45)',
-    'pal-2fb36d-a16': 'rgba(47,179,109,.16)',
-    'pal-3c3c3c-a85': 'rgba(60,60,60,.85)',
-    'pal-3f6577': '#3f6577',
-    'pal-444444': '#444444',
-    'pal-555555': '#555555',
-    'pal-5a288c-a5': 'rgba(90,40,140,.5)',
-    'pal-5bd6ff-a12': 'rgba(91,214,255,.12)',
-    'pal-5bd6ff-a25': 'rgba(91,214,255,.25)',
-    'pal-5bd6ff-a3': 'rgba(91,214,255,.3)',
-    'pal-5bd6ff-a35': 'rgba(91,214,255,.35)',
-    'pal-5bd6ff-a45': 'rgba(91,214,255,.45)',
-    'pal-5bd6ff-a5': 'rgba(91,214,255,.5)',
-    'pal-64748b': '#64748b',
-    'pal-6f9db3': '#6f9db3',
-    'pal-78aaff-a06': 'rgba(120,170,255,.06)',
-    'pal-78aaff-a08': 'rgba(120,170,255,.08)',
-    'pal-78aaff-a15': 'rgba(120,170,255,.15)',
-    'pal-78aaff-a18': 'rgba(120,170,255,.18)',
-    'pal-92400e': '#92400e',
-    'pal-b45309': '#b45309',
-    'pal-b91c1c': '#b91c1c',
-    'pal-cccccc': '#cccccc',
-    'pal-cfefff': '#cfefff',
-    'pal-d97706-a078': '#d9770614',
-    'pal-d97706-a4': '#d9770666',
-    'pal-dc2626-a071': '#dc262612',
-    'pal-dc2626-a25': 'rgba(220,38,38,.25)',
-    'pal-dcfce7': '#dcfce7',
-    'pal-e5483e-a0': 'rgba(229,72,62,0)',
-    'pal-e5483e-a5': 'rgba(229,72,62,.5)',
-    'pal-e5e7eb': '#e5e7eb',
-    'pal-ee6a5b-a45': 'rgba(238,106,91,.45)',
-    'pal-eeeeff': '#eeeeff',
-    'pal-f4f4f5': '#f4f4f5',
-    'pal-facc15-a4': '#facc1566',
-    'pal-fef3c7': '#fef3c7',
-    'pal-ff4d5e': '#ff4d5e',
-    'pal-ff4d5e-a08': 'rgba(255,77,94,.08)',
-    'pal-ff4d5e-a28': 'rgba(255,77,94,.28)',
-    'pal-ff4d5e-a4': 'rgba(255,77,94,.4)',
-    'pal-ff4d5e-a5': 'rgba(255,77,94,.5)',
-    'pal-ff4d5e-a55': 'rgba(255,77,94,.55)',
-    'pal-ff4d5e-a7': 'rgba(255,77,94,.7)',
-    'pal-ff8c3c-a25': 'rgba(255,140,60,.25)',
-    'pal-ffe2b8': '#ffe2b8',
+    'hud-x-020a0f-a8': 'rgba(2,10,15,.8)',
+    'hud-x-02121a': '#02121a',
+    'hud-x-041018-a62': 'rgba(4,16,24,.62)',
+    'hud-x-04222c': '#04222c',
+    'hud-x-092230-a62': 'rgba(9,34,48,.62)',
+    'uni-x-111111-a94': 'rgba(17,17,17,.94)',
+    'uni-x-141414-a95': 'rgba(20,20,20,.95)',
+    'uni-x-1e1e1e-a72': 'rgba(30,30,30,.72)',
+    'uni-x-3c3c3c-a85': 'rgba(60,60,60,.85)',
+    'hud-x-3f6577': '#3f6577',
+    'hud-x-6f9db3': '#6f9db3',
+    'hud-x-cfefff': '#cfefff',
+    'hud-x-ff4d5e': '#ff4d5e',
+    'hud-x-ff4d5e-a08': 'rgba(255,77,94,.08)',
+    'hud-x-ff4d5e-a28': 'rgba(255,77,94,.28)',
+    'hud-x-ff4d5e-a4': 'rgba(255,77,94,.4)',
+    'hud-x-ff4d5e-a5': 'rgba(255,77,94,.5)',
+    'hud-x-ff4d5e-a55': 'rgba(255,77,94,.55)',
+    'hud-x-ff4d5e-a7': 'rgba(255,77,94,.7)',
+    'hud-x-ffe2b8': '#ffe2b8',
     'shade-a04': 'rgba(20,20,30,.04)',
     'shade-a06': 'rgba(20,20,30,.06)',
     'shade-a12': 'rgba(20,20,30,.12)',
@@ -966,7 +944,8 @@ def _js_themes():
 
 T80_CSS = (_font_faces() + BASE_CSS + VIEW_CSS
            + theme_css(THEMES[0]).replace("[data-theme=mica]", ":root:not([data-theme])", 1)   # F8: tartalék a téma beállítása előtt
-           + "".join(theme_css(t) for t in THEMES))
+           + "".join(theme_css(t) for t in THEMES)
+           + "".join(theme_css(next(t for t in THEMES if t["id"] == tid), sel) for sel, tid in SKINS.items()))
 
 T80_JS = """
 /* ---------- UI-80 F1: téma-motor (20 téma, rendszer szerinti alap) ---------- */
@@ -982,8 +961,10 @@ setTheme=function(v){const id=t80Resolve(v),t=THEMES80.find(x=>x.id===id),de=doc
 toggleTheme=function(){setTheme(document.documentElement.dataset.mode==='dark'?'mica':'grafitmenta')};
 T80.mq.addEventListener&&T80.mq.addEventListener('change',()=>{if(t80Pref()==='auto')setTheme('auto')});
 setTheme(t80Pref());
+/* U3: az Alap zöld / Jarvis HUD / Fekete lyuk témához az Áttekintés azonos nevű bőre tartozik – választáskor együtt vált */
+function t80Skin(id){const sk={alapzold:'alap',jarvishud:'jarvis',feketelyuk:'fekete'}[id];if(sk&&typeof o63SetTheme==='function'&&O63.theme!==sk)o63SetTheme(sk)}
 function t80Picker(){const cur=t80Pref();
- const opt=(id,name,desc,pv)=>h('button',{class:'t80-opt','data-t':id,'aria-pressed':String(cur===id),onclick:()=>setTheme(id)},pv,
+ const opt=(id,name,desc,pv)=>h('button',{class:'t80-opt','data-t':id,'aria-pressed':String(cur===id),onclick:()=>{setTheme(id);t80Skin(id)}},pv,
   h('span',{class:'nm'},name),h('span',{class:'ds'},desc));
  const pv=t=>{const p=h('span',{class:'pv'});p.style.background=t.bg;p.style.borderRadius=t.r+'px';
   const bar=h('i');bar.style.background=t.surf;const chip=h('b',{},'Aa');chip.style.background=t.acc;chip.style.color=t.onAcc;chip.style.fontFamily="'"+t.head+"',system-ui";

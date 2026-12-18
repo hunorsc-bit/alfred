@@ -25,7 +25,11 @@ A szabályok a `CLAUDE.md`-ben vannak (magyarul, tömören; kérdés választhat
 - **U2 #74:** `ui_ds.py` (DS.btn/card/tile/list/field/dialog/toast + mintaoldal: Gép › Megjelenítés › Dizájnrendszer),
   `ui80_tokens.VIEW_TOKENS` (a nézetek ~260 beégetett színe tokenben; `pal-*` = még téma nélküli palettaszín, a U3 olvasztja be),
   illusztráció-kivétel csak jelölt blokkban (avatárok, két vászon). Számított stílus előtte/utána: azonos (240 nézetpár).
-- **Következő:** U3 #75 témák újratervezése (Alap, Jarvis, Fekete lyuk; világos/sötét/nagy kontraszt) – fázisonként jóváhagyással.
+- **U3 #75:** `pal-*` megszűnt (állapotszín = téma `--ok/--warn/--crit-ink/--dim`, sötétítés = `--scrim`, HUD/Univerzum rajz
+  `hud-x-*`/`uni-x-*`); Áttekintés Jarvis/Fekete lyuk bőre = `jarvishud`/`feketelyuk` téma tokenjei (`ui80_tokens.SKINS`),
+  a témaválasztó az azonos nevű bőrt is váltja; `--crit-ink` témánként számolt. Gépi WCAG-mérés 20 téma × 30 nézet × 2 méret
+  (D23), képek: `docs/kepek/u3/`. Témaadat-változás (terv 6.1 JSON is): Üveghatás sötétebb átmenet + halvány szín, Orchidea üveg halvány szín.
+- **Következő:** U4 #76 navigáció – fázisonként jóváhagyással.
 
 ## Állapot (2026-12-13)
 

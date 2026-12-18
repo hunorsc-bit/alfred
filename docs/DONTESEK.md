@@ -263,4 +263,19 @@ A mérleg: `cd app && python -m alfred.eval60 --fails` (kódos csoportok, modell
   háttere (`rgba(…,.16)` → tokenszín + `stroke-opacity:.16`, azonos megjelenés).
 - **Komponensek:** `ui_ds.py` (gomb 4 fajta, kártya, csempe 7 állapottal, lista, űrlapmező, natív `<dialog>`, értesítés `aria-live`-val);
   mintaoldal: Gép › Megjelenítés › Dizájnrendszer, valós adat és végponthívás nélkül.
-- **Következmény:** a U3 témái a `pal-*` színeket témánként felülírhatják; a régi nézetek a U5–U6-ban térnek át a `DS.*` komponensekre.
+- **Következmény:** a U3 a `pal-*` színeket tématokenre cserélte (D23); a régi nézetek a U5–U6-ban térnek át a `DS.*` komponensekre.
+
+## D23 – Témák a tokenekből, Áttekintés-bőr = téma (U3, 2026-12-18)
+
+- **Döntés:** téma nélküli palettaszín (`pal-*`) nincs többé. Az állapotszínek (kész/korlátozva/hiba, szürke felirat, táblavonal,
+  csipesz-háttér) a téma `--ok`, `--warn`, `--crit-ink`, `--dim`, `--line`, `--surf2` tokenjét használják; a sosem létezett
+  `--ink2/--chip/--bad/--danger/--ok-bg/--warn-bg` hivatkozások megszűntek (eddig a fix tartalékszín rajzolt, sötét témában is).
+  A sötétítő rétegek közös `--scrim`-et kapnak; a HUD és az Univerzum rajzpalettája `hud-x-*` / `uni-x-*` néven rajz marad.
+- **Bőrök:** az Áttekintés Jarvis és Fekete lyuk bőre a `jarvishud`, illetve a `feketelyuk` téma tokenjeiből épül
+  (`ui80_tokens.SKINS`, elemre szűkített témablokk), az Alap bőr a választott témát követi. A témaválasztóban az Alap zöld /
+  Jarvis HUD / Fekete lyuk téma az azonos nevű bőrt is bekapcsolja.
+- **Hibaszín:** `--crit-ink` témánként számolt (piros és a szövegszín keveréke), hogy a felületen, a második felületen és a halvány
+  kiemelőn is ≥ 4,5:1 legyen.
+- **Ellenőrzés:** gépi WCAG-mérés 20 téma × 30 nézet × 2 méret (390, 1280) minden látható szövegén, átmenetes háttérnél a
+  legrosszabb színpontra – eredmény: 0 hibás szöveg, 0 oldalhiba, vízszintes görgetés nincs. Kontaktlapok (20 téma × Főoldal,
+  Teendők, Gépház × 390/1280) és a két bőr képe: `docs/kepek/u3/`.

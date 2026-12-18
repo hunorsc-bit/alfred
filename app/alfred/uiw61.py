@@ -54,7 +54,7 @@ NAV61_CSS = r'''
  #atabs{margin:0 0 10px}
  .apbar .ap-sum{max-height:4.4em;overflow:hidden}
 }
-@keyframes mic61{0%{box-shadow:0 0 0 0 var(--pal-e5483e-a5)}100%{box-shadow:0 0 0 16px var(--pal-e5483e-a0)}}
+@keyframes mic61{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--crit) 50%,transparent)}100%{box-shadow:0 0 0 16px color-mix(in srgb,var(--crit) 0%,transparent)}}
 .a-sheet-bg{position:fixed;inset:0;background:#0006;z-index:70}
 .a-sheet{position:fixed;left:0;right:0;bottom:0;z-index:71;background:var(--card);color:var(--ink);border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:80vh;overflow:auto;display:flex;flex-direction:column;gap:14px}
 .a-sheet h3{font-size:13px;color:var(--dim);font-weight:600;margin:0 0 6px}

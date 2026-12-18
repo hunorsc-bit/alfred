@@ -30,18 +30,18 @@ body.uni-on #v-universe{display:block;position:fixed;inset:0;z-index:60;backgrou
 .u-links a{color:var(--uni-link);text-decoration:none;cursor:pointer;margin-right:14px}.u-links a:hover{color:var(--uni-link-hi)}
 .u-pill{position:absolute;z-index:4;background:var(--uni-14-a72);border:1px solid var(--white-a06);color:var(--uni-83);
  font-size:11.5px;border-radius:999px;padding:7px 13px;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-.u-pill:hover{background:var(--pal-3c3c3c-a85);color:var(--uni-99)}
+.u-pill:hover{background:var(--uni-x-3c3c3c-a85);color:var(--uni-99)}
 .u-home{left:50%;top:26px;transform:translateX(-50%)}
 .u-pages{right:22px;top:26px}
 .u-back{left:22px;top:26px;display:none}
 body.u-zoom .u-back{display:block}body.u-zoom .u-brand,body.u-zoom .u-greet{opacity:0;pointer-events:none}
 .u-ctl{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);z-index:4;display:flex;gap:2px;padding:5px 8px;
- background:var(--pal-1e1e1e-a72);border:1px solid var(--white-a06);border-radius:999px;backdrop-filter:blur(8px)}
+ background:var(--uni-x-1e1e1e-a72);border:1px solid var(--white-a06);border-radius:999px;backdrop-filter:blur(8px)}
 .u-ctl button{width:30px;height:30px;border-radius:50%;color:var(--uni-60);display:grid;place-items:center;font-size:13px}
 .u-ctl button:hover{color:var(--uni-99);background:var(--white-a07)}.u-ctl button.on{color:var(--uni-99)}
 .u-tip{position:absolute;z-index:5;pointer-events:none;background:var(--uni-10-a86);border:1px solid var(--white-a07);
  color:var(--uni-92);font-size:11px;padding:5px 9px;border-radius:7px;white-space:nowrap;max-width:320px;overflow:hidden;text-overflow:ellipsis;display:none}
-.u-panel{position:absolute;right:16px;top:62px;bottom:16px;width:360px;z-index:6;background:var(--pal-111111-a94);
+.u-panel{position:absolute;right:16px;top:62px;bottom:16px;width:360px;z-index:6;background:var(--uni-x-111111-a94);
  border:1px solid var(--white-a08);border-radius:14px;display:none;flex-direction:column;overflow:hidden;user-select:text}
 .u-panel.on{display:flex}
 .u-ph{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 10px;font-size:12.5px;font-weight:600;color:var(--uni-92)}
@@ -63,7 +63,7 @@ body.u-zoom .u-back{display:block}body.u-zoom .u-brand,body.u-zoom .u-greet{opac
 .u-res{list-style:none;margin:0;padding:0}.u-res li{padding:7px 2px;border-bottom:1px solid var(--white-a05);cursor:pointer;color:var(--uni-85)}
 .u-res li small{display:block;color:var(--uni-46);font-size:10px}.u-res li:hover{color:var(--uni-99)}
 .u-hp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(780px,94vw);max-height:84vh;z-index:7;
- background:var(--pal-141414-a95);border:1px solid var(--white-a08);border-radius:16px;display:none;flex-direction:column;overflow:hidden;user-select:text}
+ background:var(--uni-x-141414-a95);border:1px solid var(--white-a08);border-radius:16px;display:none;flex-direction:column;overflow:hidden;user-select:text}
 .u-hp.on{display:flex}
 .u-hp .u-ph h3{margin:0;font-size:16px;font-weight:600;display:flex;align-items:center;gap:9px}
 .u-hp .chip{font-size:9.5px;font-weight:500;color:var(--uni-59);background:var(--uni-14);border-radius:6px;padding:3px 7px}
