@@ -553,6 +553,10 @@ class WebApp:
         if sc is not None and now - getattr(self, "_last_scout", -10_000) >= 3600:
             self._last_scout = now
             bg("_scout_busy", sc.check_all)
+        upt = getattr(tb, "uptime", None)                     # 7.1-C6: elérhetőség-figyelés 5 percenként (offline módban nem)
+        if upt is not None and upt.items and now - getattr(self, "_last_uptime", -10_000) >= 300:
+            self._last_uptime = now
+            bg("_uptime_busy", upt.check_all)
         kb = getattr(tb, "kbase", None)
         if kb is not None and sget("kb.watch") != "0" and now - getattr(self, "_last_kb", -10_000) >= 3600:
             self._last_kb = now
