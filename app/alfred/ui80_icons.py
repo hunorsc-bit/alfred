@@ -131,3 +131,23 @@ ICON80_CSS = (
     "\n/* UI-80 F2: egy ikoncsalád */\n"
     "svg[viewBox='0 0 24 24'][stroke=currentColor],svg.i80{stroke-width:" + str(STROKE) + ";stroke-linecap:round;stroke-linejoin:round}\n"
 )
+
+
+def sprite_svg() -> str:
+    """U1 (#73): az ikoncsalád egy SVG-fájlban (brand/ikonkeszlet.svg) – <symbol>-onként, szkript és külső hivatkozás nélkül."""
+    rows = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="%s" '
+            'stroke-linecap="round" stroke-linejoin="round">' % STROKE,
+            "<!-- Alfréd ikoncsalád: 24×24, %s vonal, kerek végek, currentColor. Generálva: python -m alfred.ui80_icons -->" % STROKE]
+    for name in sorted(ICONS80):
+        rows.append(f'<symbol id="{name}" viewBox="0 0 24 24"><path d="{ICONS80[name]}"/></symbol>')
+    rows.append("</svg>")
+    return "\n".join(rows) + "\n"
+
+
+SPRITE_PATH = __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)),
+                                         "brand", "ikonkeszlet.svg")
+
+if __name__ == "__main__":
+    with open(SPRITE_PATH, "w", encoding="utf-8", newline="\n") as f:
+        f.write(sprite_svg())
+    print(f"{len(ICONS80)} ikon → {SPRITE_PATH}")
