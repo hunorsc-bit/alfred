@@ -154,8 +154,10 @@ ROSTER = [
 
     Agent("herald", "Herald", "Hang", "#8b5cf6", "beszédátírás (whisper.cpp) és felolvasás (Piper) – helyben, felhő nélkül",
           ["voice.status"], "", intro_fallback="Nyomd le a mikrofon gombot (vagy F9), beszélj, engedd el. Hangból nem hagyok jóvá."),
-    Agent("thor", "Thor", "Ötletek", "#f59e0b", "vállalkozási ötletek, stratégiai csomag", [], active=False,
-          sleep_reason="webkutatás + Rose kell hozzá", wake_when="Rose érett állapotában"),
+    # ---- 9.0 (E1): Thor ébred – ötletnapló, ötlet → teendő vagy terv; helyben, modell nélkül
+    Agent("thor", "Thor", "Ötletek", "#f59e0b", "ötletnapló címkékkel, ötlet → teendő vagy tervvázlat; heti áttekintés csak kérésre",
+          ["idea.add", "idea.list", "idea.show", "idea.search", "idea.tag", "idea.note", "idea.status", "idea.to_task", "idea.to_plan", "idea.review"], "",
+          intro_fallback="Mondd: „ötlet: helyi sajtbolt webshoppal #üzlet”, „ötleteim”, „a 3. ötletből legyen teendő”."),
 
 
 ]

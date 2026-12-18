@@ -36,8 +36,13 @@ class Agents80Data(unittest.TestCase):
         pl = plan_agents()
         self.assertEqual(len(AGENTS80), 38)
         self.assertEqual([a["name"] for a in AGENTS80], [p["name"] for p in pl])
+        awoke = {"Thor"}                                   # 9.0 (E1): felébredt – a feladatleírás és az állapot valós
         for a, p in zip(AGENTS80, pl):
-            self.assertEqual((a["cat"], a["lead"], a["role"], a["task"]), (p["category"], p["lead"], p["role"], p["task"]), a["name"])
+            self.assertEqual((a["cat"], a["lead"], a["role"]), (p["category"], p["lead"], p["role"]), a["name"])
+            if a["name"] in awoke:
+                self.assertFalse(a.get("sleeping"))
+                continue
+            self.assertEqual(a["task"], p["task"], a["name"])
             self.assertEqual(bool(a.get("sleeping")), bool(p.get("sleeping")), a["name"])
             self.assertEqual(bool(a.get("new")), bool(p.get("new")), a["name"])
             if p["category"] == "allando":
@@ -106,7 +111,7 @@ class Agents80Api(unittest.TestCase):
         d, by = self.get()
         self.assertEqual(len(d["agents"]), 38)
         self.assertEqual(d["counts"], {"fo": 7, "al": 21, "allando": 10})
-        self.assertEqual(by["thor"]["state"], "sleeping")                       # az alvó Thor ALSZIK
+        self.assertNotEqual(by["thor"]["state"], "sleeping")                    # 9.0 (E1): Thor ébren
         for f in FUTURE:
             self.assertEqual((by[f]["state"], by[f]["reason"], by[f]["jobs"], by[f]["log"]), ("soon", SOON, [], []))
             self.assertEqual(by[f]["standing"], {"last": None, "next": None, "sched": None, "on": None})

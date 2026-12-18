@@ -273,3 +273,55 @@ def fx_rules(text: str, s: str):
     if m:
         return R(m.group(1), m.group(2))
     return None
+
+
+# ---------------------------------------------------------------- 9.0 (E1): Thor – ötletek
+_T = r"(?:thor,?\s*)?"
+_N = r"(?:az?\s+)?(\d{1,5})\.?\s*"
+
+
+def idea_rules(text: str, s: str):
+    """Ötletnapló. A „ajándékötlet” Furyé marad; a szám az ötlet sorszáma („a 3. ötlet”)."""
+    from .router import Route
+    text, s = text.strip(), s.strip()
+
+    def R(name, args=None):
+        return Route("intent", name, args or {}, 1, 0.92)
+    if "ajandek" in s:
+        return None
+    m = re.match(r"^" + _T + r"(?:uj )?otlet(?:em)?\s*:\s*(.+)$", s) or re.match(r"^" + _T + r"(?:jegyezd fel|ird fel|mentsd el) (?:egy |az )?otlet(?:kent|et)?\s*:\s*(.+)$", s)
+    if m:
+        return R("idea.add", {"text": _o(text, m, 1)})
+    m = re.match(r"^" + _T + r"(?:mutasd az?|nyisd meg az?)\s*" + _N + r"otlet(?:et)?\s*[?.!]*$", s) or \
+        re.match(r"^" + _T + r"(?:az?\s+)?(\d{1,5})\.?\s*otlet(?: reszletei)?\s*[?.!]*$", s)
+    if m:
+        return R("idea.show", {"id": m.group(1)})
+    m = re.match(r"^" + _T + r"(?:az?\s+)?(\d{1,5})\.?\s*otlet(?:bol|et)\s*(?:legyen|csinalj|tedd|alakitsd)\s*(?:egy\s+)?(teendo|feladat|terv)\w*\s*[.!]*$", s) or \
+        re.match(r"^" + _T + r"otletbol\s+(teendo|feladat|terv)\w*\s*:?\s*(\d{1,5})\s*[.!]*$", s)
+    if m:
+        g = m.groups()
+        num, kind = (g[0], g[1]) if g[0].isdigit() else (g[1], g[0])
+        return R("idea.to_plan" if kind == "terv" else "idea.to_task", {"id": num})
+    m = re.match(r"^" + _T + r"cimkezd (?:fel )?" + _N + r"otletet\s*:?\s*(.+?)\s*[.!]*$", s)
+    if m:
+        return R("idea.tag", {"id": m.group(1), "tags": _o(text, m, 2)})
+    m = re.match(r"^" + _T + r"(?:jegyzet|megjegyzes)\s+(?:az?\s+)?(\d{1,5})\.?\s*otlethez\s*:\s*(.+)$", s)
+    if m:
+        return R("idea.note", {"id": m.group(1), "text": _o(text, m, 2)})
+    m = re.match(r"^" + _T + r"(?:vesd el|dobd el)\s+" + _N + r"otletet\s*[.!]*$", s)
+    if m:
+        return R("idea.status", {"id": m.group(1), "status": "elvetve"})
+    m = re.match(r"^" + _T + r"(?:az?\s+)?(\d{1,5})\.?\s*otlet (?:allapota|kesz|vizsgalom|megvalosult)\s*:?\s*(uj|vizsgalom|terv|teendo|kesz|elvetve)?\s*[.!]*$", s)
+    if m:
+        st = m.group(2) or ("kesz" if "kesz" in s or "megvalosult" in s else "vizsgalom")
+        names = {"uj": "új", "vizsgalom": "vizsgálom", "terv": "terv", "teendo": "teendő", "kesz": "kész", "elvetve": "elvetve"}
+        return R("idea.status", {"id": m.group(1), "status": names[st]})
+    m = re.match(r"^" + _T + r"(?:keress az otleteim kozott|keress az otletek kozott|volt mar otletem)\s*:?\s*(.+?)\s*[?.!]*$", s)
+    if m:
+        return R("idea.search", {"query": re.sub(r"(?i)\s*-?r[oóöő]l$", "", _o(text, m, 1))})
+    if re.fullmatch(_T + r"(?:heti )?otlet-?attekintes|otleteim attekintese|otletek attekintese|tekintsuk at az otleteimet", s.rstrip(" ?.!")):
+        return R("idea.review")
+    m = re.fullmatch(_T + r"(?:otleteim|otletek|mutasd az otleteimet|milyen otleteim vannak|ötleteim)(?:\s+#?([\wáéíóöőúüű-]{2,30}))?", s.rstrip(" ?.!"))
+    if m:
+        return R("idea.list", {"tag": m.group(1)} if m.group(1) else {})
+    return None

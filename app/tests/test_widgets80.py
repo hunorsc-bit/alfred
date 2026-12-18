@@ -49,7 +49,7 @@ class WidgetTests(unittest.TestCase):
                     self.assertIsInstance(r["t"], str)
 
     def test_sleeping_and_coming_soon(self):
-        self.assertEqual(self.hub.one("w-thor")["state"], "sleeping")
+        self.assertEqual(self.hub.one("w-thor")["state"], "ok")              # 9.0 (E1): Thor ébren, valós adattal
         for fid in tiles80.FUTURE:
             d = self.hub.one("w-" + fid)
             self.assertEqual((d["state"], d["reason"], d["data"]), ("sleeping", tiles80.SOON, None))

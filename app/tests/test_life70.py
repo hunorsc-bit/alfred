@@ -151,7 +151,6 @@ class HerculesWiring(unittest.TestCase):
         self.assertTrue(h.active)
         self.assertEqual(h.tools, HERCULES_TOOLS)
         self.assertLessEqual(len(h.tools), 15)
-        self.assertFalse(roster.BY_ID["thor"].active)
         self.assertEqual(roster.validate_roster(tool_names=set(self.a.toolbox.tools)), [])
         for t in HERCULES_TOOLS:
             self.assertEqual(roster.owner_of(t), "hercules")

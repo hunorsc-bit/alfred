@@ -50,7 +50,7 @@ class TileContractTests(unittest.TestCase):
             ok_tile("ok"),
             Tile("lim", "L", "L", "alfred", "helyi", 60, lim),
             Tile("err", "E", "E", "alfred", "helyi", 60, boom),
-            ok_tile("alszik", agent="thor"),                  # Thor alszik a rosterben
+            ok_tile("alszik", agent="alvo"),                  # ideiglenes alvó ügynök (Thor 9.0 óta ébren)
             ok_tile("sajat", sleep_reason="még nincs megvalósítva"),
             Tile("rossz", "R", "R", "alfred", "helyi", 60, lambda c: [1, 2]),
         ])
@@ -62,9 +62,11 @@ class TileContractTests(unittest.TestCase):
         self.assertEqual((o["state"], o["label"]), ("error", "HIBA"))
         self.assertIn("elromlott", o["reason"])
         self.assertIsNone(o["data"])
-        o = hub.one("alszik")
+        from tests.helpers import sleeping_agent
+        with sleeping_agent():
+            o = hub.one("alszik")
         self.assertEqual((o["state"], o["label"]), ("sleeping", "ALSZIK"))
-        self.assertIn("Thor", o["reason"])
+        self.assertIn("Alvó", o["reason"])
         self.assertEqual(hub.one("sajat")["reason"], "még nincs megvalósítva")
         self.assertEqual(hub.one("rossz")["state"], "error")
         with self.assertRaises(KeyError):
@@ -72,8 +74,10 @@ class TileContractTests(unittest.TestCase):
 
     def test_sleeping_tile_never_fetches(self):
         calls = []
-        hub = TileHub(None, [ok_tile("z", agent="thor", calls=calls)])
-        hub.one("z")
+        from tests.helpers import sleeping_agent
+        hub = TileHub(None, [ok_tile("z", agent="alvo", calls=calls)])
+        with sleeping_agent():
+            hub.one("z")
         self.assertEqual(calls, [])
 
     def test_cache_and_error_retry(self):
