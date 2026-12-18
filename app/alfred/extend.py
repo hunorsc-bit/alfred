@@ -156,7 +156,7 @@ class Extender:
             name = _slug(man.get("name"))
             files = man.get("files")
             if not isinstance(files, dict) or not files or set(files) != set(names) - {"manifest.json"}:
-                raise ExtError("a manifest files listája nem egyezik a csomag tartalmával")
+                raise ExtError("a manifest fájllistája nem egyezik a csomag tartalmával")
             data = {}
             for n, want in files.items():
                 b = z.read(n)
