@@ -1,3 +1,13 @@
+TESZTKARTYA win-9.00 (elokeszites alatt, a kiadaskor bovul) - pontonkent: MUKODIK / HIBAS / NEM PROBALTAM
+
+H. Hordozhato mod (pendrive) - 20 perc, IDEGEN Windows 11 gepen
+   [ ] A kibontott Alfred mappa a pendrive-on (pl. E:\Alfred\program). Dupla katt: Alfred-hordozhato.cmd.
+   [ ] Telepites nelkul indul (beagyazott Python a meghajtorol); E:\Alfred\data, \home, \modellek letrejon.
+   [ ] Ollama: E:\Alfred\program\ollama\ollama.exe (Standalone zip) -> a meghajtorol indul, a modellek E:\Alfred\modellek-ben.
+   [ ] Elso inditas: jelszo-ablak (min. 10 karakter). Masik gepen: zarolva indul, csak a jelszoval nyilnak a tokenek.
+   [ ] %LOCALAPPDATA%\Alfred es %APPDATA%\Alfred NEM jon letre ezen a gepen.
+   [ ] Talca -> "Biztonsagos leallitas (pendrive kihuzasa elott)" -> uzenet: kihuzhato. Ujra bedugva: az adatok epek.
+
 TESZTKARTYA win-8.07 (telefon egy ikonnal) - pontonkent: MUKODIK / HIBAS / NEM PROBALTAM
 Hibanal: kepernyokep + mit irtal + kb. mikor. menu D = diagnosztikai csomag. Ha elakad: frissites.cmd -Vissza.
 

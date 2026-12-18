@@ -1,6 +1,6 @@
 ﻿# Alfréd 8.0 (win-8.07): beágyazott Python + a 3.0-s mag + Tailscale-elérés a telefonról + hang
 # Módok: Telepites | Tesztek | TeljesTeszt | TelefonKapcsolat | Onellenorzes | Ellenorzes | Helyi | TelefonServe | Telefon | OllamaIGPU | TailscaleAllapot | Hang
-param([ValidateSet('Telepites', 'Tesztek', 'Ellenorzes', 'Helyi', 'TelefonServe', 'Telefon', 'OllamaIGPU', 'TailscaleAllapot', 'Hang', 'FrissitoFrissites', 'Diagnosztika', 'Biztonsagos', 'Eltavolitas', 'Kiwix', 'Telepito', 'Leallitas', 'Kodmodell', 'Beagyazo', 'Kepmodell', 'Indulas', 'IndulasVissza', 'Visszaallitas', 'Onellenorzes', 'TeljesTeszt', 'TelefonKapcsolat')][string]$Mod = 'Tesztek', [string]$Modell = 'qwen3:4b')
+param([ValidateSet('Telepites', 'Tesztek', 'Ellenorzes', 'Helyi', 'TelefonServe', 'Telefon', 'OllamaIGPU', 'TailscaleAllapot', 'Hang', 'FrissitoFrissites', 'Diagnosztika', 'Biztonsagos', 'Eltavolitas', 'Kiwix', 'Telepito', 'Leallitas', 'Kodmodell', 'Beagyazo', 'Kepmodell', 'Indulas', 'IndulasVissza', 'Visszaallitas', 'Onellenorzes', 'TeljesTeszt', 'TelefonKapcsolat', 'Hordozhato')][string]$Mod = 'Tesztek', [string]$Modell = 'qwen3:4b')
 $ErrorActionPreference = 'Continue'
 $ProgressPreference = 'SilentlyContinue'
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
@@ -50,9 +50,22 @@ function FindTailscale {
     foreach ($p in @('C:\Program Files\Tailscale\tailscale.exe', 'C:\Program Files (x86)\Tailscale\tailscale.exe')) { if (Test-Path $p) { return $p } }
     return $null
 }
+function UsePortable {
+    # M1.1: hordozhato.flag a program mellett → minden írható útvonal a meghajtóra (<meghajtó>\Alfred\...)
+    if (-not (Test-Path (Join-Path $dir 'hordozhato.flag'))) { return $false }
+    $q = Split-Path -Qualifier $dir; $b = Join-Path ($q + '\') 'Alfred'
+    $env:ALFRED_HOME = Join-Path $b 'home'; $env:ALFRED_DATA = Join-Path $b 'data'; $env:OLLAMA_MODELS = Join-Path $b 'modellek'
+    $env:ALFRED_OUT = Join-Path $b 'Kimenet'; $env:ALFRED_PROFILE = Join-Path $b 'profil'; $env:TEMP = Join-Path $b 'temp'; $env:TMP = $env:TEMP
+    $env:ALFRED_PORTABLE = '1'
+    foreach ($d in @($env:ALFRED_HOME, $env:ALFRED_DATA, $env:OLLAMA_MODELS, $env:ALFRED_OUT, $env:ALFRED_PROFILE, $env:TEMP)) { if (-not (Test-Path $d)) { New-Item -ItemType Directory -Path $d -Force | Out-Null } }
+    return $true
+}
+function EdgeProfile { if ($env:ALFRED_PROFILE) { return (Join-Path $env:ALFRED_PROFILE 'edge-profil') }; return (Join-Path $env:LOCALAPPDATA 'Alfred\edge-profil') }
 function UseEnv {
+    if (-not (UsePortable)) {
     $env:ALFRED_HOME = Join-Path $env:APPDATA 'Alfred'
     $env:ALFRED_DATA = Join-Path $env:LOCALAPPDATA 'Alfred\data'
+    }
     foreach ($d in @($env:ALFRED_HOME, $env:ALFRED_DATA)) { if (-not (Test-Path $d)) { New-Item -ItemType Directory -Path $d -Force | Out-Null } }
     $ts = FindTailscale
     if ($ts) { $env:PATH = (Split-Path $ts) + ';' + $env:PATH }
@@ -497,7 +510,7 @@ if ($Mod -eq 'Eltavolitas') {
     foreach ($l in @((Join-Path ([Environment]::GetFolderPath('Startup')) 'Alfred.lnk'), (Join-Path ([Environment]::GetFolderPath('Programs')) 'Alfred.lnk'), (Join-Path ([Environment]::GetFolderPath('Desktop')) 'Alfréd.lnk'), (Join-Path ([Environment]::GetFolderPath('Desktop')) 'Alfréd frissítése.lnk'), (Join-Path ([Environment]::GetFolderPath('Desktop')) 'Alfréd – telefon.lnk'))) {
         if (Test-Path $l) { Remove-Item $l -Force; L ('  Parancsikon törölve: ' + $l) }
     }
-    $ep = Join-Path $env:LOCALAPPDATA 'Alfred\edge-profil'
+    $ep = EdgeProfile
     if (Test-Path $ep) { try { Remove-Item $ep -Recurse -Force; L '  Az Alfréd Edge-profilja törölve.' } catch { L '  Az Edge-profil most nem törölhető (nyitva van az ablak?).' } }
     L ''
     L ('  Az adataid (jegyzetek, teendők, beállítások, mentések) MEGMARADTAK: ' + $env:ALFRED_HOME + ' és ' + (Split-Path $env:ALFRED_DATA))
@@ -518,7 +531,7 @@ if ($Mod -eq 'Indulas' -or $Mod -eq 'IndulasVissza') {
     $keep = 'Alfred|SecurityHealth|Legion|desktop\.ini'
     $sa = '\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved'
     $offB = [byte[]](3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0); $onB = [byte[]](2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
-    $dataDir = Join-Path $env:LOCALAPPDATA 'Alfred\data'; New-Item -ItemType Directory -Force -Path $dataDir | Out-Null
+    $dataDir = $env:ALFRED_DATA; if (-not $dataDir) { $dataDir = Join-Path $env:LOCALAPPDATA 'Alfred\data' }; New-Item -ItemType Directory -Force -Path $dataDir | Out-Null
     $listF = Join-Path $dataDir 'indulas-kikapcsolt.json'
     $admin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
     if ($Mod -eq 'IndulasVissza') {
@@ -753,6 +766,27 @@ if ($Mod -eq 'Leallitas') {
     exit 0
 }
 
+# ---- M1.2: hordozható indítás (Alfred-hordozhato.cmd): Python és Ollama a meghajtóról, telepítés nélkül
+if ($Mod -eq 'Hordozhato') {
+    if (-not (Test-Path (Join-Path $dir 'hordozhato.flag'))) { Set-Content -Path (Join-Path $dir 'hordozhato.flag') -Value 'hordozható mód' -Encoding UTF8 }
+    UseEnv
+    L ('Hordozható mód: az adatok helye ' + (Split-Path $env:ALFRED_DATA) + ' (semmi nem kerül a gép profiljába).')
+    $q = Split-Path -Qualifier $dir
+    $oll = @((Join-Path $dir 'ollama\ollama.exe'), (Join-Path ($q + '\') 'Alfred\ollama\ollama.exe')) | Where-Object { Test-Path $_ } | Select-Object -First 1
+    $up = $false; try { Invoke-RestMethod -Uri 'http://127.0.0.1:11434/api/version' -TimeoutSec 2 | Out-Null; $up = $true } catch { }
+    if ($up) { L 'Az Ollama már fut ezen a gépen – azt használom (a modellek helye akkor a gépé).' }
+    elseif ($oll) {
+        $env:OLLAMA_HOST = '127.0.0.1:11434'
+        Start-Process -FilePath $oll -ArgumentList 'serve' -WindowStyle Hidden
+        L ('Ollama indítva a meghajtóról: ' + $oll + ' | modellek: ' + $env:OLLAMA_MODELS)
+        for ($i = 0; $i -lt 30; $i++) { try { Invoke-RestMethod -Uri 'http://127.0.0.1:11434/api/version' -TimeoutSec 2 | Out-Null; break } catch { Start-Sleep -Seconds 1 } }
+    } else {
+        L 'Nincs Ollama a meghajtón. Teendő: töltsd le az ollama-windows-amd64.zip-et (ollama.com/download, „Standalone CLI”),'
+        L ('és csomagold ki ide: ' + (Join-Path $dir 'ollama')); L 'Addig az Alfréd modell nélkül indul (emlékeztetők, jegyzetek mennek).'
+    }
+    $Mod = 'Helyi'
+}
+
 # ---- tartós futások (nincs jelentés, a konzol a felület) -------------------------------------------
 if ($Mod -in @('Helyi', 'Telefon', 'TelefonServe', 'Biztonsagos')) {
     try {
@@ -775,7 +809,8 @@ if ($Mod -in @('Helyi', 'Telefon', 'TelefonServe', 'Biztonsagos')) {
         if ($Mod -in @('Helyi', 'Biztonsagos')) {
             $edge = EdgePath
             $tokf = Join-Path $env:ALFRED_HOME 'web.token'
-            Start-Job -ScriptBlock { param($e, $t) Start-Sleep -Seconds 6; if ($e -and (Test-Path $t)) { $tk = (Get-Content $t -Raw).Trim(); Start-Process -FilePath $e -ArgumentList @('--app=http://127.0.0.1:8787/?t=' + $tk) } } -ArgumentList $edge, $tokf | Out-Null
+            $prof = ''; if ($env:ALFRED_PORTABLE -eq '1') { $prof = EdgeProfile }      # M1.2: hordozható módban a böngészőprofil is a meghajtón
+            Start-Job -ScriptBlock { param($e, $t, $pf) Start-Sleep -Seconds 6; if ($e -and (Test-Path $t)) { $tk = (Get-Content $t -Raw).Trim(); $al = @('--app=http://127.0.0.1:8787/?t=' + $tk); if ($pf) { $al += @('--user-data-dir=' + $pf, '--no-first-run') }; Start-Process -FilePath $e -ArgumentList $al } } -ArgumentList $edge, $tokf, $prof | Out-Null
         }
         L ''
         L ('Indítás: python ' + ($argl -join ' '))

@@ -5,8 +5,21 @@ param([switch]$NoWindow, [string]$Modell = 'qwen3:4b', [int]$Port = 8787)
 $ErrorActionPreference = 'Continue'
 $dir = $PSScriptRoot; if (-not $dir) { $dir = Split-Path -Parent $MyInvocation.MyCommand.Path }
 $app = Join-Path $dir 'app'
+function UsePortable {
+    # M1.1: hordozhato.flag a program mellett → minden írható útvonal a meghajtóra (<meghajtó>\Alfred\...)
+    if (-not (Test-Path (Join-Path $dir 'hordozhato.flag'))) { return $false }
+    $q = Split-Path -Qualifier $dir; $b = Join-Path ($q + '\') 'Alfred'
+    $env:ALFRED_HOME = Join-Path $b 'home'; $env:ALFRED_DATA = Join-Path $b 'data'; $env:OLLAMA_MODELS = Join-Path $b 'modellek'
+    $env:ALFRED_OUT = Join-Path $b 'Kimenet'; $env:ALFRED_PROFILE = Join-Path $b 'profil'; $env:TEMP = Join-Path $b 'temp'; $env:TMP = $env:TEMP
+    $env:ALFRED_PORTABLE = '1'
+    foreach ($d in @($env:ALFRED_HOME, $env:ALFRED_DATA, $env:OLLAMA_MODELS, $env:ALFRED_OUT, $env:ALFRED_PROFILE, $env:TEMP)) { if (-not (Test-Path $d)) { New-Item -ItemType Directory -Path $d -Force | Out-Null } }
+    return $true
+}
+function EdgeProfile { if ($env:ALFRED_PROFILE) { return (Join-Path $env:ALFRED_PROFILE 'edge-profil') }; return (Join-Path $env:LOCALAPPDATA 'Alfred\edge-profil') }
+if (-not (UsePortable)) {
 $env:ALFRED_HOME = Join-Path $env:APPDATA 'Alfred'
 $env:ALFRED_DATA = Join-Path $env:LOCALAPPDATA 'Alfred\data'
+}
 $env:PYTHONUTF8 = '1'; $env:PYTHONIOENCODING = 'utf-8'
 Set-Location ([IO.Path]::GetTempPath())          # ne fogjuk az aktualis mappát (a frissítő átnevezi)
 Add-Type -AssemblyName System.Windows.Forms
@@ -43,7 +56,7 @@ function OpenWindow([string]$hash = '') {
     $t = Token; if (-not $t) { return }
     $url = $base + '/?t=' + $t + $hash
     $e = EdgePath
-    if ($e) { Start-Process -FilePath $e -ArgumentList @(('--app=' + $url), ('--user-data-dir=' + (Join-Path $env:LOCALAPPDATA 'Alfred\edge-profil')), '--no-first-run', '--window-size=1280,800') }
+    if ($e) { Start-Process -FilePath $e -ArgumentList @(('--app=' + $url), ('--user-data-dir=' + (EdgeProfile)), '--no-first-run', '--window-size=1280,800') }
     else { Start-Process $url }
 }
 function LnkPath([string]$where) {
@@ -149,6 +162,7 @@ $mUpd = $menu.Items.Add('Frissítés (a Letöltések mappából)')
 $mMaint = $menu.Items.Add('Karbantartás (menü)')
 [void]$menu.Items.Add((New-Object System.Windows.Forms.ToolStripSeparator))
 $mQuit = $menu.Items.Add('Kilépés (mentéssel)')
+$mEject = $null; if ($env:ALFRED_PORTABLE -eq '1') { $mEject = $menu.Items.Add('Biztonságos leállítás (pendrive kihúzása előtt)') }
 $ni.ContextMenuStrip = $menu
 
 $mOpen.add_Click({ OpenWindow })
@@ -184,6 +198,16 @@ $mQuit.add_Click({
     $timer.Stop(); $ni.Visible = $false; $ni.Dispose()
     [System.Windows.Forms.Application]::Exit()
 })
+if ($mEject) { $mEject.add_Click({
+    # M1.3: mentés + adatbázis-lezárás (WAL-checkpoint), majd a meghajtóról futó Ollama leállítása – utána kihúzható
+    try { Api '/api/shell/quit' 'POST' | Out-Null } catch { }
+    for ($i = 0; $i -lt 40 -and (CoreUp); $i++) { Start-Sleep -Milliseconds 500 }
+    $q = Split-Path -Qualifier $dir
+    Get-Process -Name 'ollama*' -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith($q, [StringComparison]::OrdinalIgnoreCase) } | ForEach-Object { try { $_.CloseMainWindow() | Out-Null; if (-not $_.WaitForExit(5000)) { $_.Kill() } } catch { } }
+    [System.Windows.Forms.MessageBox]::Show('Az Alfréd mentett és leállt. A pendrive most már biztonságosan kihúzható (a Windows „Hardver biztonságos eltávolítása” is használható).', 'Alfréd') | Out-Null
+    $timer.Stop(); $ni.Visible = $false; $ni.Dispose()
+    [System.Windows.Forms.Application]::Exit()
+}) }
 if (-not (Test-Path (LnkPath 'programs'))) { try { MakeLnk 'programs' '' } catch { } }    # Start menü + Ctrl+Alt+A
 try { FrissitoCsere } catch { }
 try { DesktopIcons } catch { }

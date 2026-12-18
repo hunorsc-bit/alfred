@@ -995,6 +995,9 @@ def make_handler(app: WebApp):
                     return self._send(404, {"error": "nincs postaláda"})
                 return self._send(200, {"unread": nt.unread_count(),
                                         "items": nt.inbox(unread_only=(q.get("unread") or ["0"])[0] == "1")})
+            if u.path == "/api/security/portable":            # M1.4: hordozható mód – zárolt-e (jelszó soha)
+                pp = getattr(app.alfred, "portport", None)
+                return self._send(200, pp.status() if pp else {"active": False})
             if u.path == "/api/security":                     # W1.12 (A47): titkosítás állapota (kulcs és kód soha)
                 box = getattr(app.alfred.store, "box", None)
                 from .cryptobox import counts as _ccounts, available as _cavail
@@ -1413,6 +1416,33 @@ def make_handler(app: WebApp):
                 return self._send(200, app.world().refresh())
             if u.path.startswith(("/api/memory/", "/api/brief/", "/api/telegram/", "/api/permissions/", "/api/security/")) and app.alfred.read_only():
                 return self._send(409, {"error": "csak olvasás mód van bekapcsolva – a módosítás tiltott"})
+            if u.path == "/api/security/portable":            # M1.4: jelszó beállítása / feloldás / zárolás
+                from .passport import PortLocked
+                pp = getattr(app.alfred, "portport", None)
+                if pp is None:
+                    return self._send(404, {"error": "nem hordozható módban fut"})
+                act, pw = str(body.get("action", "")), str(body.get("password", ""))
+                try:
+                    if act == "set":
+                        if pw != str(body.get("confirm", "")):
+                            return self._send(400, {"error": "a két jelszó nem egyezik"})
+                        pp.set_password(pw)
+                    elif act == "unlock":
+                        pp.unlock(pw)
+                    elif act == "lock":
+                        pp.lock()
+                    else:
+                        return self._send(400, {"error": "ismeretlen művelet"})
+                except PortLocked as e:
+                    app.alfred.store.audit("portable_" + act + "_failed", {}, "user")
+                    return self._send(400, {"error": str(e)})
+                app.alfred.store.audit("portable_" + act, {}, "user")
+                if act in ("set", "unlock"):
+                    try:
+                        app.alfred.toolbox.integrations.apply_mail()          # a most olvasható titkokkal
+                    except Exception:
+                        pass
+                return self._send(200, pp.status())
             if u.path == "/api/security/enable":              # W1.12: csak kifejezett megerősítéssel; a kód EGYSZER jön vissza
                 from .cryptobox import enable_for, CryptoError
                 if body.get("confirm") is not True:

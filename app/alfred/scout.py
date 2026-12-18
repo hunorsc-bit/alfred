@@ -127,8 +127,8 @@ class Scout:
         return shutil.which("msedge") or next((p for p in EDGE_PATHS if os.path.exists(p)), None)
 
     def _profile(self) -> str:
-        base = os.environ.get("LOCALAPPDATA") or os.path.expanduser("~")
-        d = os.path.join(base, "Alfred", "scout-profil")
+        from .portable import profile_dir
+        d = profile_dir("scout-profil")
         os.makedirs(d, exist_ok=True)
         return d
 

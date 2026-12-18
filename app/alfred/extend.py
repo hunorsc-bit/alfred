@@ -322,7 +322,7 @@ def add_tools(tb, ex: Extender):
         return {"text": f"Csomag telepítve: {r['name']} lánc. Indítás: „futtasd a(z) {r['name']} láncot”."}
 
     def t_export(name):
-        out = getattr(tb, "office_out", None) or os.path.join(os.path.expanduser("~"), "Documents", "Alfred", "Kimenet")
+        out = getattr(tb, "office_out", None) or __import__("alfred.portable", fromlist=["x"]).out_dir()
         p = ex.export_package(name, out)
         return {"text": f"Csomag kész: {p}\nMásik gépen: „telepítsd a csomagot: <útvonal>” (ellenőrzéssel és jóváhagyással)."}
 

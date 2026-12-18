@@ -147,7 +147,7 @@ class DevTasks:
 
     def folder(self) -> str:
         base = self.out_dir() if callable(self.out_dir) else self.out_dir
-        base = base or os.path.join(os.path.expanduser("~"), "Documents", "Alfred", "Kimenet")
+        base = base or __import__("alfred.portable", fromlist=["x"]).out_dir()
         d = os.path.join(base, "Fejlesztes")
         os.makedirs(d, exist_ok=True)
         return d

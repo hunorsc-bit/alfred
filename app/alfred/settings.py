@@ -277,9 +277,15 @@ class Secrets:
         p = self._path(name)
         os.makedirs(self.dir, exist_ok=True)
         tmp = p + ".tmp"
+        try:
+            blob = self.port.protect(value.encode("utf-8"))
+        except Exception as e:
+            if type(e).__name__ == "PortLocked":              # M1.4: hordozható mód, még nincs feloldva
+                raise SettingError(str(e))
+            raise
         fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
         with os.fdopen(fd, "wb") as f:
-            f.write(self.port.protect(value.encode("utf-8")))
+            f.write(blob)
         self.port.retry(lambda: os.replace(tmp, p))
 
     def get(self, name: str):
@@ -288,7 +294,13 @@ class Secrets:
         if not os.path.exists(p):
             return None
         with open(p, "rb") as f:
-            return self.port.unprotect(f.read()).decode("utf-8")
+            raw = f.read()
+        try:
+            return self.port.unprotect(raw).decode("utf-8")
+        except Exception as e:
+            if type(e).__name__ == "PortLocked":        # M1.4: hordozható mód, még nincs feloldva
+                return None
+            raise
 
     def has(self, name: str) -> bool:
         return os.path.exists(self._path(name))
