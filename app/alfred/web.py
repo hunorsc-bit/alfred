@@ -522,18 +522,21 @@ class WebApp:
                     setattr(self, flag, False)
             threading.Thread(target=run, daemon=True).start()
 
-        dk = getattr(tb, "invoices", None)                    # 6.0 (G2): számlamappa + számla-levélmappa 10 percenként
-        if dk is not None and (sget("invoice.watch_dir") or sget("invoice.mail_folder")) and \
-                now - getattr(self, "_last_inv", -10_000) >= 600:
-            self._last_inv = now
+        wt = getattr(tb, "watch", None)                       # 9.0 (E3): a négy figyelő (Ant-Man vette át a 6.0-s számlaszkennelést)
+        if wt is not None and now - getattr(self, "_last_watch", -10_000) >= 60:
+            self._last_watch = now
 
-            def _inv_scan():
-                n = dk.scan_folder()["new"] + dk.scan_mail()["new"]
+            def _watch_due():
+                before = wt.db.execute("SELECT COUNT(*) FROM inv_queue WHERE status='vár'").fetchone()[0] \
+                    if getattr(tb, "invoices", None) is not None else 0
+                wt.due()
                 nt = getattr(a, "notifier", None)
-                if n and nt is not None:                        # összeg nincs benne – csak a darabszám (Telegramra sem megy)
-                    nt.notify("normal", "kassza", f"{n} új számla vár ellenőrzésre", "Beszerzés → Számlák fül.",
+                after = wt.db.execute("SELECT COUNT(*) FROM inv_queue WHERE status='vár'").fetchone()[0] \
+                    if getattr(tb, "invoices", None) is not None else 0
+                if after > before and nt is not None:           # összeg nincs benne – csak a darabszám (Telegramra sem megy)
+                    nt.notify("normal", "kassza", f"{after - before} új számla vár ellenőrzésre", "Beszerzés → Számlák fül.",
                               dedupe_key=None, ttl_min=1440, channels=("windows",))
-            bg("_inv_busy", _inv_scan)
+            bg("_watch_busy", _watch_due)
         mg = getattr(tb, "merleg", None)                      # 6.0 (G1): új verzió első indulásakor egyszer lefut a mérleg
         if mg is not None and not getattr(self, "_merleg_checked", False) and sget("eval.auto") != "0":
             self._merleg_checked = True
@@ -1001,6 +1004,11 @@ def make_handler(app: WebApp):
                     return self._send(404, {"error": "nincs önfejlesztés"})
                 from .selfdev import PROTECTED
                 return self._send(200, {"patches": sd.list(), "protected": list(PROTECTED)})
+            if u.path == "/api/watch":                        # E3: a négy figyelő állapota + nyitott Rád vár kártyái
+                wt = getattr(app.alfred.toolbox, "watch", None)
+                if wt is None:
+                    return self._send(404, {"error": "nincs figyelő"})
+                return self._send(200, {"watchers": wt.status(), "cards": wt.cards()})
             if u.path == "/api/learning":                     # M3: heti mérés + javaslat-rangsor + tanult szabályok
                 lr = getattr(app.alfred.toolbox, "learning", None)
                 if lr is None:
@@ -1458,6 +1466,28 @@ def make_handler(app: WebApp):
                     if u.path == "/api/selfdev/reject":
                         return self._send(200, sd.reject(pid))
                 except (SelfDevError, ValueError) as e:
+                    return self._send(400, {"error": str(e)})
+                return self._send(404, {"error": "ismeretlen"})
+            if u.path.startswith("/api/watch/"):              # E3: be/ki, egyszeri forrás-jóváhagyás, futtatás most, kártya kész – olvasás módban tiltott
+                if app.alfred.read_only():
+                    return self._send(409, {"error": "csak olvasás mód van bekapcsolva – a módosítás tiltott"})
+                from .watch90 import WatchError
+                wt = getattr(app.alfred.toolbox, "watch", None)
+                if wt is None:
+                    return self._send(404, {"error": "nincs figyelő"})
+                aid = str(body.get("agent") or "")
+                try:
+                    if u.path == "/api/watch/enable":
+                        return self._send(200, wt.set_enabled(aid, bool(body.get("on"))))
+                    if u.path == "/api/watch/consent":
+                        if body.get("confirm") is not True and bool(body.get("on", True)):
+                            return self._send(400, {"error": "megerősítés kell"})
+                        return self._send(200, wt.consent(aid, bool(body.get("on", True))))
+                    if u.path == "/api/watch/run":
+                        return self._send(200, wt.run(aid, manual=True))
+                    if u.path == "/api/watch/done":
+                        return self._send(200, {"done": wt.done(int(body.get("id") or 0))})
+                except (WatchError, ValueError) as e:
                     return self._send(400, {"error": str(e)})
                 return self._send(404, {"error": "ismeretlen"})
             if u.path.startswith("/api/learning/"):           # M3: felvétel, elfogadás, elvetés, visszamérés – olvasás módban tiltott

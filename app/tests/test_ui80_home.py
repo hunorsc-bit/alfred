@@ -148,8 +148,9 @@ class HomeTiles(unittest.TestCase):
         self.assertEqual(len(w), 10)
         for x in w.values():
             self.assertIn(x["state"], WATCH)
-        for fid in ("quicksilver", "falcon", "wong", "antman"):
-            self.assertEqual(w[fid]["state"], "soon")
+        for fid in ("quicksilver", "falcon", "wong", "antman"):      # 9.0 (E3): valós állapot – forrás-jóváhagyás nélkül szünetel
+            self.assertEqual(w[fid]["state"], "paused")
+            self.assertTrue(w[fid]["reason"])
         self.assertEqual(w["atlas"]["state"], "fresh")
         self.assertEqual(w["scout"]["state"], "stale")
         self.assertEqual(w["ultron"]["state"], "error")

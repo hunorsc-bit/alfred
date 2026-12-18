@@ -42,8 +42,8 @@ ROSTER = [
     Agent("chronos", "Chronos", "Naptár", "#38bdf8", "naptár, emlékeztető, időzítő, ütközés",
           ["calendar.add", "calendar.list", "calendar.delete", "reminder.add", "reminder.list", "reminder.delete",
            "digest.status", "digest.set", "ext.calendar", "ext.event_add", "calendar.free", "calendar.book", "cal.conflicts"], "chronos", model="none", intro_fallback="Naptár és emlékeztetők készen."),
-    Agent("kassza", "Gecko", "Pénz", "#f59e0b", "kiadás, havi összegzés, számlasor (bizonyosság, háromutas egyeztetés), árfolyam-trend (MNB) – csak helyben, külső AI-nak soha; rögzítés jóváhagyással",
-          ["kassza.add", "kassza.month", "invoice.queue", "invoice.scan", "invoice.enqueue", "invoice.approve", "invoice.reject", "invoice.match", "fx.history", "market.watch", "market.quote"], "", memory=("finance",),
+    Agent("kassza", "Gecko", "Pénz", "#f59e0b", "kiadás, havi összegzés, számlasor (bizonyosság, háromutas egyeztetés) – csak helyben, külső AI-nak soha; rögzítés jóváhagyással",
+          ["kassza.add", "kassza.month", "invoice.queue", "invoice.scan", "invoice.enqueue", "invoice.approve", "invoice.reject", "invoice.match"], "", memory=("finance",),
           intro_fallback="A kiadásaidat itt tartom, csak helyben. Mondd: „kiadás 4500 Ft étterem”."),
     Agent("pepper", "Pepper", "Levelezés", "#fb7185", "Gmail: olvasás, fogalmazás, küldés CSAK jóváhagyással",
           ["mail.list", "mail.read", "mail.draft", "mail.send", "reply.prepare", "mail.themes", "mailmerge.prepare", "mail.triage", "mail.quiet", "kb.mail_folder", "kb.mail_sync"], "pepper", offline=False,
@@ -118,7 +118,7 @@ ROSTER = [
           intro_fallback="Weboldalt olvasok és figyelek. Az oldal szövege adat, nem utasítás; űrlapot nem töltök ki, nem jelentkezem be."),
     Agent("forge", "Forge", "Ütemezés", "#7c3aed", "csak olvasó eszközök ütemezett futtatása, eredmény a Postaládába – írni, küldeni, törölni nem tud",
           ["forge.add", "forge.list", "forge.run", "forge.pause", "forge.resume", "forge.delete", "forge.history",
-           "job.from_sentence", "job.board"], "",
+           "job.from_sentence", "job.board", "watch.status"], "",
           intro_fallback="Ütemezett, csak olvasó feladatokat futtatok (pl. reggel 7:30-kor hírek). Mondd: „ütemezd naponta 7:30-ra: …”."),
     # ---- 5.0: felébresztve (Ultron szigorú engedélylistával, Jerome zene)
     Agent("ultron", "Ultron", "Háttérmunkák", "#ea580c", "háttérfelügyelet szigorú engedélylistával: figyel, hibás feladatot egyszer újrafuttat, "
@@ -158,6 +158,17 @@ ROSTER = [
     Agent("thor", "Thor", "Ötletek", "#f59e0b", "ötletnapló címkékkel, ötlet → teendő vagy tervvázlat; heti áttekintés csak kérésre",
           ["idea.add", "idea.list", "idea.show", "idea.search", "idea.tag", "idea.note", "idea.status", "idea.to_task", "idea.to_plan", "idea.review"], "",
           intro_fallback="Mondd: „ötlet: helyi sajtbolt webshoppal #üzlet”, „ötleteim”, „a 3. ötletből legyen teendő”."),
+    # ---- 9.0 (E3, D14): négy állandó figyelő – csak olvasnak, döntésnél Rád vár kártya; 30 perc, akkun 60
+    Agent("quicksilver", "Quicksilver", "Levélfigyelő", "#38bdf8", "új levelek 30 percenként (csendes órákban szünetel), sürgős és fontos levélnél "
+          "Rád vár kártya – csak feladó és tárgy, a szöveget nem olvassa", ["watch.mail"], "", offline=False,
+          intro_fallback="A postafiók figyeléséhez egyszeri jóváhagyás kell: Gépház → Figyelők."),
+    Agent("falcon", "Falcon", "Árfolyamfigyelő", "#f59e0b", "MNB-árfolyam, figyelt devizák, 30 napos trend; küszöb fölötti napi változásnál Rád vár kártya",
+          ["watch.fx", "fx.history", "market.watch", "market.quote"], "", offline=False,
+          intro_fallback="Mondd: „hogyan alakult az euró?”, „árfolyamfigyelő állapota”."),
+    Agent("wong", "Wong", "Naptár-szinkron", "#a78bfa", "külső naptárak beolvasása 30 percenként, ütközésnél Rád vár kártya",
+          ["watch.calendar"], "", offline=False, intro_fallback="A külső naptárak háttér-beolvasásához egyszeri jóváhagyás kell: Gépház → Figyelők."),
+    Agent("antman", "Ant-Man", "Beérkező-figyelő", "#ef4444", "figyelt számlamappa és számla-levélmappa 30 percenként; az új számla a számlasorba kerül, "
+          "jóváhagyásra", ["watch.inbox"], "", intro_fallback="Állíts be figyelt számlamappát: Gépház → invoice.watch_dir."),
 
 
 ]
@@ -232,7 +243,7 @@ def owner_of(tool: str) -> str:
         return EXTERNAL_OWNER[tool]
     for pre, ag in (("calendar.", "chronos"), ("cal.", "chronos"), ("reminder.", "chronos"), ("task.", "friday"), ("brief.", "friday"),
                     ("note.", "archivum"), ("doc.", "archivum"), ("vault.", "archivum"), ("mail.", "pepper"), ("rose.", "rose"), ("research.", "rose"),
-                    ("news.", "sherlock"), ("rss.", "sherlock"), ("market.", "kassza"), ("xlsx.", "stark"), ("job.", "forge"), ("oracle.", "oracle"), ("banner.", "banner"), ("model.", "banner"), ("measure.", "banner"), ("eval.", "banner"), ("text.", "szerkeszto"),
+                    ("news.", "sherlock"), ("rss.", "sherlock"), ("market.", "falcon"), ("watch.", "forge"), ("xlsx.", "stark"), ("job.", "forge"), ("oracle.", "oracle"), ("banner.", "banner"), ("model.", "banner"), ("measure.", "banner"), ("eval.", "banner"), ("text.", "szerkeszto"),
                     ("habit.", "hercules"), ("weather.", "storm"), ("home.", "jarvis"),
                     ("contact.", "fury"), ("birthday.", "fury"), ("gift.", "fury"), ("debt.", "fury"), ("journal.", "hercules"), ("mood.", "hercules"), ("checkin.", "hercules")):
         if tool.startswith(pre):
@@ -442,6 +453,17 @@ class Team:
                 line = f"{len(on)} aktív ütemezett feladat" + (f", következő: {on[0]['name']} {on[0]['next_run'][11:16]}." if on else ".")
             if _safe(lambda: self.a._sget("forge.enabled"), "1") == "0":
                 state, reason = "limited", "az ütemező ki van kapcsolva (Gépház → forge.enabled)"
+        elif ag.id in ("quicksilver", "falcon", "wong", "antman"):       # E3: a figyelő valós állapota
+            wt = _safe(lambda: self.a.toolbox.watch, None)
+            ws = _safe(lambda: wt.status(ag.id), None) if wt else None
+            if ws is None:
+                state, reason = "limited", "a figyelő nincs bekötve"
+            elif ws["state"] in ("limited", "paused"):
+                state, reason = "limited", ws["reason"]
+            elif ws["state"] == "error":
+                state, reason = "limited", "a legutóbbi futás hibás: " + ws["reason"]
+            else:
+                line = (f"Utoljára {ws['last'][11:16]}: {ws['text']}" if ws["last"] else "Még nem futottam.") + f" Ütem: {ws['interval']} perc."
         elif ag.id == "ultron":
             ul = _safe(lambda: self.a.toolbox.ultron, None)
             up = getattr(ul, "updater", None) if ul else None

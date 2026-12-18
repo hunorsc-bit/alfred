@@ -139,14 +139,15 @@ function aSheet(){const old=document.querySelector('.a-sheet');if(old){old.remov
 matchMedia('(min-width:821px)').addEventListener('change',()=>navRender());
 /* --- Rád vár: valós adatból (jóváhagyás, számlasor, kutatási lépés, frissítés) --- */
 async function radLoad(){if(RAD.busy)return;RAD.busy=true;const g=async p=>{try{return await xapi(p)}catch(e){return {err:e.message}}};
- const [inv,res,upd,st]=await Promise.all([g('/api/invoices?status='+encodeURIComponent('vár')),g('/api/research'),g('/api/update'),g('/api/state')]);
- RAD.d={inv,res,upd,st};RAD.t=Date.now();RAD.busy=false;radCount();if(view==='rad')radRender()}
+ const [inv,res,upd,st,wch]=await Promise.all([g('/api/invoices?status='+encodeURIComponent('vár')),g('/api/research'),g('/api/update'),g('/api/state'),g('/api/watch')]);
+ RAD.d={inv,res,upd,st,wch};RAD.t=Date.now();RAD.busy=false;radCount();if(view==='rad')radRender()}
 function radSt(){const d=RAD.d||{};return (d.st&&!d.st.err&&d.st)||(D&&D.state)||{}}
 function radItems(){const out=[],d=RAD.d||{},st=radSt();
  if(st.pending&&st.pending_summary)out.push({k:'appr',sum:st.pending_summary});
  const jobs=(d.res&&d.res.items)||[];for(const j of jobs)if(j.waiting>0)out.push({k:'res',j});
  const inv=(d.inv&&d.inv.items)||[];for(const it of inv)out.push({k:'inv',it});
- if(d.upd&&d.upd.available&&d.upd.pending)out.push({k:'upd',u:d.upd});return out}
+ if(d.upd&&d.upd.available&&d.upd.pending)out.push({k:'upd',u:d.upd});
+ for(const c of ((d.wch&&d.wch.cards)||[]))out.push({k:'wch',c});return out}
 function radCount(){const n=radItems().length;if(n!==RAD.n){RAD.n=n;navRender()}}
 function radCard(x){const card=(cls,kind,where,title,sub,btns)=>h('article',{class:'rv-c'+(cls?' '+cls:'')},
   h('div',{class:'rv-k'},h('span',{class:cls==='out'?'warn':''},kind),h('span',{},where)),h('div',{class:'rv-t'},title),sub?h('div',{class:'rv-s'},sub):null,h('div',{class:'rv-b'},btns));
@@ -160,6 +161,8 @@ function radCard(x){const card=(cls,kind,where,title,sub,btns)=>h('article',{cla
   return card('','SZÁMLA · helyben marad','Számlasor #'+x.it.id,[f.partner,f.number].filter(Boolean).join(' · ')||('Számla #'+x.it.id),
    low.length?'Bizonytalan: '+low.join(', '):'Ellenőrzésre vár.',
    [xBtn('Ellenőrzöm',()=>{BUY.tab='inv';go('buy')})])}
+ if(x.k==='wch')return card('',x.c.kind,x.c.agent_name+' · figyelő',x.c.title,x.c.body,
+  [x.c.view?xBtn('Megnézem',()=>{if(x.c.view==='mail'){go('chat');say('válogasd szét a leveleimet')}else go(x.c.view)}):null,xBtn('Rendben',async()=>{try{await xapi('/api/watch/done',{id:x.c.id})}catch(e){}radLoad()},'ghost')].filter(Boolean));
  if(x.k==='upd')return card('','FRISSÍTÉS','Gépház',x.u.pending+' vár telepítésre',x.u.message||'',[xBtn('Megnézem',()=>go('settings'))]);
  return null}
 function radRender(){const s=$('v-rad');if(!s)return;

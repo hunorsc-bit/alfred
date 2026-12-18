@@ -413,7 +413,7 @@ FX_TILE = ("EUR", "USD", "CHF")
 
 
 def _arfolyam(ctx):
-    """7.0-B4: MNB-árfolyam 30 napos trenddel (Gecko). Csak a helyben tárolt sorból rajzol; a hiányt háttérben pótolja."""
+    """7.0-B4: MNB-árfolyam 30 napos trenddel (9.0-tól Falcon, előtte Gecko). Csak a helyben tárolt sorból rajzol; a hiányt háttérben pótolja."""
     fx = getattr(ctx.alfred.toolbox, "fx", None)
     if fx is None:
         raise TileLimited("az árfolyam-modul nincs bekötve")
@@ -619,7 +619,7 @@ def default_tiles() -> list:
         Tile("ugynokok", "Ügynökök most", "Agents now", "alfred", "helyi", 60, _ugynokok, ("1x1", "2x1"), "2x1"),
         Tile("napom", "Napom", "My day", "friday", "helyi", 60, _napom, ("1x1", "2x1", "2x2"), "1x1"),
         Tile("idojaras", "Időjárás", "Weather", "alfred", "nyilvános", 300, _idojaras, ("1x1", "2x1")),
-        Tile("arfolyam", "Árfolyam", "Exchange rates", "kassza", "nyilvános", 600, _arfolyam, ("1x1", "2x1"), "1x1"),
+        Tile("arfolyam", "Árfolyam", "Exchange rates", "falcon", "nyilvános", 600, _arfolyam, ("1x1", "2x1"), "1x1"),
         Tile("levelek", "Levelek", "Mail", "pepper", "fiókos", 60, _levelek, ("1x1", "2x1")),   # Quicksilver (levélfigyelő) még nincs: addig Pepperé
         Tile("figyelok", "Figyelők", "Watchers", "forge", "helyi", 60, _figyelok, ("2x1", "1x1"), "2x1"),
         Tile("gep", "Gép állapota", "Machine status", "banner", "helyi", 10, _gep, ("1x1", "2x1")),

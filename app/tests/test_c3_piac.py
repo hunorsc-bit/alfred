@@ -146,7 +146,7 @@ class Wiring(unittest.TestCase):
         for t in ("EUR árfolyam", "mennyi 100 EUR forintban?", "figyeld a híreket", "kövesd a híreket"):
             r = w50_rules(t, fold(t))
             self.assertFalse(r and r.name.startswith("market."), t)
-        self.assertEqual(owner_of("market.quote"), "kassza")
-        self.assertLessEqual(len(BY_ID["kassza"].tools), 15)
+        self.assertEqual(owner_of("market.quote"), "falcon")                   # 9.0 (E3): Falcon átvette Geckótól
+        self.assertLessEqual(len(BY_ID["falcon"].tools), 15)
         a, *_ = make()
         self.assertTrue(a.toolbox.tools["market.watch"].sensitive and a.toolbox.tools["market.quote"].sensitive)

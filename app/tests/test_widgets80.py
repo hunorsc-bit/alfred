@@ -91,8 +91,8 @@ class WidgetTests(unittest.TestCase):
     def test_agent_list(self):
         al = agent_list()
         self.assertEqual([a["id"] for a in al[:len(ROSTER)]], [a.id for a in ROSTER])
-        self.assertEqual(len(al), len(ROSTER) + 4)
-        self.assertEqual({a["state"] for a in al[-4:]}, {"soon"})
+        self.assertEqual(len(al), len(ROSTER))                     # 9.0 (E3): a 4 figyelő a rosterben, nincs „hamarosan”
+        self.assertNotIn("soon", {a["state"] for a in al})
         self.assertIn("agents", self.hub.list_view())
 
 

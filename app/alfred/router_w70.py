@@ -325,3 +325,29 @@ def idea_rules(text: str, s: str):
     if m:
         return R("idea.list", {"tag": m.group(1)} if m.group(1) else {})
     return None
+
+
+WATCH_NAMES = (("quicksilver", r"(?:quicksilver|level ?figyelo\w*)", "watch.mail"),
+               ("falcon", r"(?:falcon|arfolyam ?figyelo\w*)", "watch.fx"),
+               ("wong", r"(?:wong|naptar[- ]?szinkron\w*)", "watch.calendar"),
+               ("antman", r"(?:ant[- ]?man|beerkezo[- ]?figyelo\w*)", "watch.inbox"))
+
+
+def watch_rules(text: str, s: str):
+    """E3: a négy figyelő állapota / azonnali futtatása. Írni egyik sem tud – a „futtasd” is csak olvas."""
+    from .router import Route
+
+    def R(name, args=None):
+        return Route("intent", name, args or {}, 1, 0.92)
+    s = s.strip()
+    if re.fullmatch(r"(?:mi (?:a )?|mutasd (?:a )?)?(?:figyelok|figyelo ugynokok)(?: allapota)?(?: most)?\s*[?.!]*|"
+                    r"mit (?:csinalnak|latnak) a figyelok\s*[?.!]*", s):
+        return R("watch.status")
+    if re.fullmatch(r"(?:szinkronizald|frissitsd) a (?:kulso )?naptar(?:ak)?at\s*(?:most)?\s*[.!]*", s):
+        return R("watch.calendar", {"now": "1"})
+    for _aid, rx, tool in WATCH_NAMES:
+        if re.fullmatch(r"(?:mi (?:a |az )?|mutasd (?:a |az )?)?" + rx + r"(?: allapota| mit lat| mit talalt)?\s*[?.!]*", s):
+            return R(tool)
+        if re.fullmatch(r"(?:futtasd|inditsd|nezd at) (?:most )?(?:a |az )?" + rx + r"(?:t|et)?\s*(?:most)?\s*[.!]*", s):
+            return R(tool, {"now": "1"} if tool != "watch.inbox" else {})
+    return None

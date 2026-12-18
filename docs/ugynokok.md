@@ -1,7 +1,7 @@
 # Ügynökök és eszközök
 
 > Ezt a fájlt az `app/alfred/docgen.py` állítja elő a `roster.py` és a `tools.py` alapján – kézzel ne szerkeszd.
-> Verzió: 8.0 · 34 ügynök (34 aktív) · 328 kiosztott eszköz.
+> Verzió: 8.0 · 38 ügynök (38 aktív) · 333 kiosztott eszköz.
 
 Kockázati szintek: **olvas** – nem változtat semmit · **ír** – helyi adatot módosít · **külső** – a gépen kívülre szól · **pusztító** – töröl vagy felülír. A nem olvasó eszköz a jóváhagyó kapun megy át.
 
@@ -12,7 +12,7 @@ Kockázati szintek: **olvas** – nem változtat semmit · **ír** – helyi ada
 | [Alfréd](#alfred) | Alfréd | főszervező: útválasztás, beszélgetés, jóváhagyó kapu | 15 | aktív |
 | [Friday](#friday) | Teendők | teendők, listák, napirend, esti zárás | 12 | aktív |
 | [Chronos](#chronos) | Naptár | naptár, emlékeztető, időzítő, ütközés | 13 | aktív |
-| [Gecko](#kassza) | Pénz | kiadás, havi összegzés, számlasor (bizonyosság, háromutas egyeztetés), árfolyam-trend (MNB) – csak helyben, külső AI-nak soha; rögzítés jóváhagyással | 11 | aktív |
+| [Gecko](#kassza) | Pénz | kiadás, havi összegzés, számlasor (bizonyosság, háromutas egyeztetés) – csak helyben, külső AI-nak soha; rögzítés jóváhagyással | 8 | aktív |
 | [Pepper](#pepper) | Levelezés | Gmail: olvasás, fogalmazás, küldés CSAK jóváhagyással | 11 | aktív |
 | [Dr. Strange](#archivum) | Tudástár | jegyzet, dokumentum, emlékezet, egységes keresés | 15 | aktív |
 | [Rose](#rose) | Kutatás | offline (Kiwix) és online kutatás, jelentés forráslistával | 15 | aktív |
@@ -34,7 +34,7 @@ Kockázati szintek: **olvas** – nem változtat semmit · **ír** – helyi ada
 | [DocOps](#docops) | Dokumentumok | OCR, mezők, táblázat, besorolás, duplikátum, kitakarás, összevetés + tudástár-gyűjtemények forrásmegjelöléssel – helyben | 15 | aktív |
 | [Sentinel](#sentinel) | Biztonság | szabályellenőrzés, titokkeresés, promptinjekció-szűrés, naplókeresés, homokozó – csak olvas | 6 | aktív |
 | [Scout](#scout) | Webfelderítés | weboldal olvasása és adatkinyerés (Edge, külön profil), képernyőkép, változásfigyelés – csak https | 7 | aktív |
-| [Forge](#forge) | Ütemezés | csak olvasó eszközök ütemezett futtatása, eredmény a Postaládába – írni, küldeni, törölni nem tud | 9 | aktív |
+| [Forge](#forge) | Ütemezés | csak olvasó eszközök ütemezett futtatása, eredmény a Postaládába – írni, küldeni, törölni nem tud | 10 | aktív |
 | [Ultron](#ultron) | Háttérmunkák | háttérfelügyelet szigorú engedélylistával: figyel, hibás feladatot egyszer újrafuttat, újraindexel, helyben ment, frissítést LETÖLT – telepíteni, törölni, küldeni nem tud | 6 | aktív |
 | [Jerome](#jerome) | Zene | helyi zenefájlok (hangulat szerint is) és a saját rádiólistád – fiók és felhő nélkül | 10 | aktív |
 | [Hercules](#hercules) | Életmód | szokások sorozattal, napló, hangulat – helyben; esti áttekintés csak kérésre | 12 | aktív |
@@ -43,6 +43,10 @@ Kockázati szintek: **olvas** – nem változtat semmit · **ír** – helyi ada
 | [Storm](#storm) | Időjárás | időjárás most és 7 napra, levegő és pollen, figyelmeztetés (saját küszöbök), „mint tavaly”, mit vegyél fel – Open-Meteo, kulcs nélkül | 6 | aktív |
 | [Herald](#herald) | Hang | beszédátírás (whisper.cpp) és felolvasás (Piper) – helyben, felhő nélkül | 1 | aktív |
 | [Thor](#thor) | Ötletek | ötletnapló címkékkel, ötlet → teendő vagy tervvázlat; heti áttekintés csak kérésre | 10 | aktív |
+| [Quicksilver](#quicksilver) | Levélfigyelő | új levelek 30 percenként (csendes órákban szünetel), sürgős és fontos levélnél Rád vár kártya – csak feladó és tárgy, a szöveget nem olvassa | 1 | aktív |
+| [Falcon](#falcon) | Árfolyamfigyelő | MNB-árfolyam, figyelt devizák, 30 napos trend; küszöb fölötti napi változásnál Rád vár kártya | 4 | aktív |
+| [Wong](#wong) | Naptár-szinkron | külső naptárak beolvasása 30 percenként, ütközésnél Rád vár kártya | 1 | aktív |
+| [Ant-Man](#antman) | Beérkező-figyelő | figyelt számlamappa és számla-levélmappa 30 percenként; az új számla a számlasorba kerül, jóváhagyásra | 1 | aktív |
 
 <a id="alfred"></a>
 
@@ -115,7 +119,7 @@ naptár, emlékeztető, időzítő, ütközés
 
 ## Gecko – Pénz
 
-kiadás, havi összegzés, számlasor (bizonyosság, háromutas egyeztetés), árfolyam-trend (MNB) – csak helyben, külső AI-nak soha; rögzítés jóváhagyással
+kiadás, havi összegzés, számlasor (bizonyosság, háromutas egyeztetés) – csak helyben, külső AI-nak soha; rögzítés jóváhagyással
 
 | Eszköz | Kockázat | Mit csinál |
 |---|---|---|
@@ -127,9 +131,6 @@ kiadás, havi összegzés, számlasor (bizonyosság, háromutas egyeztetés), á
 | `invoice.approve` | ír | egy sorban álló számla jóváhagyása és nyilvántartásba vétele (id) |
 | `invoice.reject` | ír | egy sorban álló számla elutasítása (id, note?) |
 | `invoice.match` | olvas | háromutas egyeztetés: megrendelés ↔ visszaigazolás ↔ számla, eltérésnél reklamáció-piszkozat (id) |
-| `fx.history` | olvas | MNB-árfolyam alakulása (currency: EUR/USD/…, days?=30): első/utolsó, változás %, min/max – 7.0 |
-| `market.watch` | ír | piaci figyelőlista (action? add\|remove\|list, symbol? pl. BTC, OTP, aapl.us) – helyben |
-| `market.quote` | olvas | nyilvános tőzsdei/kripto ár (symbol? – üresen a figyelőlista); csak a jelet küldi ki |
 
 <a id="pepper"></a>
 
@@ -537,6 +538,7 @@ csak olvasó eszközök ütemezett futtatása, eredmény a Postaládába – ír
 | `forge.history` | olvas | ütemezett futások előzménye (name?, n?) |
 | `job.from_sentence` | ír | ismétlődő, csak olvasó feladat egy mondatból (text: „minden reggel 7:30-kor nézd meg a híreket”) – jóváhagyással |
 | `job.board` | olvas | feladattábla: Ütemezve / Fut / Jóváhagyásra vár / Kész (24 óra) |
+| `watch.status` | olvas | a négy figyelő (Quicksilver, Falcon, Wong, Ant-Man) állapota egy listában |
 
 <a id="ultron"></a>
 
@@ -677,3 +679,46 @@ beszédátírás (whisper.cpp) és felolvasás (Piper) – helyben, felhő nélk
 | `idea.to_task` | ír | ötletből teendő a Friday-listán (id) |
 | `idea.to_plan` | ír | ötletből tervvázlat (cél, első lépés, erőforrás, kockázat, mérés, határidő) (id) |
 | `idea.review` | olvas | heti ötlet-áttekintés – csak kérésre |
+
+<a id="quicksilver"></a>
+
+## Quicksilver – Levélfigyelő
+
+új levelek 30 percenként (csendes órákban szünetel), sürgős és fontos levélnél Rád vár kártya – csak feladó és tárgy, a szöveget nem olvassa
+
+| Eszköz | Kockázat | Mit csinál |
+|---|---|---|
+| `watch.mail` | olvas | Quicksilver levélfigyelő: állapot és legutóbbi eredmény (now?=1: futtasd most) – csak feladó és tárgy |
+
+<a id="falcon"></a>
+
+## Falcon – Árfolyamfigyelő
+
+MNB-árfolyam, figyelt devizák, 30 napos trend; küszöb fölötti napi változásnál Rád vár kártya
+
+| Eszköz | Kockázat | Mit csinál |
+|---|---|---|
+| `watch.fx` | olvas | Falcon árfolyamfigyelő (MNB): állapot, legutóbbi árfolyamok, küszöb (now?=1: futtasd most) |
+| `fx.history` | olvas | MNB-árfolyam alakulása (currency: EUR/USD/…, days?=30): első/utolsó, változás %, min/max – 7.0 |
+| `market.watch` | ír | piaci figyelőlista (action? add\|remove\|list, symbol? pl. BTC, OTP, aapl.us) – helyben |
+| `market.quote` | olvas | nyilvános tőzsdei/kripto ár (symbol? – üresen a figyelőlista); csak a jelet küldi ki |
+
+<a id="wong"></a>
+
+## Wong – Naptár-szinkron
+
+külső naptárak beolvasása 30 percenként, ütközésnél Rád vár kártya
+
+| Eszköz | Kockázat | Mit csinál |
+|---|---|---|
+| `watch.calendar` | olvas | Wong naptár-szinkron: külső naptárak beolvasása, ütközések (now?=1: futtasd most) |
+
+<a id="antman"></a>
+
+## Ant-Man – Beérkező-figyelő
+
+figyelt számlamappa és számla-levélmappa 30 percenként; az új számla a számlasorba kerül, jóváhagyásra
+
+| Eszköz | Kockázat | Mit csinál |
+|---|---|---|
+| `watch.inbox` | olvas | Ant-Man beérkező-figyelő: figyelt számlamappa és számla-levélmappa (now?=1: futtasd most) |
