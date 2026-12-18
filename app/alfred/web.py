@@ -995,6 +995,14 @@ def make_handler(app: WebApp):
                     return self._send(404, {"error": "nincs postaláda"})
                 return self._send(200, {"unread": nt.unread_count(),
                                         "items": nt.inbox(unread_only=(q.get("unread") or ["0"])[0] == "1")})
+            if u.path == "/api/learning":                     # M3: heti mérés + javaslat-rangsor + tanult szabályok
+                lr = getattr(app.alfred.toolbox, "learning", None)
+                if lr is None:
+                    return self._send(404, {"error": "nincs tanulásmérő"})
+                sid = (q.get("trail") or [""])[0]
+                if sid:
+                    return self._send(200, {"trail": lr.trail(int(sid))})
+                return self._send(200, dict(lr.summary(), suggestions=lr.ranked()[:40], rule_list=lr.rules()))
             if u.path == "/api/modules":                      # M2.5: modulok (manifest + állapot)
                 mm = getattr(app.alfred.toolbox, "modules", None)
                 return self._send(200, {"modules": mm.list() if mm else [], "problems": getattr(mm, "problems", []) if mm else []})
@@ -1423,6 +1431,33 @@ def make_handler(app: WebApp):
                 return self._send(200, app.world().refresh())
             if u.path.startswith(("/api/memory/", "/api/brief/", "/api/telegram/", "/api/permissions/", "/api/security/")) and app.alfred.read_only():
                 return self._send(409, {"error": "csak olvasás mód van bekapcsolva – a módosítás tiltott"})
+            if u.path.startswith("/api/learning/"):           # M3: felvétel, elfogadás, elvetés, visszamérés – olvasás módban tiltott
+                if app.alfred.read_only():
+                    return self._send(409, {"error": "csak olvasás mód van bekapcsolva – a módosítás tiltott"})
+                from .learnmetric import LearnError
+                lr = getattr(app.alfred.toolbox, "learning", None)
+                if lr is None:
+                    return self._send(404, {"error": "nincs tanulásmérő"})
+                try:
+                    sid = int(body.get("id") or 0)
+                    if u.path == "/api/learning/scan":
+                        return self._send(200, {"new": lr.scan()})
+                    if u.path == "/api/learning/accept":
+                        from .terminal import home_dir
+                        tb = app.alfred.toolbox
+                        fdir = getattr(getattr(tb, "flows", None), "dir", None) or os.path.join(home_dir(), "flows.d")
+                        return self._send(200, lr.accept(sid, fdir))
+                    if u.path == "/api/learning/dismiss":
+                        return self._send(200, lr.dismiss(sid, str(body.get("why", ""))))
+                    if u.path == "/api/learning/measure":
+                        return self._send(200, lr.measure(sid))
+                    if u.path == "/api/learning/rule":
+                        lr.set_rule(str(body.get("phrase", "")), bool(body.get("on")))
+                        app.alfred.store.audit("learn.rule_toggle", {"phrase": str(body.get("phrase", ""))[:80], "on": bool(body.get("on"))}, "user")
+                        return self._send(200, {"rules": lr.rules()})
+                except (LearnError, ValueError) as e:
+                    return self._send(400, {"error": str(e)})
+                return self._send(404, {"error": "ismeretlen"})
             if u.path.startswith("/api/modules/"):            # M2.2: telepítés / ki-be / eltávolítás – csak a felületről, naplózva
                 if app.alfred.read_only():
                     return self._send(409, {"error": "csak olvasás mód van bekapcsolva – a módosítás tiltott"})
