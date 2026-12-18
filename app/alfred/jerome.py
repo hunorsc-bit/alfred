@@ -235,7 +235,7 @@ def add_tools(tb, j: Jerome):
                 {"query": (str, False), "mood": (str, False)}, guard(t_play)))
     tb.add(Tool("music.pause", "zene szüneteltetése / folytatása", "write", {}, guard(lambda: j.key("pause"))))
     tb.add(Tool("music.next", "következő szám", "write", {}, guard(lambda: j.key("next"))))
-    tb.add(Tool("music.prev", "előző szám", "write", {}, guard(lambda: j.key("prev"))))
+    tb.add(Tool("music.prev", "előző szám a lejátszásban", "write", {}, guard(lambda: j.key("prev"))))
     tb.add(Tool("music.stop", "zene leállítása", "write", {}, guard(lambda: j.key("stop"))))
     tb.add(Tool("music.moods", "a zenemappa áttekintése hangulatok szerint", "read", {}, guard(t_moods)))
     tb.add(Tool("radio.list", "a saját rádiólistád", "read", {}, guard(t_radios)))

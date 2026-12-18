@@ -237,3 +237,13 @@ A mérleg: `cd app && python -m alfred.eval60 --fails` (kódos csoportok, modell
   A „terv mód ki” a koordinátort is kikapcsolja.
 - **Napló:** `coord_split` (a felbontás) és lépésenként `coord_step` (ügynök, eszköz, ok).
 - **Mérés:** a Mérlegben új kódos csoport: „több ügynökös kérés” (a pontosság része).
+
+## D20 – Eszközminőség-kapu alapállapottal (E6, 2026-12-18)
+
+- **Döntés:** `python -m alfred.toolgate` minden eszközre megnézi: van-e teszt (a neve szerepel egy tesztben), érvényes
+  kockázati szint, magyar leírás (a paraméternevek nélkül), Parancstár-példa, mérleg-mondat, és az idegen tartalmat olvasó
+  eszköznél `untrusted_output`. A CI-ban külön lépés, és a tesztcsomag is futtatja.
+- **Alapállapot:** a 9.0 előtti eszközök meglévő hiányai (`toolgate_alap.json`, főleg mérleg-mondat és teszt) nem pirosítanak,
+  de a lista csak csökkenhet (`--alap` új hiányt nem vesz fel). Új eszköz csak teljesen mehet be. A biztonsági pontokra
+  (szint, untrusted_output) nincs alapállapot.
+- **Javítva közben:** két rövid/angolos leírás (contact.remind, music.prev); a 9.0-s figyelők és a `text.summarize` teljes.

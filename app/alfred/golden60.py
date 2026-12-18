@@ -116,6 +116,8 @@ ROUTE = [
     ("hasonlítsd össze az ÁSZF-et: regi.pdf és uj.pdf", ("asf.compare",)),
     ("biztonsági összefoglaló", ("security.report",)),
     ("ellenőrizd a mentést", ("backup.verify",)),
+    ("foglald össze: A megbeszélésen döntöttünk a jövő évi költségvetésről, és a projekt márciusban indul.", ("text.summarize",)),
+    ("beérkező-figyelő állapota", ("watch.inbox",)),
     ("futtasd a levélfigyelőt", ("watch.mail",)),
     ("szinkronizáld a naptárat", ("watch.calendar",)),
     ("Falcon", ("watch.fx",)),

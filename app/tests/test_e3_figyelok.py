@@ -45,6 +45,12 @@ class Base(unittest.TestCase):
 
 
 class Wiring(Base):
+    def test_each_watch_tool_answers_without_consent(self):
+        for name in ("watch.mail", "watch.fx", "watch.calendar", "watch.inbox", "watch.status"):
+            out = self.tb.get(name).fn()
+            self.assertTrue(out["text"].strip(), name)
+        self.assertIn("Most nem futtattam", self.tb.get("watch.fx").fn(now="1")["text"])
+
     def test_roster_37_plus_thor_max_15(self):
         self.assertEqual(len(roster.ROSTER), 38)
         self.assertEqual(sum(1 for x in roster.ROSTER if x.active), 38)

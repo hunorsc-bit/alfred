@@ -54,7 +54,7 @@ A pusztító, külső és pénzügyi eszköz mindig 3 (szabállyal csak tilthat�
 | `contact.find` | keresés a kapcsolatok között (query?; üresen mind) | read | 1 önálló | – | **önálló** |
 | `contact.merge` | két kapcsolat összevonása (keep, drop) – a drop törlődik | destructive | 3 jóváhagyás | – | **jóváhagyás** |
 | `contact.note` | jegyzet egy kapcsolathoz (name, text) | write | 2 értesít | – | **értesít** |
-| `contact.remind` | milyen gyakran jelentkezz (name, every: hetente/havonta/…/0) | write | 2 értesít | – | **értesít** |
+| `contact.remind` | milyen gyakran jelentkezz egy ismerősnél (name, every: hetente/havonta/…/0) | write | 2 értesít | – | **értesít** |
 | `contact.timeline` | egy kapcsolat adatlapja és idővonala (name) | read | 1 önálló | – | **önálló** |
 | `debt.list` | nyitott tartozások (name?) – pénzügyi adat, csak helyben | read | 1 önálló | – | **önálló** |
 | `debt.note` | tartozás rögzítése (name, amount Ft, direction: owe_me|i_owe, note?) – pénzügyi, jóváhagyással | write · pénzügyi | 3 jóváhagyás | – | **jóváhagyás** |
@@ -215,7 +215,7 @@ A pusztító, külső és pénzügyi eszköz mindig 3 (szabállyal csak tilthat�
 | `music.next` | következő szám | write | 2 értesít | – | **értesít** |
 | `music.pause` | zene szüneteltetése / folytatása | write | 2 értesít | – | **értesít** |
 | `music.play` | helyi zene lejátszása (query?: előadó/cím/mappa, mood?: nyugodt/vidám/fókusz/edzés/romantikus) | write | 2 értesít | – | **értesít** |
-| `music.prev` | előző szám | write | 2 értesít | – | **értesít** |
+| `music.prev` | előző szám a lejátszásban | write | 2 értesít | – | **értesít** |
 | `music.search` | keresés a helyi zenék között lejátszás nélkül (query, n?) | read | 1 önálló | – | **önálló** |
 | `music.stop` | zene leállítása | write | 2 értesít | – | **értesít** |
 | `nb.add` | dokumentum hozzáadása egy forrásfüzethez (name, path) – a füzet magától létrejön | write | 2 értesít | – | **értesít** |

@@ -18,6 +18,7 @@ A felhasználóval magyarul, tömören; cmd-t használ. Kérdést kiválaszthat�
 
 ## Mielőtt késznek mondod
 - Futtasd a teljes tesztcsomagot (`cd app && python -m unittest discover -s tests -t .`), és idézd a kimenetét.
+- Új vagy módosított eszköznél az eszközminőség-kapu legyen zöld: `cd app && python -m alfred.toolgate`.
 - Felületi változásnál képernyőkép 390×844 és 1280×800 méretben.
 - Mondd meg, mit nem tudtál kipróbálni (Windows-rész), ne állítsd, hogy működik.
 

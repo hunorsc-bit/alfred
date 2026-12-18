@@ -582,7 +582,7 @@ helyi zenefájlok (hangulat szerint is) és a saját rádiólistád – fiók é
 | `music.play` | ír | helyi zene lejátszása (query?: előadó/cím/mappa, mood?: nyugodt/vidám/fókusz/edzés/romantikus) |
 | `music.pause` | ír | zene szüneteltetése / folytatása |
 | `music.next` | ír | következő szám |
-| `music.prev` | ír | előző szám |
+| `music.prev` | ír | előző szám a lejátszásban |
 | `music.stop` | ír | zene leállítása |
 | `music.moods` | olvas | a zenemappa áttekintése hangulatok szerint |
 | `radio.list` | olvas | a saját rádiólistád |
@@ -630,7 +630,7 @@ kapcsolatok, kit kéne felhívni, születésnapok, ajándékötletek, tartozáso
 | `contact.timeline` | olvas | egy kapcsolat adatlapja és idővonala (name) |
 | `contact.due` | olvas | kit kéne felhívni + közelgő születésnapok |
 | `contact.contacted` | ír | rögzíti, hogy ma beszéltetek (name, how?) |
-| `contact.remind` | ír | milyen gyakran jelentkezz (name, every: hetente/havonta/…/0) |
+| `contact.remind` | ír | milyen gyakran jelentkezz egy ismerősnél (name, every: hetente/havonta/…/0) |
 | `contact.merge` | pusztító | két kapcsolat összevonása (keep, drop) – a drop törlődik |
 | `birthday.set` | ír | születésnap feljegyzése (name, date: május 3 / 05-03 / 1990-05-03) – jóváhagyással |
 | `birthday.upcoming` | olvas | közelgő születésnapok (days? alap 30) |
