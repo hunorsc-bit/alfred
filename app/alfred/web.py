@@ -995,6 +995,9 @@ def make_handler(app: WebApp):
                     return self._send(404, {"error": "nincs postaláda"})
                 return self._send(200, {"unread": nt.unread_count(),
                                         "items": nt.inbox(unread_only=(q.get("unread") or ["0"])[0] == "1")})
+            if u.path == "/api/modules":                      # M2.5: modulok (manifest + állapot)
+                mm = getattr(app.alfred.toolbox, "modules", None)
+                return self._send(200, {"modules": mm.list() if mm else [], "problems": getattr(mm, "problems", []) if mm else []})
             if u.path == "/api/install/report":               # M5.3: telepítés utáni ellenőrzés jelentése
                 from . import postinstall
                 from .terminal import data_dir as _dd
@@ -1420,6 +1423,31 @@ def make_handler(app: WebApp):
                 return self._send(200, app.world().refresh())
             if u.path.startswith(("/api/memory/", "/api/brief/", "/api/telegram/", "/api/permissions/", "/api/security/")) and app.alfred.read_only():
                 return self._send(409, {"error": "csak olvasás mód van bekapcsolva – a módosítás tiltott"})
+            if u.path.startswith("/api/modules/"):            # M2.2: telepítés / ki-be / eltávolítás – csak a felületről, naplózva
+                if app.alfred.read_only():
+                    return self._send(409, {"error": "csak olvasás mód van bekapcsolva – a módosítás tiltott"})
+                from .modules import ModuleError
+                mm = getattr(app.alfred.toolbox, "modules", None)
+                if mm is None:
+                    return self._send(404, {"error": "nincs modulkezelő"})
+                name = str(body.get("name", ""))
+                try:
+                    with app.lock:
+                        if u.path == "/api/modules/install":
+                            approve = body.get("approve")
+                            if not isinstance(approve, list):
+                                return self._send(400, {"error": "a jogosultságokat egyenként jóvá kell hagyni (approve: [...])"})
+                            return self._send(200, mm.install(name, [str(x) for x in approve]))
+                        if u.path == "/api/modules/enable":
+                            return self._send(200, mm.set_enabled(name, bool(body.get("on"))))
+                        if u.path == "/api/modules/uninstall":
+                            dd = bool(body.get("delete_data"))
+                            if dd and body.get("confirm") != "TÖRLÉS":
+                                return self._send(400, {"error": "az adatok törléséhez külön megerősítés kell (confirm: TÖRLÉS)"})
+                            return self._send(200, mm.uninstall(name, delete_data=dd))
+                except ModuleError as e:
+                    return self._send(400, {"error": str(e)})
+                return self._send(404, {"error": "ismeretlen"})
             if u.path == "/api/install/check":                # M5.3: újrafuttatás (helyi modellkérdés) – olvasás módban tiltott
                 if app.alfred.read_only():
                     return self._send(409, {"error": "csak olvasás mód van bekapcsolva – a módosítás tiltott"})

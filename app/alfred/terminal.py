@@ -91,6 +91,8 @@ def build(db_path=None, llm=None, clock=datetime.now) -> Alfred:
     a.home, a.data = home_dir(), data_dir()
     if db_path is None:
         a.backup_dir = os.path.join(data_dir(), "backup")
+    if getattr(toolbox, "modules", None) is not None:
+        toolbox.modules.backup_dir = a.backup_dir                # M2.2: telepítés / adattörlés előtt mentés
     # W1: beállítások, titkok, értesítő, Power Manager
     from . import winport
     from .settings import Settings, Secrets
