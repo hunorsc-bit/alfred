@@ -35,7 +35,7 @@ BUILTINS = [
                      "brief.today", "brief.week", "brief.evening", "time.now", "ext.calendar"], builtin=True),
     AgentSpec("jegyzet", "jegyzetek készítése és keresése",
               ["jegyzet", "jegyez"],
-              tools=["note.add", "note.list", "note.search", "note.delete"], builtin=True),
+              tools=["note.add", "note.list", "note.search", "note.delete", "vault.import"], builtin=True),
     AgentSpec("oracle", "külső AI-k hídja: hálózat-ellenőrzés, delegálás (Claude: kód, ChatGPT: szöveg, "
                         "Gemini: webes keresés), offline tartalék",
               ["oracle"],

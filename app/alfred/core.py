@@ -609,6 +609,7 @@ class Alfred:
                   "doc.ocr": ("path", "Melyik képet vagy szkennelt PDF-et olvassam be? (teljes útvonal)"),
                   "doc.redact": ("path", "Melyik dokumentumról készítsek kitakart másolatot? (teljes útvonal)"),
                   "forge.run": ("name", "Melyik ütemezett feladatot futtassam?"),
+                  "vault.import": ("path", "Melyik mappa az Obsidian-tár? (teljes útvonal, pl. C:\\Users\\en\\Documents\\Jegyzetek)"),
                   "job.from_sentence": ("text", "Mit és mikor csináljak rendszeresen? (pl. „minden reggel 7:30-kor nézd meg a híreket”)")}
     W11_PREFIXES = ("supplier", "order", "rfq", "offer", "po", "letter", "status", "shipdoc", "fx", "vat", "unit", "workday",
                     "taxid", "iban", "incoterms", "pdf", "pricelist", "excel", "spend", "abc", "savings", "phrase", "english",
@@ -616,7 +617,7 @@ class Alfred:
                     "report", "agents", "focus", "polish", "activity", "outbox", "nb", "beszamolo", "kiosk")
     W11_NAMES = ("doc.convert", "price.history", "text.polish", "mail.themes")
     W13_PREFIXES = ("kb", "security", "browser", "forge", "ultron", "music", "radio", "vision", "tool", "pkg", "model", "measure", "eval", "research",
-                    "habit", "journal", "mood", "checkin", "weather", "contact", "birthday", "gift", "debt", "mailmerge", "site", "market", "xlsx", "job", "page", "uptime")
+                    "habit", "journal", "mood", "checkin", "weather", "contact", "birthday", "gift", "debt", "mailmerge", "site", "market", "xlsx", "job", "page", "uptime", "vault")
     W13_NAMES = ("doc.ocr", "doc.extract_fields", "doc.table_extract", "doc.classify", "doc.dedupe", "doc.redact", "doc.index",
                  "doc.compare", "calendar.free", "calendar.book")
 
