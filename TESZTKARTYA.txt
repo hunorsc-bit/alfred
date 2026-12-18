@@ -7,6 +7,16 @@ T. Tiszta gep - egy ut (menu A) - 30 perc, frissen telepitett Windows 11
    [ ] A vegen: elso valasz a modelltol + "Telepites utani ellenorzes: RENDBEN/FIGYELEM".
    [ ] Gephaz -> "Telepites utani ellenorzes" kartya ugyanazt mutatja; "Ellenorzes most" ujrafuttatja.
 
+M. Modulok, Tanulas, Onfejlesztes (Gephaz) - 20 perc
+   [ ] Gephaz -> Modulok: Ugyfelek "bekapcsolva". Kikapcsolas -> "ugyfelek listaja" kerdesre: "modul most nincs bekapcsolva".
+       Bekapcsolas -> ujra mukodik, az ugyfelek megvannak.
+   [ ] Gephaz -> Tanulas: par nap hasznalat utan a heti talalat % es javitas valos szam; egy javaslat Elfogadom ->
+       ugyanazt a mondatot ujra kerdezve celba talal; Visszameres -> "javitott"; Naplo gomb: felveve, elfogadva, merve.
+   [ ] Gephaz -> Onfejlesztes: "a heti beszamoloban legyen a teendok szama is" -> Folt keszitese -> par perc mulva
+       "jovahagyasra var" VAGY "elutasitva: piros teszt" (ilyenkor nincs Alkalmazas gomb). Diff es tesztek lathato.
+   [ ] Zold foltnal Alkalmazas... -> ALKALMAZ -> ujrainditas -> el; Visszavonas -> ujrainditas -> a regi viselkedes.
+   [ ] Hangbol: "alkalmazd a foltot" -> NEM alkalmazza (csak a Gephazbol lehet).
+
 H. Hordozhato mod (pendrive) - 20 perc, IDEGEN Windows 11 gepen
    [ ] A kibontott Alfred mappa a pendrive-on (pl. E:\Alfred\program). Dupla katt: Alfred-hordozhato.cmd.
    [ ] Telepites nelkul indul (beagyazott Python a meghajtorol); E:\Alfred\data, \home, \modellek letrejon.

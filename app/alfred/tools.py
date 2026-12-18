@@ -1021,6 +1021,8 @@ def build_toolbox(store, clock=datetime.now, oracle=None, *, llm=None, bus=None,
     _nb_tools(tb, Notebooks(store, llm, clock))
     from .coder import Coder, add_tools as _code_tools        # W11: Steve – Kódolás (futtatás csak jóváhagyással)
     _code_tools(tb, Coder(store, _os_path_join_tmp("alfred-steve"), _steve_llm, clock=clock))
+    from .selfdev import SelfDev                              # M4: ellenőrzött önfejlesztés (eszköz nincs: csak Gépház)
+    tb.selfdev = SelfDev(store, _os_path_join_tmp("alfred-onfejl"), llm_factory=_steve_llm, clock=clock)
     from .trends import Trends, add_tools as _trend_tools     # W11: Atlas – Trendek (a hírekből)
     _trend_tools(tb, Trends(store, tb.news, clock))
     from .contracts import add_tools as _asf_tools           # W11: Spectre – ÁSZF-ellenőrzőlista

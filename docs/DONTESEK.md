@@ -186,3 +186,18 @@ A mérleg: `cd app && python -m alfred.eval60 --fails` (kódos csoportok, modell
   célba talált **0/8 → 8/8**; a 4 kontrollmondat („mi a helyzet a dolgaimmal holnap”, „van valami ma este”, …)
   útvonala **nem változott**. Ez a mechanizmus mérése, nem felhasználói adat; a valós heti számok a Gépház → Tanulás kártyán.
 
+## D16 – Ellenőrzött önfejlesztés: teljes fájl, másolatban tesztelve, csak a Gépházból (M4, 2026-12-18)
+- **Mit:** `selfdev.py`. Steve (helyi kódmodell) teljes fájltartalmat ad (nem diffet – a kis modell diffje gyakran
+  nem illeszkedik); a folt a program másolatában kap teljes tesztcsomagot. Piros teszt → „elutasítva”, jóváhagyás nincs.
+  Zöldnél a Gépházban: diff, tesztkimenet, kockázat (új veszélyes import / hívás, központi fájl, sok törlés).
+- **Védett fájlok:** mag és jóváhagyó kapu (core, permissions, sentinel, oracle, store, terminal), titkok (settings,
+  cryptobox, passport, secretscan), frissítő és önfejlesztés (updater, selfdev, spawn, coder, modules), web, telegram.
+  Meglévő teszt nem módosítható (csak új tesztfájl) – így a folt nem gyengítheti a teszteket.
+- **Jóváhagyás:** nincs hozzá eszköz, ezért hangból és Telegramról elérhetetlen; a webes végpont a folt sha256-át
+  és „ALKALMAZ” megerősítést kér, olvasás módban 409. Az alapfájl és a foltfájl hash-e alkalmazáskor újra ellenőrizve.
+- **Visszavonás:** alkalmazás előtt visszaállítási pont (eredeti bájtok + sha256); visszavonás után bitre egyezés
+  ellenőrizve, a folt által létrehozott fájl törölve. Az eredeti sorvég (CRLF/LF) megmarad.
+- **Elvetve:** a frissítő (frissites.ps1) újraindítós útja foltokra – a teljes csomagra készült, a folt csak néhány
+  fájl; az alkalmazás folyamaton belül, atomikus cserével történik, újraindítás után él. Steve-eszköz az önfejlesztéshez
+  (Steve 14 eszköznél tart, és a hangból indítható út kockázatát nem érdemes vállalni).
+

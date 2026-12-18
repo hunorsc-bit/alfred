@@ -100,7 +100,7 @@ A sorrend és a „Kész, ha” feltételek a [ROADMAP.md](ROADMAP.md#szakaszok)
 | M6 ✅ | Magyar nyelv audit | 7.1 |
 | M2 ✅ | Modulrendszer: telepít, eltávolít, kikapcsol; első modul: Zeus Ügyfelek | 8.0 |
 | M3 ✅ | Tanulás és javaslatok mérése | 8.0 |
-| M4 | Ellenőrzött önfejlesztés: folt → tesztek → jóváhagyás → visszavonás | 8.0 |
+| M4 ✅ | Ellenőrzött önfejlesztés: folt → tesztek → jóváhagyás → visszavonás | 8.0 |
 
 ## Folyamatos munka
 
