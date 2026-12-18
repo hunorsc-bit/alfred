@@ -188,10 +188,46 @@ def validate_roster(roster=ROSTER, tool_names=None) -> list:
     return errs
 
 
+EXTERNAL_OWNER = {}      # D1: külső (MCP) eszköz → roster-ügynök, az mcp.toml `agent = "…"` mezője alapján
+
+
+def resolve_agent(name: str):
+    """Roster-ügynök azonosító, csapatnév (Pepper) vagy futtató név (jegyzet) alapján; None, ha nincs ilyen."""
+    k = str(name or "").strip().lower()
+    if k in BY_ID:
+        return BY_ID[k]
+    for a in ROSTER:
+        if k in (a.team.lower(), a.func.lower()):
+            return a
+    return next((a for a in ROSTER if a.runtime and k == a.runtime), None)
+
+
+def agent_tool_count(agent_id: str) -> int:
+    a = BY_ID.get(agent_id)
+    return (len(a.tools) if a else 0) + sum(1 for o in EXTERNAL_OWNER.values() if o == agent_id)
+
+
+def assign_external(tool: str, agent: str):
+    """-> None (rendben) vagy hibaszöveg. Alvó ügynök nem kaphat eszközt; ügynökönként legfeljebb 15."""
+    a = resolve_agent(agent)
+    if a is None:
+        return f"ismeretlen ügynök: {agent}"
+    if not a.active:
+        return f"{a.team} alszik – alvó ügynöknek nincs eszköze"
+    if EXTERNAL_OWNER.get(tool) == a.id:
+        return None
+    if agent_tool_count(a.id) >= 15:
+        return f"{a.team} már 15 eszközt visz – ennél több nem lehet"
+    EXTERNAL_OWNER[tool] = a.id
+    return None
+
+
 def owner_of(tool: str) -> str:
     """Melyik roster-ügynök felel az eszközért (Koordinátor-szempont); ismeretlenre 'alfred'."""
     if tool in TOOL_OWNER:
         return TOOL_OWNER[tool]
+    if tool in EXTERNAL_OWNER:
+        return EXTERNAL_OWNER[tool]
     for pre, ag in (("calendar.", "chronos"), ("reminder.", "chronos"), ("task.", "friday"), ("brief.", "friday"),
                     ("note.", "archivum"), ("doc.", "archivum"), ("vault.", "archivum"), ("mail.", "pepper"), ("rose.", "rose"), ("research.", "rose"),
                     ("news.", "sherlock"), ("rss.", "sherlock"), ("market.", "kassza"), ("xlsx.", "stark"), ("job.", "forge"), ("oracle.", "oracle"), ("banner.", "banner"), ("model.", "banner"), ("measure.", "banner"), ("eval.", "banner"), ("text.", "szerkeszto"),

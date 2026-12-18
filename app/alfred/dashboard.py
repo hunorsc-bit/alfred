@@ -444,6 +444,13 @@ class Dashboard:
         for sp in specs[1:]:
             for t in sp.tools:
                 tool_agent.setdefault(t, sp.name)
+        from .roster import EXTERNAL_OWNER, BY_ID as _RB                # D1: külső (MCP) eszköz a megadott ügynöknél
+        ext_by = {}
+        for t, o in EXTERNAL_OWNER.items():
+            if t in tb.tools:
+                rn = (_RB[o].runtime or o) if o in _RB else o
+                tool_agent.setdefault(t, rn)
+                ext_by.setdefault(rn, []).append(t)
         agent_names = set(a.registry.agents)
 
         # --- futó kérés: melyik ügynökhöz tartozik
@@ -539,7 +546,7 @@ class Dashboard:
             names = sorted(t for t, o in tool_agent.items() if o == n) if sp else sorted(
                 t for t in tb.tools if t not in tool_agent)
             tools = []
-            for t in (list(sp.tools) if sp else names):
+            for t in (list(sp.tools) + sorted(ext_by.get(n, [])) if sp else names):
                 tool = tb.tools.get(t)
                 tools.append({"name": t, "description": tool.description if tool else "(nem elérhető ebben a példányban)",
                               "risk": tool.risk if tool else "?", "available": bool(tool)})
