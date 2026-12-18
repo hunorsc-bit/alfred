@@ -53,6 +53,7 @@ class HianylistaTest(unittest.TestCase):
         md = toolgap.render_md(u)
         self.assertIn("(napló: 2)", md)
 
+    @unittest.skipUnless(os.path.isfile(DOC), "docs/ nincs a kiadási csomagban")
     def test_dokumentum_naprakesz(self):
         with open(DOC, encoding="utf-8") as f:
             self.assertEqual(f.read(), toolgap.render_md(),

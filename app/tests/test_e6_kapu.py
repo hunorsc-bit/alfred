@@ -59,6 +59,8 @@ class Gate(unittest.TestCase):
 
     def test_ci_runs_the_gate(self):
         wf = os.path.join(toolgate.ROOT, "..", ".github", "workflows", "tesztek.yml")
+        if not os.path.isfile(wf):
+            self.skipTest(".github/ nincs a kiadási csomagban")
         self.assertIn("python -m alfred.toolgate", open(wf, encoding="utf-8").read())
 
 
