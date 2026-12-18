@@ -1013,6 +1013,8 @@ def build_toolbox(store, clock=datetime.now, oracle=None, *, llm=None, bus=None,
     tb.procurement.decisions = tb.memory.decisions_about
     from .insights import Insights, add_tools as _ins_tools   # W11: napi beszámoló, levéltémák, ki mit csinált, láncjavaslat
     _ins_tools(tb, Insights(store, tb, clock), _sget)
+    from .learnmetric import Learning                         # M3: tanulás mérése (heti, javaslat-rangsor, visszamérés)
+    tb.learning = Learning(store, tb, clock)
     from .agentcfg import AgentConfig                         # W11: Eszköztár + szerkeszthető ügynökleírás
     tb.agentcfg = AgentConfig(store, tb, clock=clock)
     from .notebook import Notebooks, add_tools as _nb_tools    # W11: forrásfüzet (NotebookLM-minta, helyben)

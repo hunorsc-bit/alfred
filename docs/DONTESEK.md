@@ -172,3 +172,17 @@ A mérleg: `cd app && python -m alfred.eval60 --fails` (kódos csoportok, modell
   Amíg a háttérkód nincs kész, a felületen valós állapottal, „hamarosan” jelzéssel látszanak – kitalált adat nincs.
 - **Nyitott (a terv A. fejezete):** A2 Életem külön főpont, A3 alap főoldal, A4 alap téma, A5 külső könyvtárak – a fázis előtt kérdezünk.
 - **CLAUDE.md:** UI/UX-munkánál ez a terv az irányadó, fázisonként, jóváhagyással.
+
+## D15 – A tanulás mérése: tanult útvonal pontos egyezéssel, előtte/utána méréssel (M3, 2026-12-18)
+- **Mit:** `learnmetric.py`. Heti mutató a kérésnaplóból (találat = parancs / szándék / ügynök hiba nélkül; javítás =
+  átfogalmazás 2 percen belül + tudástár-javítás). Javaslat-rangsor: pont = gyakoriság × hatás (tanult útvonal 3,
+  ismétlődő hiba 2, lánc 1). Minden lépés a `learn_events` naplóban és az auditban: felvéve → elfogadva / elvetve → mérve.
+- **Tanult szabály:** a pontosan így (kisbetű, írásjel nélkül) megfogalmazott kérés a bevált mondatra íródik át, és
+  ugyanúgy a jogosultság-kapun megy. Törlő, küldő, külső vagy jóváhagyást igénylő célra nem tanul. Ami a visszamérésen
+  rontott, az magától kikapcsol.
+- **Elvetve:** hasonlóság alapú (fuzzy) átírás – kevés adatból téves útvonalat tanulna; modellből tanult útválasztás
+  (nem determinisztikus, lassú a Legion Go-n).
+- **Mérés** (`cd app && python -m alfred.learnmetric --meres`, beépített 8 mondat, homokozóban, a valódi útválasztóval):
+  célba talált **0/8 → 8/8**; a 4 kontrollmondat („mi a helyzet a dolgaimmal holnap”, „van valami ma este”, …)
+  útvonala **nem változott**. Ez a mechanizmus mérése, nem felhasználói adat; a valós heti számok a Gépház → Tanulás kártyán.
+

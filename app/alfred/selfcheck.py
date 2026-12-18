@@ -84,7 +84,7 @@ def sandbox():
         shutil.rmtree(tmp, ignore_errors=True)
 
 
-def build(tmp: str):
+def build(tmp: str, clock=None):
     """Egy teljes, de üres Alfréd a homokozóban (memóriabeli adatbázis, offline Oracle, gyári válaszadó modell)."""
     from datetime import datetime
     from .core import Alfred
@@ -94,7 +94,7 @@ def build(tmp: str):
     from .registry import Registry
     from .store import Store
     from .tools import build_toolbox
-    clock = datetime.now
+    clock = clock or datetime.now
     store = Store(":memory:", clock)
     llm = FakeLLM(["Rendben."] * 100000)
     bus = EventBus(clock=clock)

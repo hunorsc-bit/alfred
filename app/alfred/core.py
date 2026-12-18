@@ -218,6 +218,11 @@ class Alfred:
                 tr["kind"] = "plan"
                 return pl
             self._note_ref(text)                                  # 8.06: Mímir – az utoljára küldött link/kép
+            lr = getattr(self.toolbox, "learning", None)
+            learned = lr.rewrite(text) if lr is not None else None   # M3: tanult útvonal (pontos egyezés, jóváhagyott)
+            if learned:
+                self.store.audit("learn.rule_used", {"from": self._safe_log(text)[:80], "to": learned[:80]}, "router")
+                text = learned
             route = self.router.route(text)
             tr.update(kind=route.kind, name=route.name, tier=route.tier)
             if self.activity is not None:
