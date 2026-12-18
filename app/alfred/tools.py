@@ -1017,6 +1017,9 @@ def build_toolbox(store, clock=datetime.now, oracle=None, *, llm=None, bus=None,
     _scout_tools(tb, Scout(store, tb.web, tb.office_out, _sget, clock, notify=lambda t, b: _notify(t, b)))
     from .know50 import add_tools as _know_tools              # 5.0: levélmappa/weboldal a tudástárba, javítás, minőségmérő
     _know_tools(tb, tb.kbase)
+    from .vault import add_tools as _vault_tools              # C9: Obsidian-tár → tudástár (Dr. Strange)
+    from .stark import BLOCKED as _BLK
+    _vault_tools(tb, tb.kbase, _BLK)
     from .vision import Vision, add_tools as _vision_tools    # 5.0: képmodell (helyi Ollama, eszköz nélkül)
     _vision_tools(tb, Vision(host=getattr(llm, "host", "http://127.0.0.1:11434") if type(llm).__name__ == "OllamaLLM" else "http://127.0.0.1:11434", sget=_sget))
     from .forge import Forge, add_tools as _forge_tools

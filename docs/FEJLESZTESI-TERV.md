@@ -76,7 +76,7 @@ A GitHubon minden szakasz egy mérföldkő, minden munkacsomag egy issue. A nagy
 | C6 ✅ | Steve: `code.symbols`, `code.refs`; Scout: `page.snapshot`; Banner: `uptime.watch` |
 | C7 ✅ | Terv mód: többlépéses kérésnél előbb terv, elfogadás után végrehajtás |
 | C8 ✅ | OCR: Windows OCR, Tesseract tartalékkal (a 6.2-es döntés szerint) |
-| C9 | Dr. Strange: `vault.import` (Obsidian-mappa) |
+| C9 ✅ | Dr. Strange: `vault.import` (Obsidian-mappa) |
 
 ## 4. szakasz – 7.2: fiókos integrációk, csak olvasva
 

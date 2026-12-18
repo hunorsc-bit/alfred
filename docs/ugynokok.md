@@ -1,7 +1,7 @@
 # Ügynökök és eszközök
 
 > Ezt a fájlt az `app/alfred/docgen.py` állítja elő a `roster.py` és a `tools.py` alapján – kézzel ne szerkeszd.
-> Verzió: 8.0 · 34 ügynök (33 aktív) · 315 kiosztott eszköz.
+> Verzió: 8.0 · 34 ügynök (33 aktív) · 316 kiosztott eszköz.
 
 Kockázati szintek: **olvas** – nem változtat semmit · **ír** – helyi adatot módosít · **külső** – a gépen kívülre szól · **pusztító** – töröl vagy felülír. A nem olvasó eszköz a jóváhagyó kapun megy át.
 
@@ -14,7 +14,7 @@ Kockázati szintek: **olvas** – nem változtat semmit · **ír** – helyi ada
 | [Chronos](#chronos) | Naptár | naptár, emlékeztető, időzítő, ütközés | 12 | aktív |
 | [Gecko](#kassza) | Pénz | kiadás, havi összegzés, számlasor (bizonyosság, háromutas egyeztetés), árfolyam-trend (MNB) – csak helyben, külső AI-nak soha; rögzítés jóváhagyással | 11 | aktív |
 | [Pepper](#pepper) | Levelezés | Gmail: olvasás, fogalmazás, küldés CSAK jóváhagyással | 11 | aktív |
-| [Dr. Strange](#archivum) | Tudástár | jegyzet, dokumentum, emlékezet, egységes keresés | 14 | aktív |
+| [Dr. Strange](#archivum) | Tudástár | jegyzet, dokumentum, emlékezet, egységes keresés | 15 | aktív |
 | [Rose](#rose) | Kutatás | offline (Kiwix) és online kutatás, jelentés forráslistával | 15 | aktív |
 | [Vision](#sherlock) | Hírek | magyar hírek, portálok, követés | 13 | aktív |
 | [Veronica](#szerkeszto) | Szövegek | átfogalmazás, rövidítés, emberibb magyar szöveg | 3 | aktív |
@@ -172,6 +172,7 @@ jegyzet, dokumentum, emlékezet, egységes keresés
 | `memory.remember` | ír | megjegyzés: rólam (alap), egy ügynöknek (agent) vagy döntésként (ns=decision) – text |
 | `memory.review` | olvas | mit tud rólam az Alfréd és az ügynökök (days?, agent?) |
 | `memory.export` | ír | emlékek exportja Markdownba (Obsidianban is megnyitható) – a pénzügyi rész nélkül |
+| `vault.import` | ír | Obsidian-tár (mappa) betöltése a tudástárba: címkék, [[hivatkozások]], törött és árva jegyzetek – a tárat csak olvassa (path, collection?) |
 
 <a id="rose"></a>
 

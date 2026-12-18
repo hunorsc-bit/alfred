@@ -62,6 +62,7 @@ CATALOG = [
     ("chronos", "Google (opcionális)", "keress a Drive-on: <szó>", "keress a Drive-on: számla", "Csak ha az mcp.toml be van állítva; olvasás.", "drive.search", "read"),
 
     # ------------------------------------------------------------------ JEGYZET
+    ("jegyzet", "Obsidian", "importáld az Obsidian-tárat: <mappa>", "importáld az Obsidian-tárat: C:\\Users\\en\\Documents\\Jegyzetek", "Obsidian-tár a tudástárba: címkék, [[hivatkozások]], törött és árva jegyzetek; a tárat csak olvasom.", "vault.import", "write"),
     ("jegyzet", "Jegyzet", "jegyezd meg, hogy <szöveg>", "jegyezd meg, hogy a wifi jelszó a hűtőn van", "Időbélyeges jegyzet.", "note.add", "write"),
     ("jegyzet", "Jegyzet", "mutasd a jegyzeteimet", "mutasd a jegyzeteimet", "A legutóbbi jegyzetek számozva.", "note.list", "read"),
     ("jegyzet", "Jegyzet", "keress a jegyzeteimben: <szó>", "keress a jegyzeteimben: wifi", "Szövegrészlet alapján keres.", "note.search", "read"),

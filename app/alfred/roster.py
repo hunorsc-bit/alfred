@@ -50,7 +50,7 @@ ROSTER = [
           intro_fallback="A levelezésed bekötése után segítek, küldés csak jóváhagyással."),
     Agent("archivum", "Dr. Strange", "Tudástár", "#d946ef", "jegyzet, dokumentum, emlékezet, egységes keresés",
           ["note.add", "note.list", "note.search", "note.delete", "doc.list", "doc.read", "doc.check", "doc.import",
-           "doc.download", "doc.delete", "doc.convert", "memory.remember", "memory.review", "memory.export"], "jegyzet", memory=("general", "work"),
+           "doc.download", "doc.delete", "doc.convert", "memory.remember", "memory.review", "memory.export", "vault.import"], "jegyzet", memory=("general", "work"),
           intro_fallback="Jegyzeteid és dokumentumaid helye. Egyelőre üres."),
     Agent("rose", "Rose", "Kutatás", "#fb7185", "offline (Kiwix) és online kutatás, jelentés forráslistával",
           ["rose.research", "rose.research_online", "rose.deep", "rose.compare", "rose.trend", "web.read",
@@ -193,7 +193,7 @@ def owner_of(tool: str) -> str:
     if tool in TOOL_OWNER:
         return TOOL_OWNER[tool]
     for pre, ag in (("calendar.", "chronos"), ("reminder.", "chronos"), ("task.", "friday"), ("brief.", "friday"),
-                    ("note.", "archivum"), ("doc.", "archivum"), ("mail.", "pepper"), ("rose.", "rose"), ("research.", "rose"),
+                    ("note.", "archivum"), ("doc.", "archivum"), ("vault.", "archivum"), ("mail.", "pepper"), ("rose.", "rose"), ("research.", "rose"),
                     ("news.", "sherlock"), ("rss.", "sherlock"), ("market.", "kassza"), ("xlsx.", "stark"), ("job.", "forge"), ("oracle.", "oracle"), ("banner.", "banner"), ("model.", "banner"), ("measure.", "banner"), ("eval.", "banner"), ("text.", "szerkeszto"),
                     ("habit.", "hercules"), ("weather.", "storm"),
                     ("contact.", "fury"), ("birthday.", "fury"), ("gift.", "fury"), ("debt.", "fury"), ("journal.", "hercules"), ("mood.", "hercules"), ("checkin.", "hercules")):

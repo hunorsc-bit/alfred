@@ -186,7 +186,9 @@ class KnowledgeBase:
         text = d["text"] + "".join("\n\n" + "\n".join(" | ".join(str(c) for c in r) for r in t["rows"][:200]) for t in d["tables"][:5])
         return {"name": d["name"], "kind": d["kind"], "pages": [(0, text)], "ocr": False}
 
-    def ingest(self, collection: str, path: str, agent: str = None, sha: str = None) -> dict:
+    def ingest(self, collection: str, path: str, agent: str = None, sha: str = None, text: str = None, name: str = None,
+               embed: bool = True) -> dict:
+        """text megadva (C9: Obsidian): a fájl helyett ez a – már megtisztított – szöveg kerül be, a path csak azonosító."""
         path = os.path.abspath(os.path.expanduser(str(path or "").strip().strip("„”\"'")))
         if not os.path.isfile(path):
             raise KBError("nincs ilyen fájl (teljes útvonal kell)")
@@ -197,7 +199,8 @@ class KnowledgeBase:
         old = self.db.execute("SELECT id, sha FROM kb_docs WHERE coll=? AND path=?", (c["id"], path)).fetchone()
         if old and old["sha"] == sha:
             return {"collection": c["name"], "doc": os.path.basename(path), "chunks": 0, "skipped": True}
-        d = self._read(path)
+        d = self._read(path) if text is None else {"name": name or os.path.basename(path), "kind": "md",
+                                                    "pages": [(0, text)], "ocr": False}
         rows = []
         for page, text in d["pages"]:
             for part in chunks(text):
@@ -218,7 +221,7 @@ class KnowledgeBase:
                                 (c["id"], did, i, page, text, " ".join(_terms(text))))
             self.db.commit()
         self._audit("kb.ingest", {"collection": c["name"], "doc": d["name"], "chunks": len(rows)})
-        emb = self.embed_missing(c["id"], limit=200)
+        emb = self.embed_missing(c["id"], limit=200) if embed else {"done": 0, "note": ""}
         return {"collection": c["name"], "doc": d["name"], "chunks": len(rows), "ocr": d["ocr"], "embedded": emb["done"],
                 "embed_note": emb["note"], "skipped": False}
 

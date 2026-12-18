@@ -11,6 +11,17 @@ def w50_rules(text: str, f: str):
     T = lambda m, g: text[m.start(g):m.end(g)].strip(" .,;:!?\"„”") if m and m.group(g) else ""
     s = f.strip()
 
+    # ================================================================ C9: Obsidian-tár → tudástár
+    m = re.match(r"^\s*(?:importald|toltsd be|olvasd be)\s+(?:az?\s+)?obsidian[- ]?(?:tarat|tarom|jegyzeteimet|jegyzeteket|vaultot|mappat)?"
+                 r"(?:\s+a tudastarba)?\s*:?\s*(.*?)\s*(?:\((.+?)\))?\s*[.!]*$", f)
+    if m:
+        a = {}
+        if m.group(1):
+            a["path"] = text[m.start(1):m.end(1)].strip(" „”\"'")
+        if m.group(2):
+            a["collection"] = text[m.start(2):m.end(2)].strip()
+        return Route("intent", "vault.import", a, 1, 0.9)
+
     # ================================================================ C7: Terv mód
     m = re.match(r"^\s*(?:tervezd meg|keszits tervet|terv)\s*:\s*(.+)$", f, re.S)
     if m:
