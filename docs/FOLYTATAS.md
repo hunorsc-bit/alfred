@@ -21,7 +21,7 @@ A szabályok a `CLAUDE.md`-ben vannak (magyarul, tömören; kérdés választhat
 - **Gépen tesztelendő:** figyelők valódi IMAP/MNB/naptárral, hang (whisper/Piper), akku, csatolmány-mentés, könyvelői CSV
   Excelben, M3U lista – TESZTKARTYA 9.50.
 - **U1 #73:** `docs/marka.md` + `brand/ikonkeszlet.svg` (94 ikon, `python -m alfred.ui80_icons`) kész, a 9. szakasz
-  döntései (M1–M4) a felhasználó jóváhagyására várnak; addig a #73 nyitva.
+  döntései (M1–M4) jóváhagyva, #73 lezárva.
 - **Következő:** U2 #74 dizájnrendszer (a U1 jóváhagyása után), a `docs/terv/8.0-ui-ux-terv.md` szerint, fázisonként jóváhagyással.
 
 ## Állapot (2026-12-13)

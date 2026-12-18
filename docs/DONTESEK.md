@@ -247,3 +247,9 @@ A mérleg: `cd app && python -m alfred.eval60 --fails` (kódos csoportok, modell
   de a lista csak csökkenhet (`--alap` új hiányt nem vesz fel). Új eszköz csak teljesen mehet be. A biztonsági pontokra
   (szint, untrusted_output) nincs alapállapot.
 - **Javítva közben:** két rövid/angolos leírás (contact.remind, music.prev); a 9.0-s figyelők és a `text.summarize` teljes.
+
+## D21 – Márkakönyv: tegezés, Circular Emblem, rendszer szerinti téma, egyedi ügynök-ikonok (U1, 2026-12-18)
+
+- **Döntés (felhasználó):** M1 tegezés · M2 végleges logó a Circular Emblem medve · M3 alap téma rendszer szerint
+  (Mica / Grafit menta) · M4 minden ügynök egyedi ikont kap. Forrás: `docs/marka.md`.
+- **Következmény:** a U2 dizájnrendszer a márkakönyv tokenjeire és ikoncsaládjára épül; az ismétlődő ügynök-ikonokat a U2 cseréli.
