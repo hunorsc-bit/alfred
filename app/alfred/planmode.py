@@ -86,12 +86,19 @@ def build(alfred, text: str, forced: bool = False):
     return {"steps": plan, "created": alfred.clock().isoformat(timespec="seconds")}
 
 
+def _team(aid: str) -> str:
+    from .roster import BY_ID
+    a = BY_ID.get(aid)
+    return a.team if a is not None else "Alfréd"
+
+
 def render(plan: dict) -> str:
     lines, n = [], 0
     for p in plan["steps"]:
         if p["ok"]:
             n += 1
-            lines.append(f"{n}. {p['text']}  → {p['name']} ({_RISK_TXT.get(p.get('level', 2), 'ír')})")
+            who = f"{_team(p['agent'])}: " if p.get("agent") else ""
+            lines.append(f"{n}. {who}{p['text']}  → {p['name']} ({_RISK_TXT.get(p.get('level', 2), 'ír')})")
         else:
             lines.append(f"–  {p['text']}  (kimarad: {p['why']})")
     if not n:
@@ -179,6 +186,8 @@ def answer(alfred, text: str):
         q = [p["text"] for p in plan["steps"] if p["ok"]]
         alfred.store.audit("plan_accepted", {"steps": len(q)}, "plan")
         alfred.plan_run = {"queue": q, "done": 0, "log": []}
+        if plan.get("coord"):                                   # E5: több ügynökös terv – ügynökönkénti sor
+            alfred.plan_run.update(coord=plan["coord"], agents=[p.get("agent", "") for p in plan["steps"] if p["ok"]])
         return run(alfred)
     alfred.plan_pending = None
     return None
@@ -191,20 +200,32 @@ def run(alfred, prefix: str = ""):
     if not pr:
         return None
     log = pr["log"]
+    agents = pr.get("agents") or []
+
+    def who(i):
+        return f"{_team(agents[i - 1])}: " if pr.get("coord") and 0 < i <= len(agents) else ""
+
+    def note(i, name, ok):
+        if pr.get("coord"):
+            alfred.store.audit("coord_step", {"i": i, "agent": agents[i - 1] if 0 < i <= len(agents) else "",
+                                              "tool": name, "ok": ok}, "coord")
     if prefix:
-        log.append(f"{pr['done']}. " + (prefix.splitlines() or ["kész"])[0][:160])
+        log.append(f"{pr['done']}. {who(pr['done'])}" + (prefix.splitlines() or ["kész"])[0][:160])
+        note(pr["done"], "", True)
     q = pr["queue"]
     while pr["done"] < len(q):
         step = q[pr["done"]]
         pr["done"] += 1
         i, n = pr["done"], len(q)
+        route = None
         try:
             route = alfred.router.route(step)
             rep = alfred._dispatch(route, step, None)
         except ApprovalNeeded as e:
             rep = e.reply
         except Exception as e:
-            log.append(f"{i}. {step}: hiba – {e}")
+            log.append(f"{i}. {who(i)}{step}: hiba – {e}")
+            note(i, getattr(route, "name", ""), False)
             continue
         if rep.kind == "approval" or alfred.pending:
             rep.text = f"Terv – {i}/{n}. lépés jóváhagyást kér.\n" + rep.text
@@ -217,9 +238,16 @@ def run(alfred, prefix: str = ""):
             if rest:
                 msg += "\nHátralévő lépések: " + " · ".join(rest)
             return Reply("\n".join(log + [msg]) if log else msg)
-        log.append(f"{i}. " + ((rep.text or "kész").splitlines() or ["kész"])[0][:160])
+        if pr.get("coord"):
+            body = " ".join((rep.text or "kész").split())[:300]
+            log.append(f"{i}. {who(i)}{body}")
+            note(i, route.name, True)
+        else:
+            log.append(f"{i}. " + ((rep.text or "kész").splitlines() or ["kész"])[0][:160])
     alfred.plan_run = None
     alfred.store.audit("plan_done", {"steps": len(q)}, "plan")
+    if pr.get("coord"):
+        return Reply(f"Összefogva ({pr['coord']}):\n" + "\n".join(log))
     return Reply(f"Terv kész ({len(q)} lépés):\n" + "\n".join(log))
 
 

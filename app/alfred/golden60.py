@@ -130,6 +130,24 @@ ROUTE = [
 
 # ---------------------------------------------------------------- minta tudástár (beszerzési szabályzat, 6 oldal)
 KB_NAME = "Beszerzési szabályzat (minta)"
+# E5 (#70): több ügynököt érintő kérések – a koordinátor felbontása (eszközök sorrendben); () = NEM bonthat
+MULTI = [
+    ("nézd meg az időjárást és tegyél be holnap 10-re egy sétát a naptárba", ("weather.now", "calendar.add")),
+    ("milyen idő lesz holnap és mik a teendőim", ("weather.forecast", "task.list")),
+    ("mennyi az akku és figyelők állapota", ("sys.battery", "watch.status")),
+    ("hol tart a havi keret, és mely ajánlatokat kell utánkövetni", ("budget.status", "quote.followup")),
+    ("céljaim és milyen idő lesz a hétvégén", ("goal.list", "weather.forecast")),
+    ("költés trend és könyvelői csomag", ("spend.trend", "invoice.export")),
+    ("biztonsági összefoglaló és ellenőrizd a mentést", ("security.report", "backup.verify")),
+    ("mennyi az akku és keress zenét: queen", ("sys.battery", "music.search")),
+    ("mik a teendőim, milyen idő lesz holnap és hol tart a havi keret", ("task.list", "weather.forecast", "budget.status")),
+    ("mutasd a leveleimet és mik a mai eseményeim", ("mail.list", "calendar.list")),
+    ("emlékeztess holnap 9-kor a számlára és nézd meg az időjárást", ("reminder.add", "weather.now")),
+    ("jegyzet: tej és kenyér", ()),
+    ("keress zenét: queen és abba", ()),
+    ("szokás kimutatás meg céljaim", ()),
+]
+
 KB_PAGES = [
     "1. Általános rendelkezések. A szabályzat a vállalat minden beszerzésére vonatkozik. A beszerzést a beszerzési osztály "
     "intézi; más osztály csak a beszerzési vezető írásos engedélyével rendelhet. A szabályzat 2026. január 1-jén lép hatályba.",

@@ -226,3 +226,14 @@ A mérleg: `cd app && python -m alfred.eval60 --fails` (kódos csoportok, modell
   a Dokumentumok közé ír, megnyitni és küldeni nem tud; a keret, a költés és a könyvelői csomag érzékeny (külső AI-hoz és
   Telegramra nem megy); a könyvelői csomagot nem küldi el. A helyesírás-ellenőrzés szabályalapú, modell nélkül.
 - **Javítás közben:** a mappaútvonal-beállítások (`invoice.watch_dir`, `jerome.music_dir`) Windows-útvonalat is elfogadnak.
+
+## D19 – A koordinátor modell nélkül bont, és a Terv módra épül (E5, 2026-12-18)
+
+- **Döntés:** a több ügynököt érintő kérést (`coord90`) az „és / meg / majd / aztán / vessző” mentén bontjuk: minden lehetséges
+  vágást kipróbál (legfeljebb 6 elválasztó, 4 lépés), és csak akkor bont, ha MINDEN rész eszközre fut, és legalább két
+  különböző ügynök érintett. Kettőspont utáni tartalom csak utolsó rész lehet; mellékmondatnál („…, hogy …”) nem vág.
+- **Végrehajtás:** csak olvasó lépések → azonnal, egy válaszban („Összefogva (Storm + Chronos)”, ügynökönként egy sor). Van
+  író lépés → C7-es terv ügynöknevekkel, a „mehet” a jóváhagyás; 3-as szintű lépés ezen felül külön kér; törlést nem bont.
+  A „terv mód ki” a koordinátort is kikapcsolja.
+- **Napló:** `coord_split` (a felbontás) és lépésenként `coord_step` (ügynök, eszköz, ok).
+- **Mérés:** a Mérlegben új kódos csoport: „több ügynökös kérés” (a pontosság része).

@@ -244,6 +244,9 @@ class Alfred:
                 tr["kind"] = "command"
                 return w1
             pl = planmode.offer(self, text)                      # C7: többlépéses kérés → előbb terv
+            if pl is None:
+                from . import coord90
+                pl = coord90.offer(self, text)                   # E5: több ügynököt érintő kérés → koordinátor
             if pl is not None:
                 tr["kind"] = "plan"
                 return pl

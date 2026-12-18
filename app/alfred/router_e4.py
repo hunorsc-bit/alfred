@@ -96,6 +96,8 @@ def e4_rules(text: str, s: str):
         return R("goal.list")
 
     # ---- 9.3 Storm, Jerome, Mímir
+    if re.fullmatch(r"(?:nezd meg|nezz ra|mondd meg) (?:az )?idojarast(?: most| ma)?\s*[?.!]*|(?:milyen )?az ido most\s*[?.!]*", s):
+        return R("weather.now")                                  # E5: a több ügynökös kérések gyakori első fele
     m = M(r"^(?:storm,?\s*)?melyik (?:nap )?(?:a legjobb|lesz a legjobb|lenne jo)(?: nap)?(?:\s+(?:a |egy )?(.+?)(?:ra|re|hoz|hez|nak|nek))?" + _END)
     if m:
         return R("weather.plan", {"activity": _o(text, m, 1)} if m.group(1) else {})

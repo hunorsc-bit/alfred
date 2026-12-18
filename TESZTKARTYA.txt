@@ -40,6 +40,11 @@ G. Uj eszkozok a meglevo ugynokoknel (9.1-9.4) - 20 perc
    [ ] "biztonsagi osszefoglalo"; "hasonlitsd ossze az ASZF-et: C:\...\regi.pdf es C:\...\uj.pdf".
    [ ] Gephaz -> jerome.music_dir es invoice.watch_dir: Windows-utvonal (C:\...) elfogadva.
 
+K. Tobb ugynokos keres (koordinator) - 5 perc
+   [ ] "mennyi az akku es figyelok allapota" -> egy valasz: "Osszefogva (Jarvis + Forge)", ugynokonkent egy sor.
+   [ ] "emlekeztess holnap 9-kor a szamlara es mik a teendoim" -> terv (Chronos + Friday), "mehet" utan fut; "nem" -> semmi.
+   [ ] "jegyezd meg, hogy tej es kenyer kell" -> EGY jegyzet (nem bontja szet).
+
 H. Hordozhato mod (pendrive) - 20 perc, IDEGEN Windows 11 gepen
    [ ] A kibontott Alfred mappa a pendrive-on (pl. E:\Alfred\program). Dupla katt: Alfred-hordozhato.cmd.
    [ ] Telepites nelkul indul (beagyazott Python a meghajtorol); E:\Alfred\data, \home, \modellek letrejon.
