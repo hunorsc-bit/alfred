@@ -49,12 +49,22 @@ def main(argv=None) -> int:
                     help="a jogosultság-mátrix (PERMISSIONS.md) kiírása; FÁJL megadásával fájlba (W1.11)")
     ap.add_argument("--helyreallitas", metavar="KÓD",
                     help="a titkosítás kulcsának visszaállítása a helyreállítási kóddal (új gép / új Windows-profil, W1.12)")
+    ap.add_argument("--elokeszites", action="store_true",
+                    help="telepítés előtti felmérés: hálózat, hely, Ollama, modell – magyar teendőlista (M5.2) és kilépés")
+    ap.add_argument("--telepites-ellenorzes", action="store_true",
+                    help="telepítés utáni önellenőrzés (platform + modellpróba + hang), jelentés a Gépházba (M5.3)")
     ap.add_argument("--version", action="version", version=f"Alfréd {__version__} ({__build__})")
     args = ap.parse_args(argv)
     from . import portable
     portable.apply()                                       # M1.1: hordozhato.flag → minden útvonal a meghajtón
     if args.hatter:
         _background_log()
+    if args.elokeszites:
+        from . import setupflow
+        from .terminal import data_dir
+        items = setupflow.todo(setupflow.probe(args.model or "qwen3:4b", data_dir()))
+        print(setupflow.format_todo(items))
+        return 3 if setupflow.blocked(items) else 0
     if args.winport_teszt:
         from . import winport
         print(winport.selftest_report())
@@ -106,6 +116,13 @@ def main(argv=None) -> int:
         print(alfred.handle(("/fejlesztes " + args.igenyek).strip()).text)
         alfred.shutdown()
         return 0
+    if args.telepites_ellenorzes:
+        from . import postinstall
+        from .terminal import data_dir
+        rep = postinstall.run(alfred, data_dir())
+        print(postinstall.format_report(rep))
+        alfred.shutdown()
+        return 1 if rep["fails"] else 0
     if args.check:
         from . import health
         checks = health.run_checks(alfred)

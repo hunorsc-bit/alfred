@@ -287,8 +287,8 @@ def _optional(alfred=None) -> list:
                          f"whisper.cpp + {st['model']}" if st["stt"] else "nincs telepítve (menu.cmd → 9 Hang telepítése)"))
         out.append(Check("ok" if st["tts"] else "info", "Hang: felolvasás",
                          f"Piper + {st['voice']}" if st["tts"] else "nincs telepítve (menu.cmd → 9 Hang telepítése)"))
-    base = os.path.expanduser("~/alfred")
-    z = glob.glob(os.path.join(base, "data", "zim", "*.zim"))
+    from .terminal import data_dir
+    z = glob.glob(os.path.join(data_dir(), "zim", "*.zim"))
     out.append(Check("info", "Tudásbázis (ZIM)", f"{len(z)} fájl" if z else "nincs"))
     return out
 

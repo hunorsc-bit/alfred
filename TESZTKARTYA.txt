@@ -1,5 +1,12 @@
 TESZTKARTYA win-9.00 (elokeszites alatt, a kiadaskor bovul) - pontonkent: MUKODIK / HIBAS / NEM PROBALTAM
 
+T. Tiszta gep - egy ut (menu A) - 30 perc, frissen telepitett Windows 11
+   [ ] Pendrive -> ellenorzes.cmd -> telepito -> menu.cmd -> A: 1/6..6/6 lepes, hiba nelkul.
+   [ ] Nincs Ollama: letolti, alairas "Valid ... Ollama", telepiti, utana a modellt is.
+   [ ] Halozat nelkul inditva: magyar teendolista ("Nincs Ollama, es nincs internet ..."), nem omlik ossze.
+   [ ] A vegen: elso valasz a modelltol + "Telepites utani ellenorzes: RENDBEN/FIGYELEM".
+   [ ] Gephaz -> "Telepites utani ellenorzes" kartya ugyanazt mutatja; "Ellenorzes most" ujrafuttatja.
+
 H. Hordozhato mod (pendrive) - 20 perc, IDEGEN Windows 11 gepen
    [ ] A kibontott Alfred mappa a pendrive-on (pl. E:\Alfred\program). Dupla katt: Alfred-hordozhato.cmd.
    [ ] Telepites nelkul indul (beagyazott Python a meghajtorol); E:\Alfred\data, \home, \modellek letrejon.

@@ -1,6 +1,6 @@
 ﻿# Alfréd 8.0 (win-8.07): beágyazott Python + a 3.0-s mag + Tailscale-elérés a telefonról + hang
 # Módok: Telepites | Tesztek | TeljesTeszt | TelefonKapcsolat | Onellenorzes | Ellenorzes | Helyi | TelefonServe | Telefon | OllamaIGPU | TailscaleAllapot | Hang
-param([ValidateSet('Telepites', 'Tesztek', 'Ellenorzes', 'Helyi', 'TelefonServe', 'Telefon', 'OllamaIGPU', 'TailscaleAllapot', 'Hang', 'FrissitoFrissites', 'Diagnosztika', 'Biztonsagos', 'Eltavolitas', 'Kiwix', 'Telepito', 'Leallitas', 'Kodmodell', 'Beagyazo', 'Kepmodell', 'Indulas', 'IndulasVissza', 'Visszaallitas', 'Onellenorzes', 'TeljesTeszt', 'TelefonKapcsolat', 'Hordozhato')][string]$Mod = 'Tesztek', [string]$Modell = 'qwen3:4b')
+param([ValidateSet('Telepites', 'Tesztek', 'Ellenorzes', 'Helyi', 'TelefonServe', 'Telefon', 'OllamaIGPU', 'TailscaleAllapot', 'Hang', 'FrissitoFrissites', 'Diagnosztika', 'Biztonsagos', 'Eltavolitas', 'Kiwix', 'Telepito', 'Leallitas', 'Kodmodell', 'Beagyazo', 'Kepmodell', 'Indulas', 'IndulasVissza', 'Visszaallitas', 'Onellenorzes', 'TeljesTeszt', 'TelefonKapcsolat', 'Hordozhato', 'EgyUt')][string]$Mod = 'Tesztek', [string]$Modell = 'qwen3:4b')
 $ErrorActionPreference = 'Continue'
 $ProgressPreference = 'SilentlyContinue'
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
@@ -763,6 +763,47 @@ if ($Mod -eq 'Leallitas') {
         Start-Sleep -Seconds 4
     }
     try { Stop-Transcript | Out-Null } catch { }
+    exit 0
+}
+
+# ---- M5.1: egy út – Python → Ollama → modell → iGPU → első kérdés → telepítés utáni ellenőrzés (M5.3)
+# Minden lépés előtt a Python-oldali felmérés (--elokeszites) magyar teendőlistát ad (M5.2); blokkoló hibánál megáll.
+if ($Mod -eq 'EgyUt') {
+    $py = $null
+    Sec '1/6 Python (beágyazott)'
+    try { $py = EnsurePython; UseEnv; L ('  kész: ' + $py) } catch { L ('  ✗ ' + $_.Exception.Message); L '  Teendő: csatlakozz az internethez (első alkalommal kell), majd futtasd újra az A pontot.'; Finish 'egyut'; exit 1 }
+    $pre = { Push-Location $app; $r = & $py -m alfred --elokeszites --model $Modell 2>&1; $c = $LASTEXITCODE; Pop-Location; foreach ($x in $r) { L ('  ' + $x) }; return $c }
+    Sec '2/6 Felmérés (hálózat, hely, Ollama, modell)'
+    $c = & $pre
+    if ($c -eq 3 -and -not (Get-Command 'ollama' -ErrorAction SilentlyContinue) -and -not (Test-Path (Join-Path $env:LOCALAPPDATA 'Programs\Ollama\ollama.exe'))) {
+        Sec '3/6 Ollama telepítése (ollama.com, aláírás-ellenőrzéssel)'
+        Safe 'ollama' {
+            $f = Join-Path ([IO.Path]::GetTempPath()) 'OllamaSetup.exe'
+            Invoke-WebRequest -Uri 'https://ollama.com/download/OllamaSetup.exe' -OutFile $f -UseBasicParsing -ErrorAction Stop
+            $sig = Get-AuthenticodeSignature -FilePath $f
+            L ('  Aláírás: ' + $sig.Status + ' | ' + $(if ($sig.SignerCertificate) { ($sig.SignerCertificate.Subject -split ',')[0] } else { 'nincs' }))
+            if ($sig.Status -ne 'Valid' -or ($sig.SignerCertificate.Subject -notmatch 'Ollama')) { L '  Az aláírás nem az Ollamáé: NEM telepítem.'; return }
+            Start-Process -FilePath $f -ArgumentList '/SILENT' -Wait
+            for ($i = 0; $i -lt 30; $i++) { try { Invoke-RestMethod -Uri 'http://127.0.0.1:11434/api/version' -TimeoutSec 2 | Out-Null; break } catch { Start-Sleep -Seconds 2 } }
+        }
+        $c = & $pre
+    }
+    if ($c -eq 3) { L ''; L 'Blokkoló teendő van (fent). Elvégzése után futtasd újra: menu.cmd → A.'; Finish 'egyut'; exit 1 }
+    Sec '4/6 Modell'
+    $cli = (Get-Command 'ollama' -ErrorAction SilentlyContinue).Source; if (-not $cli) { $cli = Join-Path $env:LOCALAPPDATA 'Programs\Ollama\ollama.exe' }
+    Safe 'modell' { & $cli pull $Modell; if ($LASTEXITCODE -ne 0) { throw ('ollama pull hiba: ' + $LASTEXITCODE) }; L ('  kész: ' + $Modell) }
+    Sec '5/6 Integrált GPU'
+    if ([Environment]::GetEnvironmentVariable('OLLAMA_VULKAN', 'User') -ne '1') {
+        [Environment]::SetEnvironmentVariable('OLLAMA_VULKAN', '1', 'User'); [Environment]::SetEnvironmentVariable('OLLAMA_IGPU_ENABLE', '1', 'User')
+        L '  beállítva (OLLAMA_VULKAN=1, OLLAMA_IGPU_ENABLE=1) – az Ollama a következő indításkor használja (menu 7 azonnal újraindítja).'
+    } else { L '  már be van kapcsolva' }
+    Sec '6/6 Első kérdés és ellenőrzés'
+    Push-Location $app
+    $r = & $py -m alfred --gyors --model $Modell --once 'Szia! Mutatkozz be egy mondatban.' 2>&1; foreach ($x in $r) { L ('  ' + $x) }
+    $r = & $py -m alfred --model $Modell --telepites-ellenorzes 2>&1; foreach ($x in $r) { L ('  ' + $x) }
+    Pop-Location
+    L ''; L 'Kész. A jelentés a Gépházban is látszik (Telepítés utáni ellenőrzés). Indítás: menu.cmd → 4 vagy H.'
+    Finish 'egyut'
     exit 0
 }
 
