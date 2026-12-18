@@ -71,7 +71,7 @@ A GitHubon minden szakasz egy mérföldkő, minden munkacsomag egy issue. A nagy
 | C1 | Vision: `rss.add/list/search`, `news.world`; **Olvasólista** csempe |
 | C2 | Pepper: `mail.triage` (sürgős / fontos / tájékoztató / mellőzhető), csendes órák |
 | C3 | Gecko: `market.watch`, `market.quote` – tőzsdei és kripto figyelőlista, csak nyilvános árakkal, helyben; **Piac** csempe |
-| C4 | Stark: `xlsx.chart`, `xlsx.pivot` |
+| C4 ✅ | Stark: `xlsx.chart`, `xlsx.pivot` |
 | C5 | Forge: `job.from_sentence`, `job.board` (sávok: Ütemezve / Fut / Jóváhagyásra vár / Kész) |
 | C6 | Steve: `code.symbols`, `code.refs`; Scout: `page.snapshot`; Banner: `uptime.watch` |
 | C7 | Terv mód: többlépéses kérésnél előbb terv, elfogadás után végrehajtás |

@@ -83,7 +83,7 @@ BUILTINS = [
               system=("Te Stark vagy, az iroda ügynöke. Meglévő fájlt soha nem írsz felül: minden eredmény új fájl a Kimenet "
                       "mappában. Szerkesztés előtt előnézet és jóváhagyás kell. Képletes táblázatot nem rendezel és nem írsz át."),
               tools=["doc.make", "doc.fill", "doc.edit", "sheet.update", "sheet.sort", "doc.pdf", "deck.make", "office.files",
-                     "meeting.minutes", "minutes.accept"],
+                     "meeting.minutes", "minutes.accept", "xlsx.pivot", "xlsx.chart"],
               builtin=True),
     AgentSpec("kassza", "pénz (Gecko): kiadás rögzítése jóváhagyással, havi összegzés, számlasor és háromutas egyeztetés – csak helyben (W3B.6, 6.0)",
               ["kassza", "gecko", "penz", "kiadas", "szamlasor"],

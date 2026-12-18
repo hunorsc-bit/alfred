@@ -1,7 +1,7 @@
 # Ügynökök és eszközök
 
 > Ezt a fájlt az `app/alfred/docgen.py` állítja elő a `roster.py` és a `tools.py` alapján – kézzel ne szerkeszd.
-> Verzió: 8.0 · 34 ügynök (33 aktív) · 307 kiosztott eszköz.
+> Verzió: 8.0 · 34 ügynök (33 aktív) · 309 kiosztott eszköz.
 
 Kockázati szintek: **olvas** – nem változtat semmit · **ír** – helyi adatot módosít · **külső** – a gépen kívülre szól · **pusztító** – töröl vagy felülír. A nem olvasó eszköz a jóváhagyó kapun megy át.
 
@@ -21,7 +21,7 @@ Kockázati szintek: **olvas** – nem változtat semmit · **ír** – helyi ada
 | [Oracle](#oracle) | Külső AI | külső AI-k hídja (csak kérésre), hálózat- és csatornaállapot | 5 | aktív |
 | [Banner](#banner) | Rendszer | gép, modell, energia, mérés, vészleállítás | 10 | aktív |
 | [Hulk](#hulk) | Karbantartás | offline-őr: mentés, diagnosztika (helyreállítás külön jóváhagyással) | 3 | aktív |
-| [Stark](#stark) | Iroda | Word, Excel, PowerPoint, PDF – új fájlba, szerkesztés előnézettel és jóváhagyással | 13 | aktív |
+| [Stark](#stark) | Iroda | Word, Excel, PowerPoint, PDF – új fájlba, szerkesztés előnézettel és jóváhagyással | 15 | aktív |
 | [Zeus](#zeus) | Ügyfelek | ügyfelek, árlista, ajánlat (összegek és ÁFA kódból) – helyben | 10 | aktív |
 | [Athena](#athena) | Folyamatok | számla (kódos ellenőrzéssel), esedékesség, fájlrendezés, riport, láncok | 15 | aktív |
 | [Hawkeye](#hawkeye) | Beszerzés | beszállítók, ajánlatkérés és -összevetés, megrendelés, visszaigazolás, beérkezések – helyben | 15 | aktív |
@@ -297,6 +297,8 @@ Word, Excel, PowerPoint, PDF – új fájlba, szerkesztés előnézettel és jó
 | `pdf.table` | ír | táblázatok kinyerése PDF-ből (vagy Wordből) Excelbe a Kimenet mappába (path) |
 | `pricelist.compare` | ír | két árlista összevetése tételenként (old, new: xlsx/csv/pdf) – % változás, Excel-jelentés |
 | `excel.merge` | ír | több Excel/CSV összefűzése egy táblába (paths: fájlok ;-vel vagy egy mappa) |
+| `xlsx.pivot` | ír | kimutatás (pivot) XLSX/CSV-ből új fájlba: csoportosítás és összeg/darab/átlag/min/max (name, group?, value?, agg?: összeg\|darab\|átlag\|min\|max, cols?, sheet?) |
+| `xlsx.chart` | ír | diagram XLSX/CSV-ből új Excel-fájlba – oszlop, vonal vagy kör, szerkeszthető (name, label?, value?, kind?: oszlop\|vonal\|kör, sheet?) |
 
 <a id="zeus"></a>
 

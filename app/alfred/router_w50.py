@@ -47,6 +47,33 @@ def w50_rules(text: str, f: str):
         return Route("intent", "kb.correct", {"question": T(m, 1), "answer": text[m.start(2):m.end(2)].strip()}, 1, 0.9)
     if re.fullmatch(r"(merd meg a tudastar minoseget|tudastar[- ]minoseg\w*|mennyire jo a tudastar|minosegmero)\s*[?.!]*", s):
         return Route("intent", "kb.quality", {}, 1, 0.9)
+    # 7.1-C4: kimutatás és diagram táblázatból (Stark) – csak ha van .xlsx/.csv fájlnév a mondatban
+    mf = re.search(r"((?:[a-z]:\\[^;,]*?|[^\s:;,„”\"']+?)\.(?:xlsx|csv))(?:-?(?:bol|ben|rol|t)\b)?", f)
+    if mf and re.search(r"\b(kimutatas\w*|pivot\w*|osszesitsd|osszesites\w*|\w*diagram\w*|grafikon\w*|abrazold|chart)\b", f[:mf.start()] + " " + f[mf.end():]):
+        rest = f[:mf.start()] + " " * (mf.end() - mf.start()) + f[mf.end():]
+        a = {"name": T(mf, 1)}
+        mv = re.search(r"\b(?:ertek\w*|ertekoszlop\w*)\s*:\s*„?([^,;„”()]+?)”?\s*(?=[,;()]|$|\s(?:atlag|darab|osszeg|minimum|maximum|kor|vonal|oszlop)\w*\b)", rest) or \
+            re.search(r"\(\s*([^()]+?)\s*\)", rest)
+        if mv:
+            a["value"] = T(mv, 1)
+            rest = rest[:mv.start()] + " " * (mv.end() - mv.start()) + rest[mv.end():]
+        mg = re.search(r"(?:^|\s)„?([^\s,;:„”()]+)”?\s+szerint\b", rest)
+        if re.search(r"(\w*diagram\w*|grafikon\w*|abrazold|chart)\b", rest):
+            if mg:
+                a["label"] = text[mg.start(1):mg.end(1)]
+            mk = re.search(r"\b(kor|torta|vonal|oszlop)\w*", rest)
+            if mk:
+                a["kind"] = mk.group(1)
+            return Route("intent", "xlsx.chart", a, 1, 0.9)
+        if mg:
+            a["group"] = text[mg.start(1):mg.end(1)]
+        mc = re.search(r"\boszlop(?:ok|mezo)\w*\s*:?\s*„?([^\s,;„”()]+)", rest)
+        if mc:
+            a["cols"] = text[mc.start(1):mc.end(1)]
+        ma = re.search(r"\b(atlag|darab|osszeg|minimum|maximum|legnagyobb|legkisebb)\w*", rest)
+        if ma:
+            a["agg"] = {"legnagyobb": "max", "legkisebb": "min"}.get(ma.group(1), ma.group(1))
+        return Route("intent", "xlsx.pivot", a, 1, 0.9)
     # 7.1-C3: piaci figyelőlista (Gecko) – csak ismert kripto/részvény-jel vagy kifejezett tőzsdei jel (pl. aapl.us)
     from .market import ALIAS as _MA, CRYPTO as _MC
     _known = "|".join(sorted((re.escape(k) for k in list(_MC) + list(_MA)), key=len, reverse=True))

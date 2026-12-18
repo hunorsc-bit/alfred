@@ -232,6 +232,8 @@ CATALOG = [
     ("stark", "Táblázat-eszközök", "nyerd ki a táblázatot: <fájl>", "nyerd ki a táblázatot ebből: C:\\Letoltesek\\ajanlat.pdf", "PDF-táblázat Excelbe.", "pdf.table", "write"),
     ("stark", "Táblázat-eszközök", "hasonlítsd össze az árlistákat: <régi>, <új>", "hasonlítsd össze a régi és az új árlistát: C:\\a\\regi.xlsx, C:\\a\\uj.xlsx", "Tételenkénti % változás + Excel.", "pricelist.compare", "write"),
     ("stark", "Táblázat-eszközök", "fűzd össze az exceleket: <mappa>", "fűzd össze az exceleket: C:\\Beszerzes\\heti", "Több Excel/CSV egy táblába, forrás oszloppal.", "excel.merge", "write"),
+    ("stark", "Táblázat-eszközök", "kimutatás: <fájl> <oszlop> szerint[, érték: <oszlop>, átlag|darab|min|max]", "készíts kimutatást az árak.xlsx-ből Termék szerint", "Pivot új Excel-fájlba: csoportosítás és összesítés, összesen sorral.", "xlsx.pivot", "write"),
+    ("stark", "Táblázat-eszközök", "diagram: <fájl> [<oszlop> szerint, érték: <oszlop>] [kör|vonal|oszlop]", "készíts kördiagramot az árak.xlsx-ből", "Szerkeszthető Excel-diagram új fájlba, az eredeti változatlan.", "xlsx.chart", "write"),
     # ------------------------------------------------------------------ ROCKET, SHURI, JARVIS (W11)
     ("rocket", "Elemzések", "mennyit költöttünk <időszak>?", "mennyit költöttünk az elmúlt negyedévben?", "Költés beszállító és kategória szerint, forintosítva (MNB) + Excel.", "spend.by", "read"),
     ("rocket", "Elemzések", "<tétel> árelőzménye", "mutasd a csavar M8 árelőzményét", "Egy tétel összes eddigi vételára.", "price.history", "read"),
