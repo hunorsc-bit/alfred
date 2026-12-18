@@ -1,0 +1,877 @@
+{
+ "abc.analysis": [
+  "teszt",
+  "merleg"
+ ],
+ "activity.today": [
+  "teszt"
+ ],
+ "app.open": [
+  "teszt"
+ ],
+ "asf.check": [
+  "merleg"
+ ],
+ "banner.status": [
+  "teszt",
+  "merleg"
+ ],
+ "banner.stop": [
+  "merleg"
+ ],
+ "banner.unload": [
+  "teszt",
+  "merleg"
+ ],
+ "birthday.set": [
+  "merleg"
+ ],
+ "brief.evening": [
+  "merleg"
+ ],
+ "brief.week": [
+  "merleg"
+ ],
+ "browser.extract": [
+  "merleg"
+ ],
+ "browser.monitor": [
+  "teszt"
+ ],
+ "browser.open": [
+  "teszt",
+  "merleg"
+ ],
+ "browser.screenshot": [
+  "teszt",
+  "merleg"
+ ],
+ "cal.conflicts": [
+  "teszt",
+  "merleg"
+ ],
+ "calendar.book": [
+  "merleg"
+ ],
+ "calendar.delete": [
+  "merleg"
+ ],
+ "calendar.free": [
+  "merleg"
+ ],
+ "checkin.evening": [
+  "merleg"
+ ],
+ "client.add": [
+  "merleg"
+ ],
+ "client.list": [
+  "merleg"
+ ],
+ "client.note": [
+  "teszt",
+  "merleg"
+ ],
+ "client.show": [
+  "teszt",
+  "merleg"
+ ],
+ "code.explain": [
+  "teszt",
+  "merleg"
+ ],
+ "code.list": [
+  "teszt",
+  "merleg"
+ ],
+ "code.refs": [
+  "merleg"
+ ],
+ "code.run": [
+  "merleg"
+ ],
+ "code.symbols": [
+  "teszt",
+  "merleg"
+ ],
+ "code.tool_add": [
+  "teszt",
+  "merleg"
+ ],
+ "code.write": [
+  "teszt"
+ ],
+ "contact.add": [
+  "merleg"
+ ],
+ "contact.contacted": [
+  "teszt"
+ ],
+ "contact.find": [
+  "merleg"
+ ],
+ "contact.merge": [
+  "merleg"
+ ],
+ "contact.note": [
+  "teszt",
+  "merleg"
+ ],
+ "contact.remind": [
+  "teszt",
+  "merleg"
+ ],
+ "contact.timeline": [
+  "merleg"
+ ],
+ "debt.note": [
+  "merleg"
+ ],
+ "debt.settle": [
+  "merleg"
+ ],
+ "decision.add": [
+  "teszt",
+  "merleg"
+ ],
+ "decision.list": [
+  "teszt",
+  "merleg"
+ ],
+ "deck.make": [
+  "teszt",
+  "merleg"
+ ],
+ "dev.add": [
+  "merleg"
+ ],
+ "dev.done": [
+  "teszt",
+  "merleg"
+ ],
+ "dev.list": [
+  "teszt",
+  "merleg"
+ ],
+ "dev.publish": [
+  "teszt",
+  "merleg"
+ ],
+ "dev.task": [
+  "teszt",
+  "merleg"
+ ],
+ "digest.set": [
+  "merleg"
+ ],
+ "digest.status": [
+  "merleg"
+ ],
+ "doc.check": [
+  "merleg"
+ ],
+ "doc.classify": [
+  "teszt",
+  "merleg"
+ ],
+ "doc.compare": [
+  "merleg"
+ ],
+ "doc.convert": [
+  "teszt",
+  "merleg"
+ ],
+ "doc.dedupe": [
+  "teszt",
+  "merleg"
+ ],
+ "doc.delete": [
+  "merleg"
+ ],
+ "doc.download": [
+  "merleg"
+ ],
+ "doc.edit": [
+  "merleg"
+ ],
+ "doc.extract_fields": [
+  "merleg"
+ ],
+ "doc.fill": [
+  "teszt",
+  "merleg"
+ ],
+ "doc.import": [
+  "merleg"
+ ],
+ "doc.index": [
+  "teszt",
+  "merleg"
+ ],
+ "doc.list": [
+  "merleg"
+ ],
+ "doc.make": [
+  "teszt",
+  "merleg"
+ ],
+ "doc.pdf": [
+  "merleg"
+ ],
+ "doc.redact": [
+  "merleg"
+ ],
+ "english.translate": [
+  "teszt"
+ ],
+ "eval.compare": [
+  "teszt",
+  "merleg"
+ ],
+ "eval.observe": [
+  "teszt",
+  "merleg"
+ ],
+ "eval.prompt_ab": [
+  "teszt",
+  "merleg"
+ ],
+ "eval.report": [
+  "teszt",
+  "merleg"
+ ],
+ "eval.run": [
+  "merleg"
+ ],
+ "excel.merge": [
+  "teszt",
+  "merleg"
+ ],
+ "ext.calendar": [
+  "merleg"
+ ],
+ "ext.event_add": [
+  "teszt",
+  "merleg"
+ ],
+ "ext.task_add": [
+  "merleg"
+ ],
+ "ext.tasks": [
+  "teszt",
+  "merleg"
+ ],
+ "file.find": [
+  "teszt",
+  "merleg"
+ ],
+ "files.allow": [
+  "merleg"
+ ],
+ "files.apply": [
+  "merleg"
+ ],
+ "files.log": [
+  "teszt",
+  "merleg"
+ ],
+ "files.plan": [
+  "teszt",
+  "merleg"
+ ],
+ "files.rule_add": [
+  "merleg"
+ ],
+ "files.rules": [
+  "teszt",
+  "merleg"
+ ],
+ "files.undo": [
+  "merleg"
+ ],
+ "flow.list": [
+  "teszt",
+  "merleg"
+ ],
+ "flow.run": [
+  "merleg"
+ ],
+ "flow.suggest": [
+  "teszt",
+  "merleg"
+ ],
+ "forge.add": [
+  "merleg"
+ ],
+ "forge.delete": [
+  "merleg"
+ ],
+ "forge.history": [
+  "teszt",
+  "merleg"
+ ],
+ "forge.list": [
+  "teszt"
+ ],
+ "forge.pause": [
+  "teszt",
+  "merleg"
+ ],
+ "forge.resume": [
+  "teszt",
+  "merleg"
+ ],
+ "forge.run": [
+  "merleg"
+ ],
+ "fx.convert": [
+  "teszt"
+ ],
+ "gift.idea": [
+  "merleg"
+ ],
+ "gift.list": [
+  "merleg"
+ ],
+ "habit.archive": [
+  "teszt",
+  "merleg"
+ ],
+ "habit.list": [
+  "merleg"
+ ],
+ "habit.uncheck": [
+  "teszt",
+  "merleg"
+ ],
+ "home.state": [
+  "teszt",
+  "merleg"
+ ],
+ "iban.check": [
+  "teszt"
+ ],
+ "idea.add": [
+  "teszt"
+ ],
+ "idea.note": [
+  "teszt",
+  "merleg"
+ ],
+ "idea.search": [
+  "merleg"
+ ],
+ "idea.show": [
+  "merleg"
+ ],
+ "idea.status": [
+  "teszt",
+  "merleg"
+ ],
+ "idea.tag": [
+  "teszt",
+  "merleg"
+ ],
+ "idea.to_plan": [
+  "teszt",
+  "merleg"
+ ],
+ "idea.to_task": [
+  "teszt"
+ ],
+ "incoterms.explain": [
+  "teszt"
+ ],
+ "inquiry.classify": [
+  "teszt",
+  "merleg"
+ ],
+ "inquiry.scan": [
+  "teszt",
+  "merleg"
+ ],
+ "integ.status": [
+  "teszt",
+  "merleg"
+ ],
+ "invoice.approve": [
+  "merleg"
+ ],
+ "invoice.check": [
+  "teszt"
+ ],
+ "invoice.enqueue": [
+  "teszt",
+  "merleg"
+ ],
+ "invoice.list": [
+  "merleg"
+ ],
+ "invoice.match": [
+  "merleg"
+ ],
+ "invoice.paid": [
+  "merleg"
+ ],
+ "invoice.queue": [
+  "merleg"
+ ],
+ "invoice.reject": [
+  "merleg"
+ ],
+ "invoice.scan": [
+  "merleg"
+ ],
+ "job.board": [
+  "merleg"
+ ],
+ "job.from_sentence": [
+  "merleg"
+ ],
+ "journal.onthisday": [
+  "merleg"
+ ],
+ "journal.recent": [
+  "merleg"
+ ],
+ "journal.search": [
+  "merleg"
+ ],
+ "kassza.add": [
+  "merleg"
+ ],
+ "kassza.month": [
+  "merleg"
+ ],
+ "kb.correct": [
+  "merleg"
+ ],
+ "kb.hybrid_search": [
+  "teszt"
+ ],
+ "kb.ingest": [
+  "teszt",
+  "merleg"
+ ],
+ "kb.mail_folder": [
+  "merleg"
+ ],
+ "kb.mail_sync": [
+  "merleg"
+ ],
+ "kb.quality": [
+  "merleg"
+ ],
+ "kb.reindex": [
+  "teszt",
+  "merleg"
+ ],
+ "kb.save_web": [
+  "merleg"
+ ],
+ "kb.source_audit": [
+  "teszt",
+  "merleg"
+ ],
+ "mail.draft": [
+  "merleg"
+ ],
+ "mail.quiet": [
+  "merleg"
+ ],
+ "mail.read": [
+  "merleg"
+ ],
+ "mail.send": [
+  "merleg"
+ ],
+ "mail.themes": [
+  "teszt",
+  "merleg"
+ ],
+ "mail.triage": [
+  "merleg"
+ ],
+ "mailmerge.prepare": [
+  "merleg"
+ ],
+ "market.quote": [
+  "merleg"
+ ],
+ "market.watch": [
+  "merleg"
+ ],
+ "meeting.minutes": [
+  "teszt",
+  "merleg"
+ ],
+ "memory.export": [
+  "merleg"
+ ],
+ "memory.remember": [
+  "teszt"
+ ],
+ "memory.review": [
+  "teszt",
+  "merleg"
+ ],
+ "metrics.show": [
+  "merleg"
+ ],
+ "mimir.add_image": [
+  "peldamondat",
+  "merleg"
+ ],
+ "mimir.add_note": [
+  "peldamondat",
+  "merleg"
+ ],
+ "mimir.add_url": [
+  "peldamondat",
+  "merleg"
+ ],
+ "mimir.categories": [
+  "merleg"
+ ],
+ "mimir.delete": [
+  "merleg"
+ ],
+ "mimir.list": [
+  "teszt",
+  "merleg"
+ ],
+ "mimir.search": [
+  "merleg"
+ ],
+ "mimir.show": [
+  "teszt",
+  "merleg"
+ ],
+ "minutes.accept": [
+  "teszt",
+  "merleg"
+ ],
+ "mode.set": [
+  "teszt",
+  "merleg"
+ ],
+ "mood.week": [
+  "merleg"
+ ],
+ "music.moods": [
+  "merleg"
+ ],
+ "music.next": [
+  "merleg"
+ ],
+ "music.pause": [
+  "merleg"
+ ],
+ "music.prev": [
+  "merleg"
+ ],
+ "nb.add": [
+  "teszt",
+  "merleg"
+ ],
+ "nb.ask": [
+  "teszt",
+  "merleg"
+ ],
+ "nb.list": [
+  "teszt",
+  "merleg"
+ ],
+ "nb.summary": [
+  "teszt",
+  "merleg"
+ ],
+ "news.add_feed": [
+  "merleg"
+ ],
+ "news.brief": [
+  "merleg"
+ ],
+ "news.follow": [
+  "merleg"
+ ],
+ "news.portals": [
+  "merleg"
+ ],
+ "news.refresh": [
+  "merleg"
+ ],
+ "news.search": [
+  "merleg"
+ ],
+ "news.status": [
+  "merleg"
+ ],
+ "news.unfollow": [
+  "merleg"
+ ],
+ "news.world": [
+  "merleg"
+ ],
+ "note.delete": [
+  "merleg"
+ ],
+ "note.list": [
+  "merleg"
+ ],
+ "offer.add": [
+  "merleg"
+ ],
+ "office.files": [
+  "teszt",
+  "merleg"
+ ],
+ "oracle.ask_chatgpt": [
+  "peldamondat",
+  "merleg"
+ ],
+ "oracle.ask_claude": [
+  "peldamondat",
+  "merleg"
+ ],
+ "oracle.ask_gemini": [
+  "peldamondat",
+  "merleg"
+ ],
+ "oracle.ask_nemotron": [
+  "peldamondat",
+  "merleg"
+ ],
+ "oracle.status": [
+  "teszt",
+  "merleg"
+ ],
+ "order.add": [
+  "merleg"
+ ],
+ "order.import": [
+  "merleg"
+ ],
+ "order.remind": [
+  "merleg"
+ ],
+ "page.snapshot": [
+  "merleg"
+ ],
+ "pdf.table": [
+  "teszt"
+ ],
+ "phrase.suggest": [
+  "merleg"
+ ],
+ "pkg.export": [
+  "merleg"
+ ],
+ "pkg.import": [
+  "merleg"
+ ],
+ "po.confirm_check": [
+  "merleg"
+ ],
+ "polish.measure": [
+  "teszt",
+  "merleg"
+ ],
+ "price.import": [
+  "teszt",
+  "merleg"
+ ],
+ "price.list": [
+  "merleg"
+ ],
+ "pricelist.compare": [
+  "teszt",
+  "merleg"
+ ],
+ "quote.create": [
+  "merleg"
+ ],
+ "quote.list": [
+  "teszt",
+  "merleg"
+ ],
+ "radio.add": [
+  "merleg"
+ ],
+ "radio.list": [
+  "merleg"
+ ],
+ "radio.remove": [
+  "merleg"
+ ],
+ "reminder.delete": [
+  "teszt",
+  "merleg"
+ ],
+ "reply.prepare": [
+  "teszt",
+  "merleg"
+ ],
+ "report.daily": [
+  "teszt",
+  "merleg"
+ ],
+ "report.weekly": [
+  "merleg"
+ ],
+ "research.list": [
+  "merleg"
+ ],
+ "research.more": [
+  "merleg"
+ ],
+ "research.report": [
+  "merleg"
+ ],
+ "research.start": [
+  "merleg"
+ ],
+ "research.step": [
+  "merleg"
+ ],
+ "rose.compare": [
+  "merleg"
+ ],
+ "rose.deep": [
+  "merleg"
+ ],
+ "rose.research_online": [
+  "teszt",
+  "merleg"
+ ],
+ "rose.trend": [
+  "merleg"
+ ],
+ "rss.add": [
+  "merleg"
+ ],
+ "rss.list": [
+  "merleg"
+ ],
+ "rss.search": [
+  "merleg"
+ ],
+ "savings.report": [
+  "teszt",
+  "merleg"
+ ],
+ "screen.ask": [
+  "merleg"
+ ],
+ "security.audit_search": [
+  "merleg"
+ ],
+ "security.policy_check": [
+  "merleg"
+ ],
+ "security.sandbox_status": [
+  "merleg"
+ ],
+ "security.secret_scan": [
+  "merleg"
+ ],
+ "sheet.sort": [
+  "teszt",
+  "merleg"
+ ],
+ "sheet.update": [
+  "teszt",
+  "merleg"
+ ],
+ "site.make": [
+  "merleg"
+ ],
+ "sys.brightness": [
+  "teszt",
+  "merleg"
+ ],
+ "sys.volume": [
+  "teszt"
+ ],
+ "task.cancel": [
+  "peldamondat",
+  "merleg"
+ ],
+ "task.done": [
+  "merleg"
+ ],
+ "taxid.check": [
+  "teszt"
+ ],
+ "text.humanize": [
+  "merleg"
+ ],
+ "text.polish": [
+  "teszt"
+ ],
+ "time.now": [
+  "peldamondat",
+  "merleg"
+ ],
+ "tool.from_flow": [
+  "merleg"
+ ],
+ "tool.make": [
+  "merleg"
+ ],
+ "tool.run": [
+  "merleg"
+ ],
+ "trace.list": [
+  "merleg"
+ ],
+ "trend.digest": [
+  "merleg"
+ ],
+ "trend.topics": [
+  "teszt",
+  "merleg"
+ ],
+ "ultron.rerun": [
+  "merleg"
+ ],
+ "ultron.usb_backup": [
+  "merleg"
+ ],
+ "unit.convert": [
+  "teszt",
+  "merleg"
+ ],
+ "uptime.watch": [
+  "merleg"
+ ],
+ "vault.import": [
+  "teszt",
+  "merleg"
+ ],
+ "vocab.add": [
+  "merleg"
+ ],
+ "vocab.card": [
+  "merleg"
+ ],
+ "vocab.quiz": [
+  "merleg"
+ ],
+ "voice.status": [
+  "teszt",
+  "merleg"
+ ],
+ "weather.alerts": [
+  "teszt"
+ ],
+ "weather.history": [
+  "merleg"
+ ],
+ "xlsx.chart": [
+  "merleg"
+ ],
+ "xlsx.pivot": [
+  "merleg"
+ ]
+}

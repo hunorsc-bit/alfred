@@ -526,7 +526,7 @@ def add_tools(tb, fury: Fury):
     tb.add(Tool("contact.due", "kit kéne felhívni + közelgő születésnapok", "read", {}, guard(t_due), **S))
     tb.add(Tool("contact.contacted", "rögzíti, hogy ma beszéltetek (name, how?)", "write", {**N, "how": (str, False)}, guard(t_contacted),
                 prepare=prep(lambda a: fury.find_one(a.get("name")))))
-    tb.add(Tool("contact.remind", "milyen gyakran jelentkezz (name, every: hetente/havonta/…/0)", "write",
+    tb.add(Tool("contact.remind", "milyen gyakran jelentkezz egy ismerősnél (name, every: hetente/havonta/…/0)", "write",
                 {**N, "every": (str, True)}, guard(t_remind), prepare=prep(lambda a: (fury.find_one(a.get("name")), parse_every(a.get("every"))))))
     tb.add(Tool("contact.merge", "két kapcsolat összevonása (keep, drop) – a drop törlődik", "destructive",
                 {"keep": (str, True), "drop": (str, True)}, guard(t_merge), confirm=True, preview=pv_merge,

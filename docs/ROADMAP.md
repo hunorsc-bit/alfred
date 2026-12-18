@@ -95,7 +95,7 @@ Minden szakasz egy GitHub-mérföldkő, minden sor egy issue: M1–M6 → #41–
 | E3 ✅ | Új figyelők: Quicksilver (levél), Falcon (árfolyam), Wong (naptár-szinkron), Ant-Man (beérkező számlák) | 38 ügynök (37 + Mímir), valós állapot, tesztek zöldek (D17) |
 | E4 ✅ | Meglévő ügynökök eszközbővítése (9.1–9.4) | 26 új eszköz, a hiánylista minden sora ✅, egyik ügynök sem lépi át a 15-öt (Chronos 14: hely a Google Naptárnak) |
 | E5 ✅ | Több ügynököt érintő kérések (a 7.1 Terv módra építve) | 11 többlépéses + 3 „nem bontható” mérleg-mondat zöld (új csoport: több ügynökös kérés) |
-| E6 | Eszközminőség-kapu a CI-ban | piros, ha egy eszköznek nincs tesztje, szintje, példája |
+| E6 ✅ | Eszközminőség-kapu a CI-ban | `python -m alfred.toolgate` a CI-ban: piros új hiánynál; a régi hiányok alapállapotban, csak csökkenhetnek |
 | E7 | 9.50 zárás | TESZTKARTYA 9.50 zöld a Legion Gón |
 
 ### U – Márka, megjelenés, UI/UX (9.51–9.99)

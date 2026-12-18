@@ -22,6 +22,10 @@ jobs:
       - name: Titokkeresés
         working-directory: app
         run: python -m alfred.secretscan ..
+      - name: Eszközminőség-kapu (E6)
+        # minden eszköz: teszt, kockázati szint, magyar leírás, Parancstár-példa, mérleg-mondat, untrusted_output
+        working-directory: app
+        run: python -m alfred.toolgate
   teszt:
     strategy:
       fail-fast: false
