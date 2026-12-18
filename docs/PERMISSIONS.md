@@ -323,6 +323,11 @@ A pusztító, külső és pénzügyi eszköz mindig 3 (szabállyal csak tilthat�
 | `vocab.card` | szókártyák a saját angol leveleidből (days?=7, text?) | write | 2 értesít | – | **értesít** |
 | `vocab.quiz` | angol szókártya-kvíz (n?=5) | read | 1 önálló | – | **önálló** |
 | `voice.status` | a hang állapota: beszédfelismerés (whisper.cpp) és felolvasás (Piper) telepítve van-e | read | 1 önálló | – | **önálló** |
+| `watch.calendar` | Wong naptár-szinkron: külső naptárak beolvasása, ütközések (now?=1: futtasd most) | read | 1 önálló | – | **önálló** |
+| `watch.fx` | Falcon árfolyamfigyelő (MNB): állapot, legutóbbi árfolyamok, küszöb (now?=1: futtasd most) | read | 1 önálló | – | **önálló** |
+| `watch.inbox` | Ant-Man beérkező-figyelő: figyelt számlamappa és számla-levélmappa (now?=1: futtasd most) | read | 1 önálló | – | **önálló** |
+| `watch.mail` | Quicksilver levélfigyelő: állapot és legutóbbi eredmény (now?=1: futtasd most) – csak feladó és tárgy | read | 1 önálló | – | **önálló** |
+| `watch.status` | a négy figyelő (Quicksilver, Falcon, Wong, Ant-Man) állapota egy listában | read | 1 önálló | – | **önálló** |
 | `weather.air` | levegőminőség és pollen (place?) | read | 1 önálló | – | **önálló** |
 | `weather.alerts` | figyelmeztetés az előrejelzésből saját küszöbökkel – nem hivatalos (place?) | read | 1 önálló | – | **önálló** |
 | `weather.forecast` | előrejelzés 7 napra (place?, when?: ma/holnap/hétvége/1–7) | read | 1 önálló | – | **önálló** |

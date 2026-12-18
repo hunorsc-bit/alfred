@@ -123,6 +123,7 @@ def build(db_path=None, llm=None, clock=datetime.now) -> Alfred:
     toolbox.flows.invoice_dir = os.path.join(os.path.expanduser("~"), "Documents", "Alfred", "Bejövő számlák")
     toolbox.filesort.notify = lambda lv, src, title, body: a.notifier.notify(lv, src, title, body, channels=())   # W3B.7
     a.power = PowerManager(port, a.settings, llm, bus)
+    toolbox.power = a.power                                      # E3: a figyelők akkun 60 percenként
     br = toolbox.brief                    # W2.9/W2.11: brief + esti zárás a postaládába kézbesít (érzékeny: külsőleg csak általános szöveg)
     br.scheduler = True
     br.inbox_unread = a.notifier.unread_count

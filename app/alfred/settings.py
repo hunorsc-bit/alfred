@@ -148,6 +148,23 @@ def _tiles(v):
         raise SettingError(str(e))
 
 
+
+def _fxlist(v):
+    xs = [x.strip().upper() for x in str(v).split(",") if x.strip()]
+    if not xs or len(xs) > 6 or any(not re.fullmatch(r"[A-Z]{3}", x) for x in xs):
+        raise SettingError("devizakódok vesszővel, pl. EUR,USD (legfeljebb 6)")
+    return ",".join(xs)
+
+
+def _pct(v):
+    try:
+        f = float(str(v).replace(",", "."))
+    except ValueError:
+        raise SettingError("szám kell, pl. 1 vagy 0,5")
+    if not 0.1 <= f <= 20:
+        raise SettingError("0,1 és 20 közötti szám")
+    return f"{f:g}"
+
 # kulcs: (alapérték, ellenőrző, leírás)
 SCHEMA = {
     "ui.lang": ("hu", _choice("hu", "en"), "felület nyelve"),
@@ -219,6 +236,15 @@ SCHEMA = {
     "telegram.allow": ("", _idlist, "engedélyezett numerikus Telegram-azonosítók"),
     "telegram.details": ("0", _bool, "Telegramon részletek (címek) is – alapból csak számok"),
     "notify.telegram": ("1", _bool, "értesítés Telegramra (ha be van kötve)"),
+    "watch.quicksilver.enabled": ("1", _bool, "Quicksilver levélfigyelő (30 perc, akkun 60; csendes órákban szünetel) – E3"),
+    "watch.quicksilver.consent": ("0", _bool, "Quicksilver: jóváhagyva, hogy a postafiókot figyelje (egyszeri)"),
+    "watch.falcon.enabled": ("1", _bool, "Falcon árfolyamfigyelő (MNB) – E3"),
+    "watch.falcon.consent": ("0", _bool, "Falcon: jóváhagyva az MNB-lekérés a háttérben (egyszeri)"),
+    "watch.falcon.currencies": ("EUR,USD,CHF", _fxlist, "Falcon: figyelt devizák vesszővel (legfeljebb 6)"),
+    "watch.falcon.pct": ("1", _pct, "Falcon: napi változás küszöbe %-ban – fölötte kártya a Rád vár sorba"),
+    "watch.wong.enabled": ("1", _bool, "Wong naptár-szinkron – E3"),
+    "watch.wong.consent": ("0", _bool, "Wong: jóváhagyva a külső naptárak háttér-beolvasása (egyszeri)"),
+    "watch.antman.enabled": ("1", _bool, "Ant-Man beérkező-figyelő: számlamappa és számla-levélmappa – E3"),
     "world.offline": ("0", _bool, "Világ: offline mód (nincs hálózati lekérdezés, csak a gyorsítótár)"),
     "world.auto": ("0", _bool, "Világ: automatikus frissítés 30 percenként (alapból kézi)"),
     "model.quick": ("qwen3:4b", _model, "gyors modell (útválasztás, brief)"),

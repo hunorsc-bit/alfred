@@ -201,3 +201,14 @@ A mérleg: `cd app && python -m alfred.eval60 --fails` (kódos csoportok, modell
   fájl; az alkalmazás folyamaton belül, atomikus cserével történik, újraindítás után él. Steve-eszköz az önfejlesztéshez
   (Steve 14 eszköznél tart, és a hangból indítható út kockázatát nem érdemes vállalni).
 
+## D17 – A négy figyelő saját ütemezővel, nem Forge-feladatként (E3, 2026-12-18)
+
+- **Döntés:** Quicksilver, Falcon, Wong és Ant-Man a `watch90` saját, 30 perces ütemezőjével fut (akkun 60, csendes órákban a
+  levélfigyelő szünetel), nem Forge-feladatként. A Forge legkisebb egysége az óra, és minden futás a Postaládába ír – a
+  figyelőknél ez zaj lenne. Döntést kérő eredmény → kártya a Rád vár sorban (egyszer, kulcs szerint).
+- **Külső forrás:** IMAP, MNB és külső naptár csak egyszeri, megerősített jóváhagyás után (Gépház → Figyelők); addig az állapot
+  KORLÁTOZVA. Ant-Man helyi mappát és a már beállított számla-levélmappát nézi, ezért nem kér külön jóváhagyást.
+- **Átadás:** az Árfolyam csempe, az `fx.history` és a piaci figyelőlista Geckótól Falconhoz került (Gecko: 8 eszköz).
+  A 6.0-s 10 perces számlaszkennelést Ant-Man vette át 30 perces ütemmel.
+- **Ügynökszám:** 38 (a D14 37-e + Mímir), mind ébren.
+

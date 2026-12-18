@@ -131,6 +131,9 @@ GAPS = [
     (30, "antman", "watch.inbox", "E3", "olvas", "D14",
      "beérkező számlák figyelése (mappa / levél), a Számlasorba tesz, jóváhagyásra",
      r"(beerkezo|uj) szamla"),
+    (31, "forge", "watch.status", "E3", "olvas", "D14",
+     "a négy figyelő állapota egy listában (Forge indítja a figyelőket)",
+     r"figyelok"),
 ]
 
 # Tele vagy szándékosan szűk ügynökök – miért nincs új sor.
@@ -146,7 +149,7 @@ NOTES = {
     "oracle": "szándékosan szűk: külső AI csak kérésre, pénzügyi adat soha",
     "ultron": "szándékosan szűk: engedélylistás háttérfelügyelet",
     "banner": "elég (11)",
-    "forge": "kap 2 áthelyezett eszközt (flow.list, flow.run) Athenától",
+    "forge": "kap 2 áthelyezett eszközt (flow.list, flow.run) Athenától, és a figyelők összesítőjét (watch.status)",
     "thor": "E1-ben ébredt, 10 eszköz – használat után bővül",
 }
 
@@ -182,10 +185,16 @@ def plan() -> dict:
     return out
 
 
+def done(aid: str, tool: str) -> bool:
+    """A sor kész: az eszköz már ennél az ügynöknél van a rosterben."""
+    return tool in current().get(aid, [])
+
+
 def problems(existing=None) -> list:
-    """Ellenőrzés: nincs 15 fölötti ügynök, nincs foglalt eszköznév, nincs ismeretlen ügynök."""
+    """Ellenőrzés: nincs 15 fölötti ügynök, nincs más ügynöknél foglalt eszköznév, nincs ismeretlen ügynök."""
     errs = []
-    taken = {t for tools in current().values() for t in tools}
+    cur = current()
+    taken = {t for a, tools in cur.items() for t in tools}
     if existing is not None:
         taken |= set(existing)
     seen = set()
@@ -193,7 +202,7 @@ def problems(existing=None) -> list:
         _, aid, tool, pkg, *_ = row
         if aid not in BY_ID and aid not in NEW_AGENTS:
             errs.append(f"ismeretlen ügynök: {aid}")
-        if tool in taken:
+        if tool in taken and not done(aid, tool):
             errs.append(f"már létező eszköz: {tool}")
         if tool in seen:
             errs.append(f"kétszer szerepel: {tool}")
@@ -255,24 +264,25 @@ def render_md(use: dict | None = None) -> str:
             L += ["Egyik hiánysorra sem illett célt nem talált kérés."]
         L += [""]
     L += ["## Rangsorolt hiánylista", "",
-          "| # | Ügynök | Új eszköz | Csomag | Kockázat | Forrás | Miért |", "|---:|---|---|---|---|---|---|"]
+          "| # | Ügynök | Új eszköz | Csomag | Kockázat | Forrás | Miért | Kész |", "|---:|---|---|---|---|---|---|:---:|"]
     for i, (_, aid, tool, pkg, risk, src, why, _rx) in enumerate(ranked(hits), 1):
         extra = f" (napló: {hits[tool]})" if tool in hits else ""
-        L.append(f"| {i} | {_name(aid)} | `{tool}` | {pkg} | {risk} | {src} | {why}{extra} |")
+        L.append(f"| {i} | {_name(aid)} | `{tool}` | {pkg} | {risk} | {src} | {why}{extra} | {'✅' if done(aid, tool) else '–'} |")
     L += ["", "Kockázat: *olvas* – nincs jóváhagyás; *helyi írás* – csak a helyi adatbázisba/fájlba ír, "
           "visszavonható; *jóváhagyás* – külső vagy visszafordíthatatlan, kártya a Rád vár sorba (MP6).", ""]
-    L += ["## Áthelyezések", "", "| Eszköz | Honnan | Hová | Csomag |", "|---|---|---|---|"]
-    L += [f"| `{t}` | {_name(s)} | {_name(d)} | {p} |" for t, s, d, p in MOVES]
+    L += ["## Áthelyezések", "", "| Eszköz | Honnan | Hová | Csomag | Kész |", "|---|---|---|---|:---:|"]
+    L += [f"| `{t}` | {_name(s)} | {_name(d)} | {p} | {'✅' if done(d, t) else '–'} |" for t, s, d, p in MOVES]
     L += ["", "## Csomagok (E3, E4)", ""]
     for pkg, desc in PACKAGES.items():
         rows = [g for g in GAPS if g[3] == pkg]
-        L.append(f"- **{pkg}** – {desc}: " + ", ".join(f"`{g[2]}`" for g in rows) + f" ({len(rows)})")
+        k = sum(1 for g in rows if done(g[1], g[2]))
+        L.append(f"- **{pkg}** – {desc}: " + ", ".join(f"`{g[2]}`" for g in rows) + f" ({k}/{len(rows)} kész)")
     L += ["", "## Ügynökök: most → utána", "",
           f"| Ügynök | Most | Utána | Szabad hely | Megjegyzés |", "|---|---:|---:|---:|---|"]
-    order = [a.id for a in ROSTER] + [a for a in NEW_AGENTS]
+    order = [a.id for a in ROSTER] + [a for a in NEW_AGENTS if a not in BY_ID]
     for aid in order:
         n0, n1 = len(cur.get(aid, [])), len(after.get(aid, []))
-        note = NOTES.get(aid, "új figyelő (E3)" if aid in NEW_AGENTS else "")
+        note = NOTES.get(aid, "figyelő (E3)" if aid in NEW_AGENTS else "")
         L.append(f"| {_name(aid)} | {n0} | {n1} | {MAX_TOOLS - n1} | {note} |")
     errs = problems()
     L += ["", "## Ellenőrzés", "",

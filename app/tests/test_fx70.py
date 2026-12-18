@@ -98,10 +98,10 @@ class FxHistory(unittest.TestCase):
             self.assertEqual((r.name, r.args), ("fx.history", args), t)
         self.assertEqual(self.a.router.route("mennyi az euró árfolyam").name, "fx.rate")
 
-    def test_owner_is_gecko(self):
-        self.assertIn("fx.history", roster.BY_ID["kassza"].tools)
-        self.assertLessEqual(len(roster.BY_ID["kassza"].tools), 15)
-        self.assertEqual(roster.owner_of("fx.history"), "kassza")
+    def test_owner_is_falcon(self):                                       # 9.0 (E3): Gecko → Falcon
+        self.assertIn("fx.history", roster.BY_ID["falcon"].tools)
+        self.assertLessEqual(len(roster.BY_ID["falcon"].tools), 15)
+        self.assertEqual(roster.owner_of("fx.history"), "falcon")
         self.assertEqual(self.a.toolbox.tools["fx.history"].risk, "read")
         self.assertEqual(roster.validate_roster(tool_names=set(self.a.toolbox.tools)), [])
 

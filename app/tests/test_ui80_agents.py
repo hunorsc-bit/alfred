@@ -53,8 +53,8 @@ class Agents80Data(unittest.TestCase):
         self.assertEqual(cnt, {"fo": 7, "al": 21, "allando": 10})
         ids = [a["id"] for a in AGENTS80]
         self.assertEqual(len(set(ids)), 38)
-        self.assertEqual(set(ids), {a.id for a in ROSTER} | set(FUTURE))       # A1 = 37 + Mímir (8.06): 34 roster + 4 új figyelő
-        self.assertEqual({a["id"] for a in AGENTS80 if a.get("new")}, set(FUTURE))
+        self.assertEqual(set(ids), {a.id for a in ROSTER} | set(FUTURE))       # A1 = 37 + Mímir (8.06); 9.0 (E3) óta mind a 38 a rosterben
+        self.assertEqual({a["id"] for a in AGENTS80 if a.get("new")}, {"quicksilver", "falcon", "wong", "antman"})   # 9.0 (E3): a rosterben
         for i in ids:
             self.assertIn(i, AGENT_ICONS)
         fo = {a["name"] for a in AGENTS80 if a["cat"] == "fo"}

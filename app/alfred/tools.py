@@ -1110,4 +1110,7 @@ def build_toolbox(store, clock=datetime.now, oracle=None, *, llm=None, bus=None,
     from .research60 import Researcher, BraveClient, add_tools as _res_tools   # 6.0 (G4): kutatás – Brave + külső AI lépésenként jóváhagyva
     _brave = BraveClient(lambda: tb.integrations._secret("brave.key"))
     _res_tools(tb, Researcher(store, tb.kbase, tb.rose, tb.web, _brave, tb.oracle, llm, tb.office_out, clock))
+    from .settings import Settings as _WS                        # 9.0 (E3): négy állandó figyelő (Quicksilver, Falcon, Wong, Ant-Man)
+    from .watch90 import Watch, add_tools as _watch_tools
+    _watch_tools(tb, Watch(store, tb, _WS(store), clock, power_ref=lambda: getattr(tb, "power", None)))
     return tb

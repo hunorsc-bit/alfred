@@ -167,9 +167,9 @@ async function h80QSave(){const d=H80.qdraft.filter((k,i,a)=>QUICK80[k]&&a.index
  catch(e){toast(e.status===409?'Csak olvasás mód: tiltott':'Nem mentődött: '+e.message,'warn')}o63Draw()}
 /* csempék */
 function h80RadT(x){return x.k==='appr'?'Jóváhagyásra vár: '+String(x.sum||''):x.k==='res'?'Kutatási lépés vár: '+String((x.j&&x.j.query)||''):
- x.k==='inv'?'Számla: '+([(x.it.fields||{}).partner,(x.it.fields||{}).number].filter(Boolean).join(' · ')||'#'+x.it.id):x.k==='upd'?x.u.pending+' frissítés vár telepítésre':'döntés'}
+ x.k==='inv'?'Számla: '+([(x.it.fields||{}).partner,(x.it.fields||{}).number].filter(Boolean).join(' · ')||'#'+x.it.id):x.k==='upd'?x.u.pending+' frissítés vár telepítésre':x.k==='wch'?(x.c.agent_name+': '+String(x.c.title||'')):'döntés'}
 function h80RadItem(x){const P={appr:['JÓVÁHAGYÁS','Áttekintem',()=>go('chat')],res:['KIMENŐ LÉPÉS','Megnyitás',()=>{RQ.cur=x.j.id;RQ.job=null;go('kb');rqLoad()}],
-  inv:['SZÁMLA · helyben marad','Ellenőrzöm',()=>{BUY.tab='inv';go('buy')}],upd:['FRISSÍTÉS','Frissítés megnyitása',()=>{go('settings');setTimeout(()=>n80Find('Frissítés'),350)}]}[x.k]||['DÖNTÉS','Megnézem',()=>go('rad')];
+  inv:['SZÁMLA · helyben marad','Ellenőrzöm',()=>{BUY.tab='inv';go('buy')}],upd:['FRISSÍTÉS','Frissítés megnyitása',()=>{go('settings');setTimeout(()=>n80Find('Frissítés'),350)}],wch:[String((x.c&&x.c.kind)||'FIGYELŐ'),'Megnézem',()=>go('rad')]}[x.k]||['DÖNTÉS','Megnézem',()=>go('rad')];
  return h('article',{},h('span',{class:'k'},P[0]),h('span',{class:'t'},h80RadT(x)),
   h('span',{class:'b'},h('button',{class:'d80-pri',onclick:P[2]},P[1]),h('button',{class:'d80-link',onclick:()=>go('rad')},'Megnézem ›')))}
 const H80W={fresh:'friss',stale:'elavult',error:'hiba',paused:'szünetel',soon:'hamarosan',nodata:'nincs adat'};

@@ -3,7 +3,7 @@
 Egységes alak (egy közös rajzoló viszi): {"big": érték, "cap": felirat, "rows": [{"t": szöveg, "v": érték}], "act": {...}}.
 Csak helyi adatot olvasnak (adatbázis, beállítás, fájllista) – hálózatot nem érnek el, írni nem írnak.
 Az `act` az ügynök elmúlt 24 órás valós tevékenysége a „ki mit csinált” naplóból.
-A 9.x-ben érkező 4 figyelő (Quicksilver, Falcon, Wong, Ant-Man) „hamarosan” csempe: ALSZIK, adat nélkül.
+A 4 figyelő (Quicksilver, Falcon, Wong, Ant-Man) a 9.0-ban (E3) élő csempét kapott: a valós állapot a watch90-ből.
 """
 
 import os
@@ -12,12 +12,11 @@ import time
 
 from .tiles import Tile, TileLimited, _backup_age_days
 
-FUTURE = {   # D14: a 9.00–9.50-ben készülő figyelők (#68) – a rosterben még nincsenek
-    "quicksilver": ("Quicksilver", "Levél-figyelő", "Mail watcher", "#38bdf8"),
-    "falcon": ("Falcon", "Árfolyam-figyelő", "Rate watcher", "#f59e0b"),
-    "wong": ("Wong", "Naptár-szinkron", "Calendar sync", "#a78bfa"),
-    "antman": ("Ant-Man", "Beérkező számlák", "Incoming invoices", "#ef4444"),
-}
+FUTURE = {}   # E3 (#68) után üres: a 4 figyelő már a rosterben van; a „hamarosan” csempe megszűnt
+WATCH_TILES = (("w-quicksilver", "Levél-figyelő", "Mail watcher", "quicksilver"),
+               ("w-falcon", "Árfolyam-figyelő", "Rate watcher", "falcon"),
+               ("w-wong", "Naptár-szinkron", "Calendar sync", "wong"),
+               ("w-antman", "Beérkező számlák", "Incoming invoices", "antman"))
 SOON = "hamarosan – a 9.x-ben készül"
 
 _ACT = {"at": -1e9, "ctx": None, "data": {}}
@@ -258,6 +257,18 @@ def _thor(ctx):
     return _w(ctx, "thor", n, "nyitott ötlet", rows or [("Új ötlet", "„ötlet: …”")])
 
 
+def _watcher(aid):
+    def fetch(ctx):
+        wt = _tb(ctx, "watch", "A figyelő")
+        st = wt.status(aid)
+        rows = [("Utolsó futás", (st["last"] or "még nem")[:16].replace("T", " ")), ("Ütem", f"{st['interval']} perc")]
+        if st["text"]:
+            rows.append(("Legutóbb", st["text"][:60]))
+        lim = st["reason"] if st["state"] in ("limited", "paused", "error") else ""
+        return _w(ctx, aid, st["open_cards"], "kártya a Rád vár sorban", rows, lim)
+    return fetch
+
+
 def _never(ctx):                      # alvó vagy „hamarosan” csempe: a hub nem hívja meg
     raise TileLimited("nincs adat")
 
@@ -292,6 +303,7 @@ SPEC = (   # id, cím, angol cím, ügynök, frissítés (mp), fetch
 
 def agent_tiles() -> list:
     out = [Tile(i, t, te, ag, "helyi", r, f, ("1x1", "2x1"), "1x1", on=False) for i, t, te, ag, r, f in SPEC]
+    out += [Tile(i, t, te, ag, "helyi", 120, _watcher(ag), ("1x1", "2x1"), "1x1", on=False) for i, t, te, ag in WATCH_TILES]
     for aid, (name, t, te, col) in FUTURE.items():
         out.append(Tile("w-" + aid, t, te, aid, "helyi", 300, _never, ("1x1",), "1x1", on=False, sleep_reason=SOON,
                         agent_label=name, agent_color=col))

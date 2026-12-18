@@ -66,7 +66,7 @@ const T70R={
  ugynokok(d){const sl=d.sleeping||0,lim=(d.limited||0)+(d.error||0);
   return {to:'agents',body:[h('div',{class:'big'},(d.ok||0)+' kész'),...t70Lines([lim+' korlátozva · '+sl+' alszik'])]}},
  radvar(d){const rad=(typeof RAD!=='undefined'&&RAD.n)||0;
-  const L=(typeof radItems==='function'?radItems():[]).slice(0,2).map(x=>x.k==='appr'?'Jóváhagyás: '+String(x.sum||'').slice(0,60):x.k==='res'?'Kutatási lépés vár':x.k==='inv'?'Számla ellenőrzése · helyben marad':x.k==='upd'?'Frissítés telepítése':'döntés');
+  const L=(typeof radItems==='function'?radItems():[]).slice(0,2).map(x=>x.k==='appr'?'Jóváhagyás: '+String(x.sum||'').slice(0,60):x.k==='res'?'Kutatási lépés vár':x.k==='inv'?'Számla ellenőrzése · helyben marad':x.k==='upd'?'Frissítés telepítése':x.k==='wch'?String(x.c.title||'').slice(0,60):'döntés');
   if(!L.length&&d.pending)L.push('Jóváhagyás: '+String(d.pending_summary||'').slice(0,60));
   const n=rad||(d.pending?1:0);
   return {to:'rad',body:[h('div',{class:'big',style:n?'color:var(--ink)':''},n?n+' döntés':'Nincs döntés'),...t70Lines(L.length?L:['Minden rendben.'])]}},

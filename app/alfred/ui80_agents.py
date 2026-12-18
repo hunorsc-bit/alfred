@@ -329,6 +329,11 @@ def _standing(aid, a, jobs, sget):
             on = bool(ns.get("following"))
             last = ns.get("last_refresh") or last
             sched = f"{ns['interval_min']} perc" if on else sched
+    elif aid in ("quicksilver", "falcon", "wong", "antman"):          # E3: a figyelő saját ütemezője (watch90)
+        ws = _safe(lambda: tb.watch.status(aid), None)
+        if ws:
+            last, nxt, sched = ws["last"] or last, ws["next"] or nxt, f"{ws['interval']} perc"
+            on = ws["state"] in ("ok", "error")
     elif aid == "scout":
         ws = _safe(lambda: tb.scout.watches(), []) or []
         last = max([w["checked"] for w in ws if w.get("checked")] + ([last] if last else []), default=None)
@@ -363,6 +368,19 @@ def watchers(a) -> list:
         mine = list(jobs) if aid == "forge" else [j for j in jobs if owner_of(j.get("tool") or "") == aid]
         st = _standing(aid, a, mine, sget)
         x.update(last=st["last"], next=st["next"])
+        ws = _safe(lambda: tb.watch.status(aid), None) if aid in ("quicksilver", "falcon", "wong", "antman") else None
+        if ws is not None:
+            x["reason"] = ws["reason"]
+            if ws["state"] in ("limited", "paused"):
+                x["state"] = "paused"
+            elif ws["state"] == "error":
+                x["state"] = "error"
+            elif not ws["last"]:
+                x["state"] = "nodata"
+            else:
+                x["state"] = "stale" if (ws["next"] and ws["next"] < late) else "fresh"
+            out.append(x)
+            continue
         if st["on"] is False or (mine and not any(j.get("enabled") for j in mine)):
             x["state"] = "paused"
         elif any(j.get("enabled") and j.get("last_run") and j.get("last_ok") == 0 for j in mine):

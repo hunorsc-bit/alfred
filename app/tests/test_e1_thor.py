@@ -18,7 +18,7 @@ class Wiring(unittest.TestCase):
         self.assertTrue(t.active)
         self.assertEqual(t.tools, THOR_TOOLS)
         self.assertLessEqual(len(t.tools), 15)
-        self.assertEqual(sum(1 for x in roster.ROSTER if x.active), 34)
+        self.assertEqual(sum(1 for x in roster.ROSTER if x.active), 38)      # 9.0 (E3): +4 figyelő
         self.assertEqual(roster.validate_roster(tool_names=set(self.a.toolbox.tools)), [])
         for n in THOR_TOOLS:
             self.assertEqual(roster.owner_of(n), "thor")
