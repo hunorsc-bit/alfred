@@ -1,4 +1,4 @@
-ALFRED 9.5 (win-9.50) - THOR, NEGY FIGYELO, 26 UJ ESZKOZ, KOORDINATOR  [elokeszitve, kiadas keresre]
+ALFRED 9.5 (win-9.50) - THOR, NEGY FIGYELO, 26 UJ ESZKOZ, KOORDINATOR
 
 KEZZEL: alfred-win-9.50.zip + .sha256 a Letoltesekbe -> C:\Alfred\frissites.cmd. Visszalepes: frissites.cmd -Vissza (az elozo valtozat).
 Az adatbazis: uj tablak (ideas, watch_state, watch_cards, budgets, goals, playlists); a meglevo adatok nem valtoznak.
