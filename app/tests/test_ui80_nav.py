@@ -17,6 +17,9 @@ def _plan_menu():
     return json.loads(re.findall(r"```json\n(.*?)```", s, re.S)[2])
 
 
+AWOKE = {"Ötletek (alszik)": "Ötletek"}     # 9.0 (E1): Thor felébredt – a terv „alszik” jelzése valós állapotra vált
+
+
 class Nav80Data(unittest.TestCase):
     @unittest.skipUnless(PLAN_MD.is_file(), "docs/ nincs a kiadási csomagban")
     def test_8_main_71_items_like_the_plan(self):
@@ -26,13 +29,13 @@ class Nav80Data(unittest.TestCase):
         self.assertEqual(len(N.items()), 71)
         for m, pm in zip(N.NAV80, plan):
             self.assertEqual([(g["title"], [i["label"] for i in g["items"]]) for g in m["groups"]],
-                             [(g["title"], [i["label"] for i in g["items"]]) for g in pm["groups"]])
+                             [(g["title"], [AWOKE.get(i["label"], i["label"]) for i in g["items"]]) for g in pm["groups"]])
         self.assertIn("eletem", [m["id"] for m in N.NAV80])                  # A2: az Életem külön főpont
         self.assertEqual(set(NAV_ICONS), {m["id"] for m in N.NAV80})          # minden főpontnak van ikonja
 
     @unittest.skipUnless(PLAN_MD.is_file(), "docs/ nincs a kiadási csomagban")
     def test_plan_tabs_kept(self):
-        plan = {(m["id"], i["label"]): i["tabs"] for m in _plan_menu() for g in m["groups"] for i in g["items"]}
+        plan = {(m["id"], AWOKE.get(i["label"], i["label"])): i["tabs"] for m in _plan_menu() for g in m["groups"] for i in g["items"]}
         extra = {"Widgetek", "Kijelző mód", "Csapatszoba", "Napilap", "Lista"}   # Áttekintés: kért Widgetek + 6.4 hud; F6 nézetmódok
         extra_talk = {"Beszélgetés", "Beszélgetés-első"}                     # F6: Beszélgetés › Alfréd
         for m in N.NAV80:

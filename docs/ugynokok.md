@@ -1,7 +1,7 @@
 # Ügynökök és eszközök
 
 > Ezt a fájlt az `app/alfred/docgen.py` állítja elő a `roster.py` és a `tools.py` alapján – kézzel ne szerkeszd.
-> Verzió: 8.0 · 34 ügynök (33 aktív) · 318 kiosztott eszköz.
+> Verzió: 8.0 · 34 ügynök (34 aktív) · 328 kiosztott eszköz.
 
 Kockázati szintek: **olvas** – nem változtat semmit · **ír** – helyi adatot módosít · **külső** – a gépen kívülre szól · **pusztító** – töröl vagy felülír. A nem olvasó eszköz a jóváhagyó kapun megy át.
 
@@ -42,7 +42,7 @@ Kockázati szintek: **olvas** – nem változtat semmit · **ír** – helyi ada
 | [Mímir](#mimir) | Tudástár | a nagy tudástár: link, videó, weboldal, kép, jegyzet → elemzés, kategória, címkék, visszakeresés – helyben (8.06) | 8 | aktív |
 | [Storm](#storm) | Időjárás | időjárás most és 7 napra, levegő és pollen, figyelmeztetés (saját küszöbök), „mint tavaly”, mit vegyél fel – Open-Meteo, kulcs nélkül | 6 | aktív |
 | [Herald](#herald) | Hang | beszédátírás (whisper.cpp) és felolvasás (Piper) – helyben, felhő nélkül | 1 | aktív |
-| [Thor](#thor) | Ötletek | vállalkozási ötletek, stratégiai csomag | 0 | alszik |
+| [Thor](#thor) | Ötletek | ötletnapló címkékkel, ötlet → teendő vagy tervvázlat; heti áttekintés csak kérésre | 10 | aktív |
 
 <a id="alfred"></a>
 
@@ -663,6 +663,17 @@ beszédátírás (whisper.cpp) és felolvasás (Piper) – helyben, felhő nélk
 
 ## Thor – Ötletek
 
-vállalkozási ötletek, stratégiai csomag
+ötletnapló címkékkel, ötlet → teendő vagy tervvázlat; heti áttekintés csak kérésre
 
-Alszik, nincs eszköze. webkutatás + Rose kell hozzá
+| Eszköz | Kockázat | Mit csinál |
+|---|---|---|
+| `idea.add` | ír | ötlet rögzítése az ötletnaplóba (text, #címkék a szövegben, tags?) |
+| `idea.list` | olvas | nyitott ötletek listája (tag?, status?: új/vizsgálom/terv/teendő/kész/elvetve) |
+| `idea.show` | olvas | egy ötlet részletei: jegyzetek, terv, teendő (id) |
+| `idea.search` | olvas | keresés az ötletek között (query) |
+| `idea.tag` | ír | címkék hozzáadása egy ötlethez (id, tags) |
+| `idea.note` | ír | jegyzet hozzáfűzése egy ötlethez (id, text) |
+| `idea.status` | ír | ötlet állapota (id, status: új/vizsgálom/terv/teendő/kész/elvetve) |
+| `idea.to_task` | ír | ötletből teendő a Friday-listán (id) |
+| `idea.to_plan` | ír | ötletből tervvázlat (cél, első lépés, erőforrás, kockázat, mérés, határidő) (id) |
+| `idea.review` | olvas | heti ötlet-áttekintés – csak kérésre |

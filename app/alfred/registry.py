@@ -189,6 +189,11 @@ BUILTINS = [
               tools=["contact.add", "contact.find", "contact.note", "contact.timeline", "contact.due", "contact.contacted",
                      "contact.remind", "contact.merge", "birthday.set", "birthday.upcoming", "gift.idea", "gift.list",
                      "debt.note", "debt.list", "debt.settle"], builtin=True),
+    AgentSpec("thor", "ötletek (Thor): ötletnapló címkékkel, ötlet → teendő vagy terv, heti áttekintés kérésre – helyben (9.0)",
+              ["thor", "otlet", "ötlet", "otletek", "ötletek"],
+              system=("Te Thor vagy, az ötletgazda. Ötleteket rögzítesz, címkézel, és a felhasználó kérésére teendőt vagy "
+                      "tervvázlatot csinálsz belőlük. Nem találsz ki piaci adatot, és magadtól nem szólsz."),
+              tools=["idea.add", "idea.list", "idea.show", "idea.search", "idea.tag", "idea.note", "idea.status", "idea.to_task", "idea.to_plan", "idea.review"], builtin=True),
     AgentSpec("storm", "időjárás (Storm): most, 7 nap, levegő és pollen, figyelmeztetés, „mint tavaly”, öltözködés – Open-Meteo (7.0)",
               ["storm", "idojaras", "időjárás"],
               system=("Te Storm vagy, az időjárás-ügynök. Csak az eszközök számaiból dolgozol, adatot nem találsz ki. "

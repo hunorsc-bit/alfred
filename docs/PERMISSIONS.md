@@ -25,6 +25,7 @@ A pusztító, külső és pénzügyi eszköz mindig 3 (szabállyal csak tilthat�
 | `browser.open` | weboldal megnyitása a saját böngésződben (csak https, publikus oldal) (url) | write | 2 értesít | – | **értesít** |
 | `browser.read` | weboldal szövegének elolvasása; js=1: JavaScriptes oldal Edge-dzsel, külön profillal (url, js?) | read | 1 önálló | – | **önálló** |
 | `browser.screenshot` | képernyőkép egy weboldalról a Kimenet mappába (Edge, külön profil) (url) | write | 2 értesít | – | **értesít** |
+| `cal.conflicts` | naptár-ütközések a következő napokban – helyi naptár, Tervező, külső iCal és Google Naptár együtt (days? 7) | read | 1 önálló | – | **önálló** |
 | `calendar.add` | naptáresemény felvétele | write | 2 értesít | – | **értesít** |
 | `calendar.book` | időpont foglalása a naptárba ütközésvizsgálattal – mindig jóváhagyással, hangból csak koppintással (title, day, start, end? vagy minutes?) | write | 3 jóváhagyás | – | **jóváhagyás** |
 | `calendar.delete` | naptáresemény törlése | destructive | 3 jóváhagyás | – | **jóváhagyás** |
@@ -37,7 +38,9 @@ A pusztító, külső és pénzügyi eszköz mindig 3 (szabállyal csak tilthat�
 | `client.show` | egy ügyfél adatai, megjegyzései, ajánlatai (ref: név vagy #szám) | read | 1 önálló | – | **önálló** |
 | `code.explain` | hibaüzenet vagy kód magyarázata és javítási javaslat (text) | read | 1 önálló | – | **önálló** |
 | `code.list` | Steve szkriptjei és a saját eszközök | read | 1 önálló | – | **önálló** |
+| `code.refs` | egy azonosító összes előfordulása a kódban, a definícióval (name, path?) – csak olvas | read | 1 önálló | – | **önálló** |
 | `code.run` | szkript futtatása korlátozott környezetben (name?: alapból a legutóbbi) – mindig jóváhagyással | write | 3 jóváhagyás | – | **jóváhagyás** |
+| `code.symbols` | függvények, osztályok, konstansok listája egy forrásfájlban vagy mappában (path?: alapból Steve mappája) – csak olvas | read | 1 önálló | – | **önálló** |
 | `code.tool_add` | szkript bekötése saját eszközként (name, script, description?) – jóváhagyással | write | 3 jóváhagyás | – | **jóváhagyás** |
 | `code.write` | Python-szkript írása helyi kódmodellel: terv + kód + teszt (task) – nem futtat | write | 2 értesít | – | **értesít** |
 | `contact.add` | kapcsolat felvétele (name, relation?, birthday?, every?: pl. havonta) – jóváhagyással | write | 3 jóváhagyás | – | **jóváhagyás** |
@@ -75,7 +78,7 @@ A pusztító, külső és pénzügyi eszköz mindig 3 (szabállyal csak tilthat�
 | `doc.index` | egy mappa betöltése tudástár-gyűjteménybe és figyelése (collection, folder, agent?) | write | 2 értesít | – | **értesít** |
 | `doc.list` | a dokumentum-mappa tartalma (query? névszűrő) | read | 1 önálló | – | **önálló** |
 | `doc.make` | új Word-dokumentum szövegből (# cím, ## alcím, | táblázat |) a Kimenet mappába (title, content) | write | 2 értesít | – | **értesít** |
-| `doc.ocr` | szövegfelismerés képről vagy szkennelt PDF-ről – Windows OCR, helyben (path, lang?: hu) | read | 1 önálló | – | **önálló** |
+| `doc.ocr` | szövegfelismerés képről vagy szkennelt PDF-ről – Windows OCR, Tesseract tartalékkal, helyben (path? – üresen: állapot, lang?: hu) | read | 1 önálló | – | **önálló** |
 | `doc.pdf` | PDF készítése DOCX-ből vagy XLSX-ből (Edge nyomtatás) a Kimenet mappába (name) | write | 2 értesít | – | **értesít** |
 | `doc.read` | dokumentum olvasása szövegként (name; summary=1: rövid összefoglaló) – txt, md, csv, json, html, docx, xlsx, pdf | read | 1 önálló | – | **önálló** |
 | `doc.redact` | személyes/érzékeny adatok kitakarása egy MÁSOLATBAN a Kimenet mappába, előnézettel (path, words?: nevek ;-vel) | write | 3 jóváhagyás | – | **jóváhagyás** |
@@ -121,7 +124,18 @@ A pusztító, külső és pénzügyi eszköz mindig 3 (szabállyal csak tilthat�
 | `habit.check` | szokás kipipálása (name, day?: ma/tegnap/ÉÉÉÉ-HH-NN) | write | 2 értesít | – | **értesít** |
 | `habit.list` | szokások mai állapota és sorozata | read | 1 önálló | – | **önálló** |
 | `habit.uncheck` | szokás pipájának visszavonása (name, day?) | write | 2 értesít | – | **értesít** |
+| `home.state` | Home Assistant állapot a helyi hálózatról, csak olvasva – egy entitás vagy a figyelt lista (entity?) | read | 1 önálló | – | **önálló** |
 | `iban.check` | IBAN vagy magyar bankszámlaszám formai ellenőrzése | read | 1 önálló | – | **önálló** |
+| `idea.add` | ötlet rögzítése az ötletnaplóba (text, #címkék a szövegben, tags?) | write | 2 értesít | – | **értesít** |
+| `idea.list` | nyitott ötletek listája (tag?, status?: új/vizsgálom/terv/teendő/kész/elvetve) | read | 1 önálló | – | **önálló** |
+| `idea.note` | jegyzet hozzáfűzése egy ötlethez (id, text) | write | 2 értesít | – | **értesít** |
+| `idea.review` | heti ötlet-áttekintés – csak kérésre | read | 1 önálló | – | **önálló** |
+| `idea.search` | keresés az ötletek között (query) | read | 1 önálló | – | **önálló** |
+| `idea.show` | egy ötlet részletei: jegyzetek, terv, teendő (id) | read | 1 önálló | – | **önálló** |
+| `idea.status` | ötlet állapota (id, status: új/vizsgálom/terv/teendő/kész/elvetve) | write | 2 értesít | – | **értesít** |
+| `idea.tag` | címkék hozzáadása egy ötlethez (id, tags) | write | 2 értesít | – | **értesít** |
+| `idea.to_plan` | ötletből tervvázlat (cél, első lépés, erőforrás, kockázat, mérés, határidő) (id) | write | 2 értesít | – | **értesít** |
+| `idea.to_task` | ötletből teendő a Friday-listán (id) | write | 2 értesít | – | **értesít** |
 | `incoterms.explain` | Incoterms® 2020 szokvány magyarázata (code: EXW, FCA, DAP, DDP, FOB, CIF …) | read | 1 önálló | – | **önálló** |
 | `inquiry.classify` | egy levél osztályozása (kategória, sürgős, ügyfél) – karantén-hívással (ref) | read | 1 önálló | – | **önálló** |
 | `inquiry.scan` | olvasatlan levelek osztályozása, sürgős és ügyfél elöl (n?) | read | 1 önálló | – | **önálló** |
@@ -137,6 +151,8 @@ A pusztító, külső és pénzügyi eszköz mindig 3 (szabállyal csak tilthat�
 | `invoice.register` | számla nyilvántartásba vétele + esedékességi emlékeztető (path, expense?=1: kiadásként is) | write · pénzügyi | 3 jóváhagyás | – | **jóváhagyás** |
 | `invoice.reject` | egy sorban álló számla elutasítása (id, note?) | write · pénzügyi | 3 jóváhagyás | – | **jóváhagyás** |
 | `invoice.scan` | a figyelt számlamappa és a számla-levélmappa átnézése – az újak az ellenőrzési sorba kerülnek | write · pénzügyi | 3 jóváhagyás | – | **jóváhagyás** |
+| `job.board` | feladattábla: Ütemezve / Fut / Jóváhagyásra vár / Kész (24 óra) | read | 1 önálló | – | **önálló** |
+| `job.from_sentence` | ismétlődő, csak olvasó feladat egy mondatból (text: „minden reggel 7:30-kor nézd meg a híreket”) – jóváhagyással | write | 3 jóváhagyás | – | **jóváhagyás** |
 | `journal.add` | naplóbejegyzés (text, day?: ma/tegnap/ÉÉÉÉ-HH-NN) | write | 2 értesít | – | **értesít** |
 | `journal.onthisday` | naplóbejegyzések a korábbi évek ugyanezen napjáról (day?) | read | 1 önálló | – | **önálló** |
 | `journal.recent` | legutóbbi naplóbejegyzések (n?) | read | 1 önálló | – | **önálló** |
@@ -157,10 +173,14 @@ A pusztító, külső és pénzügyi eszköz mindig 3 (szabállyal csak tilthat�
 | `letter.supplier` | beszállítói levél (kind: késés | kedvezmény; order?, supplier?, days?, reason?, item?, qty?, lang?) | read | 1 önálló | – | **önálló** |
 | `mail.draft` | levél mentése piszkozatnak a Gmailben (to, subject, body, attach?; jóváhagyás kell) | external | 3 jóváhagyás | – | **jóváhagyás** |
 | `mail.list` | a postaláda legutóbbi levelei (n?, query? feladó/tárgy szűrő, unread=1: csak olvasatlan) | read | 1 önálló | – | **önálló** |
+| `mail.quiet` | csendes órák megnézése/beállítása (on? be|ki, start? ÓÓ:PP, end? ÓÓ:PP) – ekkor a külső értesítések várnak | write | 2 értesít | – | **értesít** |
 | `mail.read` | egy levél elolvasása (ref: a lista sorszáma); nem jelöli olvasottnak | read | 1 önálló | – | **önálló** |
 | `mail.send` | levél elküldése (to, subject, body, attach?; jóváhagyás kell, a teljes szöveg előtte kiírva) | external | 3 jóváhagyás | – | **jóváhagyás** |
 | `mail.themes` | visszatérő témák a beérkezett levelekben (days?=7) | read | 1 önálló | – | **önálló** |
+| `mail.triage` | levél-triázs: sürgős / fontos / tájékoztató / mellőzhető – modell nélkül, feladó és tárgy alapján (n?=20, all?=1: az olvasottak is) | read | 1 önálló | – | **önálló** |
 | `mailmerge.prepare` | körlevél: címlista (xlsx/csv) + sablon ({Név} mezőkkel) → piszkozatok a küldési sorba; küldés egyenként, jóváhagyással (path, subject, body) | read | 1 önálló | – | **önálló** |
+| `market.quote` | nyilvános tőzsdei/kripto ár (symbol? – üresen a figyelőlista); csak a jelet küldi ki | read | 1 önálló | – | **önálló** |
+| `market.watch` | piaci figyelőlista (action? add|remove|list, symbol? pl. BTC, OTP, aapl.us) – helyben | write | 2 értesít | – | **értesít** |
 | `measure.report` | a mérések összesítője: modellek, tudástár-minőség, hang, akku, saját használat napjai | read | 1 önálló | – | **önálló** |
 | `meeting.minutes` | jegyzőkönyv megbeszélés-jegyzetből (text, title?): összefoglaló, döntések, teendő-javaslatok, DOCX | write | 2 értesít | – | **értesít** |
 | `memory.export` | emlékek exportja Markdownba (Obsidianban is megnyitható) – a pénzügyi rész nélkül | write | 2 értesít | – | **értesít** |
@@ -199,6 +219,7 @@ A pusztító, külső és pénzügyi eszköz mindig 3 (szabállyal csak tilthat�
 | `news.status` | Sherlock állapota: csatornák, követés, utolsó frissítés | read | 1 önálló | – | **önálló** |
 | `news.top` | a legfontosabb magyar hírek (n?, portal?, query?) a már letöltött hírekből | read | 1 önálló | – | **önálló** |
 | `news.unfollow` | a folyamatos hírkövetés leállítása | write | 2 értesít | – | **értesít** |
+| `news.world` | világhírek nemzetközi forrásokból (BBC, Guardian, DW …; n?, query?) – a már letöltöttekből | read | 1 önálló | – | **önálló** |
 | `note.add` | jegyzet mentése | write | 2 értesít | – | **értesít** |
 | `note.delete` | jegyzet törlése | destructive | 3 jóváhagyás | – | **jóváhagyás** |
 | `note.list` | legutóbbi jegyzetek | read | 1 önálló | – | **önálló** |
@@ -216,6 +237,7 @@ A pusztító, külső és pénzügyi eszköz mindig 3 (szabállyal csak tilthat�
 | `order.list` | rendelések (filter?: nyitott | késik | héten | beérkezett | mind | beszállítónév) | read | 1 önálló | – | **önálló** |
 | `order.remind` | emlékeztető a rendelés várt érkezése előtt (order, days_before?=2) | write | 2 értesít | – | **értesít** |
 | `order.update` | rendelés módosítása (order, status?: visszaigazolva/beérkezett/lezárva/törölve, due?, note?) | write | 2 értesít | – | **értesít** |
+| `page.snapshot` | weboldal szöveges pillanatképe Markdownként a Kimenet mappába, összevetve az előzővel (url) – csak https | write | 2 értesít | – | **értesít** |
 | `pdf.table` | táblázatok kinyerése PDF-ből (vagy Wordből) Excelbe a Kimenet mappába (path) | write | 2 értesít | – | **értesít** |
 | `phrase.suggest` | udvarias angol üzleti mondat három hangnemben (what: helyzet, pl. határidő-módosítás) | read | 1 önálló | – | **önálló** |
 | `pkg.export` | saját eszköz kiírása .alfred csomagba a Kimenet mappába (name) | write | 2 értesít | – | **értesít** |
@@ -250,6 +272,9 @@ A pusztító, külső és pénzügyi eszköz mindig 3 (szabállyal csak tilthat�
 | `rose.research` | offline kutatás a Kiwix tudásbázisban, jelentés blokkokban | read | 1 önálló | – | **önálló** |
 | `rose.research_online` | online kutatás a Gemini-vel (jóváhagyás kell) | external | 3 jóváhagyás | – | **jóváhagyás** |
 | `rose.trend` | trendfigyelő: mi történt az elmúlt 30 napban egy témában (Gemini, jóváhagyás kell) | external | 3 jóváhagyás | – | **jóváhagyás** |
+| `rss.add` | saját RSS/Atom csatorna az Olvasólistára (blog, szakmai oldal; url, name?; jóváhagyás kell) | external | 3 jóváhagyás | – | **jóváhagyás** |
+| `rss.list` | az Olvasólista: saját csatornák és a legújabb tételek (n?) – a már letöltöttekből | read | 1 önálló | – | **önálló** |
+| `rss.search` | keresés a saját csatornák tételei között (query, n?) | read | 1 önálló | – | **önálló** |
 | `savings.report` | megtakarítás-kimutatás az előző vételárakhoz képest (period?) | read | 1 önálló | – | **önálló** |
 | `screen.ask` | mi van a képernyőn: képernyőkép + kérdés a helyi képmodellnek, a kép utána törlődik (question?) | read | 1 önálló | – | **önálló** |
 | `screen.shot` | képernyőkép a Letöltések mappába | write | 2 értesít | – | **értesít** |
@@ -290,7 +315,9 @@ A pusztító, külső és pénzügyi eszköz mindig 3 (szabállyal csak tilthat�
 | `ultron.update_status` | távfrissítés állapota: futó és várakozó verzió | read | 1 önálló | – | **önálló** |
 | `ultron.usb_backup` | titkosított mentés a kijelölt pendrive-ra (drive?) | write | 3 jóváhagyás | – | **jóváhagyás** |
 | `unit.convert` | mértékegység-váltás (value, frm, to): tömeg, hossz, térfogat, terület, darab | read | 1 önálló | – | **önálló** |
+| `uptime.watch` | https-cím elérhetőségének figyelése (url, label?), stop=1: leállítás; url nélkül: az állapotlista | write | 2 értesít | – | **értesít** |
 | `vat.calc` | ÁFA-számítás: nettó→bruttó vagy gross=1 esetén bruttó→nettó (amount, rate?=27) | read | 1 önálló | – | **önálló** |
+| `vault.import` | Obsidian-tár (mappa) betöltése a tudástárba: címkék, [[hivatkozások]], törött és árva jegyzetek – a tárat csak olvassa (path, collection?) | write | 2 értesít | – | **értesít** |
 | `vision.describe` | kép leírása vagy kérdés egy képről helyi képmodellel (path, question?) | read | 1 önálló | – | **önálló** |
 | `vocab.add` | szókártya felvétele (term, meaning) | write | 2 értesít | – | **értesít** |
 | `vocab.card` | szókártyák a saját angol leveleidből (days?=7, text?) | write | 2 értesít | – | **értesít** |
@@ -304,3 +331,5 @@ A pusztító, külső és pénzügyi eszköz mindig 3 (szabállyal csak tilthat�
 | `weather.outfit` | öltözködési tanács az előrejelzésből (when?: ma/holnap, place?) | read | 1 önálló | – | **önálló** |
 | `web.read` | weboldal letöltése és olvasása tiszta szövegként (summary=1: rövid összefoglaló) | external | 3 jóváhagyás | – | **jóváhagyás** |
 | `workday.calc` | munkanap-számítás magyar ünnepekkel (days: +/- munkanap, start?: dátum, alap: ma; end?: két dátum közötti munkanapok) | read | 1 önálló | – | **önálló** |
+| `xlsx.chart` | diagram XLSX/CSV-ből új Excel-fájlba – oszlop, vonal vagy kör, szerkeszthető (name, label?, value?, kind?: oszlop|vonal|kör, sheet?) | write | 2 értesít | – | **értesít** |
+| `xlsx.pivot` | kimutatás (pivot) XLSX/CSV-ből új fájlba: csoportosítás és összeg/darab/átlag/min/max (name, group?, value?, agg?: összeg|darab|átlag|min|max, cols?, sheet?) | write | 2 értesít | – | **értesít** |

@@ -82,6 +82,10 @@ const T70R={
    h('div',{style:'display:flex;flex-direction:column;gap:4px'},H.slice(0,sz==='1x1'?3:5).map(x=>x.done_today
     ?h('div',{class:'dim',style:'font-size:12px;line-height:1.6;overflow-wrap:anywhere'},'✓ '+x.name+st(x))
     :h('button',{class:'o63-qb',style:'min-height:34px;justify-content:flex-start;font-size:12px','aria-label':'Kipipálom: '+x.name,onclick:()=>ask('megvolt: '+x.name)},'○ '+x.name+st(x))))]}},
+ otletek(d,sz){const I=d.items||[];
+  if(!I.length)return {body:[h('div',{class:'o63-empty dim'},'Még nincs ötleted.'),h('button',{class:'o63-qb',style:'justify-content:center;margin-top:auto',onclick:()=>prefill('ötlet: ','pl. helyi sajtbolt webshoppal #üzlet')},'+ Ötlet')]};
+  return {body:[h('div',{class:'big'},d.open+' nyitott'),...t70Lines(I.slice(0,sz==='1x1'?2:4).map(x=>x.id+'. '+x.text+' · '+x.status)),
+   h('button',{class:'o63-qb',style:'justify-content:center;margin-top:auto',onclick:()=>prefill('ötlet: ','pl. helyi sajtbolt webshoppal #üzlet')},'+ Ötlet')]}},
  naplo(d,sz){const m=d.mood,M=d.mood7||[];
   const L=[d.today?'Ma '+d.today+' bejegyzés':'Ma még nincs bejegyzés',d.onthisday?'Ezen a napon: '+d.onthisday+' korábbi bejegyzés':null,'Hangulat ma: '+(m?m+'/5':'–')].filter(Boolean);
   const bars=sz==='2x1'&&M.some(v=>v!=null)?h('div',{role:'img','aria-label':'Hangulat az elmúlt 7 napban',style:'display:flex;gap:4px;align-items:flex-end;height:28px'},M.map(v=>h('div',{style:'flex:1;border-radius:3px;background:'+(v==null?'rgba(127,127,127,.2)':'var(--ok)')+';height:'+(v==null?4:Math.round(v/5*28))+'px'}))):null;

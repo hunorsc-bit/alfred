@@ -249,6 +249,15 @@ def _herald(ctx):
               "" if ready == 2 else "a hang nincs teljesen telepítve (menu.cmd → Hang telepítése)")
 
 
+def _thor(ctx):
+    ig = _tb(ctx, "ideas", "Thor")
+    by = ig.counts()
+    rows = [(r[0][:50], r[1]) for r in ig.db.execute(
+        "SELECT text, status FROM ideas WHERE status NOT IN ('elvetve','kész') ORDER BY id DESC LIMIT 3")]
+    n = sum(v for k, v in by.items() if k not in ("elvetve", "kész"))
+    return _w(ctx, "thor", n, "nyitott ötlet", rows or [("Új ötlet", "„ötlet: …”")])
+
+
 def _never(ctx):                      # alvó vagy „hamarosan” csempe: a hub nem hívja meg
     raise TileLimited("nincs adat")
 
@@ -277,7 +286,7 @@ SPEC = (   # id, cím, angol cím, ügynök, frissítés (mp), fetch
     ("w-ultron", "Felügyelet", "Supervision", "ultron", 60, _ultron),
     ("w-jerome", "Zene", "Music", "jerome", 300, _jerome),
     ("w-herald", "Hang", "Voice", "herald", 300, _herald),
-    ("w-thor", "Ötletek", "Ideas", "thor", 300, _never),
+    ("w-thor", "Ötletek", "Ideas", "thor", 120, _thor),
 )
 
 

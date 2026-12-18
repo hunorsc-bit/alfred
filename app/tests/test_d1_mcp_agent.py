@@ -57,7 +57,9 @@ class D1Tests(unittest.TestCase):
 
     def test_sleeping_unknown_and_full_agent_refused(self):
         full = next(x.id for x in BY_ID.values() if x.active and len(x.tools) >= 15)
-        a, hub = self._make(_cfg("", {"gcal_list": "thor", "drive_search": "senki", "drive_read": full}))
+        from tests.helpers import sleeping_agent
+        with sleeping_agent():
+            a, hub = self._make(_cfg("", {"gcal_list": "alvo", "drive_search": "senki", "drive_read": full}))
         txt = " | ".join(hub.problems)
         self.assertIn("alszik", txt)
         self.assertIn("ismeretlen ügynök", txt)

@@ -280,6 +280,15 @@ def _journal_line(ctx):
         return None
 
 
+def _otletek(ctx):
+    ig = getattr(ctx.alfred.toolbox, "ideas", None)
+    if ig is None:
+        raise TileLimited("az ötletnapló (Thor) nincs bekötve")
+    by = ig.counts()
+    return {"open": sum(v for k, v in by.items() if k not in ("elvetve", "kész")), "by": by,
+            "items": [{"id": r["id"], "text": r["text"][:80], "status": r["status"], "tags": r["tags"][:3]} for r in ig.list(n=4)]}
+
+
 def _szokasok(ctx):
     hs = _life(ctx).habits()
     hs.sort(key=lambda h: (h["done_today"], -h["streak"]))           # a még hátralévők elöl
@@ -621,6 +630,7 @@ def default_tiles() -> list:
         Tile("emlekeztetok", "Emlékeztetők", "Reminders", "chronos", "helyi", 30, _emlekeztetok, ("1x1", "2x1"), on=False),
         Tile("szokasok", "Szokások", "Habits", "hercules", "helyi", 60, _szokasok, ("1x1", "2x1"), on=False),
         Tile("naplo", "Napló", "Journal", "hercules", "helyi", 60, _naplo, ("1x1", "2x1"), on=False),
+        Tile("otletek", "Ötletek", "Ideas", "thor", "helyi", 60, _otletek, ("1x1", "2x1"), on=False),
         Tile("kihivni", "Ki kell hívni", "Who to call", "fury", "helyi", 60, _kihivni, ("1x1", "2x1"), on=False),
         Tile("hatter", "Háttérmunkák", "Background jobs", "forge", "helyi", 60, _hatter, ("1x1", "2x1"), on=False),
         Tile("feladattabla", "Feladattábla", "Job board", "forge", "helyi", 30, _feladattabla, ("2x1", "2x2"), "2x2", on=False),

@@ -43,3 +43,22 @@ def make(replies=None, clock=None, fail=False, agents_dir=None, oracle=None, *, 
     reg = Registry(d, tb)
     a = Alfred(store, llm, tb, reg, b"s" * 32, clock, bus=bus, sysmon=sysmon)
     return a, llm, store, clock
+
+
+def sleeping_agent(aid="alvo"):
+    """9.0 (E1) óta nincs alvó ügynök a rosterben: a tesztekhez ideiglenesen felveszünk egyet (eszköz és modell nélkül)."""
+    from contextlib import contextmanager
+    from alfred import roster
+
+    @contextmanager
+    def cm():
+        ag = roster.Agent(aid, "Alvó", "Alvó próba", "#999999", "teszt: alvó ügynök", [], active=False,
+                          sleep_reason="tesztben alszik", wake_when="soha")
+        roster.ROSTER.append(ag)
+        roster.BY_ID[aid] = ag
+        try:
+            yield ag
+        finally:
+            roster.ROSTER.remove(ag)
+            roster.BY_ID.pop(aid, None)
+    return cm()

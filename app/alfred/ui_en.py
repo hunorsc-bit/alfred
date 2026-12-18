@@ -314,6 +314,8 @@ UI_EN = {
     "Még nincs szokásod.": "No habits yet.",
     "+ Szokás": "+ Habit",
     "+ Napló": "+ Journal",
+    "Még nincs ötleted.": "No ideas yet.",
+    "+ Ötlet": "+ Idea",
     "Ma még nincs bejegyzés": "No entry today yet",
     "Hangulat az elmúlt 7 napban": "Mood over the last 7 days",
     "napló kész": "journal done",
