@@ -284,6 +284,8 @@ def sample_script(p) -> list:
         (f"alakítsd szöveggé: {p('szamla.pdf')}", "doc.convert"),
         (f"hasonlítsd össze a régi és az új árlistát: {p('regi.xlsx')}, {p('uj.xlsx')}", "pricelist.compare"),
         (f"fűzd össze az exceleket: {p('heti')}", "excel.merge"),
+        (f"kimutatás: {p('nyitott.xlsx')} Beszállító szerint, érték: Mennyiség", "xlsx.pivot"),
+        ("készíts oszlopdiagramot az árak.xlsx-ből", "xlsx.chart"),
         (f"nézd át az ÁSZF-et: {p('aszf.pdf')}", "asf.check"),
         (f"tedd a keretszerződés füzetbe: {p('szerzodes.pdf')}", "nb.add"),
         ("keretszerződés füzet: mennyi a fizetési határidő?", "nb.ask"),

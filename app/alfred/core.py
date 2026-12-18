@@ -584,6 +584,8 @@ class Alfred:
                   "doc.convert": ("path", "Melyik fájlt alakítsam át? (teljes útvonal)"),
                   "pdf.table": ("path", "Melyik fájlból nyerjem ki a táblázatot? (teljes útvonal)"),
                   "excel.merge": ("paths", "Melyik fájlokat vagy mappát fűzzem össze?"),
+                  "xlsx.pivot": ("name", "Melyik táblázatból készítsek kimutatást? (fájlnév vagy teljes útvonal)"),
+                  "xlsx.chart": ("name", "Melyik táblázatból készítsek diagramot? (fájlnév vagy teljes útvonal)"),
                   # W13
                   "kb.ingest": ("path", "Melyik fájlt tegyem a gyűjteménybe? (teljes útvonal)"),
                   "kb.cite": ("question", "Mit keressek a tudástárban?"),
@@ -596,7 +598,7 @@ class Alfred:
                     "report", "agents", "focus", "polish", "activity", "outbox", "nb", "beszamolo", "kiosk")
     W11_NAMES = ("doc.convert", "price.history", "text.polish", "mail.themes")
     W13_PREFIXES = ("kb", "security", "browser", "forge", "ultron", "music", "radio", "vision", "tool", "pkg", "model", "measure", "eval", "research",
-                    "habit", "journal", "mood", "checkin", "weather", "contact", "birthday", "gift", "debt", "mailmerge", "site", "market")
+                    "habit", "journal", "mood", "checkin", "weather", "contact", "birthday", "gift", "debt", "mailmerge", "site", "market", "xlsx")
     W13_NAMES = ("doc.ocr", "doc.extract_fields", "doc.table_extract", "doc.classify", "doc.dedupe", "doc.redact", "doc.index",
                  "doc.compare", "calendar.free", "calendar.book")
 

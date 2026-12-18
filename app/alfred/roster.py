@@ -72,7 +72,7 @@ ROSTER = [
           ["backup.now", "backup.list", "doctor.run"], "", intro_fallback="Még nincs mentés – most készítsek egyet?"),
     Agent("stark", "Stark", "Iroda", "#f97316", "Word, Excel, PowerPoint, PDF – új fájlba, szerkesztés előnézettel és jóváhagyással",
           ["doc.make", "doc.fill", "doc.edit", "sheet.update", "sheet.sort", "doc.pdf", "deck.make", "office.files",
-           "meeting.minutes", "minutes.accept", "pdf.table", "pricelist.compare", "excel.merge"],
+           "meeting.minutes", "minutes.accept", "pdf.table", "pricelist.compare", "excel.merge", "xlsx.pivot", "xlsx.chart"],
           "", memory=("general", "work"), intro_fallback="Dokumentumot, táblázatot, diasort készítek – az eredetit sosem írom felül."),
     Agent("zeus", "Zeus", "Ügyfelek", "#a3e635", "ügyfelek, árlista, ajánlat (összegek és ÁFA kódból) – helyben",
           ["client.add", "client.list", "client.show", "client.note", "price.import", "price.list", "quote.create", "quote.list",
@@ -193,7 +193,7 @@ def owner_of(tool: str) -> str:
         return TOOL_OWNER[tool]
     for pre, ag in (("calendar.", "chronos"), ("reminder.", "chronos"), ("task.", "friday"), ("brief.", "friday"),
                     ("note.", "archivum"), ("doc.", "archivum"), ("mail.", "pepper"), ("rose.", "rose"), ("research.", "rose"),
-                    ("news.", "sherlock"), ("rss.", "sherlock"), ("market.", "kassza"), ("oracle.", "oracle"), ("banner.", "banner"), ("model.", "banner"), ("measure.", "banner"), ("eval.", "banner"), ("text.", "szerkeszto"),
+                    ("news.", "sherlock"), ("rss.", "sherlock"), ("market.", "kassza"), ("xlsx.", "stark"), ("oracle.", "oracle"), ("banner.", "banner"), ("model.", "banner"), ("measure.", "banner"), ("eval.", "banner"), ("text.", "szerkeszto"),
                     ("habit.", "hercules"), ("weather.", "storm"),
                     ("contact.", "fury"), ("birthday.", "fury"), ("gift.", "fury"), ("debt.", "fury"), ("journal.", "hercules"), ("mood.", "hercules"), ("checkin.", "hercules")):
         if tool.startswith(pre):
