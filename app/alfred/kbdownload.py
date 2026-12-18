@@ -128,7 +128,7 @@ class Downloader:
 
     def _save(self):
         os.makedirs(self.kn.dir, exist_ok=True)
-        tmp = self.state_path + ".tmp"
+        tmp = "%s.%d.%d.tmp" % (self.state_path, os.getpid(), threading.get_ident())    # párhuzamos mentés ne üsse egymást
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump({"jobs": list(self.jobs.values())}, f, ensure_ascii=False)
         os.replace(tmp, self.state_path)
