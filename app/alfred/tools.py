@@ -809,10 +809,17 @@ def build_toolbox(store, clock=datetime.now, oracle=None, *, llm=None, bus=None,
                 raise ToolError("a külső MCP-szerver csak olvasó módban van (Gépház → Beállítások: mcp.readonly = 0 engedi az írást)")
             return args
 
+        from .roster import assign_external, EXTERNAL_OWNER
+        for _k in [k for k in EXTERNAL_OWNER if k.startswith("chronos.")]:
+            del EXTERNAL_OWNER[_k]                               # új eszköztár: a kiosztás az aktuális mcp.toml-ból jön
         for cname, sp in mcp.specs.items():
             tb.add(Tool(f"chronos.{cname}", sp["description"], sp["risk"], sp["params"],
                         make_chronos(cname), untrusted_output=True, sensitive=True,
                         prepare=None if sp["risk"] == "read" else _mcp_ro_guard))
+            if sp.get("agent"):                                  # D1: mcp.toml agent = "…" → az eszköz annak az ügynöknek a része
+                err = assign_external(f"chronos.{cname}", sp["agent"])
+                if err:
+                    mcp.problems.append(f"eszköz {cname}: {err} – Alfrédnél marad")
 
     # ---- CHRONOS: napi lista (sablon, LLM nélkül – gyors és determinisztikus)
     def brief_today():

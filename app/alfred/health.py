@@ -145,7 +145,11 @@ def _chronos(alfred) -> list:
         return [Check("info", "Chronos (Google MCP)", "nincs bekötve (opcionális: ~/.config/alfred/mcp.toml)")]
     out = []
     if mcp.specs:
-        out.append(Check("ok", "Chronos (Google MCP)", f"{len(mcp.specs)} engedélyezett eszköz: " + ", ".join(sorted(mcp.specs))))
+        from .roster import owner_of, BY_ID
+        def _who(n):
+            o = owner_of(f"chronos.{n}")
+            return f"{n} → {BY_ID[o].team}" if o in BY_ID else n
+        out.append(Check("ok", "Chronos (Google MCP)", f"{len(mcp.specs)} engedélyezett eszköz: " + ", ".join(_who(n) for n in sorted(mcp.specs))))
     else:
         out.append(Check("info", "Chronos (Google MCP)", "az mcp.toml üres/kommentezett – a Google-funkciók nincsenek beállítva"))
     for pr in mcp.problems:

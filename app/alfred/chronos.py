@@ -32,6 +32,7 @@ SAMPLE_CONFIG = '''# CHRONOS – külső MCP-szerverek (pl. Google Naptár / Dri
 #
 # [servers.google]
 # command = ["/út/a/te-mcp-szervered", "--stdio"]
+# agent = "chronos"                    # D1: a szerver eszközei ehhez az ügynökhöz kerülnek (eszközönként felülírható)
 # env = { GOOGLE_CREDENTIALS_FILE = "/home/tom/.config/alfred/google-cred.json" }
 #
 # Szabványos belső nevek: gcal_list (days/date), gcal_add (title/when), drive_search (query), drive_read (id)
@@ -40,6 +41,7 @@ SAMPLE_CONFIG = '''# CHRONOS – külső MCP-szerverek (pl. Google Naptár / Dri
 # tool = "list_events"                 # a szerver saját eszköznév
 # risk = "read"                        # read | external | destructive (alap: external)
 # description = "Google Naptár események"
+# agent = "chronos"                    # ügynök: azonosító vagy név (pl. "pepper", "Dr. Strange"); max. 15 eszköz/ügynök
 # params = { days = "int?" }           # "?" = nem kötelező; típus: int | str
 # fixed_args = { calendarId = "primary" }
 # arg_map = { days = "maxDays" }       # a mi paraméternevünk -> a szerver paraméternév
@@ -176,7 +178,11 @@ class McpHub:
             if not (isinstance(cmd, list) and cmd and all(isinstance(c, str) for c in cmd)):
                 self.problems.append(f"szerver {name}: a command egy nem üres lista kell legyen")
                 continue
-            self.servers[name] = {"command": cmd, "env": sv.get("env", {})}
+            ag = sv.get("agent", "")
+            if ag and not isinstance(ag, str):
+                self.problems.append(f"szerver {name}: az agent egy ügynök neve (szöveg)")
+                ag = ""
+            self.servers[name] = {"command": cmd, "env": sv.get("env", {}), "agent": ag}
         for name, t in (d.get("tools") or {}).items():
             risk = t.get("risk", "external")
             errs = []
@@ -194,10 +200,14 @@ class McpHub:
                 if typ not in ("int", "str"):
                     errs.append(f"{pn}: típus int|str")
                 params[pn] = (int if typ == "int" else str, not str(pt).endswith("?"))
+            ag = t.get("agent", "")
+            if ag and not isinstance(ag, str):
+                errs.append("az agent egy ügynök neve (szöveg)")
             if errs:
                 self.problems.append(f"eszköz {name}: " + "; ".join(errs))
                 continue
             self.specs[name] = {"server": t["server"], "tool": t["tool"], "risk": risk,
+                                "agent": ag or self.servers[t["server"]].get("agent", ""),
                                 "description": t.get("description", name), "params": params,
                                 "fixed": dict(t.get("fixed_args") or {}),
                                 "arg_map": dict(t.get("arg_map") or {})}
