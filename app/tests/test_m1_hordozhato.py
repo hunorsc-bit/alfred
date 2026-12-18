@@ -133,7 +133,8 @@ class UnplugTest(unittest.TestCase):
         self.assertRegex(w, r"ValidateSet\([^)]*'Hordozhato'")
         self.assertIn("ollama\\ollama.exe", w)
         self.assertIn("--user-data-dir=", w)
-        self.assertIn("hordozhato.flag", _rd(os.path.join(root, ".gitignore"), encoding="utf-8"))
+        if os.path.isfile(os.path.join(root, ".gitignore")):            # a kiadási csomagban nincs
+            self.assertIn("hordozhato.flag", _rd(os.path.join(root, ".gitignore"), encoding="utf-8"))
         self.assertIn("Alfred-hordozhato.cmd", _rd(os.path.join(root, "TESZTKARTYA.txt"), encoding="utf-8-sig"))
 
     def test_tray_has_safe_eject(self):
