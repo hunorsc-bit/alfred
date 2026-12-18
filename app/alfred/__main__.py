@@ -51,6 +51,8 @@ def main(argv=None) -> int:
                     help="a titkosítás kulcsának visszaállítása a helyreállítási kóddal (új gép / új Windows-profil, W1.12)")
     ap.add_argument("--version", action="version", version=f"Alfréd {__version__} ({__build__})")
     args = ap.parse_args(argv)
+    from . import portable
+    portable.apply()                                       # M1.1: hordozhato.flag → minden útvonal a meghajtón
     if args.hatter:
         _background_log()
     if args.winport_teszt:

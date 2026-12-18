@@ -7,6 +7,7 @@ import threading
 from datetime import datetime
 
 from . import __version__
+from . import portable
 from . import health
 from .core import Alfred
 from .events import EventBus
@@ -77,7 +78,7 @@ def build(db_path=None, llm=None, clock=datetime.now) -> Alfred:
     mail = Mail(key_file=os.path.join(home_dir(), "mail.env"), docs=docs, clock=clock)
     toolbox = build_toolbox(store, clock, oracle, llm=llm, bus=bus, sysmon=sysmon, kiwix=kiwix, mcp=mcp,
                             reports_dir=os.path.join(data_dir(), "reports"), news=news, docs=docs, mail=mail,
-                            office_dir=os.path.join(os.path.expanduser("~"), "Documents", "Alfred", "Kimenet"))      # W3B
+                            office_dir=portable.out_dir())      # W3B
     if docs.web is None:
         docs.web = toolbox.web          # ugyanaz az SSRF-védett letöltő, mint a Rose webolvasója
     try:
@@ -96,6 +97,10 @@ def build(db_path=None, llm=None, clock=datetime.now) -> Alfred:
     from .postbox import Notifier
     from .power import PowerManager
     port = winport.get_port()
+    if portable.active():                                     # M1.4: DPAPI helyett jelszóval védett, gépfüggetlen kulcs
+        from .passport import PasswordPort
+        port = PasswordPort(port, home_dir())
+    a.portport = port if portable.active() else None
     a.settings = Settings(store)
     a.secrets = Secrets(home_dir(), port)
     a.notifier = Notifier(store, a.settings, port, clock, bus)

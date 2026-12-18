@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import os
 import sqlite3
 import threading
 from datetime import datetime
@@ -177,7 +178,8 @@ class Store:
         if path != ":memory:":                       # W1.9/S2: SQLite-beállítások éles használathoz
             self.db.execute("PRAGMA busy_timeout=5000")
             self.db.execute("PRAGMA journal_mode=WAL")
-            self.db.execute("PRAGMA synchronous=NORMAL")
+            # M1.3: hordozható módban (pendrive, váratlan kihúzás) minden commit lemezre kerül
+            self.db.execute("PRAGMA synchronous=" + ("FULL" if os.environ.get("ALFRED_PORTABLE") == "1" else "NORMAL"))
         self.db.executescript(SCHEMA)
         self.db.commit()
 
@@ -415,6 +417,17 @@ class Store:
         for f in olds[:-keep]:
             os.remove(os.path.join(directory, f))
         return dest
+
+    def integrity(self) -> str:
+        """M1.3: gyors épség-ellenőrzés (PRAGMA quick_check) – 'ok', vagy az első hiba szövege."""
+        try:
+            row = self.db.execute("PRAGMA quick_check").fetchone()
+            return str(row[0]) if row else "ok"
+        except sqlite3.DatabaseError as e:
+            return str(e)
+
+    def journal_mode(self) -> str:
+        return str(self.db.execute("PRAGMA journal_mode").fetchone()[0]).lower()
 
     def close(self) -> None:
         self.db.commit()

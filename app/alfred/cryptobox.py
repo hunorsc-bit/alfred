@@ -141,7 +141,9 @@ class CryptoBox:
             key = self.port.unprotect(_b64d(doc["dpapi"]))
         except FileNotFoundError:
             raise CryptoError("nincs kulcsfájl")
-        except Exception:
+        except Exception as e:
+            if type(e).__name__ == "PortLocked":          # M1.4
+                raise CryptoError(str(e))
             raise CryptoError("a kulcs ezzel a Windows-fiókkal nem nyitható (más gép/profil?) – "
                               "helyreállítás: python -m alfred --helyreallitas KÓD")
         if len(key) != 32:

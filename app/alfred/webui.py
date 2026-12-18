@@ -785,6 +785,7 @@ from .uiw3 import W3_CSS, W3_JS  # noqa: E402
 from .uiw11 import W11_CSS, W11_JS  # noqa: E402
 from .uiw11b import W11B_CSS, W11B_JS  # noqa: E402
 from .uiw12 import W12_CSS, W12_JS  # noqa: E402
+from .uim1 import M1_CSS, M1_JS  # noqa: E402  (M1.4: hordozható mód jelszava)
 from .ui_en import EN_JS  # noqa: E402
 from .uiw61 import NAV61_CSS, NAV61_JS  # noqa: E402
 from .uiw63 import O63_CSS, O63_JS  # noqa: E402
@@ -800,7 +801,7 @@ from .ui80_a11y import A11Y_CSS, A11Y_JS, hover_guard, motion_guard  # noqa: E40
 from .ui80_icons import ICON80_CSS, ICON80_JS  # noqa: E402  (UI-80 F2: egységes ikoncsalád)
 
 INDEX_HTML = (INDEX_HTML.replace("@@BG@@", META_BG).replace("/*@@HUD_CSS@@*/", HUD_CSS).replace("/*@@HUD_JS@@*/", HUD_JS)
-              .replace("/*@@EXT_CSS@@*/", EXT_CSS + UNI_CSS + PLAN_CSS + INTEG_CSS + W3_CSS + W11_CSS + W11B_CSS + W12_CSS + W13_CSS + W14_CSS + W60_CSS + INV_CSS + DOC_CSS + RES_CSS + VOX_CSS + NAV61_CSS + O63_CSS + N63_CSS + T70_CSS + W80_CSS + ICON80_CSS + NAV80_CSS + AG80_CSS + H80_CSS + M80_CSS + T80_CSS + A11Y_CSS).replace("/*@@EXT_JS@@*/", EXT_JS + EN_JS + INTEG_JS + PLAN_JS + UNI_JS + W3_JS + W11_JS + W11B_JS + W12_JS + W13_JS + W14_JS + W60_JS + INV_JS + DOC_JS + RES_JS + VOX_JS + NAV61_JS + O63_JS + N63_JS + T70_JS + W80_JS + T80_JS + NAV80_JS + AG80_JS + H80_JS + M80_JS + A11Y_JS)
+              .replace("/*@@EXT_CSS@@*/", EXT_CSS + UNI_CSS + PLAN_CSS + INTEG_CSS + W3_CSS + W11_CSS + W11B_CSS + W12_CSS + M1_CSS + W13_CSS + W14_CSS + W60_CSS + INV_CSS + DOC_CSS + RES_CSS + VOX_CSS + NAV61_CSS + O63_CSS + N63_CSS + T70_CSS + W80_CSS + ICON80_CSS + NAV80_CSS + AG80_CSS + H80_CSS + M80_CSS + T80_CSS + A11Y_CSS).replace("/*@@EXT_JS@@*/", EXT_JS + EN_JS + INTEG_JS + PLAN_JS + UNI_JS + W3_JS + W11_JS + W11B_JS + W12_JS + M1_JS + W13_JS + W14_JS + W60_JS + INV_JS + DOC_JS + RES_JS + VOX_JS + NAV61_JS + O63_JS + N63_JS + T70_JS + W80_JS + T80_JS + NAV80_JS + AG80_JS + H80_JS + M80_JS + A11Y_JS)
               # UI-80 F1: a régi sötét szabályok a téma világos/sötét módjához kötődnek (data-mode), nem a téma nevéhez
               .replace("[data-theme=dark]", "[data-mode=dark]")
               # UI-80 F2: az ico() rögtön a definíciója után az új ikoncsaládra vált (az induló gombok is)
