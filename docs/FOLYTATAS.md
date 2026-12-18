@@ -6,6 +6,22 @@
 
 A szabályok a `CLAUDE.md`-ben vannak (magyarul, tömören; kérdés választható opciókkal, ajánlott elöl).
 
+## Állapot (2026-12-18) – 9.0 E-sor
+
+- **E1–E6 kész, a mainben** (#66–#71 lezárva kommenttel): Thor (ötletnapló), eszköz-hiánylista (`toolgap`,
+  `docs/eszkoz-hianylista.md`), négy figyelő (`watch90`: Quicksilver, Falcon, Wong, Ant-Man – 38 ügynök), 26 új eszköz
+  (`e4tools`, `router_e4`), koordinátor (`coord90`: több ügynökös kérés), eszközminőség-kapu (`toolgate`, CI-lépés).
+  Döntések: `docs/DONTESEK.md` D17–D20.
+- **E7 #72 (win-9.50):** OLVASD-EL és TESZTKARTYA 9.50 előkészítve (E, G, K szakasz). A verziófájlok NINCSENEK átírva –
+  kiadás csak kérésre. Az issue nyitva marad, amíg a TESZTKARTYA 9.50 a Legion Gón zöld.
+- **Kapu:** új/módosított eszköznél `cd app && python -m alfred.toolgate` legyen ZÖLD (új eszköz csak teljesen: teszt,
+  szint, magyar leírás, Parancstár-sor, mérleg-mondat, idegen olvasónál `untrusted_output`). A régi hiányok
+  `app/alfred/toolgate_alap.json`-ban, csak csökkenhetnek (`--alap`).
+- **Mérleg:** útválasztás 115/115, új csoport „több ügynökös kérés” 14/14. Tesztek: 1777, Linux + Windows CI zöld.
+- **Gépen tesztelendő:** figyelők valódi IMAP/MNB/naptárral, hang (whisper/Piper), akku, csatolmány-mentés, könyvelői CSV
+  Excelben, M3U lista – TESZTKARTYA 9.50.
+- **Következő:** U-sor (#73–#82, felület 9.99) a `docs/terv/8.0-ui-ux-terv.md` szerint, fázisonként jóváhagyással.
+
 ## Állapot (2026-12-13)
 
 - **Utolsó kiadás:** `win-8.03` – https://github.com/hunorsc-bit/alfred/releases/tag/win-8.03
@@ -103,8 +119,7 @@ A szabályok a `CLAUDE.md`-ben vannak (magyarul, tömören; kérdés választhat
 
 ## Nyitott munka (GitHub issue-k, 62 nyitott)
 
-- **E – ügynökök, 9.x** (#66–#72): Thor ébred, eszköz-hézagelemzés, 4 új ügynök (Quicksilver, Falcon, Wong, Ant-Man
-  – a felületen már „hamarosan”), eszközbővítés, több ügynököt érintő kérések, eszközminőség-kapu, win-9.50.
+- **E – ügynökök, 9.x** (#66–#72): E1–E6 kész (lásd fent); E7 win-9.50 gépi tesztre és kiadási kérésre vár.
 - **U – felület, 9.99** (#73–#82): márkakönyv, dizájnrendszer, témák, navigáció, telefon, asztal, WCAG 2.2 AA,
   első indítás, használhatósági teszt, win-9.99.
 - **Z – 10.0** (#83–#85): KÉSZ-kritérium, kézikönyv, win-10.00 tiszta telepítéssel.
