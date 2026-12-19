@@ -122,6 +122,10 @@ def motion_guard(css: str) -> str:
 A11Y_CSS = r'''
 /* UI-80 F7: akadálymentesség és telefon */
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+/* U6: nagy asztali kijelzőn (1920 px, 100% nagyítás) a keret szélesebb – kevesebb üres sáv, több oszlop fér el */
+@media (min-width:1800px){.shell{max-width:1840px}}
+/* U6: a keret nélküli beviteli mezők (keresők, csevegés) is látható fókuszt kapnak; a parancssoroké a dobozon van (focus-within) */
+html[data-theme] :is(input,textarea,select,#in):not([id=cmd-in],[id=d80-in]):focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 button,[role=button],[role=tab],[role=option],a,select,summary,label{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button:not(:disabled):active,[role=button]:active,.t70:active{transform:scale(.97);transition:transform var(--t-press) var(--ease-out)}
 .ib{width:44px;height:44px}

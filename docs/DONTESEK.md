@@ -313,3 +313,23 @@ A mérleg: `cd app && python -m alfred.eval60 --fails` (kódos csoportok, modell
   nyitott lap/ablak alatt sem.
 - **Nem változott:** az alsó sáv (Ma, Rád vár, mikrofon, Munka, Több) – a U4 mérése szerint minden nézet ≤ 2 lépés.
 - **Valódi telefonon nem kipróbált:** telepítés, gyors gombok, iPhone-os belépés a telepített appban – TESZTKARTYA U5.
+
+## D26 – Asztal és kontroller: gépi bejárás 1280 és 1920 px-en (U6, 2026-12-19)
+
+- **Mérés:** 30 nézet × 1280×800 és 1920×1200: vízszintes görgetés, kilógás; billentyűzet (Tab-bejárás: elérhető-e,
+  látszik-e a fókusz, takarja-e valami, a képen marad-e); kontroller (a D-pad lépésszabályával gráfot építünk minden
+  fókuszálható elemre, és megnézzük, mi nem érhető el a nézet első eleméből). Plusz valódi kontroller-út hamis Gamepad
+  API-val (D-pad, A, B, LB/RB, Kijelző mód) – 10/10 rendben.
+- **Talált hibák és javításuk:**
+  - *Teljes képernyős módok* (Kijelző, Töltőképernyő, Univerzum): a Tab és a kontroller a takart menüre és fülekre is
+    rálépett. Most a mód alatt a keret `inert`, kilépéskor visszaáll (`n80Inert`).
+  - *Fókuszkeret hiányzott* a keret nélküli mezőkön (csevegő, HUD-kereső, Hírek és Jegyzetek keresője). Most
+    `:focus-visible` keretet kapnak; a két parancssornak a dobozán van (`:focus-within`), ott nem duplázzuk.
+  - *Kontroller-lépés:* a középpontok szerinti szabály a különböző szélességű elemeket (eszközchipek) kihagyta, és lefelé
+    lépve átcsúszott a bal menübe. Új szabály: élek közti rés + oldalirányú eltérés (átfedés = 0), előbb a saját területen
+    belül (menü, fejléc, nézet), kártya és a benne lévő gomb között a kezdő élhez mérve; ha nincs találat, a régi szabály.
+- **1920 px (100% nagyítás):** a keret 1500 → 1840 px széles, a nézet 1222 → 1562 px; 1280 px-en (a Legion Go
+  alapértelmezett 150%-os nagyításán) nem változik semmi.
+- **Eredmény:** 60 nézetállapot, 4800+ fókuszálható elem: 0 nem elérhető kontrollerrel, 0 fókuszkeret nélküli, 0 takart,
+  0 vízszintes görgetés, 0 oldalhiba.
+- **Nem kipróbált a gépen:** valódi Legion Go kontroller (WebView2-ben), Windows-nagyítás 150% / 100% – TESZTKARTYA U6.

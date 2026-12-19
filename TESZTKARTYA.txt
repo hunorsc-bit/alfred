@@ -17,6 +17,14 @@ U5. Telefon (egykezes hasznalat, telepitett webalkalmazas) - 15 perc, telefonrol
    [ ] Telepitett appban: bal szelrol jobbra huzas = Vissza (iPhone-on is); Androidon a rendszer-vissza ugyanigy mukodik.
    [ ] Alfred leallitva -> az app "nem erheto el" oldalt mutat (nem feher kepernyo); ujrainditas utan frissitesre visszajon.
 
+U6. Asztal es kontroller (Legion Go, 1920x1200) - 15 perc
+   [ ] Beallitasok -> Kijelzo -> Meretezes: 150% (ajanlott) es 100% - Alfred mindkettoben olvashato, nincs oldalra gorgetes.
+   [ ] Csak kontrollerrel: D-pad le/jobbra a tartalomban lep (nem csuszik at a bal menube), A = megnyom, B = vissza,
+       LB/RB = elozo/kovetkezo oldal. Eszkoztar (Gep -> Eszkoztar): minden eszkozchip elerheto D-paddel.
+   [ ] Kijelzo mod / Toltokepernyo / Univerzum: a kontroller es a Tab NEM megy a takart menure; B/Esc kilep, utana minden ujra elerheto.
+   [ ] Csak billentyuzettel (Tab, Shift+Tab, Enter, Esc): minden gombon es mezon latszik a fokusz-keret (parancssor, kereso, csevego is).
+   [ ] Kulso monitoron (1920 szeles, 100%): a felulet szelesebb, kevesebb ures sav a ket oldalon.
+
 M. Modulok, Tanulas, Onfejlesztes (Gephaz) - 20 perc
    [ ] Gephaz -> Modulok: Ugyfelek "bekapcsolva". Kikapcsolas -> "ugyfelek listaja" kerdesre: "modul most nincs bekapcsolva".
        Bekapcsolas -> ujra mukodik, az ugyfelek megvannak.
