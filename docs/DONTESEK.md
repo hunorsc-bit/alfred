@@ -296,3 +296,20 @@ A mérleg: `cd app && python -m alfred.eval60 --fails` (kódos csoportok, modell
   mind célba ér legfeljebb 2 lépésből, és a Vissza mind a 160 esetben az indulási oldalra visz; oldalhiba nincs.
 - **Nem változott:** az öt terület és a menüpontok sorrendje – használati adat a gépről még nincs; átrendezés csak mért
   használat alapján, külön döntéssel.
+
+## D25 – Telefon: mérés minden nézetben, 44 px-es érintési cél, telepíthető webalkalmazás (U5, 2026-12-19)
+
+- **Mérés:** böngészős telefon-emuláció (érintés, 390×844 és 360×780), 30 nézet: vízszintes görgetés, kilógó elem és
+  44 px alatti érintési cél. Kiinduláskor görgetés és kilógás már nem volt; kicsi cél volt: Áttekintés üzemmód-sáv (40),
+  Hírek 6/24/48/72 óra (32), Csempék „Bekötés ›” és Figyelők gomb, Tudásbázis választó és jelölőnégyzet.
+- **Javítás:** érintéses eszközön (`pointer:coarse`) a 44 px-es minimum `html[data-theme]` előtaggal erősebb a nézetek saját
+  szabályainál; a beágyazott `min-height` gyors gombokat (`.o63-qb`) csak itt írja felül `!important`. Jelölőnégyzetnél a
+  címke a cél. Asztalon (egér) a sűrűbb méret marad. Utána: 0 kicsi cél, 0 görgetés, 0 kilógás, 0 oldalhiba (60 nézetállapot).
+- **Telepíthető webalkalmazás:** a manifest `id`/`scope`/`lang` mezőt és 4 gyors gombot kapott (Ma, Rád vár, Beszélgetés,
+  Teendők – Android legfeljebb 4-et mutat); a Chromium szerint telepíthető (0 hiba), a service worker hálózat nélkül a
+  „nem érhető el” oldalt adja. Tailscale-címen a `--telefon` mód HTTPS-e kell hozzá (eddig is).
+- **Gesztus:** telepített appban a bal szélről jobbra húzás = egységes vissza (`navBack`, D24) – iPhone-on a telepített
+  webalkalmazásnak nincs rendszer-vissza gesztusa. Böngészőben nem fut (ott a böngésző saját gesztusa a vissza),
+  nyitott lap/ablak alatt sem.
+- **Nem változott:** az alsó sáv (Ma, Rád vár, mikrofon, Munka, Több) – a U4 mérése szerint minden nézet ≤ 2 lépés.
+- **Valódi telefonon nem kipróbált:** telepítés, gyors gombok, iPhone-os belépés a telepített appban – TESZTKARTYA U5.

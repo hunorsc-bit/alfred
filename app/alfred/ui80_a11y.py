@@ -135,6 +135,11 @@ button:not(:disabled):active,[role=button]:active,.t70:active{transform:scale(.9
  button,[role=button],[role=tab],[role=option],select,input:not([type=checkbox]):not([type=radio]):not([type=range]),summary{min-height:var(--target,44px)}
  button,[role=button],[role=tab]{min-width:var(--target,44px)}
  input[type=checkbox],input[type=radio]{width:24px;height:24px}
+ /* U5 (#77): a 44 px-es alsó határ erősebb szelektorral – a nézetek tömör szabályai (pl. .n63seg button, .m80-bar button) ne írják felül */
+ html[data-theme] :is(button,[role=button],[role=tab],[role=option],select,summary,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden])){min-height:var(--target,44px)}
+ html[data-theme] .o63-qb{min-height:var(--target,44px)!important}
+ html[data-theme] #v-news .n63seg button{min-height:var(--target,44px)}
+ html[data-theme] label:has(>input:is([type=checkbox],[type=radio])){min-height:var(--target,44px);display:inline-flex;align-items:center;gap:8px}
 }
 #stop{background:var(--stop-bg)}
 .app,.main{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
