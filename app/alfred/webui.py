@@ -289,7 +289,7 @@ button.nr{width:100%;text-align:left}button.nr:hover{background:var(--soft)}
 /*@@HUD_CSS@@*/
 /*@@EXT_CSS@@*/
 </style></head><body>
-<div id="busybar"></div><div id="band"></div><div id="toasts"></div>
+<div id="busybar"></div><div id="band"></div><div id="toasts" role="status" aria-live="polite"></div>
 <div class="shell">
  <nav class="rail" aria-label="Menü"><div class="logo"><img src="/brand/logo-feher.svg" alt="Alfréd" width="36" height="36"></div><div class="navs" id="navs"></div></nav>
  <div class="main">
@@ -684,7 +684,7 @@ function buildTools(){const t=$('tools');
   h('button',{class:'ib',id:'b-bell',title:'Emlékeztetők','aria-label':'Emlékeztetők',onclick:()=>go('tasks')},ico('bell',19),h('span',{class:'dot'})),
   h('button',{class:'ib',id:'b-spk',title:'Felolvasás (hangos kérdésre)','aria-label':'Felolvasás be/ki',onclick:()=>{VO.read=!VO.read;try{localStorage.setItem('alfred_tts',VO.read?'1':'0')}catch(e){}$('b-spk').classList.toggle('off',!VO.read);toast(VO.read?'Felolvasás bekapcsolva':'Felolvasás kikapcsolva')}},ico('spk',19)),
   h('button',{class:'ib',id:'b-theme',title:'Téma','aria-label':'Téma',onclick:toggleTheme},ico('moon',19)),
-  h('button',{id:'stop',title:'Vészleállítás','aria-label':'Vészleállítás',onclick:stopNow},ico('stop',16),h('span',{},'STOP')),
+  h('button',{id:'stop',title:'Vészleállítás','aria-label':'STOP – vészleállítás',onclick:stopNow},ico('stop',16),h('span',{},'STOP')),
   h('div',{class:'me-dot',id:'me'},'A',h('i')));
  $('cmd-ic').appendChild(ico('search',17))}
 async function stopNow(){try{const r=await fetch('/api/stop',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});const j=await r.json();toast(j.text,'warn');sys(j.text)}catch(e){toast('A leállítás nem ment át: '+e,'warn')}}

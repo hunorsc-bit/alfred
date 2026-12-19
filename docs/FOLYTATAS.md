@@ -38,7 +38,10 @@ A szabályok a `CLAUDE.md`-ben vannak (magyarul, tömören; kérdés választhat
 - **U6 #78:** asztali gépi bejárás 30 nézet × 1280/1920 (Tab, fókuszkeret, takarás, kontroller-gráf) + hamis Gamepad API-s
   út: teljes képernyős módok alatt `inert` keret, fókuszkeret a keret nélküli mezőkön, kontroller-lépés élek szerint és
   saját területen belül, 1920 px-en szélesebb keret (1840). TESZTKARTYA „U6”, D26, képek: `docs/kepek/u6/`.
-- **Következő:** U7 #79 WCAG 2.2 AA – fázisonként jóváhagyással.
+- **U7 #79:** WCAG 2.2 AA gépi mérés a CI-ban (`a11y/axe.js`, axe-core 4.14: 31 nézet × 1280/390 × 3 téma, job
+  `akadalymentesseg`) + kézi lista `docs/akadalymentesseg.md`. Javítva: fülsor, nevek, görgethető területek, kontraszt
+  (hibaszín a háttéren is), felolvasható értesítés; új szövegméret-választó (`ui.scale`). TESZTKARTYA „U7”, D27, képek: `docs/kepek/u7/`.
+- **Következő:** U8 #80 – fázisonként jóváhagyással.
 
 ## Állapot (2026-12-13)
 

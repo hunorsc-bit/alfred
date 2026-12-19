@@ -110,7 +110,7 @@ Az alap az UI-80 ágon készül ([terv](terv/8.0-ui-ux-terv.md), #86–#95); itt
 | U4 ✅ | Információs architektúra és navigáció | minden nézet legfeljebb 2 lépésből elérhető |
 | U5 ✅ | Telefonos felület teljes átdolgozása (390 px-től, PWA) | nincs vízszintes görgetés, TESZTKARTYA telefonon |
 | U6 ✅ | Webes és asztali felület (1280 px, Legion Go 1920×1200, kontroller) | kontrollerrel végigjárható |
-| U7 | Akadálymentesség (WCAG 2.2 AA) | automatikus ellenőrzés a CI-ban + kézi lista |
+| U7 ✅ | Akadálymentesség (WCAG 2.2 AA) | automatikus ellenőrzés a CI-ban + kézi lista |
 | U8 | Első indítás és üres állapotok | tiszta adatbázissal minden nézet érthető |
 | U9 | Használhatósági teszt + képernyőkép-regresszió | regresszió a CI-ban, eredmény a DONTESEK-ben |
 | U10 | 9.99 zárás | README-képek cseréje, TESZTKARTYA telefon + asztal |

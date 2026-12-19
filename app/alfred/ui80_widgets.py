@@ -74,7 +74,7 @@ function w80Agent(a){const ms=Object.values(T70.meta).filter(m=>m.agent===a.id);
  const cells=ms.map(m=>{const x=T70.lay.find(y=>y.id===m.id)||{id:m.id,size:m.size,on:false};
   const el=t70Tile({id:x.id,size:x.size,on:x.on},true,true);el.classList.remove('nav');el.removeAttribute('role');el.removeAttribute('tabindex');el.onclick=null;el.onkeydown=null;
   el.append(h('div',{class:'w80-ctl'},
-   h('button',{'data-w80f':m.id+':on','aria-pressed':String(!!x.on),'aria-label':(x.on?'Levétel a kezdőlapról: ':'Kezdőlapra: ')+t70T(m),
+   h('button',{'data-w80f':m.id+':on','aria-pressed':String(!!x.on),'aria-label':(x.on?'A kezdőlapon – levétel: ':'Kezdőlapra – ')+t70T(m),
     onclick:()=>w80Set(m.id,y=>{y.on=!y.on;if(y.on)T70.data[m.id]=T70.data[m.id]||null})},x.on?'✓ A kezdőlapon':'+ Kezdőlapra'),
    m.sizes.length>1?h('button',{'data-w80f':m.id+':s','aria-label':'Méret: '+T70SZ[x.size]+' – '+t70T(m),onclick:()=>w80Size(m.id)},'Méret: '+T70SZ[x.size]):null));
   return el});

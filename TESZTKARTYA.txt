@@ -25,6 +25,15 @@ U6. Asztal es kontroller (Legion Go, 1920x1200) - 15 perc
    [ ] Csak billentyuzettel (Tab, Shift+Tab, Enter, Esc): minden gombon es mezon latszik a fokusz-keret (parancssor, kereso, csevego is).
    [ ] Kulso monitoron (1920 szeles, 100%): a felulet szelesebb, kevesebb ures sav a ket oldalon.
 
+U7. Akadalymentesseg (WCAG 2.2 AA) - 15 perc, lista: docs/akadalymentesseg.md
+   [ ] Narrator (Win+Ctrl+Enter): Tab a Ma, Rad var, Beszelgetes, Beallitasok oldalon - minden gombnak magyar neve van,
+       a fulek "ful" kent szolnak, egy ertesites (pl. mentes) felolvasodik.
+   [ ] Csak billentyuzet: a HUD eszkozlista, a Tervezo idovonal es a Heti meres tablazat Tab-bal elerheto, nyilakkal gorgetheto.
+   [ ] Ctrl + 200%-ig: olvashato, nincs oldalra gorgetes. Beallitasok -> Szovegmeret 130%: azonnal nagyobb, ujrainditas
+       utan es a telefonon is 130%; 100% visszaallitja.
+   [ ] Windows: Kisegito lehetosegek -> Animacios effektusok KI -> Alfredban nincs animacio (Univerzum, gomb-attunes).
+   [ ] Nagy kontraszt es Uveghatas tema: hibaszoveg (pl. Beallitasok rossz ertek) jol olvashato.
+
 M. Modulok, Tanulas, Onfejlesztes (Gephaz) - 20 perc
    [ ] Gephaz -> Modulok: Ugyfelek "bekapcsolva". Kikapcsolas -> "ugyfelek listaja" kerdesre: "modul most nincs bekapcsolva".
        Bekapcsolas -> ujra mukodik, az ugyfelek megvannak.

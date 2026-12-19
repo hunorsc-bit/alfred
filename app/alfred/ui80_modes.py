@@ -217,7 +217,7 @@ function m80Hud(loaded){const v=$('v-hud80');if(!v)return;const rad=m80Rad(),n=r
  const orbs=ring.map((a,i)=>{const ang=(i/ring.length)*2*Math.PI-Math.PI/2,x=50+40*Math.cos(ang),y=50+40*Math.sin(ang);
   return h('button',{class:'m80-orb','data-st':a.state||'',style:'left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%',title:(AG80X[a.id]||{}).role||'',onclick:()=>{N80.cat='fo';go('agents')}},
    h('b',{},a.name),h('span',{},h('i',{}),a.state?M80ST[a.state]||a.state:'nincs adat'),a.now?h('em',{},a.now.title||''):null)});
- const core=h('button',{class:'m80-core',onclick:()=>go('rad'),'aria-label':n?n+' döntés vár rád':'Nincs rád váró döntés'},h('small',{},'Alfréd'),h('b',{},String(n)),h('span',{},n?'döntés vár rád':'nincs rád váró döntés'));
+ const core=h('button',{class:'m80-core',onclick:()=>go('rad')},h('small',{},'Alfréd'),h('b',{},String(n)),h('span',{},n?'döntés vár rád':'nincs rád váró döntés'));
  const g=m80D('gep'),w=m80Watch(),u=m80D('ugynokok'),now=(u&&u.now)||[];
  const sys=h('section',{class:'m80-pn'},h('h3',{},'Rendszer'),
   g?[h('div',{class:'m80-kv'},h('span',{},'Modell'),h('b',{},g.model||'nincs betöltve')),h('div',{class:'m80-kv'},h('span',{},'Processzor'),h('b',{},g.cpu!=null?Math.round(g.cpu)+'%':'nincs adat')),
@@ -252,7 +252,7 @@ function m80Paper(loaded){const v=$('v-paper');if(!v)return;const now=new Date()
   ['Banner','Gép','gep','helyi','settings',g?'Processzor '+(g.cpu!=null?Math.round(g.cpu)+'%':'–')+', lemez '+(g.disk&&g.disk.pct!=null?Math.round(g.disk.pct)+'% foglalt':'–')+(g.model?', modell: '+g.model:', modell nincs betöltve')+'.':null]];
  const cols=h('div',{class:'m80-cols'},R.map(([ag,t,id,src,to,txt])=>h('button',{class:'m80-col',onclick:()=>{if(to==='agents')N80.cat='allando';go(to)}},
   h('small',{},ag+' · '+t),h('p',{},txt||'nincs adat'),m80Src(id,ag,src))));
- const tick=h('div',{class:'m80-tick','aria-label':'Figyelő-hírszalag'},w.L.map(x=>h('span',{'data-st':x.state},h('b',{},x.name),H80W[x.state])),
+ const tick=h('div',{class:'m80-tick',tabindex:'0',role:'region','aria-label':'Figyelő-hírszalag'},w.L.map(x=>h('span',{'data-st':x.state},h('b',{},x.name),H80W[x.state])),
   ((nw&&nw.items)||[]).slice(0,6).map(x=>h('span',{},h('b',{},x.source),x.title)));
  v.replaceChildren(h('div',{class:'m80'},m80Bar('paper'),h('article',{class:'m80-paper'},
   h('header',{class:'m80-mast'},h('h1',{},'Alfréd Napilap'),h('p',{},ed+' · '+(nd&&nd.date_label||now.toLocaleDateString('hu-HU'))+' · minden rovat a főoldal adataiból')),

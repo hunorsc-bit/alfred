@@ -734,6 +734,7 @@ def _mix(a, b, p):
 def crit_ink(t):
     """U3: hibaszín szöveghez – a piros és a téma szövegszínének keveréke, témánként úgy, hogy a felületeken ≥ 4,5:1 legyen."""
     grounds = [t["surf"], t["surf2"]] + ([t["acc2"]] if re.fullmatch(r"#[0-9a-fA-F]{6}", t["acc2"]) else [])
+    grounds += re.findall(r"#[0-9a-fA-F]{6}", t["bg"])            # U7: a háttér (átmenet színei is) – kártyán kívüli hibaszöveg
     for k in range(70, 0, -5):
         c = _mix(CRIT, t["text"], k / 100)
         if all(contrast(c, g) >= 4.5 for g in grounds):
@@ -809,6 +810,8 @@ html[data-theme] .pill[style*="color:var(--acc)"]{background:var(--acc)!importan
 .t80-opt{all:unset;box-sizing:border-box;cursor:pointer;border-radius:12px;padding:var(--s2);min-height:var(--target);
  display:flex;flex-direction:column;gap:6px;border:2px solid transparent;outline-offset:2px}
 .t80-opt:focus-visible{outline:3px solid var(--acc)}
+.t80-sc{display:flex;gap:6px;flex-wrap:wrap}.t80-sc button{min-height:var(--target);min-width:64px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--surf);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.t80-sc button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
 .t80-opt[aria-pressed=true]{border-color:var(--acc)}
 .t80-opt .pv{border-radius:8px;height:56px;padding:8px;display:flex;flex-direction:column;justify-content:space-between}
 .t80-opt .pv i{display:block;height:8px;border-radius:4px;width:70%}
@@ -961,6 +964,16 @@ setTheme=function(v){const id=t80Resolve(v),t=THEMES80.find(x=>x.id===id),de=doc
 toggleTheme=function(){setTheme(document.documentElement.dataset.mode==='dark'?'mica':'grafitmenta')};
 T80.mq.addEventListener&&T80.mq.addEventListener('change',()=>{if(t80Pref()==='auto')setTheme('auto')});
 setTheme(t80Pref());
+/* U7: szövegméret (ui.scale, 85–140%) – az egész felület nagyít, a tördelés követi (WCAG 1.4.4); ezen az eszközön azonnal, a szerveren is mentve */
+const T80SC=[90,100,115,130];
+function t80Scale(v,save){v=Math.max(85,Math.min(140,parseInt(v,10)||100));const r=document.documentElement;r.style.zoom=v===100?'':String(v/100);r.dataset.scale=String(v);
+ try{localStorage.setItem('alfred_scale',String(v))}catch(e){}document.querySelectorAll('.t80-sc button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===v)));
+ if(save)xapi('/api/settings',{key:'ui.scale',value:String(v)}).catch(e=>toast('A szövegméret csak ezen az eszközön változott: '+e.message,'warn'))}
+try{const v=localStorage.getItem('alfred_scale');if(v)t80Scale(v)}catch(e){}
+xapi('/api/settings').then(s=>{const x=s.settings&&s.settings['ui.scale'];if(x&&x.value&&String(x.value)!==document.documentElement.dataset.scale)t80Scale(x.value)}).catch(()=>{});
+function t80ScalePick(){const cur=+(document.documentElement.dataset.scale||100);
+ return h('div',{class:'t80-wrap'},h('div',{class:'x-l'},h('span',{},'Szövegméret'),h('small',{},'Az egész felület nagyobb lesz; a Ctrl + és Ctrl − is működik.')),
+  h('div',{class:'t80-sc',role:'group','aria-label':'Szövegméret'},T80SC.map(v=>h('button',{'data-v':String(v),'aria-pressed':String(cur===v),onclick:()=>t80Scale(v,true)},v+'%'))))}
 /* U3: az Alap zöld / Jarvis HUD / Fekete lyuk témához az Áttekintés azonos nevű bőre tartozik – választáskor együtt vált */
 function t80Skin(id){const sk={alapzold:'alap',jarvishud:'jarvis',feketelyuk:'fekete'}[id];if(sk&&typeof o63SetTheme==='function'&&O63.theme!==sk)o63SetTheme(sk)}
 function t80Picker(){const cur=t80Pref();
@@ -976,5 +989,5 @@ function t80Picker(){const cur=t80Pref();
    THEMES80.map(t=>opt(t.id,t.label,t.purpose,pv(t)))))}
 {const _x80=xSettings;xSettings=function(f){_x80(f);const v=$('v-settings');if(!v)return;
  const g=[...v.querySelectorAll('.x-card')].find(c=>{const t=c.querySelector('h3');return t&&t.textContent===xt('g_ui')});
- if(!g)return;const old=g.querySelector('.t80-wrap');old?old.replaceWith(t80Picker()):g.appendChild(t80Picker())};RENDER.settings=xSettings}
+ if(!g)return;g.querySelectorAll('.t80-wrap').forEach(o=>o.remove());g.append(t80Picker(),t80ScalePick())};RENDER.settings=xSettings}
 """

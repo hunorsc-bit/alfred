@@ -229,7 +229,7 @@ function tTimeline(rows,items,o){o=o||{};const H0=o.from||8*60,H1=o.to||19*60+30
   for(const it of items){if(!it.follows||!pos[it.ref]||!pos[it.follows])continue;const a=pos[it.follows],b=pos[it.ref],x1=a.x+a.w,y1=a.y,x2=b.x-2,y2=b.y,mx=x1+Math.max(10,(x2-x1)/2);
    const p=document.createElementNS(NS,'path');p.setAttribute('d','M'+x1+' '+y1+' H'+mx+' V'+y2+' H'+x2);p.setAttribute('fill','none');p.setAttribute('stroke','currentColor');p.setAttribute('stroke-width','1.4');p.setAttribute('opacity','.55');arrows.appendChild(p);
    const hd=document.createElementNS(NS,'path');hd.setAttribute('d','M'+(x2-7)+' '+(y2-4)+' L'+x2+' '+y2+' L'+(x2-7)+' '+(y2+4)+'z');hd.setAttribute('fill','currentColor');hd.setAttribute('opacity','.55');arrows.appendChild(hd)}}
- const wrap=h('div',{class:'t-tl'},grid);requestAnimationFrame(layout);const ro=new ResizeObserver(()=>layout());ro.observe(grid);TP.ros.push(ro);return wrap}
+ const wrap=h('div',{class:'t-tl',tabindex:'0',role:'region','aria-label':'Napi idővonal'},grid);requestAnimationFrame(layout);const ro=new ResizeObserver(()=>layout());ro.observe(grid);TP.ros.push(ro);return wrap}
 function tDrag(b,it,ri,G){let st=null;
  b.onpointerdown=e=>{if(e.button)return;if(it.movable===false){tPop(it,e.clientX,e.clientY);return}st={x:e.clientX,y:e.clientY,moved:false,l:parseFloat(b.style.left),t:parseFloat(b.style.top)};b.setPointerCapture(e.pointerId)};
  b.onpointermove=e=>{if(!st)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;if(!st.moved&&Math.abs(dx)+Math.abs(dy)<5)return;st.moved=true;b.classList.add('drag');
@@ -338,7 +338,7 @@ function tCalendar(){const v=$('v-calendar');tOn(true);if(tFresh('cal',v)&&!TP.d
     tCalDrag(ev,it,days,PX,H0);col.appendChild(ev)}
    if(d===C.today){const nm=tM(C.now);if(nm>=H0*60&&nm<=H1*60)col.appendChild(h('div',{class:'t-now',style:'left:0;right:0;width:auto;height:2px;top:'+((nm-H0*60)/60*PX)+'px;bottom:auto'}))}
    g.appendChild(col)}
-  body=h('div',{class:'t-card'},h('div',{class:'t-tl'},g),h('div',{class:'t-legend'},'Dupla kattintás egy üres sávra: új esemény · húzd az eseményt az áthelyezéshez (15 perces lépésben)'))}
+  body=h('div',{class:'t-card'},h('div',{class:'t-tl',tabindex:'0',role:'region','aria-label':'Napi idővonal'},g),h('div',{class:'t-legend'},'Dupla kattintás egy üres sávra: új esemény · húzd az eseményt az áthelyezéshez (15 perces lépésben)'))}
  else{const m=rd.getMonth();body=h('div',{class:'t-card'},h('div',{class:'t-month'},T_DS.map(d=>h('div',{style:'font-size:13px;color:var(--t-mut);padding:0 6px'},d)),
   [...Array(42)].map((_,k)=>{const d=tAdd(C.start,k),di=C.items.filter(i=>i.day===d);return h('div',{class:'md'+(new Date(d+'T12:00:00').getMonth()!==m?' out':'')+(d===C.today?' today':''),onclick:()=>{TP.calStart=d;TP.calMode='week';TP.cal=null;tCalendar()}},
    h('b',{},String(+d.slice(8))),di.slice(0,3).map(i=>h('div',{class:'e '+i.status},i.start+' '+i.title)),di.length>3?h('div',{style:'font-size:12px;color:var(--t-mut);margin-top:4px'},'+'+(di.length-3)+' további'):null)})))}
