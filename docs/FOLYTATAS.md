@@ -35,7 +35,10 @@ A szabályok a `CLAUDE.md`-ben vannak (magyarul, tömören; kérdés választhat
 - **U5 #77:** telefonos mérés 30 nézet × 390/360 (érintés-emuláció): 0 vízszintes görgetés, 0 kilógás, 0 kicsi cél
   (`pointer:coarse` 44 px erősebb szabállyal); manifest `id/scope/lang` + 4 gyors gomb; telepített appban bal szélről
   húzás = vissza. TESZTKARTYA „U5. Telefon” pontok, D25, képek: `docs/kepek/u5/`.
-- **Következő:** U6 #78 web/asztal (1280 px, Legion Go 1920×1200, kontroller) – fázisonként jóváhagyással.
+- **U6 #78:** asztali gépi bejárás 30 nézet × 1280/1920 (Tab, fókuszkeret, takarás, kontroller-gráf) + hamis Gamepad API-s
+  út: teljes képernyős módok alatt `inert` keret, fókuszkeret a keret nélküli mezőkön, kontroller-lépés élek szerint és
+  saját területen belül, 1920 px-en szélesebb keret (1840). TESZTKARTYA „U6”, D26, képek: `docs/kepek/u6/`.
+- **Következő:** U7 #79 WCAG 2.2 AA – fázisonként jóváhagyással.
 
 ## Állapot (2026-12-13)
 

@@ -128,16 +128,27 @@ if(window.visualViewport){const vv=visualViewport;const f=()=>{const open=vv.hei
 const PADN={prev:{},t:0,rest:{},cur:null,held:0};
 const isText=e=>e&&(e.tagName==='TEXTAREA'||e.tagName==='INPUT'&&!/^(checkbox|radio|button|submit|range|color|file)$/i.test(e.type||'text'));
 function padFocusables(){const m=document.querySelector('.w-bg,.x-modal-bg,.t-modal-bg,.t-pop');const root=m||document;
- return [...root.querySelectorAll('button,a[href],input,select,textarea,[tabindex="0"]')].filter(e=>!e.disabled&&e.offsetParent!==null&&e.getBoundingClientRect().width>0)}
+ return [...root.querySelectorAll('button,a[href],input,select,textarea,[tabindex="0"]')].filter(e=>!e.disabled&&!e.closest('[inert]')&&e.offsetParent!==null&&e.getBoundingClientRect().width>0)}
 function padMark(e){if(PADN.cur&&PADN.cur!==e)PADN.cur.classList.remove('pad-cur');PADN.cur=null;
  if(isText(e)){const a=document.activeElement;if(a&&a!==document.body&&a.blur)a.blur();e.classList.add('pad-cur');PADN.cur=e}else e.focus({preventScroll:true});
  e.scrollIntoView({block:'nearest',inline:'nearest'})}
 function padMove(dx,dy){const els=padFocusables();if(!els.length)return;const a=PADN.cur&&PADN.cur.isConnected?PADN.cur:document.activeElement;const cur=a&&els.includes(a)?a:null;
  if(!cur){const main=els.find(e=>!e.closest('nav,#navs,header,.top')&&!isText(e))||els[0];padMark(main);return}
- const r=cur.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let best=null,bd=1e9;
- for(const e of els){if(e===cur)continue;const q=e.getBoundingClientRect(),ex=q.left+q.width/2,ey=q.top+q.height/2,vx=ex-cx,vy=ey-cy;
+ const C=els.filter(e=>e!==cur).map(e=>[e,e.getBoundingClientRect()]),r=cur.getBoundingClientRect(),g=padReg(cur);
+ const best=padNext(r,C.filter(x=>g.contains(x[0])),dx,dy,cur)||padNext(r,C,dx,dy,cur);if(best)padMark(best)}
+/* U6: előbb a saját területen belül lép (oldalsáv, fejléc, nézet), csak onnan kifelé – így a lefelé lépés nem csúszik át a menübe */
+const padReg=e=>e.closest('#nav80,nav,header,.top,.view,.main')||document.body;
+/* U6: térbeli lépés élek szerint – előbb a teljesen abban az irányban lévő elemek (rés + oldalirányú eltérés, átfedés = 0),
+   így a különböző szélességű gombok (címkék, eszközchipek) sem maradnak ki; ha nincs ilyen, a régi középpont-szabály */
+function padNext(r,C,dx,dy,cur){const cx=r.left+r.width/2,cy=r.top+r.height/2;let best=null,bd=1e9;
+ for(const [e,q] of C){const nest=cur&&(cur.contains(e)||e.contains(cur));   // egymásba ágyazott (kártya és a gombja): a kezdő élhez mérünk
+  const gap=nest?(dx>0?q.left-r.left:dx<0?r.right-q.right:dy>0?q.top-r.top:r.bottom-q.bottom):dx>0?q.left-r.right:dx<0?r.left-q.right:dy>0?q.top-r.bottom:r.top-q.bottom;if(nest?gap<1:gap<-2)continue;
+  const side=dx?Math.max(0,Math.max(r.top,q.top)-Math.min(r.bottom,q.bottom)):Math.max(0,Math.max(r.left,q.left)-Math.min(r.right,q.right));
+  const c=dx?Math.abs(q.top+q.height/2-cy):Math.abs(q.left+q.width/2-cx),d=Math.max(0,gap)+side*2.5+c*.1;if(d<bd){bd=d;best=e}}
+ if(best)return best;
+ for(const [e,q] of C){const vx=q.left+q.width/2-cx,vy=q.top+q.height/2-cy;
   if(dx&&Math.sign(vx)!==dx||dy&&Math.sign(vy)!==dy)continue;const along=dx?Math.abs(vx):Math.abs(vy),side=dx?Math.abs(vy):Math.abs(vx),d=along+side*2.5;if(d<bd){bd=d;best=e}}
- if(best)padMark(best)}
+ return best}
 function padView(d){const ids=VIEWS.map(v=>v[0]);const i=ids.indexOf(view);go(ids[(i+d+ids.length)%ids.length])}
 function padScroller(){let e=document.querySelector('.view.on');while(e&&e!==document.body){const cs=getComputedStyle(e);if(/(auto|scroll)/.test(cs.overflowY)&&e.scrollHeight>e.clientHeight+4)return e;e=e.parentElement}return document.scrollingElement}
 function padPick(){const pads=[...navigator.getGamepads()].filter(g=>g&&g.connected!==false&&g.mapping==='standard');return pads.find(g=>g.buttons.some(x=>x.pressed))||pads[0]||null}

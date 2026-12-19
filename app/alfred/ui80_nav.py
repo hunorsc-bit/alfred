@@ -614,6 +614,12 @@ function n80Back(){const b=$('b-back');if(!b)return;const ok=navCanBack();b.hidd
 function n80Edge(){const sa=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;let g=null;
  addEventListener('touchstart',e=>{const t=e.touches[0];g=e.touches.length===1&&t.clientX<24&&sa()&&!document.querySelector('.n80-sheet,.x-sheet-bg,.x-modal-bg,.modal,dialog[open]')?{x:t.clientX,y:t.clientY,t:Date.now()}:null},{passive:true});
  addEventListener('touchend',e=>{if(!g)return;const t=e.changedTouches[0],dx=t.clientX-g.x,dy=Math.abs(t.clientY-g.y),ok=dx>70&&dy<50&&Date.now()-g.t<700;g=null;if(ok)navBack()},{passive:true})}
+/* U6: teljes képernyős mód (Kijelző, Töltőképernyő, Univerzum) alatt a takart keret nem kap fókuszt (Tab, kontroller) */
+const N80IN=[];
+function n80Inert(){while(N80IN.length)N80IN.pop().inert=false;
+ const fs=document.querySelector('.view.on .ks,.view.on .bt')||(document.body.classList.contains('uni-on')&&$('v-universe'));
+ if(!fs||!fs.isConnected)return;for(let a=fs;a&&a!==document.body;a=a.parentElement)for(const s of a.parentElement.children)
+  if(s!==a&&!s.inert&&!/^(SCRIPT|STYLE)$/.test(s.tagName)){s.inert=true;N80IN.push(s)}}
 function n80Fav(id){const i=N80.fav.indexOf(id);if(i>=0)N80.fav.splice(i,1);else{if(N80.fav.length>=N80MAX){toast('Legfeljebb '+N80MAX+' kedvenc tűzhető ki.');return}N80.fav.push(id)}
  try{localStorage.setItem('alfred_fav80',JSON.stringify(N80.fav))}catch(e){}n80Render()}
 /* billentyű és kontroller: nyilak a menüben, Enter nyit, Esc bezár */
@@ -683,8 +689,8 @@ function n80SugGo(i){const e=N80.res[i],inp=$('cmd-in');if(!e)return;inp.value='
    else if(e.key==='Escape'){e.preventDefault();ul.hidden=true;N80.sel=-1}})}
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.n80-sheet'))n80Sheet()});
  navRender=n80Render;aSheet=n80Sheet;RENDER.soon=n80Soon;
- {const _g=go;go=function(v){n80Pick(v);const r=_g.apply(this,arguments);n80Back();return r}}
- window.addEventListener('popstate',()=>setTimeout(n80Back,0));
+ {const _g=go;go=function(v){n80Pick(v);const r=_g.apply(this,arguments);n80Back();setTimeout(n80Inert,80);return r}}
+ window.addEventListener('popstate',()=>setTimeout(()=>{n80Back();n80Inert()},80));
  n80Edge();
  {const _s=setTheme;setTheme=function(){const r=_s.apply(this,arguments);n80Render();return r}}
  matchMedia('(min-width:1101px)').addEventListener('change',()=>n80Render());
