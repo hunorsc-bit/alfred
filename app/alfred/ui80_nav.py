@@ -610,6 +610,10 @@ function n80Tabs(cur){const t=$('atabs');if(!t)return;t.textContent='';t.hidden=
  t.append(h('button',{class:'n80-star','aria-pressed':String(f),title:f?'Levétel a kedvencek közül':'Kitűzés a kedvencek közé (max. '+N80MAX+')',onclick:()=>n80Fav(cur.id)},(f?'★':'☆')+' Kedvenc'))}
 function n80Back(){const b=$('b-back');if(!b)return;const ok=navCanBack();b.hidden=!ok;
  const p=(history.state||{}).prev;b.setAttribute('aria-label',ok&&p?'Vissza: '+p:'Vissza');b.title=ok&&p?'Vissza: '+p+' (Alt+←, kontroller B)':'Vissza'}
+/* U5: telepített webalkalmazásban (iOS-en nincs rendszer-vissza) a bal szélről jobbra húzás = egységes vissza */
+function n80Edge(){const sa=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;let g=null;
+ addEventListener('touchstart',e=>{const t=e.touches[0];g=e.touches.length===1&&t.clientX<24&&sa()&&!document.querySelector('.n80-sheet,.x-sheet-bg,.x-modal-bg,.modal,dialog[open]')?{x:t.clientX,y:t.clientY,t:Date.now()}:null},{passive:true});
+ addEventListener('touchend',e=>{if(!g)return;const t=e.changedTouches[0],dx=t.clientX-g.x,dy=Math.abs(t.clientY-g.y),ok=dx>70&&dy<50&&Date.now()-g.t<700;g=null;if(ok)navBack()},{passive:true})}
 function n80Fav(id){const i=N80.fav.indexOf(id);if(i>=0)N80.fav.splice(i,1);else{if(N80.fav.length>=N80MAX){toast('Legfeljebb '+N80MAX+' kedvenc tűzhető ki.');return}N80.fav.push(id)}
  try{localStorage.setItem('alfred_fav80',JSON.stringify(N80.fav))}catch(e){}n80Render()}
 /* billentyű és kontroller: nyilak a menüben, Enter nyit, Esc bezár */
@@ -681,6 +685,7 @@ function n80SugGo(i){const e=N80.res[i],inp=$('cmd-in');if(!e)return;inp.value='
  navRender=n80Render;aSheet=n80Sheet;RENDER.soon=n80Soon;
  {const _g=go;go=function(v){n80Pick(v);const r=_g.apply(this,arguments);n80Back();return r}}
  window.addEventListener('popstate',()=>setTimeout(n80Back,0));
+ n80Edge();
  {const _s=setTheme;setTheme=function(){const r=_s.apply(this,arguments);n80Render();return r}}
  matchMedia('(min-width:1101px)').addEventListener('change',()=>n80Render());
  n80Pick(view);n80Render()})();

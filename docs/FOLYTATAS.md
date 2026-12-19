@@ -32,7 +32,10 @@ A szabályok a `CLAUDE.md`-ben vannak (magyarul, tömören; kérdés választhat
 - **U4 #76:** `docs/navigacio.md` (generált: `python -m alfred.navmap ../docs/navigacio.md`), fülnézetek alpontként (oldalsáv,
   felső menüsor, Több lap) → minden nézet ≤ 2 lépés; egységes vissza: `navState`/`navBack` (előzmény, fejléc ← Vissza,
   Alt+←, kontroller B, Esc a teljes képernyős módokban). 160 menüút végigkattintva, D24.
-- **Következő:** U5 #77 telefon – fázisonként jóváhagyással.
+- **U5 #77:** telefonos mérés 30 nézet × 390/360 (érintés-emuláció): 0 vízszintes görgetés, 0 kilógás, 0 kicsi cél
+  (`pointer:coarse` 44 px erősebb szabállyal); manifest `id/scope/lang` + 4 gyors gomb; telepített appban bal szélről
+  húzás = vissza. TESZTKARTYA „U5. Telefon” pontok, D25, képek: `docs/kepek/u5/`.
+- **Következő:** U6 #78 web/asztal (1280 px, Legion Go 1920×1200, kontroller) – fázisonként jóváhagyással.
 
 ## Állapot (2026-12-13)
 

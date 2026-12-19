@@ -3,7 +3,9 @@ Minden szöveg textContent-tel kerül az oldalra – a külső tartalom (untrust
 Az ikonok createElementNS-sel épülnek, nincs innerHTML."""
 from .ui80_tokens import META_BG  # UI-80 F8: a böngészősáv színe is a tokenekből
 
-MANIFEST = '''{"name":"Alfréd","short_name":"Alfréd","start_url":"/","display":"standalone",
+MANIFEST = '''{"name":"Alfréd","short_name":"Alfréd","id":"/","start_url":"/","scope":"/","display":"standalone",
+"lang":"hu","dir":"ltr","orientation":"any","description":"Helyben futó magyar asszisztens",
+"shortcuts":[{"name":"Ma","url":"/#/hud80"},{"name":"Rád vár","url":"/#/rad"},{"name":"Beszélgetés","url":"/#/chat"},{"name":"Teendők","url":"/#/tasks"}],
 "background_color":"@@BG@@","theme_color":"@@BG@@",
 "icons":[{"src":"/brand/ikon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"},
 {"src":"/brand/ikon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},

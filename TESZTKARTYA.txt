@@ -7,6 +7,16 @@ T. Tiszta gep - egy ut (menu A) - 30 perc, frissen telepitett Windows 11
    [ ] A vegen: elso valasz a modelltol + "Telepites utani ellenorzes: RENDBEN/FIGYELEM".
    [ ] Gephaz -> "Telepites utani ellenorzes" kartya ugyanazt mutatja; "Ellenorzes most" ujrafuttatja.
 
+U5. Telefon (egykezes hasznalat, telepitett webalkalmazas) - 15 perc, telefonrol a Tailscale-cimen (menu: telefon)
+   [ ] Telefon bongeszo -> Alfred: Csempek, Ma, Rad var, Munka, Tobb lap - SEHOL nincs oldalra gorgetes, semmi nem log ki.
+   [ ] Minden gomb huvelykujjal elsore talal (nincs "mellenyomas"): Hirek 6 ora/24 ora, Bekotes, uzemmod-sav, Tobb lap.
+   [ ] Also sav (Ma, Rad var, Munka, Tobb) egy kezzel, also harmadbol elerheto; a Tobb lap alulrol nyilik.
+   [ ] Android Chrome: menu -> "Alkalmazas telepitese" (iPhone Safari: Megosztas -> "Fooldalhoz adas") -> Alfred ikon
+       a kezdokepernyon, sajat ablakban (cimsor nelkul) nyilik. Ha belepest ker (iPhone-on lehet): parositas ugyanugy, utana megmarad.
+   [ ] Az ikont hosszan nyomva gyors gombok: Ma, Rad var, Beszelgetes, Teendok -> a megfelelo oldal nyilik.
+   [ ] Telepitett appban: bal szelrol jobbra huzas = Vissza (iPhone-on is); Androidon a rendszer-vissza ugyanigy mukodik.
+   [ ] Alfred leallitva -> az app "nem erheto el" oldalt mutat (nem feher kepernyo); ujrainditas utan frissitesre visszajon.
+
 M. Modulok, Tanulas, Onfejlesztes (Gephaz) - 20 perc
    [ ] Gephaz -> Modulok: Ugyfelek "bekapcsolva". Kikapcsolas -> "ugyfelek listaja" kerdesre: "modul most nincs bekapcsolva".
        Bekapcsolas -> ujra mukodik, az ugyfelek megvannak.
