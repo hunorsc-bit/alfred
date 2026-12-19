@@ -39,9 +39,9 @@ DS_CSS = r"""
 .ds-badge{font:700 var(--fs-xs)/1 var(--font);letter-spacing:.04em;padding:4px 8px;border-radius:999px;background:var(--surf2);color:var(--ink);white-space:nowrap}
 .ds-tile[data-state=ok] .ds-badge{background:var(--ok);color:var(--on-ok)}
 .ds-tile[data-state=limited] .ds-badge,.ds-tile[data-state=stale] .ds-badge{background:var(--warn);color:var(--on-warn)}
-.ds-tile[data-state=error] .ds-badge{background:var(--crit);color:var(--on-strong)}
+.ds-tile[data-state=error] .ds-badge{background:var(--surf2);color:var(--crit-ink);box-shadow:inset 0 0 0 1px var(--crit)}
 .ds-tile[data-state=error]{border-color:var(--crit)}
-.ds-tile[data-state=sleep]{opacity:.7}
+.ds-tile[data-state=sleep]{border-style:dashed}.ds-tile[data-state=sleep] :is(.t,.src){color:var(--dim)}   /* U7: átlátszóság helyett halvány szín – a kontraszt megmarad */
 .ds-tile[data-state=stale] .v{opacity:.6}
 .ds-skel{display:block;border-radius:var(--r-s);background:linear-gradient(90deg,var(--surf2),var(--line),var(--surf2));background-size:200% 100%;
  animation:ds-sk 1.2s ease-in-out infinite}

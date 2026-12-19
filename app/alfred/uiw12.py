@@ -50,7 +50,7 @@ function btRender(){const v=$('v-boot');const D=BT.d;
  const bad=ph.filter(p=>p.status==='fail').length,warn=ph.filter(p=>p.status==='warn').length;
  const head=h('div',{class:'bt-head'},h('img',{src:'/brand/logo-feher.svg',alt:'',width:44,height:44,style:'flex:none'}),h('h1',{},'ALFRÉD · rendszerindítás'),
   h('small',{},D.state==='asleep'?'alvó mód – csak a mag fut':D.state==='waking'?('indul… '+done+'/'+ph.length+' · forrás: '+D.source):('kész '+(D.finished||'')+' · '+(bad?bad+' hiba, ':'')+(warn?warn+' figyelmeztetés':'minden rendben'))),
-  h('span',{class:'bt-sp'}),h('button',{class:'bt-btn','aria-label':'Kilépés a töltőképernyőből',onclick:()=>btExit()},'✕ Bezárás'));
+  h('span',{class:'bt-sp'}),h('button',{class:'bt-btn','aria-label':'Bezárás – kilépés a töltőképernyőből',onclick:()=>btExit()},'✕ Bezárás'));
  const bar=h('div',{class:'bt-bar'},h('i',{style:'width:'+(D.state==='asleep'?0:pct)+'%'}));
  const list=h('div',{class:'bt-list'},...ph.map(p=>{const open=BT.open[p.id]||(p.status==='run')||(p.status==='fail');
   const row=h('div',{class:'bt-row',role:'button',tabindex:'0','aria-expanded':String(!!open),onclick:()=>{BT.open[p.id]=!open;btRender()}},

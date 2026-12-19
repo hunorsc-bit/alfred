@@ -333,3 +333,17 @@ A mérleg: `cd app && python -m alfred.eval60 --fails` (kódos csoportok, modell
 - **Eredmény:** 60 nézetállapot, 4800+ fókuszálható elem: 0 nem elérhető kontrollerrel, 0 fókuszkeret nélküli, 0 takart,
   0 vízszintes görgetés, 0 oldalhiba.
 - **Nem kipróbált a gépen:** valódi Legion Go kontroller (WebView2-ben), Windows-nagyítás 150% / 100% – TESZTKARTYA U6.
+
+## D27 – Akadálymentesség: axe-core a CI-ban, szövegméret egész felületre (U7, 2026-12-19)
+
+- **Mérés:** axe-core 4.14 (WCAG 2.0/2.1/2.2 A és AA szabályok) Playwright-tal, minden nézetre; a CI-ban 31 nézet ×
+  1280/390 × Mica, Nagy kontraszt, Fekete lyuk (186 állapot), fejlesztéskor mind a 20 témában. Saját kiegészítés:
+  vízszintes görgetés, `aria-live` értesítés, oldalhiba. Az `a11y/` csak fejlesztői eszköz, nem megy a csomagba.
+- **Miért axe-core:** nyílt (MPL), offline fut, kevés hamis riasztás; a kontraszt-számítás a valódi, kirajzolt
+  háttéren történik (átmenet, átlátszóság), ezt a tokenszintű U3-audit nem látja – így derült ki az Üveghatás hibaszíne.
+- **Szövegméret:** a `zoom` az egész felületet nagyítja (ikon, gomb, tördelés együtt), nem csak a betűt; 85–140%,
+  lépcsők 90/100/115/130. Eszközön azonnal (localStorage), a szerveren `ui.scale`-ként, így a telefon is átveszi.
+- **Eredmény:** 0 szabálysértés minden mért állapotban. Kiinduláskor (alaptéma, 30 nézet × 2 méret, érintett elemek):
+  fülsor 54, név–felirat 53, görgethető terület 7, név nélküli mező 2, kontraszt 2; további témákban még 9 kontraszthiba.
+- **Nem kipróbált:** valódi képernyőolvasó (Narrator/NVDA) WebView2-ben, Windows-nagyítás és animáció-kikapcsolás –
+  TESZTKARTYA U7.

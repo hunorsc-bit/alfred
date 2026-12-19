@@ -43,3 +43,27 @@ jobs:
       - name: Teljes tesztcsomag
         working-directory: app
         run: python -m unittest discover -s tests -t .
+  akadalymentesseg:
+    # U7: WCAG 2.2 AA – axe-core minden nézetre (1280 és 390 px), három témán; + tördelés és felolvasható értesítés
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - name: Függőségek
+        run: |
+          python -m pip install --target app/_vendor -r app/requirements-vendor.txt
+          cd a11y && npm ci && npx playwright install --with-deps chromium
+      - name: Akadálymentességi mérés (axe-core)
+        working-directory: app
+        run: |
+          mkdir -p ../a11y/run
+          python -c "from alfred import navmap; print(','.join(sorted(set(navmap.steps())|{'soon','agents/chronos'})))" > ../a11y/run/views.txt
+          python ../a11y/demo.py ../a11y/run 1500 &
+          for i in $(seq 60); do [ -f ../a11y/run/url.txt ] && break; sleep 1; done
+          cd ../a11y && TH=mica,nagykontraszt,feketelyuk node axe.js run run/eredmeny.jsonl

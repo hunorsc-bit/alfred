@@ -1,3 +1,5 @@
 app/_vendor/
 __pycache__/
 hordozhato.flag
+a11y/node_modules
+a11y/run

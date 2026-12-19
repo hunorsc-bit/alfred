@@ -31,7 +31,7 @@ function m3Card(){const v=$('v-settings');const st=v&&v.querySelector('.x-stack'
  if(D){const t=D.this||{},p=D.prev||{};
   body.push(h('div',{class:'m3-kpi'},h('div',{},h('b',{},t.hit_pct==null?'—':t.hit_pct+'%'),'útválasztás-találat a héten'),h('div',{},h('b',{},String(t.corrections||0)),'javítás a héten'),h('div',{},h('b',{},String(D.rules)),'tanult szabály')));
   if(!D.has_data)body.push(h('div',{class:'x-note'},'Még nincs mért kérés – a számok a használatból gyűlnek (nincs kitalált adat).'));
-  else body.push(h('div',{class:'m3-wrap'},h('table',{class:'m3-tbl'},h('thead',{},h('tr',{},...['Hét','Kérés','Találat','Csevegés','Hiba','Javítás'].map(x=>h('th',{},x)))),
+  else body.push(h('div',{class:'m3-wrap',tabindex:'0',role:'region','aria-label':'Heti mérés táblázata'},h('table',{class:'m3-tbl'},h('thead',{},h('tr',{},...['Hét','Kérés','Találat','Csevegés','Hiba','Javítás'].map(x=>h('th',{},x)))),
    h('tbody',{},...D.weeks.slice().reverse().filter(w=>w.requests).map(w=>h('tr',{},h('td',{},w.week),h('td',{},String(w.requests)),h('td',{},w.hit_pct==null?'—':w.hit_pct+'%'),h('td',{},String(w.missed)),h('td',{},String(w.errors)),h('td',{},String(w.corrections))))))));
   body.push(h('div',{class:'x-acts'},xBtn(M3.busy?'…':'Javaslatok frissítése',()=>m3Do('/api/learning/scan',{}),'ghost')));
   body.push(...(D.suggestions.length?D.suggestions.map(m3Sug):[h('div',{class:'x-note'},'Nincs javaslat. Ismétlődő átfogalmazásból, hibából vagy kézi kérésből születik.')]));

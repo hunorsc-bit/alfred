@@ -520,6 +520,7 @@ html[data-nav=rail] #nav80sub,html[data-nav=top] #nav80sub,html[data-nav=phone] 
 #nav80sub .sep{flex:none;width:1px;background:var(--line);margin:8px 2px}
 /* fülek az oldal tetején + kedvenc-kapcsoló */
 #atabs{display:flex!important;align-items:center}
+.n80-tl{display:flex;gap:4px;align-items:center}
 #atabs[hidden]{display:none!important}
 #pair63{display:none!important}
 #atabs .n80-star{color:var(--dim);font-weight:600}
@@ -603,9 +604,11 @@ function n80Render(){const box=$('nav80');if(!box)return;const mode=n80Mode();do
   cm.groups.forEach((g,gi)=>{if(gi&&g.items.length)sb.append(h('span',{class:'sep','aria-hidden':'true'}));for(const it of g.items)sb.append(n80ItemBtn(it,cur,'x'),...n80SubBtns(it,cur,'x n80-tx'))});
   const on=sb.querySelector('.on');if(on)try{on.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}}}
  n80Tabs(cur)}
-function n80Tabs(cur){const t=$('atabs');if(!t)return;t.textContent='';t.hidden=!cur;if(!cur)return;
+function n80Tabs(cur){const t=$('atabs');if(!t)return;t.textContent='';t.removeAttribute('role');t.hidden=!cur;if(!cur)return;
  const seen=new Set(),k=x=>x.view+(x.cat?':'+x.cat:''),tabs=cur.tabs.filter(x=>x.view&&!seen.has(k(x))&&seen.add(k(x)));
- if(tabs.length>1)for(const x of tabs){const on=x.view===view&&(!x.cat||x.cat===N80.cat);t.append(h('button',{role:'tab',class:on?'on':'','aria-selected':on?'true':'false',onclick:()=>n80Open(cur,x)},x.label))}
+ /* U7: a fülek külön tablistben – a Kedvenc gomb nem fül (aria-required-children) */
+ if(tabs.length>1){const tl=h('div',{role:'tablist',class:'n80-tl','aria-label':n80Lbl(cur.label)});t.append(tl);
+  for(const x of tabs){const on=x.view===view&&(!x.cat||x.cat===N80.cat);tl.append(h('button',{role:'tab',class:on?'on':'','aria-selected':on?'true':'false',onclick:()=>n80Open(cur,x)},x.label))}}
  const f=N80.fav.includes(cur.id);
  t.append(h('button',{class:'n80-star','aria-pressed':String(f),title:f?'Levétel a kedvencek közül':'Kitűzés a kedvencek közé (max. '+N80MAX+')',onclick:()=>n80Fav(cur.id)},(f?'★':'☆')+' Kedvenc'))}
 function n80Back(){const b=$('b-back');if(!b)return;const ok=navCanBack();b.hidden=!ok;

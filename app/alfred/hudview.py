@@ -309,7 +309,7 @@ function tAdmin(){const all=hudAg==='*',a=all?D.agents[0]:(D.agents.find(x=>x.na
     inp,h('div',{class:'hud-cat',id:'hud-cat'},catList(a)),h('div',{class:'hempty',id:'hud-cat-empty',style:'display:none'},'Nincs találat.'),
     h('div',{class:'hud-foot'},'Kattintásra a parancs a konzol mezőbe kerül; te küldöd el. A színes jelzés a kapu szintje: a TÖRLÉS és a KÜLSŐ mindig jóváhagyást kér.')),
    h('div',{},h('div',{class:'hp-h'},h('i'),h('span',{},(all?'Összes':a.label)+' eszköz'),h('em',{},tools.length+' db')),
-    h('div',{class:'hud-tl'},tools.map(t=>h('div',{class:t.available?'':'off',title:t.description},h('code',{},t.name),h('span',{class:'hrisk '+t.risk},RISK[t.risk]||t.risk)))),
+    h('div',{class:'hud-tl',tabindex:'0',role:'region','aria-label':'Eszközök listája'},tools.map(t=>h('div',{class:t.available?'':'off',title:t.description},h('code',{},t.name),h('span',{class:'hrisk '+t.risk},RISK[t.risk]||t.risk)))),
     h('div',{class:'hud-foot'},all?'Egy ügynök eszközei: válaszd ki fent. Részletek: ':'Az eszközök leírása és példái az ügynök részletező oldalán: ',h('a',{href:'#/agents/'+(all?'':a.name),style:'color:var(--hc)'},all?'Ügynökök nézet':a.label))))];
  setTimeout(catFilter,0);return node}
 function hudFill(t){const i=$('hud-in');if(!i)return;i.value=t;i.focus();i.setSelectionRange(t.length,t.length)}
