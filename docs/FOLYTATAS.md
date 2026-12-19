@@ -29,7 +29,10 @@ A szabályok a `CLAUDE.md`-ben vannak (magyarul, tömören; kérdés választhat
   `hud-x-*`/`uni-x-*`); Áttekintés Jarvis/Fekete lyuk bőre = `jarvishud`/`feketelyuk` téma tokenjei (`ui80_tokens.SKINS`),
   a témaválasztó az azonos nevű bőrt is váltja; `--crit-ink` témánként számolt. Gépi WCAG-mérés 20 téma × 30 nézet × 2 méret
   (D23), képek: `docs/kepek/u3/`. Témaadat-változás (terv 6.1 JSON is): Üveghatás sötétebb átmenet + halvány szín, Orchidea üveg halvány szín.
-- **Következő:** U4 #76 navigáció – fázisonként jóváhagyással.
+- **U4 #76:** `docs/navigacio.md` (generált: `python -m alfred.navmap ../docs/navigacio.md`), fülnézetek alpontként (oldalsáv,
+  felső menüsor, Több lap) → minden nézet ≤ 2 lépés; egységes vissza: `navState`/`navBack` (előzmény, fejléc ← Vissza,
+  Alt+←, kontroller B, Esc a teljes képernyős módokban). 160 menüút végigkattintva, D24.
+- **Következő:** U5 #77 telefon – fázisonként jóváhagyással.
 
 ## Állapot (2026-12-13)
 

@@ -1563,7 +1563,7 @@ UI_EN = {
     'Napilap': 'Daily paper',
     'Beszélgetés-első': 'Conversation first',
     'Csapatszoba': 'Team room',
-    'Esc / B: vissza a csempékhez': 'Esc / B: back to tiles',
+    'Esc / B: vissza': 'Esc / B: back',
     'Processzor': 'Processor',
     'Aktív ügynök': 'Active agent',
     'Gyorsgombok F1–F8': 'Quick buttons F1–F8',

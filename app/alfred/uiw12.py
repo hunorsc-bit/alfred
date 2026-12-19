@@ -41,7 +41,7 @@ async function btLoad(){try{BT.d=await xapi('/api/wake/status')}catch(e){BT.d={e
 function btTick(){document.body.classList.add('boot');if(!BT.d||Date.now()-(BT.t||0)>700)btLoad();else if(!$('v-boot').firstChild)btRender()}
 async function btWake(){try{await xapi('/api/wake',{source:'felület'});BT.seen='';btLoad()}catch(e){toast(e.message,'warn')}}
 async function btVoice(on){try{const s=await xapi('/api/voice/mode',{on});if(BT.d)BT.d.voice=s;btRender()}catch(e){toast(e.message,'warn')}}
-function btExit(to){document.body.classList.remove('boot');clearTimeout(BT.auto);go(to||'home')}
+function btExit(to){document.body.classList.remove('boot');clearTimeout(BT.auto);if(to)go(to);else navBack()}   // U4: célpont nélkül egységes vissza
 BT.open={};
 function btRender(){const v=$('v-boot');const D=BT.d;
  if(!D){v.replaceChildren(h('div',{class:'bt'},h('div',{class:'bt-cur'},'Betöltés')));return}

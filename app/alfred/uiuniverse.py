@@ -147,7 +147,7 @@ async function uLoad(){try{U.data=await xapi('/api/universe');U.at=Date.now();uL
 function uOpen(){const v=$('v-universe');if(!v.firstChild)uBuild(v);document.body.classList.add('uni-on');
  if(!U.data||Date.now()-U.at>60000)uLoad().then(()=>uStart());else uStart()}
 function uBuild(v){const cv=h('canvas',{id:'u-cv'});
- const brand=h('div',{class:'u-brand',title:'Vissza (Esc)',onclick:()=>go(U.back||'home')},h('b',{},'Alfréd'),h('small',{id:'u-sub'},''));
+ const brand=h('div',{class:'u-brand',title:'Vissza (Esc)',onclick:()=>navBack()},h('b',{},'Alfréd'),h('small',{id:'u-sub'},''));
  const greet=h('div',{class:'u-greet',id:'u-greet'});
  const home=h('button',{class:'u-pill u-home',onclick:()=>uHome(true)},'Kezdőlap'),pages=h('button',{class:'u-pill u-pages',onclick:()=>uPages()},'Elemek');
  const back=h('button',{class:'u-pill u-back',id:'u-back',onclick:()=>uReset()},'←');
@@ -166,7 +166,7 @@ function uBuild(v){const cv=h('canvas',{id:'u-cv'});
  cv.addEventListener('touchmove',e=>{if(pinch&&e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
    U.want.dist=Math.max(260,Math.min(2600,pinch.dist*pinch.d/d));uKick()}},{passive:true});
  cv.addEventListener('touchend',()=>{pinch=null},{passive:true});
- document.addEventListener('keydown',e=>{if(view!=='universe')return;if(e.key==='Escape'){if($('u-hp').classList.contains('on'))uHome(false);else if($('u-panel').classList.contains('on'))uPanel(false);else if(U.zoomG)uReset();else go(U.back||'home')}
+ document.addEventListener('keydown',e=>{if(view!=='universe')return;if(e.key==='Escape'){if($('u-hp').classList.contains('on'))uHome(false);else if($('u-panel').classList.contains('on'))uPanel(false);else if(U.zoomG)uReset();else navBack()}
   else if(e.key==='/'&&!/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||'')){e.preventDefault();uPages()}});
  addEventListener('resize',()=>{if(view==='universe'){uSize();uKick()}});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&view==='universe')uStart()})}

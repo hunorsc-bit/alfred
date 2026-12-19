@@ -279,3 +279,20 @@ A mérleg: `cd app && python -m alfred.eval60 --fails` (kódos csoportok, modell
 - **Ellenőrzés:** gépi WCAG-mérés 20 téma × 30 nézet × 2 méret (390, 1280) minden látható szövegén, átmenetes háttérnél a
   legrosszabb színpontra – eredmény: 0 hibás szöveg, 0 oldalhiba, vízszintes görgetés nincs. Kontaktlapok (20 téma × Főoldal,
   Teendők, Gépház × 390/1280) és a két bőr képe: `docs/kepek/u3/`.
+
+## D24 – Navigáció: minden nézet ≤ 2 lépés, egységes vissza (U4, 2026-12-19)
+
+- **Térkép:** `docs/navigacio.md`, generálva a `ui80_nav.NAV80` menüből (`python -m alfred.navmap ../docs/navigacio.md`);
+  a teszt (`test_u4_navigacio`) ellenőrzi, hogy friss, és hogy minden nézet legfeljebb 2 lépés asztalon és telefonon.
+- **Alpontok:** 11 nézet eddig csak fülről volt elérhető (3 lépés: főpont → menüpont → fül). A menüpont többi fülnézete most
+  alpontként is megjelenik az oldalsávban (behúzva), a felső menüsorban (szaggatott keret) és a telefon Több lapján.
+  Kategória-fül (pl. Ügynökök › Beépített) ugyanaz a nézet, nem alpont. A menü szerkezete (8 főpont, 71 menüpont) nem változott.
+- **Vissza:** `go()` eddig `replaceState`-tel írta a címet, így a böngésző Vissza nem lépett oldalt. Most minden oldalváltás
+  előzmény-bejegyzés (`navState`); `navBack()` az egyetlen vissza-út: fejléc **← Vissza** gomb (csak ha van hova; a címkéje
+  az előző oldal neve; telefonon csak ikon), Alt+← / egér- és érintés-vissza, kontroller B (ha nincs nyitott ablak/lap),
+  Esc a teljes képernyős módokban (HUD, Napilap, Beszélgetés-első, Csapatszoba, Kijelző, Univerzum, Töltőképernyő).
+  Előzmény nélkül a Csempékre visz, mint eddig.
+- **Ellenőrzés:** böngészős végigkattintás 40 menüút × 4 menüforma (oldalsáv, felső sáv, keskeny sáv, telefon) = 160 út:
+  mind célba ér legfeljebb 2 lépésből, és a Vissza mind a 160 esetben az indulási oldalra visz; oldalhiba nincs.
+- **Nem változott:** az öt terület és a menüpontok sorrendje – használati adat a gépről még nincs; átrendezés csak mért
+  használat alapján, külön döntéssel.
