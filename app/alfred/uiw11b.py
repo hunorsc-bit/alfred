@@ -129,7 +129,7 @@ function ksRender(){const v=$('v-kiosk');const now=new Date();const D=KS.d;
  const cv=h('canvas',{});const kp=[];
  if(D&&D.b&&D.b.stats){const S=D.b.stats;kp.push(['nyitott rendelés',S.open,''],['késik',S.late,S.late?'bad':''],['a héten érkezik',S.coming,''],['megérkezett (7 nap)',S.arrived,''])}
  const sec=D&&D.r?D.r.sections||[]:[];const cal=sec.find(s=>s[0]==='Mai napirend');
- const exit=()=>{document.body.classList.remove('kiosk');try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}go('home')};
+ const exit=()=>{document.body.classList.remove('kiosk');try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}navBack()};
  v.replaceChildren(h('div',{class:'ks'},h('div',{class:'ks-top'},tm,h('div',{class:'ks-date'},now.toLocaleDateString('hu-HU',{weekday:'long',month:'long',day:'numeric'})),h('span',{class:'ks-sp'}),
    xBtn('🔊 Beszámoló',()=>{if(D&&D.r)try{speak(D.r.speech||D.r.text)}catch(e){}}),xBtn('Teljes képernyő',()=>{try{document.documentElement.requestFullscreen()}catch(e){}}),xBtn('Kilépés',exit)),
   h('div',{class:'ks-orb'},cv),
@@ -154,7 +154,7 @@ function ksOrb(cv,act){if(KS.raf)cancelAnimationFrame(KS.raf);const ctx=cv.getCo
 /* /ILLUSZTRÁCIÓ */
  clearInterval(KS.timer);KS.timer=setInterval(()=>{if(view!=='kiosk'){clearInterval(KS.timer);document.body.classList.remove('kiosk');return}const el=document.querySelector('.ks-time');if(el)el.textContent=new Date().toLocaleTimeString('hu-HU',{hour:'2-digit',minute:'2-digit'});if(Date.now()-(KS.t||0)>60000)ksLoad()},5000)}
 RENDER.kiosk=ksTick;
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&view==='kiosk'){document.body.classList.remove('kiosk');go('home')}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&view==='kiosk'){document.body.classList.remove('kiosk');navBack()}});
 (()=>{const _go=go;go=function(v){if(v!=='kiosk')document.body.classList.remove('kiosk');return _go.apply(this,arguments)}})();
 /* ===== Gépház: W11-beállítások ===== */
 (()=>{const _xs=xSettings;const card=()=>{const S=EX.set&&EX.set.settings;if(!S||!S['assistant.style'])return null;

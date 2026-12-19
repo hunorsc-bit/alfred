@@ -109,7 +109,7 @@ class ModesUi(unittest.TestCase):
     def test_exit_keys(self):
         """Esc kilép (a globális kontroller B gombja Esc-et küld); a Csapatszobában a Vissza (View) gomb lép ki."""
         self.assertIn("e.key==='Escape'", M80_JS)
-        self.assertIn("if(e('back'))go('home')", M80_JS)
+        self.assertIn("if(e('back'))navBack()", M80_JS)
         self.assertRegex(M80_JS, r"/\^F\(\[1-8\]\)\$/")
 
     def test_global_pad_yields_in_squad(self):
@@ -132,7 +132,7 @@ class ModesUi(unittest.TestCase):
 
     def test_english(self):
         for k in ("Napilap", "Beszélgetés-első", "Csapatszoba", "Áttekintés küldés előtt", "Visszavonás", "Most történik",
-                  "Esc / B: vissza a csempékhez", "Vissza (View) vagy Esc: kilépés", "Reggeli kiadás", "Esti kiadás"):
+                  "Esc / B: vissza", "Vissza (View) vagy Esc: kilépés", "Reggeli kiadás", "Esti kiadás"):
             self.assertIn(k, UI_EN, k)
         for pat in ("mp múlva", "figyelő friss"):
             self.assertIn(pat, EN_JS)

@@ -200,7 +200,7 @@ w11View('squad','Csapatszoba','squad',['M6 12h4M8 10v4','M15 11h.01M17 13h.01','
 const m80D=id=>{const t=T70.data[id];return t&&t.state!=='error'&&t.data?t.data:null};
 const m80Src=(id,ag,src)=>h('div',{class:'m80-src'},[ag,H80SRC[src]||src,typeof h80Age==='function'?h80Age(id):''].filter(Boolean).join(' · '));
 function m80Bar(cur){return h('nav',{class:'m80-bar','aria-label':'Nézetmód'},M80MODES.map(([id,l])=>h('button',{class:id===cur?'on':'','aria-current':id===cur?'page':false,onclick:()=>go(id)},l)),
- h('span',{class:'m80-esc'},'Esc / B: vissza a csempékhez'))}
+ h('span',{class:'m80-esc'},'Esc / B: vissza'))}
 async function m80Load(force){const now=Date.now(),jobs=[];
  for(const id of M80IDS)if(force||!T70.at[id]||now-T70.at[id]>30000){T70.at[id]=now;jobs.push(xapi('/api/tiles/'+id).then(d=>{T70.data[id]=d}).catch(e=>{T70.data[id]={state:'error',label:'HIBA',reason:e.message}}))}
  if(force||now-M80.agt>20000){M80.agt=now;jobs.push(xapi('/api/agents80').then(d=>{M80.ag=d}).catch(e=>{M80.ag=M80.ag||{agents:[],err:e.message}}))}
@@ -328,11 +328,11 @@ setInterval(()=>{if(view!=='squad'||!navigator.getGamepads||document.hidden)retu
  if(e('l'))m80Move(-1,0);else if(e('r'))m80Move(1,0);else if(e('u'))m80Move(0,-1);else if(e('d'))m80Move(0,1);
  if(e('lb'))m80TeamStep(-1);if(e('rb'))m80TeamStep(1);
  if(e('a'))m80RunTask(0);else if(e('b'))m80RunTask(1);else if(e('x'))m80RunTask(2);else if(e('y'))m80RunTask(3);
- if(e('back'))go('home');M80.prev=st},90);
+ if(e('back'))navBack();M80.prev=st},90);
 /* billentyűk: Esc kilép; HUD-ban F1–F8; Csapatszobában nyilak, Q/E, 1–4 */
 document.addEventListener('keydown',e=>{if(!['hud80','paper','talk','squad'].includes(view)||e.altKey||e.ctrlKey||e.metaKey)return;
  if(document.querySelector('.x-modal-bg,.t-modal-bg,.n80-sheet'))return;
- if(e.key==='Escape'){if(view==='talk'&&M80.hold){e.preventDefault();m80Undo();return}e.preventDefault();go('home');return}
+ if(e.key==='Escape'){if(view==='talk'&&M80.hold){e.preventDefault();m80Undo();return}e.preventDefault();navBack();return}
  if(view==='hud80'){const m=e.key.match(/^F([1-8])$/);if(m){const k=h80Q()[+m[1]-1];if(k){e.preventDefault();m80Fire(k)}}return}
  if(view==='squad'&&!/^(INPUT|TEXTAREA|SELECT)$/.test((e.target&&e.target.tagName)||'')){
   const K={ArrowLeft:()=>m80Move(-1,0),ArrowRight:()=>m80Move(1,0),ArrowUp:()=>m80Move(0,-1),ArrowDown:()=>m80Move(0,1),q:()=>m80TeamStep(-1),e:()=>m80TeamStep(1),'1':()=>m80RunTask(0),'2':()=>m80RunTask(1),'3':()=>m80RunTask(2),'4':()=>m80RunTask(3)}[e.key];

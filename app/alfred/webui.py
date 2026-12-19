@@ -397,7 +397,13 @@ function avatar(name,label,size){size=size||40;
 /* ---------- navigáció ---------- */
 function buildNav(){const n=$('navs');
  for(const [id,label,ic] of VIEWS){n.appendChild(h('button',{class:'nb',id:'nb-'+id,'aria-label':label,onclick:()=>go(id)},ico(ic,21),h('span',{class:'tip'},label),h('span',{class:'badge',id:'bd-'+id,hidden:true})))}}
-function go(v,sub){const was=view+'/'+agentSel;view=v;agentSel=v==='agents'?(sub||''):'';history.replaceState(null,'','#/'+v+(agentSel?'/'+agentSel:''));
+/* U4 (#76): egységes vissza – minden oldalváltás böngésző-előzmény (Vissza gomb, Alt+←, egér/érintés vissza, kontroller B, Esc a teljes
+   képernyős módokban). Ha az előzmény már ezt az URL-t mutatja (indulás, visszalépés, kézzel írt cím), nem kerül új bejegyzés. */
+function navState(u){const st=history.state||{},n=st.n||0;
+ if(location.hash===u)history.replaceState({n,prev:st.prev||''},'',u);else history.pushState({n:n+1,prev:$('title').textContent},'',u)}
+function navCanBack(){return ((history.state||{}).n||0)>0}
+function navBack(){if(navCanBack())history.back();else if(view!=='home')go('home')}
+function go(v,sub){const was=view+'/'+agentSel;view=v;agentSel=v==='agents'?(sub||''):'';navState('#/'+v+(agentSel?'/'+agentSel:''));
  for(const [id,label] of VIEWS){$('v-'+id).classList.toggle('on',id===v);$('nb-'+id).classList.toggle('on',id===v);if(id===v)$('title').textContent=label}
  if(v==='tasks')$('b-bell').classList.remove('has');
  if(was!==view+'/'+agentSel)window.scrollTo(0,0);
@@ -766,6 +772,8 @@ async function speak(text){try{const r=await fetch('/api/voice/tts',{method:'POS
 /*@@EXT_JS@@*/
 function fromHash(){const hm=location.hash.match(/^#\/(\w+)(?:\/([\w-]+))?/)||[],st=hm[1];
  go(VIEWS.some(v=>v[0]===st)?st:VIEWS.some(v=>v[0]==='hud80')?'hud80':'home',st==='agents'?hm[2]:'')}   // UI-80 F6 / A3: alapból a Jarvis HUD
+window.addEventListener('popstate',()=>{const hm=location.hash.match(/^#\/(\w+)(?:\/([\w-]+))?/)||[];
+ if(hm[1]!==view||(hm[1]==='agents'&&(hm[2]||'')!==agentSel))fromHash()});
 window.addEventListener('hashchange',()=>{const hm=location.hash.match(/^#\/(\w+)(?:\/([\w-]+))?/)||[];
  if(hm[1]!==view||(hm[1]==='agents'&&(hm[2]||'')!==agentSel))fromHash()});
 fromHash();

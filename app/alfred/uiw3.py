@@ -153,7 +153,8 @@ if(!g)return;
  const sy=ax[3]||0;if(Math.abs(sy)>.25){const sc=padScroller();if(sc)sc.scrollBy(0,sy*28)}                  // jobb kar: görgetés
  if(st.a&&!PADN.prev.a){if(PADN.cur&&PADN.cur.isConnected){const t=PADN.cur;t.classList.remove('pad-cur');PADN.cur=null;t.focus()}
   else{const a=document.activeElement;if(a&&a!==document.body)a.click()}acted=true}
- if(st.bb&&!PADN.prev.bb){const a=document.activeElement;if(isText(a)){a.blur();acted=true}else{document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));const m=document.querySelector('.x-modal-bg,.t-modal-bg,.t-pop');if(m)m.remove();else if(view!=='home')go('home');acted=true}}
+ if(st.bb&&!PADN.prev.bb){const a=document.activeElement;if(isText(a)){a.blur();acted=true}else{const v0=view,o0=document.querySelector('.n80-sheet,.x-sheet-bg,.x-modal-bg,.modal,dialog[open]');   // U4: B = Esc, ha nincs mit bezárni: vissza
+  document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));const m=document.querySelector('.x-modal-bg,.t-modal-bg,.t-pop');if(m)m.remove();else if(view===v0&&!o0)navBack();acted=true}}
  if(st.lb&&!PADN.prev.lb){padView(-1);acted=true}if(st.rb&&!PADN.prev.rb){padView(1);acted=true}
  if(acted){PADN.t=now;document.body.classList.add('pad-nav')}PADN.prev=st},90);
 document.addEventListener('pointerdown',()=>{document.body.classList.remove('pad-nav');if(PADN.cur){PADN.cur.classList.remove('pad-cur');PADN.cur=null}});

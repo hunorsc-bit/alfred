@@ -475,6 +475,10 @@ html[data-nav] .areas{display:none!important}
  background:none;border:0;cursor:pointer;width:100%}
 .n80-i:hover{color:var(--rail-on-bg);background:var(--white-a06)}
 .n80-i.on{color:var(--rail-on-bg);font-weight:600;background:var(--white-a12)}
+.n80-t{all:unset;box-sizing:border-box;display:flex;align-items:center;min-height:32px;padding:0 12px 0 30px;border-radius:9px;color:var(--rail-ink2);font-size:13px;cursor:pointer;position:relative}
+.n80-t::before{content:'';position:absolute;left:16px;top:50%;width:8px;height:1px;background:currentColor;opacity:.7}
+.n80-t:hover{color:var(--rail-on-bg);background:var(--white-a06)}.n80-t:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.n80-t.on{color:var(--rail-on-bg);font-weight:600;background:var(--white-a12)}
 .n80-soon{margin-left:auto;font-size:10.5px;opacity:.8;font-weight:400}
 .n80-hint{color:var(--rail-dim);font-size:12px;line-height:1.45;padding:12px 10px 0;margin:0}
 #nav80 button:focus-visible,#nav80sub button:focus-visible,#atabs button:focus-visible,.n80-sheet button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -508,6 +512,11 @@ html[data-nav=rail] #nav80sub,html[data-nav=top] #nav80sub,html[data-nav=phone] 
 #nav80sub button{flex:none;min-height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13.5px;cursor:pointer;white-space:nowrap}
 #nav80sub button.on{background:var(--acc);border-color:var(--acc);color:var(--on-acc);font-weight:600}
 #nav80sub button .n80-soon{margin-left:6px}
+#nav80sub .n80-tx{border-style:dashed;font-size:12.5px;padding:0 11px}
+.n80-sheet .row button.sub{border-style:dashed;font-size:13px;color:var(--dim)}
+#b-back{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13.5px;cursor:pointer;flex:none}
+#b-back[hidden]{display:none}
+@media (max-width:820px){#b-back{width:44px;min-height:44px;padding:0;justify-content:center;font-size:18px}#b-back .lbl{display:none}}
 #nav80sub .sep{flex:none;width:1px;background:var(--line);margin:8px 2px}
 /* fülek az oldal tetején + kedvenc-kapcsoló */
 #atabs{display:flex!important;align-items:center}
@@ -553,6 +562,10 @@ const N80={cur:null,cat:'fo',fav:[],sel:-1,res:[]};const N80I=[];
 for(const m of NAV80)for(const g of m.groups)for(const it of g.items){it.main=m;it.group=g.title;N80I.push(it)}
 const n80Item=id=>N80I.find(i=>i.id===id)||null;
 const n80Views=i=>[i.view,...i.tabs.map(t=>t.view)].filter(Boolean);
+/* U4 (#76): a menüpont fülein lévő többi nézet alpontként is megjelenik (oldalsáv, felső sáv, Több lap) – így minden nézet ≤ 2 lépés */
+function n80Subs(it){const seen=new Set([it.view]);return it.tabs.filter(t=>t.view&&!t.cat&&!seen.has(t.view)&&seen.add(t.view))}
+function n80SubBtns(it,cur,cls){return n80Subs(it).map(t=>{const on=it===cur&&view===t.view,a={class:cls+(on?' on':''),'data-i':it.id,'data-v':t.view,onclick:()=>n80Open(it,t)};
+ if(on)a['aria-current']='page';return h('button',a,t.label)})}
 try{N80.fav=JSON.parse(localStorage.getItem('alfred_fav80')||'[]').filter(id=>n80Item(id)).slice(0,N80MAX)}catch(e){N80.fav=[]}
 try{N80.cur=sessionStorage.getItem('alfred_nav80')||null}catch(e){}
 function n80Save(){try{sessionStorage.setItem('alfred_nav80',N80.cur||'')}catch(e){}}
@@ -572,7 +585,7 @@ const n80Lbl=s=>s.replace(' (alszik)','');
 function n80MainBtn(m,cm){const on=m===cm,a={class:'n80-m'+(on?' on':''),'data-m':m.id,'aria-label':m.label+(m.id==='rad-var'&&RAD.n?' – '+RAD.n+' döntés':''),onclick:()=>n80Main(m)};
  if(on)a['aria-current']='page';
  return h('button',a,ico80('nav-'+m.id,20),h('span',{class:'lbl'},m.label),m.id==='rad-var'&&RAD.n?h('span',{class:'n80-bd','aria-hidden':'true'},String(RAD.n)):null)}
-function n80ItemBtn(it,cur,cls){const a={class:(cls||'n80-i')+(it===cur?' on':''),'data-i':it.id,onclick:()=>n80Open(it)};if(it===cur)a['aria-current']='page';
+function n80ItemBtn(it,cur,cls){const on=it===cur&&!n80Subs(it).some(t=>t.view===view),a={class:(cls||'n80-i')+(on?' on':''),'data-i':it.id,onclick:()=>n80Open(it)};if(on)a['aria-current']='page';
  return h('button',a,h('span',{},n80Lbl(it.label)),it.view?null:h('span',{class:'n80-soon'},/alszik/.test(it.label)?'alszik':'hamarosan'))}
 function n80Render(){const box=$('nav80');if(!box)return;const mode=n80Mode();document.documentElement.dataset.nav=mode;
  const cur=n80Item(N80.cur),cm=cur?cur.main:(view==='rad'?NAV80[1]:NAV80[0]);box.textContent='';
@@ -583,11 +596,11 @@ function n80Render(){const box=$('nav80');if(!box)return;const mode=n80Mode();do
   if(mode==='side'&&N80.fav.length){box.append(h('div',{class:'n80-gt'},'Kedvencek'));for(const id of N80.fav)box.append(n80ItemBtn(n80Item(id),cur))}
   for(const m of NAV80){box.append(n80MainBtn(m,cm));
    if(mode==='side'&&m===cm){const sub=h('div',{class:'n80-sub',role:'group','aria-label':m.label});
-    for(const g of m.groups){if(g.title)sub.append(h('div',{class:'n80-gt'},g.title));for(const it of g.items)sub.append(n80ItemBtn(it,cur))}
+    for(const g of m.groups){if(g.title)sub.append(h('div',{class:'n80-gt'},g.title));for(const it of g.items)sub.append(n80ItemBtn(it,cur),...n80SubBtns(it,cur,'n80-t'))}
     box.append(sub)}}
   box.append(h('p',{class:'n80-hint'},'Ctrl K: bármelyik menüpont, fül vagy parancs'))}
  const sb=$('nav80sub');if(sb){sb.textContent='';if(mode!=='side'){sb.setAttribute('aria-label',cm.label);
-  cm.groups.forEach((g,gi)=>{if(gi&&g.items.length)sb.append(h('span',{class:'sep','aria-hidden':'true'}));for(const it of g.items)sb.append(n80ItemBtn(it,cur,'x'))});
+  cm.groups.forEach((g,gi)=>{if(gi&&g.items.length)sb.append(h('span',{class:'sep','aria-hidden':'true'}));for(const it of g.items)sb.append(n80ItemBtn(it,cur,'x'),...n80SubBtns(it,cur,'x n80-tx'))});
   const on=sb.querySelector('.on');if(on)try{on.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}}}
  n80Tabs(cur)}
 function n80Tabs(cur){const t=$('atabs');if(!t)return;t.textContent='';t.hidden=!cur;if(!cur)return;
@@ -595,6 +608,8 @@ function n80Tabs(cur){const t=$('atabs');if(!t)return;t.textContent='';t.hidden=
  if(tabs.length>1)for(const x of tabs){const on=x.view===view&&(!x.cat||x.cat===N80.cat);t.append(h('button',{role:'tab',class:on?'on':'','aria-selected':on?'true':'false',onclick:()=>n80Open(cur,x)},x.label))}
  const f=N80.fav.includes(cur.id);
  t.append(h('button',{class:'n80-star','aria-pressed':String(f),title:f?'Levétel a kedvencek közül':'Kitűzés a kedvencek közé (max. '+N80MAX+')',onclick:()=>n80Fav(cur.id)},(f?'★':'☆')+' Kedvenc'))}
+function n80Back(){const b=$('b-back');if(!b)return;const ok=navCanBack();b.hidden=!ok;
+ const p=(history.state||{}).prev;b.setAttribute('aria-label',ok&&p?'Vissza: '+p:'Vissza');b.title=ok&&p?'Vissza: '+p+' (Alt+←, kontroller B)':'Vissza'}
 function n80Fav(id){const i=N80.fav.indexOf(id);if(i>=0)N80.fav.splice(i,1);else{if(N80.fav.length>=N80MAX){toast('Legfeljebb '+N80MAX+' kedvenc tűzhető ki.');return}N80.fav.push(id)}
  try{localStorage.setItem('alfred_fav80',JSON.stringify(N80.fav))}catch(e){}n80Render()}
 /* billentyű és kontroller: nyilak a menüben, Enter nyit, Esc bezár */
@@ -623,7 +638,8 @@ function n80Sheet(){const old=document.querySelector('.n80-sheet');if(old){old.r
   if(q&&q.trim().length>1){const r=n80Search(q);list.append(h('section',{},h('div',{class:'row'},r.length?r.map(e=>h('button',{onclick:()=>pick(e.it,e.tab)},(e.tab?e.tab.label+' · ':'')+n80Lbl(e.it.label))):[h('span',{class:'dim'},'Nincs találat.')])));return}
   if(N80.fav.length)list.append(h('section',{},h('h3',{},'Kedvencek'),h('div',{class:'row'},N80.fav.map(id=>{const it=n80Item(id);return h('button',{class:it===cur?'on':'',onclick:()=>pick(it)},n80Lbl(it.label))}))));
   for(const m of NAV80)list.append(h('section',{},h('h3',{},ico80('nav-'+m.id,20),m.label),
-   ...m.groups.map(g=>h('div',{},g.title?h('div',{class:'n80-gt'},g.title):null,h('div',{class:'row'},g.items.map(it=>h('button',{class:it===cur?'on':'',onclick:()=>pick(it)},n80Lbl(it.label)+(it.view?'':' · '+(/alszik/.test(it.label)?'alszik':'hamarosan')))))))))};
+   ...m.groups.map(g=>h('div',{},g.title?h('div',{class:'n80-gt'},g.title):null,h('div',{class:'row'},g.items.flatMap(it=>[h('button',{class:it===cur?'on':'','data-i':it.id,onclick:()=>pick(it)},n80Lbl(it.label)+(it.view?'':' · '+(/alszik/.test(it.label)?'alszik':'hamarosan'))),
+    ...n80Subs(it).map(t=>h('button',{class:'sub','data-v':t.view,'aria-label':n80Lbl(it.label)+' › '+t.label,onclick:()=>pick(it,t)},t.label))]))))))};
  const q=h('input',{type:'search',placeholder:'Keresés a menüben…','aria-label':'Keresés a menüben',oninput:()=>draw(q.value)});
  const sh=h('div',{class:'n80-sheet',role:'dialog','aria-modal':'true','aria-label':'Minden oldal',onkeydown:e=>{if(e.key==='Escape'){e.preventDefault();close()}}},
   h('header',{},h('h2',{},'Minden oldal'),h('button',{'aria-label':'Bezárás',onclick:close},'✕')),q,list);
@@ -649,7 +665,9 @@ function n80SugGo(i){const e=N80.res[i],inp=$('cmd-in');if(!e)return;inp.value='
 (()=>{VIEWS.push(['soon','Hamarosan','home']);const s=document.createElement('section');s.className='view';s.id='v-soon';$('v-home').after(s);
  const nb=h('button',{class:'nb nsec',id:'nb-soon','aria-label':'Hamarosan',hidden:true,onclick:()=>go('soon')});const mo=$('nb-more');if(mo)mo.before(nb);else if($('navs'))$('navs').append(nb);
  const navs=$('navs');if(navs){const box=h('div',{id:'nav80',role:'navigation','aria-label':'Főmenü'});box.addEventListener('keydown',n80Keys);navs.append(box)}
- const top=document.querySelector('.main>header.top');if(top){const sb=h('nav',{id:'nav80sub','aria-label':'Menüpontok'});sb.addEventListener('keydown',n80Keys);top.after(sb)}
+ const top=document.querySelector('.main>header.top');
+ if(top){const bb=h('button',{id:'b-back',type:'button',hidden:true,onclick:()=>navBack()},h('span',{'aria-hidden':'true'},'←'),h('span',{class:'lbl'},'Vissza'));top.prepend(bb)}
+ if(top){const sb=h('nav',{id:'nav80sub','aria-label':'Menüpontok'});sb.addEventListener('keydown',n80Keys);top.after(sb)}
  const inp=$('cmd-in'),form=$('cmd');
  if(inp&&form){const ul=h('ul',{id:'n80-sug',role:'listbox','aria-label':'Menü és fülek',hidden:true});form.append(ul);
   inp.setAttribute('role','combobox');inp.setAttribute('aria-controls','n80-sug');inp.setAttribute('aria-autocomplete','list');inp.setAttribute('aria-expanded','false');
@@ -661,7 +679,8 @@ function n80SugGo(i){const e=N80.res[i],inp=$('cmd-in');if(!e)return;inp.value='
    else if(e.key==='Escape'){e.preventDefault();ul.hidden=true;N80.sel=-1}})}
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.n80-sheet'))n80Sheet()});
  navRender=n80Render;aSheet=n80Sheet;RENDER.soon=n80Soon;
- {const _g=go;go=function(v){n80Pick(v);return _g.apply(this,arguments)}}
+ {const _g=go;go=function(v){n80Pick(v);const r=_g.apply(this,arguments);n80Back();return r}}
+ window.addEventListener('popstate',()=>setTimeout(n80Back,0));
  {const _s=setTheme;setTheme=function(){const r=_s.apply(this,arguments);n80Render();return r}}
  matchMedia('(min-width:1101px)').addEventListener('change',()=>n80Render());
  n80Pick(view);n80Render()})();
