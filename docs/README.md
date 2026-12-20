@@ -16,6 +16,7 @@
 | [terv/6.2-nyitott-teruletek.md](terv/6.2-nyitott-teruletek.md) | állapotfelmérés a 6.1 után: nyitott területek, Windowson ki nem próbált részek, döntések |
 | [terv/6.0-terv.md](terv/6.0-terv.md) | a 6.0 terve (öt AI-rendszer), archív |
 | [terv/W13-TERV.txt](terv/W13-TERV.txt) | a 4.1 terve, archív |
+| [tudastar.md](tudastar.md) | **tudástár**: beküldött képek/videók elemzése három részre bontva – [frontend](frontend-tudastar/README.md) (felületi minták, `M-…` kódok), [backend](backend-tudastar/README.md) (funkcióötletek), [egyéb](egyeb-tudastar/README.md) |
 | `kepek/` | a README és a tervek képei |
 
 A `docs/` mappa nem kerül a kiadási zipbe (`.gitattributes`). A felhasználói jegyzetek a gyökérben vannak:
