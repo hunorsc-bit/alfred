@@ -1,4 +1,4 @@
-TESZTKARTYA win-9.50 - pontonkent: MUKODIK / HIBAS / NEM PROBALTAM
+TESZTKARTYA win-9.99 - pontonkent: MUKODIK / HIBAS / NEM PROBALTAM
 
 T. Tiszta gep - egy ut (menu A) - 30 perc, frissen telepitett Windows 11
    [ ] Pendrive -> ellenorzes.cmd -> telepito -> menu.cmd -> A: 1/6..6/6 lepes, hiba nelkul.

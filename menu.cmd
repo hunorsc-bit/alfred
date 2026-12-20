@@ -5,7 +5,7 @@ cd /d "%TEMP%"
 :menu
 cls
 echo ==============================================
-echo   Alfred 9.5 (win-9.50)
+echo   Alfred 9.99 (win-9.99)
 echo ==============================================
 echo   1  Tailscale telepitese + bejelentkezes (egyszer)
 echo   T  TELJES TESZT egy lepesben (tesztek + onellenorzes + ellenorzes + kezi lista)
