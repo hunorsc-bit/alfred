@@ -78,7 +78,7 @@ const EX={lang:'hu',at:{},inbox:null,unreadOnly:false,brief:{kind:'morning',data
  world:null,wf:{type:'',sev:''},wsel:null,set:null,tg:null,mem:null,boot:null,power:null,busyW:false,tgTimer:null};
 const TXT={
 hu:{nav_universe:'Univerzum',nav_inbox:'Postaláda',nav_brief:'Brief',nav_team:'Sasfészek',nav_world:'Világ',nav_settings:'Gépház',nav_more:'Több',
- loading:'Betöltés…',err:'Nem sikerült',saved:'Mentve',all:'Mind',unread:'Olvasatlan',markall:'Mind olvasott',read:'Olvasott',empty_inbox:'Nincs értesítés.',
+ loading:'Betöltés…',err:'Nem sikerült',saved:'Mentve',all:'Mind',unread:'Olvasatlan',markall:'Mind olvasott',read:'Olvasott',empty_inbox:'Nincs értesítés.',inbox_what:'Ide gyűlnek az ügynökök értesítései: lejárt teendő, kész kutatás, háttérmunka hibája, frissítés. A fontosak a csengő ikonon is jelzést adnak.',retry:'Újra',
  lv_info:'info',lv_normal:'normál',lv_important:'fontos',lv_critical:'kritikus',
  morning:'Reggeli',evening:'Esti zárás',regen:'Újragenerálás',promises:'Vállalás-javaslatok (jóváhagyás kell)',approve:'Jóváhagyom',dismiss:'Elvetem',
  promises_note:'Ezek csak javaslatok: semmi nem lesz teendő, amíg te nem hagyod jóvá.',next_at:'Ütemezés',last_run:'Utoljára',never:'még nem futott',off:'ki',
@@ -102,7 +102,7 @@ hu:{nav_universe:'Univerzum',nav_inbox:'Postaláda',nav_brief:'Brief',nav_team:'
  ro_warn:'Csak olvasás mód: a nem olvasó műveletek tiltva (próbafuttatás).',lang_note:'A nyelvváltás a menüt és az új nézeteket érinti; a régi oldalak egyelőre magyarok.',
  ok_toast:'Kész',nothing:'Nincs adat'},
 en:{nav_universe:'Universe',nav_inbox:'Inbox',nav_brief:'Brief',nav_team:'Eagle’s nest',nav_world:'World',nav_settings:'Engine room',nav_more:'More',
- loading:'Loading…',err:'Failed',saved:'Saved',all:'All',unread:'Unread',markall:'Mark all read',read:'Read',empty_inbox:'No notifications.',
+ loading:'Loading…',err:'Failed',saved:'Saved',all:'All',unread:'Unread',markall:'Mark all read',read:'Read',empty_inbox:'No notifications.',inbox_what:'Agent notifications collect here: overdue tasks, finished research, background job errors, updates. Important ones also show on the bell icon.',retry:'Retry',
  lv_info:'info',lv_normal:'normal',lv_important:'important',lv_critical:'critical',
  morning:'Morning',evening:'Evening wrap-up',regen:'Regenerate',promises:'Commitment proposals (approval needed)',approve:'Approve',dismiss:'Dismiss',
  promises_note:'These are only proposals: nothing becomes a task until you approve it.',next_at:'Schedule',last_run:'Last run',never:'never ran',off:'off',
@@ -174,10 +174,10 @@ function xLight(c){const m=/^#([0-9a-f]{6})$/i.exec(c||'');if(!m)return false;co
  return (lo+.05)/.0585>1.05/(hi+.05)}
 
 /* ---------- Postaláda ---------- */
-async function xLoadInbox(){EX.at.inbox=Date.now();try{const d=await xapi('/api/inbox');EX.inbox=d;xBadge()}catch(e){}if(view==='inbox')xInbox()}
+async function xLoadInbox(){EX.at.inbox=Date.now();try{const d=await xapi('/api/inbox');EX.inbox=d;EX.inboxErr='';xBadge()}catch(e){EX.inboxErr=e.message}if(view==='inbox')xInbox()}
 function xBadge(){const n=EX.inbox?EX.inbox.unread:0,b=$('bd-inbox');if(b){b.textContent=n>99?'99+':String(n);b.hidden=!n}}
 function xInbox(){const v=$('v-inbox');if(xstale('inbox',15000))xLoadInbox();const d=EX.inbox;
- if(!d){v.replaceChildren(h('div',{class:'x-card'},xt('loading')));return}
+ if(!d){v.replaceChildren(EX.inboxErr?h('div',{class:'x-card'},h('p',{},xt('err')+': '+EX.inboxErr),h('p',{class:'lab'},xt('inbox_what')),xBtn(xt('retry'),()=>{EX.at.inbox=0;xLoadInbox()},'ghost')):h('div',{class:'x-card'},xt('loading')));return}
  const items=EX.unreadOnly?d.items.filter(i=>!i.read):d.items;
  const head=h('div',{class:'x-tabs'},h('button',{class:'x-tab'+(EX.unreadOnly?'':' on'),onclick:()=>{EX.unreadOnly=false;xInbox()}},xt('all')),
   h('button',{class:'x-tab'+(EX.unreadOnly?' on':''),onclick:()=>{EX.unreadOnly=true;xInbox()}},xt('unread')+' ('+d.unread+')'),h('span',{class:'x-sp'}),
@@ -187,7 +187,7 @@ function xInbox(){const v=$('v-inbox');if(xstale('inbox',15000))xLoadInbox();con
     i.count>1?h('span',{class:'x-chip'},'×'+i.count):null,h('span',{class:'lab'},xago(i.ts))),
    i.body?h('pre',{class:'x-body'},i.body):null,
    i.read?null:h('div',{style:'margin-top:8px'},xBtn(xt('read'),async e=>{e.stopPropagation();try{await xapi('/api/inbox/read',{id:i.id});EX.at.inbox=0;xLoadInbox()}catch(er){toast(er.message,'warn')}},'ghost')));return it})
-  :[h('div',{class:'x-card lab'},xt('empty_inbox'))];
+  :[h('div',{class:'x-card'},h('p',{},xt('empty_inbox')),h('p',{class:'lab'},xt('inbox_what')))];
  v.replaceChildren(head,h('div',{class:'x-stack'},list))}
 
 /* ---------- Brief ---------- */

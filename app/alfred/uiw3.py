@@ -108,11 +108,11 @@ async function wzShow(){const old=document.querySelector('.w-bg');if(old)old.rem
  else if(k===6){let s={};try{s=await xapi('/api/security')}catch(e){}const on=s.status&&s.status.key_file;
   body=[h('h2',{},'Biztonság'),h('p',{},'Törlés, küldés és külső művelet csak a jóváhagyásoddal történik. A jegyzetek és a memória titkosíthatók is (a Windows védi a kulcsot).'),
    st(!!on,on?'Titkosítás BE':'Titkosítás KI – a Gépház → Biztonság alatt kapcsolható be (egyszer kapsz egy helyreállító kódot: írd le!)')]}
- else{body=[h('h2',{},'Telefonról is'),h('p',{},'A Tailscale-lel a telefonodról is elérsz, a saját hálózatodon belül.'),st(true,'Indítás: menu.cmd → 5 (HTTPS) vagy 6 (PIN), és nyisd meg a kiírt címet a telefonon.'),
-  st(true,'Tipp: a tálcán az „A” ikon, Ctrl+Alt+A megnyit, az asztalon „Alfréd” és „Alfréd frissítése”.')]}
+ else{body=[h('h2',{},'Telefonról is'),h('p',{},'A Tailscale-lel a telefonodról is elérsz, a saját hálózatodon belül.'),h('p',{},'Indítás: menu.cmd → 5 (HTTPS) vagy 6 (PIN), és nyisd meg a kiírt címet a telefonon.'),
+  h('p',{},'Tipp: a tálcán az „A” ikon, Ctrl+Alt+A megnyit, az asztalon „Alfréd” és „Alfréd frissítése”.')]}
  const next=async()=>{if(k===0&&WZ.inp){const n=WZ.inp.value.trim();if(n)try{await xapi('/api/settings',{key:'user.name',value:n})}catch(e){}}
   if(k===1&&WZ.saveStyle)await WZ.saveStyle();if(k===2&&WZ.saveBuy)await WZ.saveBuy();
-  if(k>=7){wzDone();toast('Kész! Kérdezz bármit – vagy nézd meg a Főoldalt.');return}WZ.step++;wzShow()};
+  if(k>=7){wzDone();toast('Kész! Kérdezz bármit. A következő lépéseket a Gép és ügynökök → Ügynökök oldalon a „Bekapcsolási útvonal” mutatja.');return}WZ.step++;wzShow()};
  const box=h('div',{class:'w-box',role:'dialog','aria-modal':'true'},bar,body,h('div',{class:'w-acts'},xBtn('Kihagyom',()=>wzDone(),'ghost'),
   h('div',{style:'display:flex;gap:8px'},k>0?xBtn('Vissza',()=>{WZ.step--;wzShow()},'ghost'):null,xBtn(k>=7?'Kezdjük':'Tovább',next))));
  document.body.appendChild(h('div',{class:'w-bg'},box))}

@@ -34,6 +34,13 @@ U7. Akadalymentesseg (WCAG 2.2 AA) - 15 perc, lista: docs/akadalymentesseg.md
    [ ] Windows: Kisegito lehetosegek -> Animacios effektusok KI -> Alfredban nincs animacio (Univerzum, gomb-attunes).
    [ ] Nagy kontraszt es Uveghatas tema: hibaszoveg (pl. Beallitasok rossz ertek) jol olvashato.
 
+U8. Elso inditas es ures allapotok - 10 perc, ures adatkonyvtarral (vagy uj Windows-felhasznaloval)
+   [ ] Elso inditas: a varazslo megjelenik (8 lepes). A modell, hang, integraciok, titkositas allapota VALOS
+       (pl. "Beszedfelismeres nincs telepitve - menu.cmd -> 9"); a telefonos tippeknel nincs pipa.
+   [ ] Kezdjuk -> uzenet a kovetkezo lepesekrol; Gep es ugynokok -> Ugynokok: "Bekapcsolasi utvonal" Mehet gombokkal.
+   [ ] Ures adatokkal: Teendok ("Meg nincs teendod" + pelda), Jegyzetek, Rad var, Postalada, Chronos tevekenyseg -
+       mindenhol van magyarazat vagy gomb; sehol nincs "null", "undefined" vagy orokke "Betoltes...".
+
 M. Modulok, Tanulas, Onfejlesztes (Gephaz) - 20 perc
    [ ] Gephaz -> Modulok: Ugyfelek "bekapcsolva". Kikapcsolas -> "ugyfelek listaja" kerdesre: "modul most nincs bekapcsolva".
        Bekapcsolas -> ujra mukodik, az ugyfelek megvannak.

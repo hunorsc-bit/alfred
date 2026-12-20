@@ -11,6 +11,8 @@
   majd az `a11y` mappában `TH=mica,nagykontraszt,feketelyuk node axe.js run`.
 - A témák kontrasztját a `ui80_tokens` is számolja (U3, D23); a hibaszöveg színe (`--crit-ink`) a lap hátterén – az
   átmenetes háttér minden színén – is legalább 4,5:1.
+- U8: `a11y/ures.js` ugyanezeket a nézeteket tiszta adatbázissal (`demo.py … tiszta`) nézi: minden üres állapot ad
+  teendőt vagy magyarázatot (D28).
 - Az `a11y/` mappa nem kerül a Windows-csomagba (`.gitattributes`: `export-ignore`).
 
 ## Kézi ellenőrzőlista (a Legion Gón, TESZTKARTYA „U7”)

@@ -41,7 +41,10 @@ A szabályok a `CLAUDE.md`-ben vannak (magyarul, tömören; kérdés választhat
 - **U7 #79:** WCAG 2.2 AA gépi mérés a CI-ban (`a11y/axe.js`, axe-core 4.14: 31 nézet × 1280/390 × 3 téma, job
   `akadalymentesseg`) + kézi lista `docs/akadalymentesseg.md`. Javítva: fülsor, nevek, görgethető területek, kontraszt
   (hibaszín a háttéren is), felolvasható értesítés; új szövegméret-választó (`ui.scale`). TESZTKARTYA „U7”, D27, képek: `docs/kepek/u7/`.
-- **Következő:** U8 #80 – fázisonként jóváhagyással.
+- **U8 #80:** tiszta adatbázisos mérés a CI-ban (`a11y/demo.py … tiszta` + `a11y/ures.js`: 31 nézet × 1280/390 – teendő
+  vagy magyarázat, nincs null/undefined, nincs beragadt „Betöltés…”). Javítva: Postaláda hibakezelés, Rád vár, Teendők,
+  Jegyzetek, ügynök-tevékenység üres állapota, varázsló hamis ✓ jelei, „null” a Teendők alján. TESZTKARTYA „U8”, D28, képek: `docs/kepek/u8/`.
+- **Következő:** U9 #81 – fázisonként jóváhagyással.
 
 ## Állapot (2026-12-13)
 
