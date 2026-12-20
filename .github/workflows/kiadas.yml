@@ -1,7 +1,7 @@
 name: Kiadás
 # Indítás: (1) egy "win-X.XX" címke (tag) feltöltése, VAGY (2) kézzel / mobilról: Actions → Kiadás → Run workflow, verzio = win-X.XX
 # (5.0: a címke-feltöltés a felhőből nem mindig engedélyezett, ezért a munkafolyamat maga is létre tudja hozni a címkét és a kiadást).
-# Eredmény: GitHub Release az alfred-win-X.XX.zip + .sha256 fájllal. Ha a kiadás már létezik, a fájlokat felülírja (--clobber).
+# Eredmény: GitHub Release az alfred-win-X.XX.zip + .sha256 fájllal. Ha a kiadás már létezik, a fájlokat felülírja (--clobber), a címkét a csomagolt commitra állítja.
 on:
   push:
     tags: ["win-*"]
@@ -63,7 +63,11 @@ jobs:
           NAME="alfred-${TAG}"
           NOTES=$(sed -n '1,30p' OLVASD-EL.txt)
           if gh release view "$TAG" >/dev/null 2>&1; then
+            # újrakiadás: a címke a most csomagolt forrásra mutasson, a kiadási jegyzet frissüljön
+            git tag -f "$TAG" "$GITHUB_SHA"
+            git push -f origin "refs/tags/$TAG"
             gh release upload "$TAG" "dist/$NAME.zip" "dist/$NAME.zip.sha256" --clobber
+            gh release edit "$TAG" --notes "$NOTES"
           else
             gh release create "$TAG" "dist/$NAME.zip" "dist/$NAME.zip.sha256" --target "$GITHUB_SHA" --title "Alfréd $TAG" --notes "$NOTES"
           fi

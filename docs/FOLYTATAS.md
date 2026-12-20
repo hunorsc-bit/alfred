@@ -55,6 +55,11 @@ A szabályok a `CLAUDE.md`-ben vannak (magyarul, tömören; kérdés választhat
 - **Z1 #83:** `kesz10.py` + Gépház „10.0 KÉSZ-kritérium” kártya (`uiz1.py`, `/api/ready10`, jelölés: `/api/ready10/mark`,
   olvasás módban 409); `teszt.cmd` eredménye `<adat>/teljes-teszt.json`. ROADMAP alapelv-tábla frissítve, D30, TESZTKARTYA „Z1”.
   A 10.0 KÉSZ akkor, ha a kártya 4/4 – ez a felhasználó gépi tesztjén múlik.
+- **Audit (2026-12-20, `audit-uzembe` ág):** `docs/audit-2026-12-20.md`, D31. Olvasás mód: `/api/settings` csak
+  `mode.readonly`, `/api/secret` 409; `safeUrl` csak https; cryptography 51.0.1; magyar hálózati hiba (`net_error_text`);
+  `.gitattributes` (*.cmd CRLF, két TESZTKARTYA-dokumentum a zipben); kiadás: újrakiadásnál a címke a csomagolt commitra lép.
+  Üzembe helyezés: `uzembe.py`, `GET /api/deploy`, Gépház „Üzembe helyezés” kártya (`uiz1.py`), `UZEMBE-HELYEZES.txt`.
+  win-9.99 újra kiadva ezzel.
 - **Következő:** Z2 #84 (kézikönyv) – fázisonként jóváhagyással.
 
 ## Állapot (2026-12-13)

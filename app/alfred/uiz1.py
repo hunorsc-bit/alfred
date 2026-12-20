@@ -4,7 +4,7 @@ jelölése (Működik / Hibás / Nem próbáltam). Szöveg textContent-tel (h())
 Z1_CSS = r'''
 .z1-crit{display:grid;gap:6px;margin:8px 0}.z1-row{display:flex;gap:8px;align-items:baseline;font-size:14px}
 .z1-row b{flex:none;width:18px}.z1-row span{flex:1 1 0;min-width:0}.z1-row small{color:var(--dim);display:block}
-.z1-ok{color:var(--ok)}.z1-no{color:var(--dim)}.z1-bad{color:var(--crit-ink)}
+.z1-ok{color:var(--ok)}.z1-todo{color:var(--dim);font-size:12px;display:block}.z1-no{color:var(--dim)}.z1-bad{color:var(--crit-ink)}
 .z1-sec{border-top:1px solid var(--line);padding:6px 0}.z1-sec>summary{cursor:pointer;font-size:14px;font-weight:600;padding:6px 0;min-height:32px}
 .z1-it{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:6px 0;font-size:13px;line-height:1.4}
 .z1-it p{margin:0;min-width:0}.z1-seg{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
@@ -42,5 +42,19 @@ function z1Card(){const v=$('v-settings');const st=v&&v.querySelector('.x-stack'
  }
  const c=h('div',{class:'x-card',id:'x-z1'},h('h3',{},'10.0 KÉSZ-kritérium'+(D?' – '+D.done+'/'+D.total:'')),...body);
  old?old.replaceWith(c):st.insertBefore(c,st.children[0]||null)}
-(()=>{const _xs=xSettings;xSettings=function(f){_xs(f);if(Z1.d===undefined&&!Z1.busy){Z1.busy=true;z1Load().finally(()=>{Z1.busy=false})}z1Card()};RENDER.settings=xSettings})();
+/* ===== Üzembe helyezési lista ===== */
+const DP={d:undefined,err:''};
+async function dpLoad(){try{DP.d=await xapi('/api/deploy');DP.err=''}catch(e){DP.d=null;DP.err=e.message}dpCard()}
+function dpCard(){const v=$('v-settings');const st=v&&v.querySelector('.x-stack');if(!st)return;const old=st.querySelector('#x-dp');const D=DP.d;
+ let body;
+ if(D===undefined)body=[h('div',{class:'x-note'},'Betöltés…')];
+ else if(!D)body=[h('div',{class:'x-note'},'Nem sikerült betölteni: '+DP.err),h('div',{class:'x-acts'},xBtn('Újra',dpLoad,'ghost'))];
+ else body=[h('div',{class:'x-note'},(D.ready?'Az alap kész. ':'Az alaphoz még hiányzik: '+(D.needed_total-D.needed_ok)+' lépés. ')+'Ami „nincs beállítva”, az csak az adott ügynökhöz kell.'),
+  h('div',{class:'z1-crit'},...D.rows.map(r=>h('div',{class:'z1-row'},h('b',{class:r.ok?'z1-ok':(r.needed?'z1-bad':'z1-no'),'aria-hidden':'true'},r.ok?'✓':(r.needed?'✗':'·')),
+   h('span',{},r.name+' – '+r.state+(r.detail?' ('+r.detail+')':''),r.todo?h('small',{class:'z1-todo'},r.todo):null)))),
+  h('div',{class:'x-acts'},xBtn('Frissítés',dpLoad,'ghost'))];
+ const c=h('div',{class:'x-card',id:'x-dp'},h('h3',{},'Üzembe helyezés'+(D?' – alap '+D.needed_ok+'/'+D.needed_total+', összesen '+D.ok+'/'+D.total:'')),...body);
+ if(old){old.replaceWith(c);return}const z=st.querySelector('#x-z1');z?z.after(c):st.insertBefore(c,st.children[0]||null)}
+(()=>{const _xs=xSettings;xSettings=function(f){_xs(f);if(Z1.d===undefined&&!Z1.busy){Z1.busy=true;z1Load().finally(()=>{Z1.busy=false})}z1Card();
+ if(DP.d===undefined&&!DP.busy){DP.busy=true;dpLoad().finally(()=>{DP.busy=false})}dpCard()};RENDER.settings=xSettings})();
 '''
