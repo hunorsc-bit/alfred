@@ -394,3 +394,15 @@ A mérleg: `cd app && python -m alfred.eval60 --fails` (kódos csoportok, modell
 - **Pontazonosító:** szakasz + szöveg ujjlenyomata; ha a kártya szövege változik, a régi jelölés nem számít (nem marad
   hamis zöld). A jelölés a `settings` táblában (`kesz10.tk`), az adatbázis szerkezete nem változik; olvasás módban 409.
 - **Titokkeresés:** a CI minden feltöltésnél futtatja a repón; a felhasználó gépén nem (ott az adatmappa a felhasználóé).
+
+## D31 – Audit és üzembe helyezési lista (2026-12-20)
+
+- **Olvasás mód szigorítása:** a beállítás- és titokvégpont olvasás módban is írható volt. Most a beállításoknál csak a
+  `mode.readonly` kapcsolható (különben a módot sem lehetne kikapcsolni), a titoktár 409.
+- **Csak https link:** a szabály („külső link csak https”) a kódban http-t is engedett – javítva.
+- **cryptography 51.0.1:** a 46.x ismert hibái (beépített OpenSSL) miatt; az API, amit használunk (AES-GCM), nem változott.
+- **Üzembe helyezési lista:** a 115 önellenőrzési „előfeltétel” nem hiba, hanem beállítás. Ezért egy helyen, a gép
+  valós állapotából látszik, mi hiányzik ügynökönként – becslés nélkül. Az „alap” csak az, ami nélkül nincs használható
+  asszisztens (varázsló, telepítés utáni ellenőrzés, friss mentés); minden más funkciónként opcionális.
+- **Újrakiadás:** azonos verziószámú újrakiadásnál a címke a csomagolt commitra lép, hogy a forrás és a zip egyezzen.
+- Részletek: `docs/audit-2026-12-20.md`.

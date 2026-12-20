@@ -438,7 +438,8 @@ function todayCard(){const its=D.items.filter(i=>i.bucket==='today'||(i.bucket==
   D.counts.overdue?h('button',{class:'btn ghost',style:'margin-top:10px',onclick:()=>go('tasks')},ico('alert',15),D.counts.overdue+' lejárt tétel'):null)}
 /* ---------- Sherlock: hírek ---------- */
 let newsTab='top',newsPortal='',newsQ='',newsIdx=0;
-const safeUrl=u=>/^https?:\/\/[^\s<>"']+$/.test(u||'')?u:null;
+/* külső link csak https */
+const safeUrl=u=>/^https:\/\/[^\s<>"']+$/i.test(u||'')?u:null;
 function newsLink(r,cls){const u=safeUrl(r.link);return u?h('a',{class:cls||'',href:u,target:'_blank',rel:'noopener noreferrer'},r.title):h('span',{class:cls||'tt'},r.title)}
 const newsMeta=r=>r.source+' · '+r.ago+(r.coverage>1?' · '+r.coverage+' portál írja':'');
 function newsFeature(){const t=(D.news&&D.news.top||[]).slice(0,10);if(!t.length)return null;const r=t[newsIdx%t.length];

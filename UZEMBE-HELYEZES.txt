@@ -1,0 +1,61 @@
+ALFRED - UZEMBE HELYEZES LEPESROL LEPESRE (win-9.99)
+
+Ket ut van: (A) friss telepites egy uj gepre, (B) frissites egy mar futo Alfredon.
+Utana mindket uton: (C) beallitas a Gephazban, (D) ellenorzes, (E) visszalepes, ha baj van.
+Az adatbazis a C:\Alfred mappan kivul van (%LOCALAPPDATA%\Alfred) - frissites nem nyul hozza.
+
+------------------------------------------------------------------
+A) FRISS TELEPITES (uj gep vagy pendrive)
+------------------------------------------------------------------
+1. Toltsd le: alfred-win-9.99.zip es alfred-win-9.99.zip.sha256 (GitHub Release).
+2. Ellenorizd a csomagot (cmd, a Letoltesek mappaban):
+     certutil -hashfile alfred-win-9.99.zip SHA256
+   Az eredmeny egyezzen a .sha256 fajl elso szavaval. Ha nem egyezik: NE telepitsd.
+3. Csomagold ki ide: C:\Alfred   (a mappaban legyen kozvetlenul a menu.cmd).
+4. Inditsd: C:\Alfred\menu.cmd -> A  (ELSO INDITAS egy lepesben:
+   Python - Ollama - helyi modell - iGPU - elso kerdes + telepites utani ellenorzes).
+5. Ha Setup.exe-vel telepitesz pendriverol: installer\ellenorzes.cmd (SHA-256 ellenorzes,
+   csak egyezes eseten inditja a telepitot).
+6. Hang (opcionalis): menu.cmd -> 9 (whisper.cpp + Piper, helyben, ellenorzott letoltes).
+7. Hatter-inditas a Windows-zal: menu.cmd -> H (talca; Ctrl+Alt+A nyitja).
+
+------------------------------------------------------------------
+B) FRISSITES (9.50 vagy korabbi 9.99 utan)
+------------------------------------------------------------------
+1. A zipet es a .sha256-ot tedd a Letoltesek mappaba (atnevezes nelkul).
+2. Inditsd: C:\Alfred\frissites.cmd
+   A frissito ellenorzi a SHA-256-ot, mentest keszit az elozo valtozatrol, majd kicsereli a fajlokat.
+3. Az Alfred ujraindul; a Gephaz -> Frissitesek kartyan latod az uj verziot (win-9.99).
+
+------------------------------------------------------------------
+C) BEALLITAS - Gephaz -> "Uzembe helyezes" kartya
+------------------------------------------------------------------
+A kartya soronkent megmondja, mi kesz es mi hianyzik (valos allapot, nem becsles).
+Parancssorbol ugyanez: cd C:\Alfred\app  ->  python -m alfred.uzembe
+  ALAP (enelkul nincs hasznalhato asszisztens):
+    - Elso inditasi varazslo lefutott.
+    - Telepites utani ellenorzes RENDBEN vagy FIGYELEM (Gephaz -> Telepites utani ellenorzes).
+    - Mentes 7 napon belul ("ments"; pendrive-ra: "ments a pendrive-ra").
+  ELERES:
+    - Telefon: asztali ikon "Alfred - telefon" vagy telefon.cmd (Tailscale + HTTPS + PIN).
+    - Telegram: Gephaz -> Telegram -> parositas (csak zart parancskeszlet).
+  FUNKCIOK (ugynokonkent, csak ha hasznalod):
+    - Levelezes, kulso naptar, Brave-kulcs: Gephaz -> Integraciok (a jelszo a titoktarba kerul).
+    - Idojaras varosa (weather.city), zenemappa (jerome.music_dir), szamlamappa (invoice.watch_dir),
+      cegadatok (company.name): Gephaz -> Beallitasok.
+    - Figyelok hatter-hozzajarulasa: Gephaz -> Figyelok -> "Jovahagyom a forrast".
+    - Hang: menu.cmd -> 9.
+
+------------------------------------------------------------------
+D) ELLENORZES
+------------------------------------------------------------------
+1. teszt.cmd (vagy menu.cmd -> T): tesztek + onellenorzes + rendszerellenorzes + kezi lista.
+2. Gephaz -> "10.0 KESZ-kriterium" kartya: a TESZTKARTYA pontjai Mukodik / Hibas / Nem probaltam.
+3. Gephaz -> "Uzembe helyezes" kartya: az ALAP sorok mind zoldek legyenek.
+
+------------------------------------------------------------------
+E) VISSZALEPES
+------------------------------------------------------------------
+   C:\Alfred\frissites.cmd -Vissza     (az elozo valtozat visszaallitasa; az adatbazis marad)
+   Adatbazis visszaallitasa pendrive-mentesbol: menu.cmd -> R (titkositott, jelszoval).
+   Hibakereseshez: menu.cmd -> B (csak olvasas mod), diagnosztika: menu.cmd -> D (adat es titok nelkul).

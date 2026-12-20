@@ -14,6 +14,7 @@ import urllib.parse
 import urllib.request
 from datetime import date, datetime, timedelta
 
+from .weather import net_error_text
 from .weather import DOW as SHORT_DOW, FC_URL, GEO_URL, MAX_BYTES, Weather, WeatherError, _num, code_kind, code_text
 
 AIR_URL = "https://air-quality-api.open-meteo.com/v1/air-quality"
@@ -97,7 +98,7 @@ class Storm:
         except WeatherError:
             raise
         except Exception as e:                                   # noqa: BLE001 – hálózat/formátum
-            raise WeatherError(str(e)[:120] or "a szolgáltatás nem érhető el")
+            raise WeatherError(net_error_text(e))
         if not isinstance(d, dict):
             raise WeatherError("hibás válasz")
         return d

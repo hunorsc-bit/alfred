@@ -1020,6 +1020,10 @@ def make_handler(app: WebApp):
             if u.path == "/api/modules":                      # M2.5: modulok (manifest + állapot)
                 mm = getattr(app.alfred.toolbox, "modules", None)
                 return self._send(200, {"modules": mm.list() if mm else [], "problems": getattr(mm, "problems", []) if mm else []})
+            if u.path == "/api/deploy":                       # üzembe helyezési lista (csak olvas; titokból csak: van-e)
+                from . import uzembe
+                from .terminal import data_dir as _dd
+                return self._send(200, uzembe.report(app.alfred, _dd(), phone=app.phone_status(local=False)))
             if u.path == "/api/ready10":                      # Z1: a 10.0 KÉSZ-kritérium valós állapota
                 rd = getattr(app.alfred.toolbox, "ready10", None)
                 if rd is None:
@@ -1690,6 +1694,11 @@ def make_handler(app: WebApp):
             if u.path == "/api/settings":
                 from .settings import SettingError
                 st = getattr(app.alfred, "settings", None)
+                if st is None:
+                    return self._send(404, {"error": "nincs beállítás-tár"})
+                k = str(body.get("key", ""))
+                if app.alfred.read_only() and k != "mode.readonly":   # olvasás módban csak maga a mód kapcsolható ki
+                    return self._send(409, {"error": "csak olvasás mód van bekapcsolva – csak a mode.readonly módosítható"})
                 try:
                     val = st.set(str(body.get("key", "")), body.get("value", ""))
                     tg = app.telegram()
@@ -1701,6 +1710,10 @@ def make_handler(app: WebApp):
             if u.path == "/api/secret":                       # írható, de soha nem olvasható vissza
                 from .settings import SettingError
                 sc = getattr(app.alfred, "secrets", None)
+                if app.alfred.read_only():
+                    return self._send(409, {"error": "csak olvasás mód van bekapcsolva – a módosítás tiltott"})
+                if sc is None:
+                    return self._send(404, {"error": "nincs titoktár"})
                 try:
                     name = str(body.get("name", ""))
                     if body.get("delete"):

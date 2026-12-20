@@ -4,6 +4,12 @@
 .gitattributes export-ignore
 CLAUDE.md export-ignore
 # a README képei csak a GitHub-oldalhoz kellenek, a kiadási zipbe nem kerülnek
-docs/ export-ignore
+docs/** export-ignore
+# a TESZTKARTYA hivatkozik rájuk – a csomagba kerülnek
+docs/hasznalhatosagi-teszt.md -export-ignore
+docs/akadalymentesseg.md -export-ignore
 # U7: az akadálymentességi mérés csak a CI-nak kell
 a11y/ export-ignore
+# Windows-indítók: mindig CRLF sorvég (cmd.exe címkeugrásai LF-fel hibázhatnak)
+*.cmd text eol=crlf
+*.vbs text eol=crlf

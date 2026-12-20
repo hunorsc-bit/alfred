@@ -686,7 +686,7 @@ class UiStatic(unittest.TestCase):
         m = re.search(r"const safeUrl=([^\n]+);\n", self.html)
         code = "const safeUrl=" + m.group(1) + ";console.log(JSON.stringify(['https://a.hu/x','http://a.hu','javascript:alert(1)','data:text/html,x','//a.hu','https://a.hu/\"x'].map(safeUrl)))"
         r = subprocess.run(["node", "-e", code], capture_output=True, text=True)
-        self.assertEqual(json.loads(r.stdout), ["https://a.hu/x", "http://a.hu", None, None, None, None])
+        self.assertEqual(json.loads(r.stdout), ["https://a.hu/x", None, None, None, None, None])
 
 
 class TerminalWiring(unittest.TestCase):

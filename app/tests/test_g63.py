@@ -94,7 +94,7 @@ class WeatherTests(unittest.TestCase):
         self.assertTrue(v["ok"])
         self.assertTrue(v["stale"])
         self.assertEqual(v["age_min"], 100)
-        self.assertIn("nincs hálózat", v["error"])
+        self.assertIn("hálózati hiba", v["error"])     # magyar szöveg, nem a nyers kivétel
         n = len(self.net.urls)
         self.clock.t += timedelta(minutes=2)
         w.kick(sync=True)

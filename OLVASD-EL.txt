@@ -2,6 +2,12 @@ ALFRED 9.99 (win-9.99) - A FELULET ZARASA (U1-U10)
 
 KEZZEL: alfred-win-9.99.zip + .sha256 a Letoltesekbe -> C:\Alfred\frissites.cmd. Visszalepes: frissites.cmd -Vissza (az elozo valtozat).
 Az adatbazis NEM valtozik. A szovegmeret-valaszto eszkozonkent jegyzi meg a beallitast.
+Uzembe helyezes lepesrol lepesre: UZEMBE-HELYEZES.txt (a csomag gyokereben).
+
+- UJ (audit, 2026-12-20): Gephaz -> "Uzembe helyezes" kartya: soronkent mi kesz es mi hianyzik ugynokonkent, teendovel.
+  Gephaz -> "10.0 KESZ-kriterium" kartya: a TESZTKARTYA pontjai jelolhetok (telefonrol is).
+- BIZTONSAG: cryptography 51.0.1 (ismert hibak javitva); kulso link csak https; olvasas modban a beallitasok
+  (a mod kikapcsolasan kivul) es a titoktar nem modosithato; halozati hiba magyarul (nem nyers hibaszoveg).
 
 - MARKA ES DIZAJNRENDSZER: egyseges gombok, kartyak, mezok, ablakok; 94 ikon; minta: Gep > Megjelenites > Dizajnrendszer.
 - TEMAK: mind a 20 tema sajat szinekkel (allapotszinek, hibaszin a hatteren is olvashato); a Jarvis / Fekete lyuk

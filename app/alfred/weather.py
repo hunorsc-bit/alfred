@@ -30,6 +30,24 @@ WMO = {0: "derült", 1: "többnyire derült", 2: "részben felhős", 3: "borult"
        95: "zivatar", 96: "zivatar jégesővel", 99: "erős zivatar jégesővel"}
 
 
+def net_error_text(e) -> str:
+    """A hálózati hiba magyarul (a nyers `<urlopen error …>` szöveg nem kerül a felhasználó elé)."""
+    import socket
+    import urllib.error
+    if isinstance(e, urllib.error.HTTPError):
+        return f"a szolgáltatás hibát adott ({e.code}) – próbáld később"
+    r = getattr(e, "reason", e)
+    if isinstance(r, (socket.timeout, TimeoutError)) or "timed out" in str(r):
+        return "a szolgáltatás nem válaszolt időben – próbáld később"
+    if isinstance(r, socket.gaierror) or "getaddrinfo" in str(r) or "Name or service" in str(r):
+        return "nincs internet (a szolgáltatás címe nem érhető el)"
+    if isinstance(e, (urllib.error.URLError, OSError)):
+        return "a szolgáltatás most nem érhető el (hálózati hiba)"
+    if isinstance(e, ValueError):
+        return "hibás válasz"
+    return "a szolgáltatás most nem érhető el"
+
+
 class WeatherError(Exception):
     pass
 
@@ -119,7 +137,7 @@ class Weather:
         except WeatherError:
             raise
         except Exception as e:                               # noqa: BLE001 – hálózat/formátum
-            raise WeatherError(str(e)[:120] or "a szolgáltatás nem érhető el")
+            raise WeatherError(net_error_text(e))
         if not isinstance(d, dict):
             raise WeatherError("hibás válasz")
         return d
