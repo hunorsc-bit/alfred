@@ -1632,6 +1632,11 @@ UI_EN = {
     'A/B/X/Y vagy 1–4: feladat': 'A/B/X/Y or 1–4: task',
     'Vissza (View) vagy Esc: kilépés': 'Back (View) or Esc: exit',
     'Holografikus HUD': 'Holographic HUD',
+    # Z2: Kézikönyv nézet (a dokumentumok szövege magyar marad)
+    'Kézikönyv': 'Manual',
+    'Hibaelhárítás': 'Troubleshooting',
+    'Keresés a kézikönyvben…': 'Search the manual…',
+    'Nincs kézikönyv a csomagban.': 'No manual in this package.',
 }
 
 EN_JS = (r"""

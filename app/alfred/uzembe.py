@@ -59,7 +59,7 @@ def report(alfred, data_dir: str = None, phone=None, now=None) -> dict:
     bk = _newest_mtime(os.path.join(data_dir, "backup"))
     age = (now - bk) / 86400 if bk else None
     rows.append(_row("backup", "alap", "Mentés az adatbázisról (7 napon belül)", age is not None and age <= 7,
-                     "„ments” – Hulk ment; pendrive-ra: „ments a pendrive-ra” (a pendrive gyökerében ALFRED-MENTES.txt).",
+                     "„mentés most” – Hulk ment; pendrive-ra: „ments a pendrive-ra” (a pendrive gyökerében ALFRED-MENTES.txt).",
                      needed=True, detail=(f"legutóbbi: {int(age)} napja" if age is not None else "még nincs mentés")))
     addr = _setting(st, "user.address") or _setting(st, "user.name")
     rows.append(_row("address", "alap", "Megszólítás", bool(addr.strip()), "Gépház → Beállítások → user.address (pl. Péter)."))

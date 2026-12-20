@@ -121,6 +121,7 @@ Generált fájl (`python -m alfred.navmap ../docs/navigacio.md`), a `ui80_nav.NA
 - *Beállítás*
   - Integrációk `settings`
   - Beállítások `settings`
+  - Kézikönyv `manual`
   - PC-vezérlés – *hamarosan*
   - Megjelenítés `kiosk` · alpontok: Univerzum (`universe`), Töltőképernyő (`boot`), Holografikus HUD (`hud`), Dizájnrendszer (`ds`)
 
@@ -141,6 +142,7 @@ Generált fájl (`python -m alfred.navmap ../docs/navigacio.md`), a `ui80_nav.NA
 | `inbox` | 2 | 2 | Beszélgetés → Postaláda |
 | `kb` | 1 | 2 | Tudás → Tudásbázisok |
 | `kiosk` | 2 | 2 | Gép és ügynökök → Megjelenítés |
+| `manual` | 2 | 2 | Gép és ügynökök → Kézikönyv |
 | `mem` | 2 | 2 | Tudás → Emlékek |
 | `news` | 2 | 2 | Tudás → Hírek |
 | `notes` | 2 | 2 | Tudás → Jegyzetek |

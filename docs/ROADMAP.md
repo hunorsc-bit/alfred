@@ -35,7 +35,7 @@ csak a felhasználó próbálja ki a célgépen. Ami ott nincs igazolva, azt nem
 
 ## A 14 alapelv állapota
 
-Frissítve: 2026-12-20 (Z1). Jelölés: ✅ kódban kész és tesztelt · ⏳ a célgépen még nincs igazolva.
+Frissítve: 2026-12-20 (Z2). Jelölés: ✅ kódban kész és tesztelt · ⏳ a célgépen még nincs igazolva.
 Az alapelv akkor ✅ véglegesen, ha a „Célgépen igazolja” oszlop TESZTKARTYA-szakaszainak minden pontja „működik”.
 A valós állapotot a Gépház **10.0 KÉSZ-kritérium** kártyája mutatja (`app/alfred/kesz10.py`, parancssorból:
 `python -m alfred.kesz10`); ez a táblázat ugyanazt a listát (`PRINCIPLES`) írja le.
@@ -124,7 +124,10 @@ Az alap az UI-80 ágon készül ([terv](terv/8.0-ui-ux-terv.md), #86–#95); itt
   „10.0 KÉSZ-kritérium” kártyáján; a TESZTKARTYA pontjai ott jelölhetők; `teszt.cmd` eredménye a 4. feltétel.
 - Minden TESZTKARTYA-pont zöld a Legion Gón és telefonon; utána 2 hét hibamentes napi használat.
 - Teljes tesztcsomag zöld, titokkeresés 0 találat, a mérleg nem esett vissza.
-- Magyar felhasználói kézikönyv és telepítési útmutató; tiszta telepítés és frissítés a 9.99-ről; win-10.00 (kiadás csak kérésre).
+- **Z2 ✅ (2026-12-20):** magyar felhasználói kézikönyv (`docs/kezikonyv.md`, a kódból generálva: menü, 38 ügynök
+  példamondatokkal, csempék, beállítások), telepítési útmutató pendrive-ról / zipből / hordozhatóan (`docs/telepites.md`),
+  hibaelhárítás (`docs/hibaelharitas.md`); a felületen Gép és ügynökök → Kézikönyv, kereséssel, telefonon is.
+- Tiszta telepítés és frissítés a 9.99-ről; win-10.00 (kiadás csak kérésre).
 
 ### M1 – Hordozható változat
 

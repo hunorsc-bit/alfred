@@ -18,6 +18,7 @@ def _plan_menu():
 
 
 AWOKE = {"Ötletek (alszik)": "Ötletek"}     # 9.0 (E1): Thor felébredt – a terv „alszik” jelzése valós állapotra vált
+ADDED = {"gep.kezikonyv"}                      # Z2 (#84): a terv után felvett menüpontok
 
 
 class Nav80Data(unittest.TestCase):
@@ -26,9 +27,9 @@ class Nav80Data(unittest.TestCase):
         plan = _plan_menu()
         self.assertEqual([m["id"] for m in N.NAV80], [m["id"] for m in plan])
         self.assertEqual(len(N.NAV80), 8)
-        self.assertEqual(len(N.items()), 71)
+        self.assertEqual(len(N.items()), 71 + len(ADDED))                    # Z2: + Kézikönyv
         for m, pm in zip(N.NAV80, plan):
-            self.assertEqual([(g["title"], [i["label"] for i in g["items"]]) for g in m["groups"]],
+            self.assertEqual([(g["title"], [i["label"] for i in g["items"] if i["id"] not in ADDED]) for g in m["groups"]],
                              [(g["title"], [AWOKE.get(i["label"], i["label"]) for i in g["items"]]) for g in pm["groups"]])
         self.assertIn("eletem", [m["id"] for m in N.NAV80])                  # A2: az Életem külön főpont
         self.assertEqual(set(NAV_ICONS), {m["id"] for m in N.NAV80})          # minden főpontnak van ikonja
@@ -39,12 +40,12 @@ class Nav80Data(unittest.TestCase):
         extra = {"Widgetek", "Kijelző mód", "Csapatszoba", "Napilap", "Lista"}   # Áttekintés: kért Widgetek + 6.4 hud; F6 nézetmódok
         extra_talk = {"Beszélgetés", "Beszélgetés-első"}                     # F6: Beszélgetés › Alfréd
         for m in N.NAV80:
-            for i in (i for g in m["groups"] for i in g["items"]):
+            for i in (i for g in m["groups"] for i in g["items"] if i["id"] not in ADDED):
                 labels = [t["label"] for t in i["tabs"]]
                 ex = extra if m["id"] == "ma" else extra_talk if i["id"] == "beszelgetes.alfred" else \
                     {"Holografikus HUD", "Dizájnrendszer"} if i["id"] == "gep.megjelenites" else set()
                 self.assertEqual([x for x in labels if x not in ex], plan[(m["id"], i["label"])], i["id"])
-        self.assertEqual(sum(len(i["tabs"]) for i in N.items()), 223 + 2 + 6 + 1)   # U2: Megjelenítés › Dizájnrendszer
+        self.assertEqual(sum(len(i["tabs"]) for i in N.items() if i["id"] not in ADDED), 223 + 2 + 6 + 1)   # U2: Megjelenítés › Dizájnrendszer
 
     def test_every_old_view_reachable(self):
         """Elfogadás: minden régi nézet elérhető a menüből (menüpont vagy fül)."""
