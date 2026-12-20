@@ -4,6 +4,11 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      kepek_minden_tema:
+        description: "Képernyőkép-regresszió mind a 20 témán (kb. 45 perc); alapból 3 téma"
+        type: boolean
+        default: false
 permissions:
   contents: read
 env:
@@ -74,3 +79,71 @@ jobs:
           python ../a11y/demo.py ../a11y/run2 900 tiszta &
           for i in $(seq 60); do [ -f ../a11y/run2/url.txt ] && break; sleep 1; done
           cd ../a11y && node ures.js run2
+  kepregresszio:
+    # U9: képernyőkép-regresszió – minden nézet × 390/1280/1920 × 3 téma (kézi indításkor mind a 20).
+    # A main minden futása új alapképet ment (kepalap, 90 nap); más ág ehhez hasonlít. Szándékos felületi változásnál
+    # a commit üzenetében legyen egy „Képváltozás: …” sor – ekkor az eltérés nem hiba, csak jelentés.
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 3
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - name: Függőségek
+        run: |
+          python -m pip install --target app/_vendor -r app/requirements-vendor.txt
+          cd a11y && npm ci && npx playwright install --with-deps chromium
+      - name: Demo szerver és témák
+        working-directory: app
+        run: |
+          mkdir -p ../a11y/run
+          python -c "from alfred import navmap; print(','.join(sorted(set(navmap.steps())|{'soon','agents/chronos'})))" > ../a11y/run/views.txt
+          if [ "${{ inputs.kepek_minden_tema }}" = "true" ]; then
+            python -c "from alfred.ui80_tokens import THEMES; print(','.join(t['id'] for t in THEMES))" > ../a11y/run/th.txt
+          else
+            echo "mica,nagykontraszt,feketelyuk" > ../a11y/run/th.txt
+          fi
+          nohup python ../a11y/demo.py ../a11y/run 3300 > ../a11y/run/demo.log 2>&1 &
+          for i in $(seq 60); do [ -f ../a11y/run/url.txt ] && break; sleep 1; done
+      - name: Alapképek (main)
+        if: github.ref == 'refs/heads/main'
+        working-directory: a11y
+        run: TH=$(cat run/th.txt) node kepek.js alap run run/alap
+      - uses: actions/upload-artifact@v7
+        if: github.ref == 'refs/heads/main'
+        with:
+          name: kepalap
+          path: a11y/run/alap
+          retention-days: 90
+      - name: Összevetés a main alapképeivel
+        if: github.ref != 'refs/heads/main'
+        working-directory: a11y
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id=$(gh api "repos/${{ github.repository }}/actions/artifacts?name=kepalap&per_page=20" -q '[.artifacts[]|select(.expired|not)][0].id // empty')
+          if [ -z "$id" ]; then echo "::warning::Nincs érvényes alapkép a mainről – most nincs mit összevetni."; exit 0; fi
+          gh api "repos/${{ github.repository }}/actions/artifacts/$id/zip" > alap.zip && mkdir -p run/alap && unzip -q alap.zip -d run/alap
+          set +e; TH=$(cat run/th.txt) node kepek.js osszevet run run/alap run/kul; rc=$?; set -e
+          cat run/kul/jelentes.md >> "$GITHUB_STEP_SUMMARY"
+          if [ $rc -ne 0 ]; then
+            if git log -1 --format=%B "${{ github.event.pull_request.head.sha || github.sha }}" | grep -q "^Képváltozás:"; then echo "::notice::Szándékos képváltozás (a commit üzenete szerint) – az eltérés-képek az artefaktumban."; exit 0; fi
+            echo "::error::A felület képe eltér a main alapképeitől. Ha szándékos: „Képváltozás: …” sor a commit üzenetébe."; exit 1
+          fi
+      - uses: actions/upload-artifact@v7
+        if: always() && github.ref != 'refs/heads/main'
+        with:
+          name: kepelteres
+          path: a11y/run/kul
+          if-no-files-found: ignore
+          retention-days: 30
+
