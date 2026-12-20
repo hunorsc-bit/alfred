@@ -41,6 +41,10 @@ U8. Elso inditas es ures allapotok - 10 perc, ures adatkonyvtarral (vagy uj Wind
    [ ] Ures adatokkal: Teendok ("Meg nincs teendod" + pelda), Jegyzetek, Rad var, Postalada, Chronos tevekenyseg -
        mindenhol van magyarazat vagy gomb; sehol nincs "null", "undefined" vagy orokke "Betoltes...".
 
+U9. Hasznalhatosagi teszt - 2 x 20 perc, feladatlap: docs/hasznalhatosagi-teszt.md
+   [ ] Legion Go kor (asztal + kontroller): 10 feladat, nem segitve; siker, ido, 1-7 konnyuseg, hol kereste eloszor.
+   [ ] Telefon kor (telepitett webapp): ugyanugy. Az eredmenytablat kuldd vissza (vagy mondd be) -> DONTESEK D29.
+
 M. Modulok, Tanulas, Onfejlesztes (Gephaz) - 20 perc
    [ ] Gephaz -> Modulok: Ugyfelek "bekapcsolva". Kikapcsolas -> "ugyfelek listaja" kerdesre: "modul most nincs bekapcsolva".
        Bekapcsolas -> ujra mukodik, az ugyfelek megvannak.

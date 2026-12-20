@@ -44,7 +44,11 @@ A szabályok a `CLAUDE.md`-ben vannak (magyarul, tömören; kérdés választhat
 - **U8 #80:** tiszta adatbázisos mérés a CI-ban (`a11y/demo.py … tiszta` + `a11y/ures.js`: 31 nézet × 1280/390 – teendő
   vagy magyarázat, nincs null/undefined, nincs beragadt „Betöltés…”). Javítva: Postaláda hibakezelés, Rád vár, Teendők,
   Jegyzetek, ügynök-tevékenység üres állapota, varázsló hamis ✓ jelei, „null” a Teendők alján. TESZTKARTYA „U8”, D28, képek: `docs/kepek/u8/`.
-- **Következő:** U9 #81 – fázisonként jóváhagyással.
+- **U9 #81 (részben):** képernyőkép-regresszió a CI-ban (`a11y/kepek.js`, job `kepregresszio`): 31 nézet × 390/1280/1920 ×
+  3 téma (kézi indításkor 20); a main alapképe artefaktum (`kepalap`), az ág ehhez hasonlít; szándékos változás:
+  „Képváltozás: …” a commit üzenetében. **Hátra:** a használhatósági teszt a felhasználóval
+  (`docs/hasznalhatosagi-teszt.md`, TESZTKARTYA „U9”) → eredmény D29-be, utána #81 zárható.
+- **Következő:** U10 #82 (a U9 tesztje után) – fázisonként jóváhagyással.
 
 ## Állapot (2026-12-13)
 

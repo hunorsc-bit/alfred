@@ -363,3 +363,18 @@ A mérleg: `cd app && python -m alfred.eval60 --fails` (kódos csoportok, modell
   Gép és ügynökök → Ügynökök „Bekapcsolási útvonal”. Mintaadat nincs (hamis adat nincs az éles felületen).
 - **Eredmény:** 62 nézetállapot tiszta adatbázissal, 0 hibás; axe a módosított nézeteken 3 témában 0 hiba.
 - **Nem kipróbált:** valódi első telepítés üres adatkönyvtárral a Legion Gón – TESZTKARTYA U8.
+
+## D29 – Képernyőkép-regresszió és használhatósági teszt (U9, 2026-12-20)
+
+- **Regresszió:** minden nézet × 390/1280/1920 px × Mica, Nagy kontraszt, Fekete lyuk (279 kép, kb. 7 perc); kézi
+  indításkor („kepek_minden_tema”) mind a 20 téma (1860 kép, kb. 45 perc) – a privát repó Actions-perckerete miatt
+  nem minden feltöltéskor. Alapkép: a main minden futása feltölti (`kepalap`, 90 napig); egy ág ehhez hasonlít, az
+  eltérés-képek (régi / új / különbség) a `kepelteres` artefaktumban, az összefoglaló a futás oldalán.
+- **Stabilitás:** rögzített böngészőóra (a demo szerver órájával egyező), animáció és kurzor ki, determinisztikus
+  `Math.random`, takarva a valós idejű részek (vásznak, óra, gépállapot), a relatív idők („frissítve 3 perce”) semlegesítve,
+  várakozás a „Betöltés…” végéig. Két független szerverindítás között a legnagyobb eltérés 78 képpont → küszöb: 200 képpont.
+- **Érzékenység:** egy 0,5 px-es betűköz-változás a címsorokon 7 nézetben jelzett (293–2221 képpont).
+- **Miért artefaktum és nem a repóban:** 279–1860 PNG minden változáskor nőné a repót; az artefaktum mindig a main
+  aktuális állapota. Szándékos változásnál „Képváltozás: …” sor a commit üzenetében: a job nem piros, csak jelent.
+- **Használhatósági teszt:** feladatlap `docs/hasznalhatosagi-teszt.md` (10 feladat, Legion Go + telefon, siker / idő /
+  1–7 könnyűség / hol kereste először). **Eredmény: a felhasználóval még hátra van** – ide kerül, a javítandó pontokból issue.
