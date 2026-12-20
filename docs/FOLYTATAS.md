@@ -51,7 +51,7 @@ A szabályok a `CLAUDE.md`-ben vannak (magyarul, tömören; kérdés választhat
   **A felhasználó döntése (2026-12-20): a teszt a legvégén lesz,** amikor a fejlesztés kész és az eszközök legalább
   alapszinten működnek; addig #81 nyitva marad, a többi munka nem vár rá.
 - **U10 #82:** README frissítve (jelvények 9.5 / 1847 teszt, állapot, 38 ügynök, új képernyőképek a fő ágról).
-  Hátra: a win-9.99 kiadás – csak kérésre.
+  **win-9.99 KIADVA (2026-12-20)** a felhasználó kérésére (verziófájlok, OLVASD-EL 9.99-szakasz).
 - **Következő:** Z1 #83 – fázisonként jóváhagyással.
 
 ## Állapot (2026-12-13)

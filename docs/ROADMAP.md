@@ -113,7 +113,7 @@ Az alap az UI-80 ágon készül ([terv](terv/8.0-ui-ux-terv.md), #86–#95); itt
 | U7 ✅ | Akadálymentesség (WCAG 2.2 AA) | automatikus ellenőrzés a CI-ban + kézi lista |
 | U8 ✅ | Első indítás és üres állapotok | tiszta adatbázissal minden nézet érthető |
 | U9 🟡 | Használhatósági teszt + képernyőkép-regresszió | regresszió a CI-ban ✅; a teszt a fejlesztés legvégén, eredmény a DONTESEK-ben |
-| U10 ✅ | 9.99 zárás | README-képek cseréje, TESZTKARTYA telefon + asztal; win-9.99 csak kérésre |
+| U10 ✅ | 9.99 zárás | README-képek cseréje, TESZTKARTYA telefon + asztal; win-9.99 kiadva (2026-12-20) |
 
 ### Z – 10.0: az alapfunkciók készek
 

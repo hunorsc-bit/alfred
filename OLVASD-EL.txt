@@ -1,3 +1,19 @@
+ALFRED 9.99 (win-9.99) - A FELULET ZARASA (U1-U10)
+
+KEZZEL: alfred-win-9.99.zip + .sha256 a Letoltesekbe -> C:\Alfred\frissites.cmd. Visszalepes: frissites.cmd -Vissza (az elozo valtozat).
+Az adatbazis NEM valtozik. A szovegmeret-valaszto eszkozonkent jegyzi meg a beallitast.
+
+- MARKA ES DIZAJNRENDSZER: egyseges gombok, kartyak, mezok, ablakok; 94 ikon; minta: Gep > Megjelenites > Dizajnrendszer.
+- TEMAK: mind a 20 tema sajat szinekkel (allapotszinek, hibaszin a hatteren is olvashato); a Jarvis / Fekete lyuk
+  attekintes a temaval egyutt valt.
+- NAVIGACIO: minden nezet legfeljebb 2 lepes; egyseges vissza (fejlec "<- Vissza", Alt+<-, kontroller B, Esc).
+- TELEFON: nincs vizszintes gorgetes, 44 px-es erintesi celok, bal szelrol huzas = vissza, 4 gyors gomb a telepitett appban.
+- ASZTAL ES KONTROLLER: lathato fokuszkeret mindenhol, kontrollerrel a terulet elhagyasa nelkul; 1920 px-en szelesebb keret.
+- AKADALYMENTESSEG (WCAG 2.2 AA): 0 gepi hiba 20 teman; uj szovegmeret-valaszto; felolvashato ertesitesek.
+- URES ALLAPOTOK: uj gepen minden oldal megmondja, mi kerul oda es mit tegyel; Postalada hibanal "Ujra" gomb;
+  a varazslo nem mutat hamis pipat.
+- A hasznalhatosagi teszt (TESZTKARTYA U9) a fejlesztes legvegen lesz.
+
 ALFRED 9.5 (win-9.50) - THOR, NEGY FIGYELO, 26 UJ ESZKOZ, KOORDINATOR
 
 KEZZEL: alfred-win-9.50.zip + .sha256 a Letoltesekbe -> C:\Alfred\frissites.cmd. Visszalepes: frissites.cmd -Vissza (az elozo valtozat).
