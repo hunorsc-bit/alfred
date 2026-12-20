@@ -27,6 +27,7 @@ Idegen munkákról a repóba nem kerül kép (a repó nyilvános); csak leírás
 | [011](011-kirtiuix-alapelvek.md) | Kirti_uix / @ux_dose, 4 alapelv | egyszerűség, gombrendszer, hierarchia, kész-jelzés | kártyák, gombok | ötlet |
 | [012](012-janmux-tiszta-felulet.md) | @janm_ux / @ux_snacks, 6 szabály | 8pt rács, betűskála, 60-30-10, kékes szürkék | **138 térköz nem 4 többszöröse** | vizsgálandó |
 | [013](013-smec-felulet-stilusok.md) | smectechnologies / @ux_snacks, 8 stílus | stílustérkép: Spatial + Bento + Minimal igen, Clay/Neu/Maximal nem | Dashboard, HUD | ötlet |
+| [014](014-radnolan-terkoz-hierarchia.md) | TikTok-videó @radnolan | térközlépcső: elem 6 → csoport 12 → szakasz → képernyőszél 20–30 px | térköz-tokenek szintenként | vizsgálandó |
 
 ## Mintakatalógus (minden lapból összegyűjtve)
 
@@ -88,3 +89,4 @@ Idegen munkákról a repóba nem kerül kép (a repó nyilvános); csak leírás
 | M-KEKSZURKE | Enyhén kékes semleges skála | 012 | világos és sötét téma |
 | M-BENTO | Eltérő méretű csempék, csempénként egy információ | 013 | Kezdőlap / Dashboard |
 | M-SPATIAL | Rétegzett sötét panelek, oldalsó ikonsáv, alsó fülsor | 013 | Jarvis HUD |
+| M-TERKOZLEPCSO | Elem < csoport < szakasz < képernyőszél, szintenként egy térköz | 014 | minden képernyő |
