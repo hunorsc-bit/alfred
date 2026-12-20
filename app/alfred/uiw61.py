@@ -171,7 +171,7 @@ function radRender(){const s=$('v-rad');if(!s)return;
  const errs=RAD.d?['inv','res','upd'].filter(k=>RAD.d[k]&&RAD.d[k].err):[];
  s.appendChild(h('div',{class:'rv'},
   h('div',{class:'rv-head'},h('h2',{},'Rád vár'),h('small',{},RAD.d?(items.length?items.length+' döntés':''):'betöltés…')),
-  ...(RAD.d&&!items.length?[h('p',{class:'rv-empty'},'Nincs rád váró döntés.')]:items.map(radCard)),
+  ...(RAD.d&&!items.length?[h('p',{class:'rv-empty'},'Nincs rád váró döntés.'),h('p',{class:'rv-s'},'Ide kerül minden, amihez a jóváhagyásod kell: levél küldése, törlés, számla, kutatási lépés, frissítés telepítése. Addig az ügynök vár, semmi nem történik helyetted.')]:items.map(radCard)),
   errs.length?h('p',{class:'rv-s'},'Nem sikerült betölteni: '+errs.map(k=>({inv:'számlasor',res:'kutatások',upd:'frissítés'})[k]).join(', ')):null))}
 RENDER.rad=radRender;
 setInterval(()=>{if(!document.hidden)radLoad()},8000);setTimeout(radLoad,1500);

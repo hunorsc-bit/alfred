@@ -347,3 +347,19 @@ A mérleg: `cd app && python -m alfred.eval60 --fails` (kódos csoportok, modell
   fülsor 54, név–felirat 53, görgethető terület 7, név nélküli mező 2, kontraszt 2; további témákban még 9 kontraszthiba.
 - **Nem kipróbált:** valódi képernyőolvasó (Narrator/NVDA) WebView2-ben, Windows-nagyítás és animáció-kikapcsolás –
   TESZTKARTYA U7.
+
+## D28 – Első indítás és üres állapotok: gépi mérés tiszta adatbázissal (U8, 2026-12-20)
+
+- **Mérés:** a demo szerver „tiszta” módban (üres adatbázis, postaláda, mintaadat nélkül) minden nézetet 1280 és 390 px-en
+  megnyit (`a11y/ures.js`, CI-ban is). Hiba: oldalhiba; „null/undefined/NaN” a szövegben; 3 mp után is „Betöltés…”;
+  60 karakternél kevesebb szöveg; „Nincs …” üres állapot se gomb, se magyarázó mondat nélkül. A „Hamarosan” oldal kivétel.
+- **Elv:** az üres állapot három részből áll: mi nincs („Még nincs teendőd.”), mi kerül ide, és hogyan kezdd (gomb vagy
+  egy kipróbálható mondat). Ha egy oldalon minden lista üres, egy magyarázó kártya áll a négy üres szekció helyett.
+- **Talált hibák:** a Postaláda hibánál örökre „Betöltés…”-en maradt (a hiba el volt nyelve) → hibaüzenet, magyarázat,
+  Újra gomb; Rád vár, Jegyzetek, ügynök-tevékenység: csak „Nincs …” → magyarázat és példa; Teendők: négyszer
+  „Nincs ilyen.” → egy kezdő kártya, és üres listánál „null” szöveg került az oldal aljára → javítva; varázsló utolsó
+  lépése: a tippek ✓-et kaptak, mintha kész állapotok lennének → sima szöveg (az állapotjelzés valós).
+- **Varázsló:** 8 lépés, valós állapotokkal (modell, hang, integrációk, titkosítás); a végén a következő lépések helye a
+  Gép és ügynökök → Ügynökök „Bekapcsolási útvonal”. Mintaadat nincs (hamis adat nincs az éles felületen).
+- **Eredmény:** 62 nézetállapot tiszta adatbázissal, 0 hibás; axe a módosított nézeteken 3 témában 0 hiba.
+- **Nem kipróbált:** valódi első telepítés üres adatkönyvtárral a Legion Gón – TESZTKARTYA U8.

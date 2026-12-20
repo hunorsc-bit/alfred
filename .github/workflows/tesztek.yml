@@ -67,3 +67,10 @@ jobs:
           python ../a11y/demo.py ../a11y/run 1500 &
           for i in $(seq 60); do [ -f ../a11y/run/url.txt ] && break; sleep 1; done
           cd ../a11y && TH=mica,nagykontraszt,feketelyuk node axe.js run run/eredmeny.jsonl
+      - name: Üres állapotok tiszta adatbázissal (U8)
+        working-directory: app
+        run: |
+          mkdir -p ../a11y/run2 && cp ../a11y/run/views.txt ../a11y/run2/
+          python ../a11y/demo.py ../a11y/run2 900 tiszta &
+          for i in $(seq 60); do [ -f ../a11y/run2/url.txt ] && break; sleep 1; done
+          cd ../a11y && node ures.js run2

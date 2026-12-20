@@ -523,14 +523,15 @@ function renderTasks(){const c=D.counts,v=$('v-tasks');
  const stat=(l,n,cls)=>card('stat '+(cls||''),h('div',{class:'lab'},l),h('div',{class:'num'},String(n)));
  const F=[['all','Mind'],['task','Feladatok'],['reminder','Emlékeztetők'],['event','Események']];
  const ok=i=>filter==='all'||i.type===filter;
- const sec=(title,list)=>card('',h('div',{class:'ch'},h('h2',{},title,h('span',{class:'cnt'},String(list.length)))),list.length?h('div',{class:'list'},list.map(itemRow)):h('div',{class:'empty'},'Nincs ilyen.'));
+ const sec=(title,list)=>card('',h('div',{class:'ch'},h('h2',{},title,h('span',{class:'cnt'},String(list.length)))),list.length?h('div',{class:'list'},list.map(itemRow)):h('div',{class:'empty'},({'Lejárt':'Nincs lejárt tétel.','Ma':'Mára nincs tétel.','Közelgő':'Nincs közelgő tétel.','Kész':'Még nincs kész tétel.'})[title]));
  const by=b=>D.items.filter(i=>ok(i)&&(Array.isArray(b)?b.includes(i.bucket):i.bucket===b));
  v.replaceChildren(h('div',{class:'stats'},stat('Lejárt',c.overdue,'hot'),stat('Ma',c.today),stat('Közelgő',c.upcoming),stat('Kész',c.done)),
   h('div',{class:'chips'},F.map(([k,l])=>h('button',{class:'chip'+(filter===k?' on':''),onclick:()=>{filter=k;renderTasks()}},l)),h('span',{class:'sp'}),
    h('button',{class:'btn',onclick:()=>prefill('új feladat: ','pl. számla befizetése')},ico('plus',15),'Feladat'),
    h('button',{class:'btn ghost',onclick:()=>prefill('emlékeztess ','pl. holnap 9-kor, hogy hívjam Pétert')},ico('bell',15),'Emlékeztető')),
-  h('div',{class:'two'},h('div',{style:'display:flex;flex-direction:column;gap:14px;min-width:0'},sec('Lejárt',by('overdue')),sec('Ma',by('today'))),
-   h('div',{style:'display:flex;flex-direction:column;gap:14px;min-width:0'},sec('Közelgő',by(['upcoming','open'])),sec('Kész',by('done')))))}
+  ...(D.items.length?[]:[card('',h('p',{},'Még nincs teendőd.'),h('p',{class:'empty'},'Fent a „Feladat” vagy „Emlékeztető” gombbal, vagy írd/mondd: „új feladat: számla befizetése péntekig”, „emlékeztess holnap 9-kor, hogy hívjam Pétert”.'))]),
+  ...(D.items.length?[h('div',{class:'two'},h('div',{style:'display:flex;flex-direction:column;gap:14px;min-width:0'},sec('Lejárt',by('overdue')),sec('Ma',by('today'))),
+   h('div',{style:'display:flex;flex-direction:column;gap:14px;min-width:0'},sec('Közelgő',by(['upcoming','open'])),sec('Kész',by('done'))))]:[]))}
 
 /* ---------- jegyzetek ---------- */
 function renderNotes(){const v=$('v-notes'),q=noteQ.toLowerCase();
@@ -542,7 +543,7 @@ function renderNotes(){const v=$('v-notes'),q=noteQ.toLowerCase();
 function renderNotesGrid(){const g=$('ngrid');if(!g)return;const q=noteQ.toLowerCase();
  const list=D.notes.filter(n=>!q||n.text.toLowerCase().includes(q));
  g.replaceChildren(...(list.length?list.map((n,k)=>h('div',{class:'card note t'+(k%3===1?1:k%3===2?2:0)},h('p',{},n.text),
-  h('div',{class:'f'},h('span',{},fmt(n.created,n.created.slice(11,16))),h('button',{class:'xs',title:'Törlés (jóváhagyással)','aria-label':'Törlés',onclick:()=>ask('töröld a '+n.id+'. jegyzetet')},ico('trash',14))))):[h('div',{class:'empty'},q?'Nincs találat.':'Még nincs jegyzet.')]))}
+  h('div',{class:'f'},h('span',{},fmt(n.created,n.created.slice(11,16))),h('button',{class:'xs',title:'Törlés (jóváhagyással)','aria-label':'Törlés',onclick:()=>ask('töröld a '+n.id+'. jegyzetet')},ico('trash',14))))):[h('div',{class:'empty'},q?'Nincs találat.':'Még nincs jegyzet. Az „Új jegyzet” gombbal, vagy írd/mondd: „jegyezd meg: a wifi jelszó a hűtőn van”. Később elég rákérdezni: „mit jegyeztem fel a wifiről?”')]))}
 
 /* ---------- jelentések ---------- */
 function renderReports(){const v=$('v-reports'),r=D.reports;
@@ -597,7 +598,7 @@ function renderAgentDetail(a){const v=$('v-agents'),p=a.profile;$('title').textC
  const duties=card('sec',h('h2',{},'Küldetés és feladatok'),h('p',{style:'margin-bottom:8px;color:var(--ink)'},p.mission),p.duties.map(d=>h('div',{class:'duty'},h('h4',{},d[0]),h('p',{},d[1]))));
  const steps=card('sec',h('h2',{},'Végrehajtás – lépésről lépésre'),h('ol',{},p.steps.map(x=>h('li',{},x))));
  const limits=card('sec',h('h2',{},'Korlátok'),h('ul',{},p.limits.map(x=>h('li',{},x))));
- const acts=card('sec',h('h2',{},'Legutóbbi tevékenység'),a.activity.length?h('div',{class:'list'},a.activity.map(x=>h('div',{class:'row'},h('span',{class:'tg'},ico('check',13)),h('div',{class:'body'},h('div',{class:'t',style:'font-size:14px'},x.text)),h('span',{class:'due'},String(x.ts).slice(5,16).replace('T',' '))))):h('div',{class:'empty'},'Még nincs rögzített tevékenység.'));
+ const acts=card('sec',h('h2',{},'Legutóbbi tevékenység'),a.activity.length?h('div',{class:'list'},a.activity.map(x=>h('div',{class:'row'},h('span',{class:'tg'},ico('check',13)),h('div',{class:'body'},h('div',{class:'t',style:'font-size:14px'},x.text)),h('span',{class:'due'},String(x.ts).slice(5,16).replace('T',' '))))):h('div',{class:'empty'},'Még nincs rögzített tevékenység. Ha kérsz valamit ettől az ügynöktől (fent: Kérdezd), itt látod, mit csinált és mikor.'));
  const tools=card('sec',h('h2',{},'Eszközök'),a.tools.length?h('div',{},a.tools.map(t=>h('div',{class:'tool'+(t.available?'':' off')},h('div',{style:'flex:1;min-width:0'},h('code',{},t.name),h('div',{class:'d'},t.description)),h('span',{class:'tag '+t.risk},RISK[t.risk]||t.risk)))):h('div',{class:'empty'},'Nincs külön eszköze.'));
  const ex=card('sec',h('h2',{},'Példa-parancsok'),h('div',{class:'ex'},p.examples.map(e=>h('button',{onclick:()=>prefill(e)},e))));
  v.replaceChildren(h('div',{class:'crumbs'},h('button',{class:'btn ghost',onclick:()=>go('agents')},ico('arrow',15),'Vissza az ügynökökhöz')),head,
