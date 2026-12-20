@@ -60,7 +60,10 @@ A szabályok a `CLAUDE.md`-ben vannak (magyarul, tömören; kérdés választhat
   `.gitattributes` (*.cmd CRLF, két TESZTKARTYA-dokumentum a zipben); kiadás: újrakiadásnál a címke a csomagolt commitra lép.
   Üzembe helyezés: `uzembe.py`, `GET /api/deploy`, Gépház „Üzembe helyezés” kártya (`uiz1.py`), `UZEMBE-HELYEZES.txt`.
   win-9.99 újra kiadva ezzel.
-- **Következő:** Z2 #84 (kézikönyv) – fázisonként jóváhagyással.
+- **Z2 #84 (2026-12-20, `z2-kezikonyv` ág):** `alfred/kezikonyv.py` → `docs/kezikonyv.md` (generált; elavulást teszt
+  jelzi), `docs/telepites.md`, `docs/hibaelharitas.md`; felület: Gép és ügynökök → Kézikönyv (`uiz2.py`, `GET /api/manual`,
+  kereséssel); a három fájl a zipbe is kerül. README frissítve, D32. Új menüpont a 8.0-terv után: `test_ui80_nav.ADDED`.
+- **Következő:** Z3 #85 (win-10.00 tiszta telepítéssel) – csak kérésre; előtte a TESZTKARTYA a gépen (U9 a legvégén).
 
 ## Állapot (2026-12-13)
 

@@ -35,7 +35,7 @@ Parancssorbol ugyanez: cd C:\Alfred\app  ->  python -m alfred.uzembe
   ALAP (enelkul nincs hasznalhato asszisztens):
     - Elso inditasi varazslo lefutott.
     - Telepites utani ellenorzes RENDBEN vagy FIGYELEM (Gephaz -> Telepites utani ellenorzes).
-    - Mentes 7 napon belul ("ments"; pendrive-ra: "ments a pendrive-ra").
+    - Mentes 7 napon belul ("mentes most"; pendrive-ra: "ments a pendrive-ra").
   ELERES:
     - Telefon: asztali ikon "Alfred - telefon" vagy telefon.cmd (Tailscale + HTTPS + PIN).
     - Telegram: Gephaz -> Telegram -> parositas (csak zart parancskeszlet).

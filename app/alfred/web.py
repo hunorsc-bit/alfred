@@ -1020,6 +1020,9 @@ def make_handler(app: WebApp):
             if u.path == "/api/modules":                      # M2.5: modulok (manifest + állapot)
                 mm = getattr(app.alfred.toolbox, "modules", None)
                 return self._send(200, {"modules": mm.list() if mm else [], "problems": getattr(mm, "problems", []) if mm else []})
+            if u.path == "/api/manual":                       # Z2: kézikönyv, telepítés, hibaelhárítás (csak olvas)
+                from . import kezikonyv
+                return self._send(200, kezikonyv.manual())
             if u.path == "/api/deploy":                       # üzembe helyezési lista (csak olvas; titokból csak: van-e)
                 from . import uzembe
                 from .terminal import data_dir as _dd

@@ -8,6 +8,10 @@ docs/** export-ignore
 # a TESZTKARTYA hivatkozik rájuk – a csomagba kerülnek
 docs/hasznalhatosagi-teszt.md -export-ignore
 docs/akadalymentesseg.md -export-ignore
+# Z2: a kézikönyv, a telepítési útmutató és a hibaelhárítás a csomagban is olvasható (Gép és ügynökök → Kézikönyv)
+docs/kezikonyv.md -export-ignore
+docs/telepites.md -export-ignore
+docs/hibaelharitas.md -export-ignore
 # U7: az akadálymentességi mérés csak a CI-nak kell
 a11y/ export-ignore
 # Windows-indítók: mindig CRLF sorvég (cmd.exe címkeugrásai LF-fel hibázhatnak)

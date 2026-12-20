@@ -2,6 +2,9 @@
 
 | Fájl | Miről szól |
 |---|---|
+| [kezikonyv.md](kezikonyv.md) | **felhasználói kézikönyv** (generált: `python -m alfred.kezikonyv ../docs/kezikonyv.md`) |
+| [telepites.md](telepites.md) | telepítési útmutató: pendrive, zip, hordozható |
+| [hibaelharitas.md](hibaelharitas.md) | hibaelhárítás |
 | [ROADMAP.md](ROADMAP.md) | **útiterv a mesterprompt céljáig**: a 14 alapelv állapota, hiányok, szakaszok, döntések |
 | [FEJLESZTESI-TERV.md](FEJLESZTESI-TERV.md) | **az élő fejlesztési terv**: szakaszok, munkacsomagok, kész-kritériumok |
 | [technologiai-specifikacio.md](technologiai-specifikacio.md) | architektúra, technológia, könyvtárszerkezet, adathelyek, telepítés, modul- és önfejlesztési terv |

@@ -99,6 +99,10 @@ Z1. 10.0 KESZ-kriterium (Gephaz) - 5 perc
    [ ] Gephaz: "Uzembe helyezes" kartya - minden sor valos (kesz / hianyzik / nincs beallitva) teendovel;
        egy beallitas (pl. weather.city) megadasa utan "Frissites" -> a sor kesz lesz.
 
+Z2. Kezikonyv (Gep es ugynokok -> Kezikonyv) - 5 perc
+   [ ] Harom ful: Kezikonyv, Telepites, Hibaelharitas; a kereses (pl. "telegram") csak a talalt fejezeteket mutatja.
+   [ ] Telefonon is olvashato: nincs vizszintes gorgetes, a tablazatok kulon gorgethetok.
+
 TESZTKARTYA win-8.07 (telefon egy ikonnal) - pontonkent: MUKODIK / HIBAS / NEM PROBALTAM
 Hibanal: kepernyokep + mit irtal + kb. mikor. menu D = diagnosztikai csomag. Ha elakad: frissites.cmd -Vissza.
 

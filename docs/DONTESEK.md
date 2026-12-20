@@ -406,3 +406,14 @@ A mérleg: `cd app && python -m alfred.eval60 --fails` (kódos csoportok, modell
   asszisztens (varázsló, telepítés utáni ellenőrzés, friss mentés); minden más funkciónként opcionális.
 - **Újrakiadás:** azonos verziószámú újrakiadásnál a címke a csomagolt commitra lép, hogy a forrás és a zip egyezzen.
 - Részletek: `docs/audit-2026-12-20.md`.
+
+## D32 – Kézikönyv a kódból (Z2, 2026-12-20)
+
+- **Generált kézikönyv:** a menü (NAV80), a 38 ügynök Parancstár-mondatai, a csempék és a beállítások a kódból kerülnek a
+  `docs/kezikonyv.md`-be (`python -m alfred.kezikonyv`); egy teszt jelez, ha elavul. Kézzel írt rész csak a bevezető,
+  a biztonsági elvek és a telefon/mentés fejezet – így a kézikönyv nem mond mást, mint amit a program tud.
+- **A gépen és telefonon is olvasható:** Gép és ügynökök → Kézikönyv (új menüpont a 8.0-terv 71 pontja után; a menüteszt
+  ezt külön, `ADDED` listában tartja). Saját, szűk Markdown-megjelenítő textContent-tel; külső link csak https.
+- **A csomagba kerül:** `docs/kezikonyv.md`, `telepites.md`, `hibaelharitas.md` (a többi docs nem). Ha a kézikönyv-fájl
+  hiányzik, a felület a futó programból generálja.
+- A telepítési útmutató három utat ír le (pendrive + Setup.exe, zip, hordozható); a hibaelhárítás tünet → ok → megoldás.

@@ -287,11 +287,13 @@ Ezek a szabályok a kódban és a tesztekben is rögzítve vannak:
    | `S` | telepítő készítése (Inno Setup) |
    | `R` | visszaállítás titkosított pendrive-mentésből |
 
-### Hordozható változat (7.1, M1 – még nincs kész)
-A program, az adatok és az Ollama-modellek is egy külső SSD-n lesznek, és a meghajtóról telepítés nélkül indul.
-Részletek: [docs/technologiai-specifikacio.md](docs/technologiai-specifikacio.md#4-adatok-helye).
+### Pendrive-ról és hordozhatóan
+- **Telepítő pendrive-ra:** `menu.cmd → S` (Setup.exe + `.sha256`, modellek is); az új gépen `ellenorzes.cmd`.
+- **Hordozható:** `Alfred-hordozhato.cmd` – program, adatok és modellek a meghajtón, telepítés nélkül.
+- Lépésről lépésre: [docs/telepites.md](docs/telepites.md) · a csomagban: `UZEMBE-HELYEZES.txt`.
 
 ### Frissítés
+- Ha valami nem működik: [docs/hibaelharitas.md](docs/hibaelharitas.md) (tünet → ok → megoldás).
 - **Kézzel:** tedd a zipet és a `.sha256` fájlt a Letöltések mappába, majd futtasd: `C:\Alfred\frissites.cmd`.
 - **Visszalépés:** `frissites.cmd -Vissza`
 - A Gépházban látszik, ha új kiadás vár telepítésre. A telepítést mindig te indítod.
@@ -300,7 +302,7 @@ Részletek: [docs/technologiai-specifikacio.md](docs/technologiai-specifikacio.m
 
 ## Használat
 
-Néhány példa a chatből (a teljes lista a **Parancstárban** van):
+Néhány példa a chatből (a teljes lista a **Parancstárban** van; ügynökönként a [kézikönyvben](docs/kezikonyv.md#5-ügynökök)):
 
 ```
 mutasd a híreket
@@ -362,6 +364,9 @@ A szabály: **a gyökérben csak az van, ami a felhasználó gépén a csomagban
 
 | Fájl | Miről szól |
 |---|---|
+| [docs/kezikonyv.md](docs/kezikonyv.md) | **felhasználói kézikönyv**: menü, ügynökök példamondatokkal, csempék, beállítások (generált; Alfrédben: Gép és ügynökök → Kézikönyv) |
+| [docs/telepites.md](docs/telepites.md) | telepítés pendrive-ról, zipből és hordozhatóan; frissítés, eltávolítás |
+| [docs/hibaelharitas.md](docs/hibaelharitas.md) | hibaelhárítás: tünet → ok → megoldás |
 | [docs/terv/mesterprompt.md](docs/terv/mesterprompt.md) | **a cél**: a mesterprompt 14 alapelve |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | **útiterv**: alapelvenkénti állapot bizonyítékkal, hiányok, szakaszok 8.0-ig |
 | [docs/technologiai-specifikacio.md](docs/technologiai-specifikacio.md) | architektúra, technológia, könyvtárszerkezet, adathelyek, modul- és önfejlesztési terv |
