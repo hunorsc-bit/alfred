@@ -28,6 +28,9 @@ Idegen munkákról a repóba nem kerül kép (a repó nyilvános); csak leírás
 | [012](012-janmux-tiszta-felulet.md) | @janm_ux / @ux_snacks, 6 szabály | 8pt rács, betűskála, 60-30-10, kékes szürkék | **138 térköz nem 4 többszöröse** | vizsgálandó |
 | [013](013-smec-felulet-stilusok.md) | smectechnologies / @ux_snacks, 8 stílus | stílustérkép: Spatial + Bento + Minimal igen, Clay/Neu/Maximal nem | Dashboard, HUD | ötlet |
 | [014](014-radnolan-terkoz-hierarchia.md) | TikTok-videó @radnolan | térközlépcső: elem 6 → csoport 12 → szakasz → képernyőszél 20–30 px | térköz-tokenek szintenként | vizsgálandó |
+| [015](015-subashchandra-mitosz-valosag.md) | Subash Chandra / @ux_snacks, 6 mítosz-valóság pár | **AI-ügynök kártya**: cél, terv, haladás, napló; átnéző lépés; helyzetfüggő nézet | ügynökök, Ma, jóváhagyás | vizsgálandó |
+| [016](016-appbrainy-elotte-utana.md) | @appbrainy / @ux_snacks, előtte-utána | válasz elöl óriásban, szakaszsáv + egy mondat, összecsukott részlet | Ma, Rád vár, telefon | ötlet |
+| [017](017-videok-stilus-es-mikrointerakciok.md) | 2 videó: @andreedelucaa, @adrien.ninet | stílusok (Brutalist, Hand-drawn kizárva); mikrointerakciók | HUD, fájlfeltöltés | ötlet |
 
 ## Mintakatalógus (minden lapból összegyűjtve)
 
@@ -90,3 +93,11 @@ Idegen munkákról a repóba nem kerül kép (a repó nyilvános); csak leírás
 | M-BENTO | Eltérő méretű csempék, csempénként egy információ | 013 | Kezdőlap / Dashboard |
 | M-SPATIAL | Rétegzett sötét panelek, oldalsó ikonsáv, alsó fülsor | 013 | Jarvis HUD |
 | M-TERKOZLEPCSO | Elem < csoport < szakasz < képernyőszél, szintenként egy térköz | 014 | minden képernyő |
+| M-UGYNOKKARTYA | Cél · lépések eszközcímkével · haladás · napló · Szünet/Átnézés | 015 | futó ügynökfeladatok |
+| M-ATNEZOLEPES | Kockázatos művelet előtt összesítő + visszavonási idő | 015 | küldés, pénzügy, törlés |
+| M-HELYZETCIMKE | Kis címke: hol/mikor vagyunk, alatta a most fontos dolog | 015 | Ma nézet |
+| M-VALASZELOL | A válasz óriásban, alatta tűréshatár, részlet egy kattintásra | 016 | Ma, Rád vár |
+| M-SZAKASZSAV | Szakaszos haladássáv + egy mondat állapot | 016 | folyamatok, ügynökök |
+| M-OSSZECSUKOTT | Hosszú összesítő egy sorba csukva „Részletek ›” | 016 | listák, levelek |
+| M-ALSOLAP | Fő vizuális háttérben, tartalom alsó felhúzható lapon | 016 | telefonos HUD |
+| M-MIKRO | Célszerű apró mozgás, csökkentett mozgásnál ki | 017 | gombok, fájl ráhúzás |
