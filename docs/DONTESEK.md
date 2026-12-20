@@ -380,3 +380,5 @@ A mérleg: `cd app && python -m alfred.eval60 --fails` (kódos csoportok, modell
   aktuális állapota. Szándékos változásnál „Képváltozás: …” sor a commit üzenetében: a job nem piros, csak jelent.
 - **Használhatósági teszt:** feladatlap `docs/hasznalhatosagi-teszt.md` (10 feladat, Legion Go + telefon, siker / idő /
   1–7 könnyűség / hol kereste először). **Eredmény: a felhasználóval még hátra van** – ide kerül, a javítandó pontokból issue.
+  A felhasználó döntése (2026-12-20): a teszt **a fejlesztés legvégén** lesz, amikor minden kész és az eszközök legalább
+  alapszinten működnek; a U10 és a Z-szakasz nem vár rá.

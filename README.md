@@ -9,8 +9,8 @@ Az Alfréd a saját gépeden fut, magyarul beszél, és USB-ről telepíthető *
 A cél egy hosszú távon fejleszthető, önállóan működő és tanítható személyi AI-rendszer.
 
 - **Helyben fut.** A modell is a gépen fut (Ollama), és az adatok a gépen maradnak.
-- **Egy központi koordinátor.** Alfréd osztja szét a munkát a szakosodott ügynökök között. Most 33 ügynök van,
-  ebből 32 aktív és 1 alszik (Thor).
+- **Egy központi koordinátor.** Alfréd osztja szét a munkát a szakosodott ügynökök között. Most 38 ügynök van,
+  mind aktív (Thor 9.0 óta ébren; Quicksilver, Falcon, Wong és Ant-Man figyelők).
 - **Jóváhagyás.** Minden külső vagy visszafordíthatatlan lépés előtt jóváhagyást kér.
 - **Tanul.** A javításaidból tanul, a tudástára bővíthető, és fejlesztési javaslatokat tesz.
 - **Elérés:** telefonról Tailscale-en vagy Telegramon.
@@ -18,26 +18,22 @@ A cél egy hosszú távon fejleszthető, önállóan működő és tanítható s
 A teljes irányelv a [mesterpromptban](docs/terv/mesterprompt.md) van. Hogy ebből mi kész és mi hiányzik még, azt az
 [útiterv](docs/ROADMAP.md) mutatja.
 
-![Verzió](https://img.shields.io/badge/verzi%C3%B3-7.0%20(win--7.00)-1f6b4f)
+![Verzió](https://img.shields.io/badge/verzi%C3%B3-9.5%20(win--9.50)-1f6b4f)
 ![Platform](https://img.shields.io/badge/Windows%2011-Legion%20Go-0b5cad)
 ![Python](https://img.shields.io/badge/Python-3.13%20stdlib-3776ab)
 ![Modell](https://img.shields.io/badge/modell-qwen3%204B%20%2F%208B%20(Ollama)-555)
-![Tesztek](https://img.shields.io/badge/tesztek-1419%20z%C3%B6ld-2ea44f)
+![Tesztek](https://img.shields.io/badge/tesztek-1847%20z%C3%B6ld-2ea44f)
 ![Nyelv](https://img.shields.io/badge/fel%C3%BClet-magyar%20%2F%20angol-c0392b)
 
-> **Állapot (2026-12-13):**
-> - A legfrissebb változat a **8.0 (win-8.00)**: teljesen új felület (UI-80) – 10 téma (rendszer szerint világos/sötét),
->   8 főpont 71 menüponttal, Ctrl K menükereső, Jarvis HUD alapnézet + 4 választható nézet, 37 ügynök valós állapottal,
->   helyi betűk (offline is), fókuszkeret, 44 px-es érintési célok. Adatbázis és parancsok változatlanok. Kipróbálás a Legion Gón: TESZTKARTYA 8.0.
-> - Előtte a **7.0 (win-7.00)**: csempés főoldal valós állapottal; Storm (időjárás), Fury (kapcsolatok,
->   születésnapok) és Hercules (szokások, napló, hangulat) ébren; Árfolyam (MNB, 30 napos trend) és Hírtérkép-mini csempe.
->   Előtte 6.4: Hercules és a helyi csempék; 6.3: áttekintő főoldal, időjárás, hírtérkép, medve-logó. A célgépen 2026-12-12 óta a win-7.00 fut (a frissítő tesztjei: 1325 zöld, 19 kihagyva); a TESZTKARTYA 7.0-s pontjainak kipróbálása folyik.
-> - A 7.0 akkor KÉSZ, ha a TESZTKARTYA 7.0-s pontjai zöldek a Legion Gón. Utána: **7.1** (Olvasólista, levél-osztályozás, Piac csempe).
-> - **Cél: a 10.0-val az alapfunkciók készek.** A 7.x után külön ágon az UI/UX-átalakítás ([terv](docs/terv/8.0-ui-ux-terv.md)) ·
->   8.0: modulok és önfejlesztés · 9.00–9.50: új ügynökök (37) és eszközök · 9.51–9.99: márka és véglegesítés · 10.0: KÉSZ. Részletek: [útiterv](docs/ROADMAP.md), [#64](https://github.com/hunorsc-bit/alfred/issues/64).
-> - Ami még **nincs kész**: a hordozható változat, a modulrendszer és az ellenőrzött önfejlesztés. Ezek ütemezését az
->   [útiterv](docs/ROADMAP.md) tartalmazza.
-> - A képernyőképek mintaadattal készültek.
+> **Állapot (2026-12-20):**
+> - A legfrissebb kiadás a **9.5 (win-9.50)**: 38 ügynök (mind aktív), 359 kiosztott eszköz, 20 téma, Jarvis HUD,
+>   „Életem” főpont, Kijelző mód. Kipróbálás a Legion Gón: TESZTKARTYA 9.50.
+> - Azóta a fő ágon (kiadás nélkül) a **9.51–9.99 UI-zárás**: U1–U8 kész (márka, egységes komponensek, mobil,
+>   adatbiztonság a felületen, WCAG 2.2 AA – 0 axe-hiba 20 témán, üres állapotok tiszta adatbázissal);
+>   U9-ből a képernyőkép-regresszió kész (279 kép a CI-ban). A használhatósági teszt a fejlesztés legvégén lesz.
+> - **Cél: a 10.0-val az alapfunkciók készek** – mind a 14 alapelv ✅, minden TESZTKARTYA zöld, 2 hét hibamentes
+>   használat, magyar kézikönyv. Hátra: U10, Z1–Z3. Részletek: [útiterv](docs/ROADMAP.md), [#64](https://github.com/hunorsc-bit/alfred/issues/64).
+> - A képernyőképek mintaadattal készültek (2026-12-20, fő ág).
 
 ![Főoldal – Alap téma](docs/kepek/fooldal-alap.png)
 
@@ -69,7 +65,7 @@ A [mesterprompt](docs/terv/mesterprompt.md) 14 alapelve, és hogy ma hol tartunk
 | Alapelv | Állapot | Mikor lesz teljes |
 |---|---|---|
 | Helyben fut, helyi Ollama-modellel, az adat a gépen marad | ✅ | – |
-| Szakosodott ügynökök, egy központi koordinátorral | ✅ 33 ügynök (32 aktív) | – |
+| Szakosodott ügynökök, egy központi koordinátorral | ✅ 38 ügynök (mind aktív) | – |
 | Külső és visszafordíthatatlan művelet csak jóváhagyással | ✅ | – |
 | Tudásbázis | ✅ | – |
 | Tanulás a visszajelzésből, fejlesztési javaslatok | 🟡 javításokból tanul, de nincs mérve | 8.0 (M3) |
@@ -214,12 +210,17 @@ döntési sor. Bármelyik oldal vagy parancs elérhető a `Ctrl K` billentyűvel
 | **Hercules** | Életmód | szokások sorozattal, napló, hangulat; esti áttekintés csak kérésre; csak helyben |
 | **Storm** | Időjárás | most, 7 nap, levegő és pollen, saját (nem hivatalos) figyelmeztetés, öltözködés, múlt (Open-Meteo) |
 | **Fury** | Kapcsolatok | kapcsolatok, születésnapok, „ki kell hívni”, ajándékötletek, tartozások – helyben, jóváhagyással |
-| *Thor* | Ötletek | alszik (nincs eszköze és modellje) |
+| **Thor** | Ötletek | ötletnapló címkékkel, ötlet → teendő vagy tervvázlat |
+| **Mímir** | Tudástár | link, videó, weboldal, kép, jegyzet → elemzés, címkék, visszakeresés – helyben |
+| **Quicksilver** | Levélfigyelő | új levelek 30 percenként; sürgősnél Rád vár kártya (csak feladó és tárgy) |
+| **Falcon** | Árfolyamfigyelő | MNB-árfolyam, figyelt devizák; küszöb fölötti változásnál Rád vár kártya |
+| **Wong** | Naptár-szinkron | külső naptárak beolvasása, ütközésnél Rád vár kártya |
+| **Ant-Man** | Beérkező-figyelő | figyelt számlamappák; az új számla jóváhagyásra a számlasorba kerül |
 
 Az ügynökök állapota valós adatból jön: **KÉSZ**, **KORLÁTOZVA** vagy **ALSZIK**.
 
-A 7.0-ban két új ügynök érkezett (Fury, Storm), és Hercules felébredt; így 33 ügynök van, ebből 32 aktív és
-1 alvó (Thor). A döntés indoklása a
+A 7.0-ban két új ügynök érkezett (Fury, Storm), a 8.x–9.x-ben Mímir és a négy figyelő, Thor pedig felébredt;
+így 38 ügynök van, mind aktív. Az alvó ügynöknek nincs eszköze és modellje. Az eredeti döntés indoklása a
 [DONTESEK.md](docs/DONTESEK.md) D9 pontjában van.
 
 ---
@@ -366,7 +367,7 @@ A szabály: **a gyökérben csak az van, ami a felhasználó gépén a csomagban
 | [docs/technologiai-specifikacio.md](docs/technologiai-specifikacio.md) | architektúra, technológia, könyvtárszerkezet, adathelyek, modul- és önfejlesztési terv |
 | [docs/FEJLESZTESI-TERV.md](docs/FEJLESZTESI-TERV.md) | **az élő fejlesztési terv**: szakaszok, munkacsomagok, kész-kritériumok |
 | [docs/architektura.md](docs/architektura.md) | egy kérés útja, jóváhagyó kapu, modellek, felület, tárolás (ábrával) |
-| [docs/ugynokok.md](docs/ugynokok.md) | mind a 33 ügynök és mind a 285 eszköz kockázati szinttel – a kódból generálva |
+| [docs/ugynokok.md](docs/ugynokok.md) | mind a 38 ügynök és mind a 359 eszköz kockázati szinttel – a kódból generálva |
 | [docs/PERMISSIONS.md](docs/PERMISSIONS.md) | jogosultság-mátrix |
 | [docs/DONTESEK.md](docs/DONTESEK.md) | döntésnapló és mérések (D9: 33 ügynök, D10: marad a stdlib-stack) |
 | [docs/arculat/README.md](docs/arculat/README.md) | a medve-logó minden formátumban |
@@ -385,8 +386,9 @@ python -m alfred.secretscan ..                 # titokkeresés
 python -m alfred.docgen ../docs/ugynokok.md    # ügynök- és eszközlista frissítése
 ```
 
-- **CI** (`.github/workflows/tesztek.yml`): minden feltöltéskor titokkeresés, valamint tesztek `windows-latest` és
-  `ubuntu-latest` gépen.
+- **CI** (`.github/workflows/tesztek.yml`): minden feltöltéskor titokkeresés, tesztek `windows-latest` és
+  `ubuntu-latest` gépen, akadálymentesség (axe, üres állapotok tiszta adatbázissal) és képernyőkép-regresszió
+  (szándékos felületi változásnál a commit üzenetében „Képváltozás:” sor).
 - **Felületi változásnál** képernyőkép készül 390×844 és 1280×800 méretben.
 - **Windows-teszt** soha nem nyúl a gép valódi programjaihoz (Tailscale, Ollama stb.); ezeket mindig mockoljuk.
 

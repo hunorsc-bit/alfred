@@ -48,7 +48,11 @@ A szabályok a `CLAUDE.md`-ben vannak (magyarul, tömören; kérdés választhat
   3 téma (kézi indításkor 20); a main alapképe artefaktum (`kepalap`), az ág ehhez hasonlít; szándékos változás:
   „Képváltozás: …” a commit üzenetében. **Hátra:** a használhatósági teszt a felhasználóval
   (`docs/hasznalhatosagi-teszt.md`, TESZTKARTYA „U9”) → eredmény D29-be, utána #81 zárható.
-- **Következő:** U10 #82 (a U9 tesztje után) – fázisonként jóváhagyással.
+  **A felhasználó döntése (2026-12-20): a teszt a legvégén lesz,** amikor a fejlesztés kész és az eszközök legalább
+  alapszinten működnek; addig #81 nyitva marad, a többi munka nem vár rá.
+- **U10 #82:** README frissítve (jelvények 9.5 / 1847 teszt, állapot, 38 ügynök, új képernyőképek a fő ágról).
+  Hátra: a win-9.99 kiadás – csak kérésre.
+- **Következő:** Z1 #83 – fázisonként jóváhagyással.
 
 ## Állapot (2026-12-13)
 
