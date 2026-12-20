@@ -52,7 +52,10 @@ A szabályok a `CLAUDE.md`-ben vannak (magyarul, tömören; kérdés választhat
   alapszinten működnek; addig #81 nyitva marad, a többi munka nem vár rá.
 - **U10 #82:** README frissítve (jelvények 9.5 / 1847 teszt, állapot, 38 ügynök, új képernyőképek a fő ágról).
   **win-9.99 KIADVA (2026-12-20)** a felhasználó kérésére (verziófájlok, OLVASD-EL 9.99-szakasz).
-- **Következő:** Z1 #83 – fázisonként jóváhagyással.
+- **Z1 #83:** `kesz10.py` + Gépház „10.0 KÉSZ-kritérium” kártya (`uiz1.py`, `/api/ready10`, jelölés: `/api/ready10/mark`,
+  olvasás módban 409); `teszt.cmd` eredménye `<adat>/teljes-teszt.json`. ROADMAP alapelv-tábla frissítve, D30, TESZTKARTYA „Z1”.
+  A 10.0 KÉSZ akkor, ha a kártya 4/4 – ez a felhasználó gépi tesztjén múlik.
+- **Következő:** Z2 #84 (kézikönyv) – fázisonként jóváhagyással.
 
 ## Állapot (2026-12-13)
 

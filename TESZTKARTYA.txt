@@ -92,6 +92,11 @@ H. Hordozhato mod (pendrive) - 20 perc, IDEGEN Windows 11 gepen
    [ ] %LOCALAPPDATA%\Alfred es %APPDATA%\Alfred NEM jon letre ezen a gepen.
    [ ] Talca -> "Biztonsagos leallitas (pendrive kihuzasa elott)" -> uzenet: kihuzhato. Ujra bedugva: az adatok epek.
 
+Z1. 10.0 KESZ-kriterium (Gephaz) - 5 perc
+   [ ] Gephaz teteje: "10.0 KESZ-kriterium" kartya, 4 feltetel valos allapottal (elso napon: 0/4).
+   [ ] Egy pont "Mukodik" jelolese -> a szamlalo no; ujratoltes utan is megmarad; telefonrol is jelolheto.
+   [ ] C:\Alfred\teszt.cmd lefutasa utan a 4. feltetel: "teljes teszt <datum>: zold (... teszt)".
+
 TESZTKARTYA win-8.07 (telefon egy ikonnal) - pontonkent: MUKODIK / HIBAS / NEM PROBALTAM
 Hibanal: kepernyokep + mit irtal + kb. mikor. menu D = diagnosztikai csomag. Ha elakad: frissites.cmd -Vissza.
 

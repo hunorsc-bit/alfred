@@ -382,3 +382,15 @@ A mérleg: `cd app && python -m alfred.eval60 --fails` (kódos csoportok, modell
   1–7 könnyűség / hol kereste először). **Eredmény: a felhasználóval még hátra van** – ide kerül, a javítandó pontokból issue.
   A felhasználó döntése (2026-12-20): a teszt **a fejlesztés legvégén** lesz, amikor minden kész és az eszközök legalább
   alapszinten működnek; a U10 és a Z-szakasz nem vár rá.
+
+## D30 – A 10.0 KÉSZ-kritérium mérése a gépen (Z1, 2026-12-20)
+
+- **Mit mér:** a négy feltételt a gép saját adataiból: (1) 14 alapelv – kódban (bizonyító modul + teszt a csomagban) és
+  a célgépen (a hozzárendelt TESZTKARTYA-szakaszok minden pontja „működik”); (2) a TESZTKARTYA minden pontja; (3) 14 nap
+  használat a verzióval, 0 hibás kérés (kérésnapló, `measure50.usage`); (4) a legutóbbi `teszt.cmd` zöld ugyanezen a
+  verzión, és a mérleg nem esett vissza.
+- **Miért a gépen:** a Windows-részt csak a felhasználó tudja kipróbálni; a jelölés eddig papíron / üzenetben ment. Most a
+  Gépházban (telefonról is) pontonként jelölhető, és a 10.0 csak akkor „kész”, ha minden mért feltétel teljesül – becslés nincs.
+- **Pontazonosító:** szakasz + szöveg ujjlenyomata; ha a kártya szövege változik, a régi jelölés nem számít (nem marad
+  hamis zöld). A jelölés a `settings` táblában (`kesz10.tk`), az adatbázis szerkezete nem változik; olvasás módban 409.
+- **Titokkeresés:** a CI minden feltöltésnél futtatja a repón; a felhasználó gépén nem (ott az adatmappa a felhasználóé).

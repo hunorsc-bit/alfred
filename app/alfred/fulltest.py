@@ -101,6 +101,12 @@ def main(argv=None):
     res = run(check="--check-nelkul" not in argv)
     txt = report(res)
     print(txt)
+    try:                                                # Z1: a 10.0 KÉSZ-kritérium 4. feltétele ezt olvassa
+        from . import __build__
+        from .kesz10 import save_fulltest
+        save_fulltest(res, __build__)
+    except OSError:
+        pass
     if "--jelentes" in argv:
         with open(argv[argv.index("--jelentes") + 1], "w", encoding="utf-8") as f:
             f.write(txt + "\n")

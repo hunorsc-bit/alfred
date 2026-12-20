@@ -27,7 +27,7 @@ A mesterprompt „első működő verziója” lényegében **már létezik**. A
 - telepíthető pendrive-ról Windows 11-re;
 - helyi Ollama-modellel dolgozik;
 - magyarul beszél;
-- 33 ügynöke van (32 aktív, 1 alszik – Thor);
+- 33 ügynöke van (32 aktív, 1 alszik – Thor); ma 38, mind aktív;
 - van jóváhagyó kapuja.
 
 Amit **nem** tud még, az lent a „Hiány” oszlopban áll. A Windows-oldalt (tálca, telepítő, hang, Legion Go)
@@ -35,24 +35,27 @@ csak a felhasználó próbálja ki a célgépen. Ami ott nincs igazolva, azt nem
 
 ## A 14 alapelv állapota
 
-Jelölés: ✅ kész és tesztelt · 🟡 részben · ❌ hiányzik
+Frissítve: 2026-12-20 (Z1). Jelölés: ✅ kódban kész és tesztelt · ⏳ a célgépen még nincs igazolva.
+Az alapelv akkor ✅ véglegesen, ha a „Célgépen igazolja” oszlop TESZTKARTYA-szakaszainak minden pontja „működik”.
+A valós állapotot a Gépház **10.0 KÉSZ-kritérium** kártyája mutatja (`app/alfred/kesz10.py`, parancssorból:
+`python -m alfred.kesz10`); ez a táblázat ugyanazt a listát (`PRINCIPLES`) írja le.
 
-| # | Alapelv | Állapot | Bizonyíték | Hiány → szakasz |
+| # | Alapelv | Kód | Bizonyíték (modul · teszt) | Célgépen igazolja |
 |---|---|---|---|---|
-| 1 | Helyben fut | ✅ | `data_dir()` = `ALFRED_DATA`; a szerver csak `127.0.0.1`-en vagy Tailscale-en figyel | – |
-| 2 | Helyi Ollama-modellek | ✅ | `modelroute.py`: qwen3:4b / 8b, nomic-embed-text; külső AI (Oracle) csak kérésre | – |
-| 3 | Az adat a gépen marad | ✅ | pénzügyi adat külső AI-hoz soha (teszt); mezőszintű titkosítás (`cryptobox.py`, DPAPI) | – |
-| 4 | 33 ügynök: 32 aktív, 1 alvó | ✅ | `roster.py`; Thor alszik; az alvónak nincs eszköze és modellje | cél: 37 (D14) – a 9.x-ben 4 új figyelő, Thor ébred |
-| 5 | Központi koordinátor | ✅ | Alfréd útválasztó → ügynök → eszköz; `Team.summary()` | – |
-| 6 | Jóváhagyás külső és visszafordíthatatlan műveletnél | ✅ | jóváhagyó kapu, [PERMISSIONS.md](PERMISSIONS.md); hangból és Telegramról pusztító művelet soha | – |
-| 7 | Tudásbázis | ✅ | tudástár, szemantikus keresés, Kiwix/ZIM, dokumentumok | – |
-| 8 | Tanulás visszajelzésből | 🟡 | a javításokból tanuló tudástár; memória-javaslat jóváhagyással (memtools) | nincs mérés, hogy a tanulás javít-e → **M3** |
-| 9 | Fejlesztési javaslatok | 🟡 | `insights.suggestions`, fejlesztési kérések (devreq) | nincs rangsor és visszakövetés → **M3** |
-| 10 | Önfejlesztés csak ellenőrzötten, tesztelve, visszavonhatóan | 🟡 | Steve homokozó (AST-engedélylista, audit hook); a frissítő sha256-tal és visszagörgetéssel | a saját kódját nem módosítja; nincs „javaslat → tesztelt folt → jóváhagyás → visszagörgetés” lánc → **M4** |
-| 11 | USB-telepítés és hordozható változat | 🟡 | Inno Setup telepítő, pendrive-másolás visszaolvasással (menü S), mentés-visszaállítás (menü R) | nincs hordozható mód (adat és modell a külső meghajtón) → **M1**; a tiszta telepítés végigtesztelése → **M5** |
-| 12 | Az első telepítés után működő alap-asszisztens | 🟡 | első indítási varázsló (`ui.onboarded`), beágyazott Python sha256-ellenőrzéssel | modell-letöltés, iGPU és hibák végigvezetése egy úton → **M5** |
-| 13 | Telepíthető és eltávolítható modulok | 🟡 | `extend.py`: `.alfred` csomag (szkript, folyamat): telepítés, lista, export | **nincs eltávolítás**, ki/be kapcsolás, függőség, verzió; üzleti modul (CRM) nincs → **M2** |
-| 14 | Teljesen magyar, minden tesztelve, nem állít valótlant | 🟡 | magyar felület és útválasztó; 1325 teszt; állapotjelzés: KÉSZ / KORLÁTOZVA / ALSZIK | nincs magyar-nyelvi audit (felirat, hibaüzenet, napló) → **M6** |
+| 1 | Helyben fut | ✅ | `terminal.py`, `web.py` (csak `127.0.0.1` / Tailscale) · `test_m1_hordozhato`, `test_m5_telepites` | ⏳ T |
+| 2 | Helyi Ollama-modellek | ✅ | `modelroute.py` (qwen3 4B/8B; külső AI csak kérésre) · `test_w2` | ⏳ T |
+| 3 | Az adat a gépen marad | ✅ | `cryptobox.py`, `permissions.py` (pénzügyi adat külső AI-hoz soha) · `test_w112`, `test_g4` | ⏳ T, H |
+| 4 | Szakosodott ügynökök | ✅ | `roster.py` (38, mind aktív), `toolgate.py` (≤ 15 eszköz) · `test_w3b_roster`, `test_e3_figyelok` | ⏳ E |
+| 5 | Központi koordinátor | ✅ | `coord90.py`, `router.py` · `test_e5_koordinator` | ⏳ K |
+| 6 | Jóváhagyás külső és visszafordíthatatlan műveletnél | ✅ | `permissions.py`, jóváhagyó kapu (`core.py`) · `test_core` | ⏳ G |
+| 7 | Tudásbázis | ✅ | `kbase.py` (tudástár, Mímir, Kiwix) · `test_g3`, `test_c9_vault` | ⏳ G |
+| 8 | Tanulás a visszajelzésből | ✅ | `learnmetric.py` (M3: heti mérés, előtte/utána) · `test_m3_tanulas` | ⏳ M |
+| 9 | Fejlesztési javaslatok | ✅ | `learnmetric.py` (rangsor: gyakoriság × hatás), `insights.py` · `test_m3_tanulas` | ⏳ M |
+| 10 | Önfejlesztés csak ellenőrzötten, tesztelve, visszavonhatóan | ✅ | `selfdev.py` (M4: másolatban tesztelve, Gépházban jóváhagyva, visszavonható) · `test_m4_onfejlesztes` | ⏳ M |
+| 11 | USB-telepítés és hordozható változat | ✅ | `portable.py` (M1) · `test_m1_hordozhato` | ⏳ T, H |
+| 12 | Az első telepítés után működő alap-asszisztens | ✅ | `postinstall.py` (M5), üres állapotok (U8) · `test_m5_telepites`, `test_u8_ures` | ⏳ T, U8 |
+| 13 | Telepíthető és eltávolítható modulok | ✅ | `modules.py` (M2: telepít, eltávolít, ki/be) · `test_m2_modulok` | ⏳ M |
+| 14 | Teljesen magyar, minden tesztelve, nem állít valótlant | ✅ | `hufmt.py` (M6), `fulltest.py`; valós állapotjelzés · `test_m6_nyelv`, `test_u7_wcag` | ⏳ U7, U8 |
 
 ## Döntések (2026-12-12)
 
@@ -117,7 +120,8 @@ Az alap az UI-80 ágon készül ([terv](terv/8.0-ui-ux-terv.md), #86–#95); itt
 
 ### Z – 10.0: az alapfunkciók készek
 
-- A 14 alapelv mind ✅ (a fenti táblázat).
+- A 14 alapelv mind ✅ (a fenti táblázat). **Z1 ✅ (2026-12-20):** a négy feltétel valós állapota a Gépház
+  „10.0 KÉSZ-kritérium” kártyáján; a TESZTKARTYA pontjai ott jelölhetők; `teszt.cmd` eredménye a 4. feltétel.
 - Minden TESZTKARTYA-pont zöld a Legion Gón és telefonon; utána 2 hét hibamentes napi használat.
 - Teljes tesztcsomag zöld, titokkeresés 0 találat, a mérleg nem esett vissza.
 - Magyar felhasználói kézikönyv és telepítési útmutató; tiszta telepítés és frissítés a 9.99-ről; win-10.00 (kiadás csak kérésre).

@@ -1020,6 +1020,11 @@ def make_handler(app: WebApp):
             if u.path == "/api/modules":                      # M2.5: modulok (manifest + állapot)
                 mm = getattr(app.alfred.toolbox, "modules", None)
                 return self._send(200, {"modules": mm.list() if mm else [], "problems": getattr(mm, "problems", []) if mm else []})
+            if u.path == "/api/ready10":                      # Z1: a 10.0 KÉSZ-kritérium valós állapota
+                rd = getattr(app.alfred.toolbox, "ready10", None)
+                if rd is None:
+                    return self._send(404, {"error": "nincs KÉSZ-kritérium mérő"})
+                return self._send(200, rd.report())
             if u.path == "/api/install/report":               # M5.3: telepítés utáni ellenőrzés jelentése
                 from . import postinstall
                 from .terminal import data_dir as _dd
@@ -1542,6 +1547,17 @@ def make_handler(app: WebApp):
                 except ModuleError as e:
                     return self._send(400, {"error": str(e)})
                 return self._send(404, {"error": "ismeretlen"})
+            if u.path == "/api/ready10/mark":                 # Z1: TESZTKARTYA-pont jelölése – olvasás módban tiltott
+                if app.alfred.read_only():
+                    return self._send(409, {"error": "csak olvasás mód van bekapcsolva – a módosítás tiltott"})
+                rd = getattr(app.alfred.toolbox, "ready10", None)
+                if rd is None:
+                    return self._send(404, {"error": "nincs KÉSZ-kritérium mérő"})
+                try:
+                    return self._send(200, rd.mark(str(body.get("id") or ""), str(body.get("state") or ""),
+                                                   str(body.get("note") or "")))
+                except ValueError as e:
+                    return self._send(400, {"error": str(e)})
             if u.path == "/api/install/check":                # M5.3: újrafuttatás (helyi modellkérdés) – olvasás módban tiltott
                 if app.alfred.read_only():
                     return self._send(409, {"error": "csak olvasás mód van bekapcsolva – a módosítás tiltott"})
