@@ -31,6 +31,8 @@ Idegen munkákról a repóba nem kerül kép (a repó nyilvános); csak leírás
 | [015](015-subashchandra-mitosz-valosag.md) | Subash Chandra / @ux_snacks, 6 mítosz-valóság pár | **AI-ügynök kártya**: cél, terv, haladás, napló; átnéző lépés; helyzetfüggő nézet | ügynökök, Ma, jóváhagyás | vizsgálandó |
 | [016](016-appbrainy-elotte-utana.md) | @appbrainy / @ux_snacks, előtte-utána | válasz elöl óriásban, szakaszsáv + egy mondat, összecsukott részlet | Ma, Rád vár, telefon | ötlet |
 | [017](017-videok-stilus-es-mikrointerakciok.md) | 2 videó: @andreedelucaa, @adrien.ninet | stílusok (Brutalist, Hand-drawn kizárva); mikrointerakciók | HUD, fájlfeltöltés | ötlet |
+| [018](018-chaseai-jarvis-os.md) | @chase_ai_, 10 lap „JARVIS OS” | 3 oszlopos Jarvis-irányítópult: mutatók · memória-gömb · skillgombok + hangpanel | **Jarvis HUD**, Ma nézet | vizsgálandó |
+| [019](019-forrasvideok-es-dashboard-v63.md) | 2 videó (@adrien.ninet, @vendeo7) + „Dashboard V63” | orb, pöttyös töltő, hétkártya gyűrűvel | HUD mag, Kezdőlap | ötlet |
 
 ## Mintakatalógus (minden lapból összegyűjtve)
 
@@ -101,3 +103,11 @@ Idegen munkákról a repóba nem kerül kép (a repó nyilvános); csak leírás
 | M-OSSZECSUKOTT | Hosszú összesítő egy sorba csukva „Részletek ›” | 016 | listák, levelek |
 | M-ALSOLAP | Fő vizuális háttérben, tartalom alsó felhúzható lapon | 016 | telefonos HUD |
 | M-MIKRO | Célszerű apró mozgás, csökkentett mozgásnál ki | 017 | gombok, fájl ráhúzás |
+| M-SKILLGOMB | Munkafolyamatok nagy, nyilas gombként | 018 | HUD jobb oszlop |
+| M-HANGPANEL | Hullámforma + Beszélj gomb + szövegmező egy panelben | 018 | HUD, telefon |
+| M-FUTOKARTYA | Lebegő kis kártyák a futó/kész feladatokról | 018 | HUD közép |
+| M-HASZNALATMERO | Használat/terhelés mérő 0–100 skálán | 018 | HUD bal oszlop |
+| M-GRAFGOMB | A memória/tudástár gráfja mint központi gömb | 018 | HUD mag |
+| M-ORB | Kész animált gömb komponens | 019 | HUD mag |
+| M-PONTTOLTO | Pöttyös töltésjelző „dolgozik” állapothoz | 019 | állapotjelzés |
+| M-HETKARTYA | Nagy nap/hét kártya gyűrűvel | 019 | Kezdőlap teteje |
