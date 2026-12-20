@@ -17,6 +17,8 @@ class Regression(unittest.TestCase):
         self.assertIn("'390x844,1280x800,1920x1200'", js)
         self.assertIn("ctx.clock.setFixedTime(", js)                 # rögzített böngészőóra
         self.assertIn("'#hp-sys'", js)                               # valós gépállapot takarva
+        self.assertIn("'#hp-ag-b .d'", js)                           # háttérellenőrzés írta alcímek
+        self.assertIn('srv.app.tele.snapshot = lambda:', _read("a11y", "demo.py"))   # rögzített gépállapot
         self.assertIn("const KUSZOB=+(process.env.KUSZOB||200);", js)
         self.assertIn("process.exit(bad?1:0)", js)
 

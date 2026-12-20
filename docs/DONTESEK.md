@@ -372,7 +372,9 @@ A mérleg: `cd app && python -m alfred.eval60 --fails` (kódos csoportok, modell
   eltérés-képek (régi / új / különbség) a `kepelteres` artefaktumban, az összefoglaló a futás oldalán.
 - **Stabilitás:** rögzített böngészőóra (a demo szerver órájával egyező), animáció és kurzor ki, determinisztikus
   `Math.random`, takarva a valós idejű részek (vásznak, óra, gépállapot), a relatív idők („frissítve 3 perce”) semlegesítve,
-  várakozás a „Betöltés…” végéig. Két független szerverindítás között a legnagyobb eltérés 78 képpont → küszöb: 200 képpont.
+  várakozás a „Betöltés…” végéig; a demo szerver gépállapota (CPU, RAM, lemez, üzemidő) rögzített, nem a futtató gépé, és a
+  háttérellenőrzés által írt ügynök-alcímek takarva. Az első CI-kör két különböző gépen még 7 eltérést adott (HUD, Napilap:
+  valós CPU/RAM) – a rögzítés után két független futás között 0 képpont. Küszöb: 200 képpont (élsimítási tartalék).
 - **Érzékenység:** egy 0,5 px-es betűköz-változás a címsorokon 7 nézetben jelzett (293–2221 képpont).
 - **Miért artefaktum és nem a repóban:** 279–1860 PNG minden változáskor nőné a repót; az artefaktum mindig a main
   aktuális állapota. Szándékos változásnál „Képváltozás: …” sor a commit üzenetében: a job nem piros, csak jelent.

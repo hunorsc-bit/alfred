@@ -9,7 +9,7 @@ const SIZES=(process.env.SIZES||'390x844,1280x800,1920x1200').split(',').map(s=>
 const TH=(process.env.TH||'mica,nagykontraszt,feketelyuk').split(',');const KUSZOB=+(process.env.KUSZOB||200);
 // valós idejű vagy véletlenszerű tartalom: takarjuk (a helyük és méretük így is számít)
 const MASK=['canvas','video','time','[data-live]','.clock','.u-clock','.hud-clock','#hud-clock','.ks-clock','.bt-clock','.d80-clock','.m80-tick',
- '.d80-sys','.sys-val','#hp-sys','.spark','.hud-spark','.n63map','.w-map','.wx'];
+ '.d80-sys','.sys-val','#hp-sys','#hp-ag-b .d','.spark','.hud-spark','.n63map','.w-map','.wx'];
 // a stabil képhez: animáció és kurzor ki, a „frissítve X perce” jellegű szöveg semleges
 const CSS='*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}';
 const key=(v,th,w)=>`${th}_${w}_${v.replace(/\//g,'-')}.png`;
