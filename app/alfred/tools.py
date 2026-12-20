@@ -1107,6 +1107,8 @@ def build_toolbox(store, clock=datetime.now, oracle=None, *, llm=None, bus=None,
                       channels=("windows",))
     _mg.notify = _mg_notify
     _eval_tools(tb, _mg, llm)
+    from .kesz10 import Ready10                                 # Z1: a 10.0 KÉSZ-kritérium valós állapota (Gépház)
+    tb.ready10 = Ready10(store, _build, measure=_meas, merleg=_mg, clock=clock)
     from .research60 import Researcher, BraveClient, add_tools as _res_tools   # 6.0 (G4): kutatás – Brave + külső AI lépésenként jóváhagyva
     _brave = BraveClient(lambda: tb.integrations._secret("brave.key"))
     _res_tools(tb, Researcher(store, tb.kbase, tb.rose, tb.web, _brave, tb.oracle, llm, tb.office_out, clock))
