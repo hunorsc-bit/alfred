@@ -41,4 +41,5 @@ Két kör: **Legion Go** (asztal + kontroller) és **telefon** (telepített weba
 | 10 | | | |
 
 **Értékelés:** egy feladat **javítandó**, ha ❌, vagy ha a könnyűség 4 alatti, vagy ha a kezdő keresés rossz helyre ment.
-A javítandó pontokból issue lesz (`felulet` címke), a U10 előtt.
+A javítandó pontokból issue lesz (`felulet` címke), a 10.0 előtt. **Időpont:** a fejlesztés legvégén, amikor minden kész és az
+eszközök legalább alapszinten működnek (a felhasználó döntése, 2026-12-20).

@@ -42,6 +42,7 @@ U8. Elso inditas es ures allapotok - 10 perc, ures adatkonyvtarral (vagy uj Wind
        mindenhol van magyarazat vagy gomb; sehol nincs "null", "undefined" vagy orokke "Betoltes...".
 
 U9. Hasznalhatosagi teszt - 2 x 20 perc, feladatlap: docs/hasznalhatosagi-teszt.md
+   (a fejlesztes LEGVEGEN, amikor minden kesz es az eszkozok alapszinten mukodnek)
    [ ] Legion Go kor (asztal + kontroller): 10 feladat, nem segitve; siker, ido, 1-7 konnyuseg, hol kereste eloszor.
    [ ] Telefon kor (telepitett webapp): ugyanugy. Az eredmenytablat kuldd vissza (vagy mondd be) -> DONTESEK D29.
 
