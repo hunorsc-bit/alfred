@@ -34,6 +34,7 @@ Idegen munkákról a repóba nem kerül kép (a repó nyilvános); csak leírás
 | [018](018-chaseai-jarvis-os.md) | @chase_ai_, 10 lap „JARVIS OS” | 3 oszlopos Jarvis-irányítópult: mutatók · memória-gömb · skillgombok + hangpanel | **Jarvis HUD**, Ma nézet | vizsgálandó |
 | [019](019-forrasvideok-es-dashboard-v63.md) | 2 videó (@adrien.ninet, @vendeo7) + „Dashboard V63” | orb, pöttyös töltő, hétkártya gyűrűvel | HUD mag, Kezdőlap | ötlet |
 | [020](020-alexcarterr-reggeli-iranyitopult.md) | 2 videó: @alex.carterr_, @kevinfremon | reggeli lap 4 blokkal + AI-összefoglaló; forráslista; hangállapot-gömb | Ma nézet, tudástár, HUD | ötlet |
+| [021](021-promptifex-reszlegfulek-es-mozgas.md) | @promptifex képsor, Logistics kép, @motionlovee videó | részlegfülek, valós hívásszám-jelvény, számozott kártyák, számláló animáció | Ügynökök nézet, Kezdőlap | ötlet |
 
 ## Mintakatalógus (minden lapból összegyűjtve)
 
@@ -115,3 +116,7 @@ Idegen munkákról a repóba nem kerül kép (a repó nyilvános); csak leírás
 | M-REGGELILAP | Köszöntés · napirend · top 3 · olvasatlan · esedékes · AI-összefoglaló | 020 | Ma nézet |
 | M-FORRASLISTA | Válasz alatt a felhasznált források listája | 020 | tudástár, kutatás |
 | M-HANGGOMB | A HUD magja hangállapot szerint vált | 020 | HUD, hang |
+| M-RESZLEGFUL | Ügynökönkénti fülsor pirulával | 021 | Ügynökök nézet |
+| M-HIVASJELVENY | Eszközsoron valós hívásszám-jelvény, 0-nál nincs | 021 | Ügynökök nézet |
+| M-SZAMKARTYA | Nagy sorszám + cím + leírás + mennyiség, színkóddal | 021 | bevezető |
+| M-SZAMLALO | Szám felpörgése, oszlopok kinövése új adatnál | 021 | Kezdőlap, metrikák |
