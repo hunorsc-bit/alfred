@@ -45,8 +45,9 @@ DB80_CSS = r'''
 .db80-kpi small{font-size:var(--fs-xs);color:var(--ph-dim)}
 .db80-kpi span{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .db80-kpi b{font-size:clamp(30px,3.2vw,44px);font-weight:600;letter-spacing:-.02em;line-height:1.1}
-.db80-chip{font-style:normal;display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:3px 9px;font-size:var(--fs-xs);font-weight:700;background:var(--ph-ok);color:var(--ph-on-acc)}
-.db80-chip.warn{background:var(--ph-acc)}
+.db80-chip{font-style:normal;display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:3px 9px;font-size:var(--fs-xs);font-weight:700;background:var(--ph-ok);color:var(--ph-on-ok)}
+.db80-chip.warn{background:var(--ph-acc-deep);color:var(--ph-on-acc)}
+.db80-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .db80-chip.dim{background:var(--ph-line);color:var(--ph-dim)}
 /* kártyák */
 .db80-row{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));gap:16px}
@@ -78,16 +79,16 @@ DB80_CSS = r'''
 .db80-mc>span{width:52px;height:52px;border-radius:16px;background:var(--ph-acc);color:var(--ph-on-acc);display:grid;place-items:center;box-shadow:0 8px 20px var(--ph-acc-soft)}
 .db80-mc small,.db80-mn small{font-size:var(--fs-xs);color:var(--ph-dim);white-space:nowrap;max-width:84px;overflow:hidden;text-overflow:ellipsis}
 .db80 .db80-mn{border:0;background:none;cursor:pointer;padding:0;min-width:44px;min-height:44px}
-.db80-mn>span{width:40px;height:40px;border-radius:12px;border:1px solid var(--ph-line);background:var(--ph-card);display:grid;place-items:center;font-weight:700;box-shadow:0 2px 6px var(--ph-shadow);position:relative}
-.db80-mn>span::after{content:'';position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;border:2px solid var(--ph-card);background:var(--ph-ok)}
-.db80-mn.limited>span::after{background:var(--ph-acc)}.db80-mn.sleeping>span::after{background:var(--ph-dim)}
-.db80-mn.busy>span{border-color:var(--ph-acc);color:var(--ph-acc-ink)}
+.db80-mn>span[aria-hidden]{width:40px;height:40px;border-radius:12px;border:1px solid var(--ph-line);background:var(--ph-card);display:grid;place-items:center;font-weight:700;box-shadow:0 2px 6px var(--ph-shadow);position:relative}
+.db80-mn>span[aria-hidden]::after{content:'';position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;border:2px solid var(--ph-card);background:var(--ph-ok)}
+.db80-mn.limited>span[aria-hidden]::after{background:var(--ph-acc)}.db80-mn.sleeping>span[aria-hidden]::after{background:var(--ph-dim)}
+.db80-mn.busy>span[aria-hidden]{border-color:var(--ph-acc);color:var(--ph-acc-ink)}
 .db80-orb{flex:none;width:38px;height:38px;border-radius:50%;background:radial-gradient(circle,var(--ph-acc) 1.6px,transparent 2.1px) 0 0/5px 5px;box-shadow:inset 0 0 0 2px var(--ph-acc-line);-webkit-mask:radial-gradient(circle,var(--ph-ink) 66%,transparent 70%);mask:radial-gradient(circle,var(--ph-ink) 66%,transparent 70%)}
 @media (prefers-reduced-motion:no-preference){.db80-orb{animation:db80-orb 2.4s linear infinite}}
 @keyframes db80-orb{to{transform:rotate(360deg)}}
 /* égkék időjárás-kártya */
 .db80-c.sky{background:linear-gradient(170deg,var(--ph-sky-2),var(--ph-sky));color:var(--ph-sky-ink)}
-.db80-c.sky .db80-ch small,.db80-c.sky .db80-wx small,.db80-c.sky .db80-days small{color:var(--ph-sky-ink);opacity:.85}
+.db80-c.sky .db80-ch small,.db80-c.sky .db80-wx small,.db80-c.sky .db80-days small{color:var(--ph-sky-ink)}
 .db80-c.sky .db80-rb{background:var(--ph-sky-box);color:var(--ph-sky-ink)}
 .db80-c.sky .db80-wx{margin-top:0}
 .db80-wx b{display:block;font-size:var(--fs-s)}.db80-wx small{display:block;font-size:var(--fs-xs)}
@@ -98,18 +99,18 @@ DB80_CSS = r'''
 .db80-c.sky .db80-days span{border:0;background:var(--ph-sky-box);color:var(--ph-sky-ink);border-radius:10px;padding:4px 0;display:flex;flex-direction:column;align-items:center}
 .db80-c.sky .db80-days b{font-size:var(--fs-xs)}
 /* narancs kártya */
-.db80-c.acc{background:var(--ph-acc);color:var(--ph-on-acc);box-shadow:0 12px 28px var(--ph-acc-soft)}
-.db80-c.acc .db80-ch small{color:var(--ph-on-acc);opacity:.85}
+.db80-c.acc{background:var(--ph-acc-deep);color:var(--ph-on-acc);box-shadow:0 12px 28px var(--ph-acc-soft)}
+.db80-c.acc .db80-ch small{color:var(--ph-on-acc)}
 .db80-c.acc .db80-rb{background:var(--ph-acc-soft);color:var(--ph-on-acc);border:1px solid var(--ph-acc-line)}
 .db80 .db80-pill{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;background:var(--ph-card);color:var(--ph-ink);font-weight:600;font-size:var(--fs-s);padding:0 16px;min-height:44px;cursor:pointer}
 .db80-c.acc .db80-foot{margin-top:auto;display:flex;align-items:flex-end;gap:8px}
-.db80-c.acc small{font-size:var(--fs-xs);line-height:1.25;opacity:.9;color:var(--ph-on-acc)}
+.db80-c.acc small{font-size:var(--fs-xs);line-height:1.25;color:var(--ph-on-acc)}
 /* Következik kártya */
 .db80-nx{margin-top:auto;position:relative;padding-top:10px}
 .db80-nx::before{content:'';position:absolute;left:10px;right:10px;top:0;height:20px;border-radius:14px 14px 0 0;background:var(--ph-line)}
 .db80 .db80-nxc{all:unset;cursor:pointer;position:relative;display:flex;flex-direction:column;gap:6px;background:var(--ph-bg);border:1px solid var(--ph-line);border-radius:16px;padding:12px 14px;box-sizing:border-box;width:100%;min-height:44px}
 .db80-nxc time{align-self:flex-start;font-size:var(--fs-xs);border-radius:999px;background:var(--ph-card);padding:2px 8px;color:var(--ph-dim)}
-.db80-nxc time.late{background:var(--ph-acc);color:var(--ph-on-acc)}
+.db80-nxc time.late{background:var(--ph-acc-deep);color:var(--ph-on-acc)}
 .db80-nxc b{font-size:var(--fs-s);overflow-wrap:anywhere}
 .db80-nxc small{font-size:var(--fs-xs);color:var(--ph-dim);display:flex;align-items:center;gap:6px}
 .db80-nxc small i{width:7px;height:7px;border-radius:50%;background:var(--ph-acc)}
@@ -147,7 +148,7 @@ DB80_CSS = r'''
 .db80-now p{margin:0;font-size:var(--fs-s);overflow-wrap:anywhere}
 .db80-now .db80-chips{display:flex;gap:6px;flex-wrap:wrap}
 .db80-now .db80-chips span{font-size:var(--fs-xs);border-radius:999px;padding:3px 9px;background:var(--ph-hero-box);color:var(--ph-hero-dim)}
-.db80-now .db80-chips span.a{background:var(--ph-acc);color:var(--ph-on-acc)}
+.db80-now .db80-chips span.a{background:var(--ph-acc-deep);color:var(--ph-on-acc)}
 .db80-now .db80-pill{align-self:stretch;justify-content:center;background:var(--ph-hero-box);color:var(--ph-hero-ink)}
 /* csempék */
 .db80-th{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px}
@@ -195,7 +196,7 @@ function db80Top(){const rad=m80Rad().length,nm=D&&D.name||'',dark=document.docu
    h('button',{class:'db80-ib','aria-label':dark?'Világos téma':'Sötét téma',onclick:()=>{if(typeof toggleTheme==='function')toggleTheme();db80Draw(true)}},ico80(dark?'db80sun':'moon',20)),
    h('button',{class:'db80-ib','aria-label':rad?'Rád vár: '+rad+' döntés':'Rád vár: nincs döntés',onclick:()=>go('rad')},ico80('bell',20),rad?h('i',{}):null),
    h('button',{class:'db80-ib','aria-label':'Beállítások',onclick:()=>go('settings')},ico80('settings',20)),
-   h('button',{class:'db80-av','aria-label':'Profil és beállítások',onclick:()=>go('settings')},(nm||'A').slice(0,1).toUpperCase())))}
+   h('button',{class:'db80-av','aria-label':(nm||'A').slice(0,1).toUpperCase()+' – Profil és beállítások',onclick:()=>go('settings')},(nm||'A').slice(0,1).toUpperCase())))}
 function db80Ask(){const inp=h('input',{id:'db80-in',type:'text',autocomplete:'off',enterkeyhint:'send',value:DB80.val,
   placeholder:(D&&D.greeting?D.greeting+'! ':'')+'Mit intézzek?','aria-label':'Parancs Alfrédnak',oninput:e=>{DB80.val=e.target.value}});
  const mic=typeof micBtn==='function'?micBtn():null;
@@ -203,8 +204,8 @@ function db80Ask(){const inp=h('input',{id:'db80-in',type:'text',autocomplete:'o
   inp,mic,h('button',{type:'submit',class:'db80-go','aria-label':'Kiadom'},ico80('db80s',22)))}
 function db80Kpis(){const nd=m80D('napom'),tk=nd&&nd.tasks,rad=m80Rad().length,A=(M80.ag&&M80.ag.agents)||[];
  const ok=A.filter(a=>a.state==='ok').length,lim=A.filter(a=>a.state==='limited').length,live=A.filter(a=>a.state!=='soon').length;
- const k=(lbl,val,chip,to)=>h('button',{class:'db80-kpi',onclick:()=>go(to),'aria-label':lbl+': '+val+(chip?', '+chip[0]:'')},h('small',{},lbl),
-  h('span',{},h('b',{},val),chip?h('em',{class:'db80-chip '+(chip[1]||'')},chip[0]):null));
+ const k=(lbl,val,chip,to)=>h('button',{class:'db80-kpi',onclick:()=>go(to)},h('small',{},lbl+' '),
+  h('span',{},h('b',{},val+' '),chip?h('em',{class:'db80-chip '+(chip[1]||'')},chip[0]):null));
  return h('div',{class:'db80-kpis'},
   k('Rád vár',String(rad),rad?['döntés','warn']:['rendben'],'rad'),
   k('Mára teendő',tk?String(tk.n):'–',tk?(tk.overdue?[tk.overdue+' lejárt','warn']:['nincs lejárt']):['betöltés…','dim'],'tasks'),
@@ -221,7 +222,7 @@ function db80Map(live,busyIds){const ord={ok:1,limited:2,sleeping:3},L=live.filt
  const svg=db80Svg('svg',{class:'db80-mapl',viewBox:'0 0 '+W+' '+H,'aria-hidden':'true',preserveAspectRatio:'none'},
   ...pos.map(([x,y],k)=>db80Svg('path',{d:'M'+cx+' '+cy+' C'+cx+' '+((cy+y)/2)+' '+x+' '+((cy+y)/2)+' '+x+' '+y,class:busyIds.includes(L[k].id)?'on':''})));
  const node=(a,[x,y])=>h('button',{class:'db80-mn '+(a.state||'')+(busyIds.includes(a.id)?' busy':''),style:'left:'+(x/W*100).toFixed(2)+'%;top:'+(y/H*100).toFixed(2)+'%',
-  onclick:()=>go('agents'),'aria-label':(a.name||a.id)+': '+(busyIds.includes(a.id)?'dolgozik':st[a.state]||a.state)},h('span',{},String(a.name||a.id||'?').slice(0,1).toUpperCase()),h('small',{},a.name||a.id));
+  onclick:()=>go('agents')},h('span',{'aria-hidden':'true'},String(a.name||a.id||'?').slice(0,1).toUpperCase()),h('small',{},a.name||a.id),h('span',{class:'db80-sr'},', '+(busyIds.includes(a.id)?'dolgozik':st[a.state]||a.state)));
  return h('div',{class:'db80-map',role:'group','aria-label':'Ügynöktérkép'},svg,
   h('div',{class:'db80-mc',style:'left:50%;top:50%',role:'img','aria-label':'Alfréd, az irányító'},h('span',{},ico80('bolt',18))),...L.map((a,k)=>node(a,pos[k])))}
 function db80Agents(){const A=(M80.ag&&M80.ag.agents)||[],live=A.filter(a=>a.state!=='soon'),ok=live.filter(a=>a.state==='ok').length;

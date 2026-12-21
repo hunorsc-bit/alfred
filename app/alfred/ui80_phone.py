@@ -115,7 +115,7 @@ PH80_CSS = r'''
 .rep80-src{background:var(--ph-acc-wash);border:1px solid var(--ph-acc-line);border-radius:var(--r-card);padding:14px;display:flex;flex-direction:column;gap:10px}
 .rep80-src-h{display:flex;gap:12px;align-items:flex-start}
 .rep80-src-h b{display:block;font-size:var(--fs-m)}
-.rep80-src-h small{display:block;font-size:var(--fs-xs);color:var(--ph-dim);margin-top:2px;line-height:1.35}
+.rep80-src-h small{display:block;font-size:var(--fs-xs);color:var(--ph-ink);margin-top:2px;line-height:1.35}
 .rep80-seg{display:flex;gap:6px}
 .rep80-seg i{flex:1;height:6px;border-radius:3px;background:var(--ph-acc)}
 .rep80-seg i.on{background:var(--ph-ink)}
@@ -131,11 +131,11 @@ PH80_CSS = r'''
 .rep80-n{min-width:34px;text-align:center;font-size:var(--fs-m)}
 .ph80 .rep80-more{all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--ph-bg);border-radius:12px;padding:0 12px;min-height:44px;font-size:var(--fs-xs);color:var(--ph-dim);margin-top:4px}
 .rep80-more b{color:var(--ph-ink)}
-.rep80-taw{position:relative}
-.rep80-ta{width:100%;box-sizing:border-box;border:1px solid var(--ph-line);border-radius:14px;background:var(--ph-bg);color:var(--ph-ink);font:inherit;font-size:var(--fs-s);line-height:1.45;padding:12px 60px 12px 12px;resize:vertical;min-height:96px}
+.rep80-taw{display:flex;flex-direction:column;gap:8px}
+.rep80-ta{width:100%;box-sizing:border-box;border:1px solid var(--ph-line);border-radius:14px;background:var(--ph-bg);color:var(--ph-ink);font:inherit;font-size:var(--fs-s);line-height:1.45;padding:12px;resize:vertical;min-height:96px}
 .rep80-ta:focus{outline:2px solid var(--ph-acc);outline-offset:0;border-color:var(--ph-acc)}
 .rep80-dl .rep80-ta{min-height:64px;padding-right:12px;margin-top:8px}
-.ph80 .rep80-mic{position:absolute;right:8px;top:8px;width:44px;height:44px;border-radius:50%;border:0;background:var(--ph-hero);color:var(--ph-hero-ink);display:grid;place-items:center;cursor:pointer;touch-action:none}
+.ph80 .rep80-mic{align-self:flex-end;width:44px;height:44px;border-radius:50%;border:0;background:var(--ph-hero);color:var(--ph-hero-ink);display:grid;place-items:center;cursor:pointer;touch-action:none}
 .ph80 .rep80-mic.rec{background:var(--ph-acc);box-shadow:0 0 0 4px var(--ph-acc-soft)}
 .rep80-mic .ph80-mic{width:auto;height:auto;background:none;color:inherit}
 .rep80-mic span:not(.ph80-mic){display:none}
@@ -190,7 +190,7 @@ function ph80Hero(){const nd=m80D('napom'),c=(nd&&nd.counts)||null,tk=(nd&&nd.ta
  const bar=h('div',{class:'ph80-bar',role:'img','aria-label':total?'A mai tételek '+pct+'%-a kész':'Mára nincs ütemezett tétel'},
   h('b',{class:total&&c.today_done?'':'empty',style:total&&c.today_done?'width:'+Math.max(pct,28)+'%':''},total?'Ma '+c.today_done+'/'+total+' kész':'Nincs mai tétel'),h('u',{}));
  const ok=A.filter(a=>a.state==='ok').length,live=A.filter(a=>a.state!=='soon').length;
- const st=(lbl,val,to)=>h('button',{onclick:()=>go(to),'aria-label':lbl+': '+val},h('small',{},lbl),h('b',{},val));
+ const st=(lbl,val,to)=>h('button',{onclick:()=>go(to)},h('small',{},lbl),h('b',{},val));
  const ug=m80D('ugynokok'),busy=ug&&ug.now&&ug.now.length?ug.now[0]:null,w=m80Watch(),wl=w.L.filter(x=>x.state!=='soon').length;
  const foot=busy?busy.name+' dolgozik: '+busy.title:'Most egyik ügynök sem dolgozik'+(wl?' · figyelők '+w.fresh+'/'+wl+' friss':'');
  return h('section',{class:'ph80-hero','aria-label':'Mai állapot'},
@@ -200,7 +200,7 @@ function ph80Hero(){const nd=m80D('napom'),c=(nd&&nd.counts)||null,tk=(nd&&nd.ta
   h('div',{class:'ph80-stats'},st('Rád vár',String(rad),'rad'),st('Mára teendő',tk?String(tk.n):'–','tasks'),st('Ügynök kész',A.length?ok+'/'+live:'–','agents')),
   h('div',{class:'ph80-foot'},ico80('bolt',16),h('span',{},foot)))}
 function ph80Quick(){const rad=m80Rad().length,lv=T70.data.levelek;
- const q=(icon,lbl,sub,fn,dot,pri)=>h('button',{class:'ph80-qb'+(pri?' pri':''),onclick:fn,'aria-label':lbl+', '+sub},h('span',{class:'ph80-qi'},ico80(icon,20)),h('b',{},lbl),h('small',{},sub),dot?h('i',{}):null);
+ const q=(icon,lbl,sub,fn,dot,pri)=>h('button',{class:'ph80-qb'+(pri?' pri':''),onclick:fn},h('span',{class:'ph80-qi'},ico80(icon,20)),h('b',{},lbl),h('small',{},sub),dot?h('i',{}):null);
  return h('div',{class:'ph80-q',role:'group','aria-label':'Gyorsgombok'},
   q('reports','Jelentés',rep80State(),()=>go('rep80'),false,true),
   q('rad','Rád vár',rad?rad+' döntés':'nincs döntés',()=>go('rad'),rad>0),
@@ -222,7 +222,7 @@ function ph80Draw(loaded){const v=$('v-ma80');if(!v)return;document.body.classLi
  v.replaceChildren(h('div',{class:'ph80'},
   h('header',{class:'ph80-hd'},h('div',{},h('small',{},D.date_label||''),h('h1',{},gr)),
    h('div',{class:'ph80-hdr'},h('button',{class:'ph80-ib',onclick:()=>go('rad'),'aria-label':rad?'Rád vár: '+rad+' döntés':'Rád vár: nincs döntés'},ico80('bell',22),rad?h('i',{}):null),
-    h('button',{class:'ph80-av',onclick:()=>go('settings'),'aria-label':'Beállítások'},(nm||'A').slice(0,1).toUpperCase()))),
+    h('button',{class:'ph80-av',onclick:()=>go('settings'),'aria-label':(nm||'A').slice(0,1).toUpperCase()+' – Beállítások'},(nm||'A').slice(0,1).toUpperCase()))),
   ph80Hero(),ph80Quick(),ph80List(),ph80Nav('ma80')))}
 /* Rögzítés alsó lap */
 function ph80Last(){const L=document.querySelectorAll('#log .me');const t=L.length?L[L.length-1].textContent.trim():'';return t}
