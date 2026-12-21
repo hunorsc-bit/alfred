@@ -818,11 +818,13 @@ from .ui80_nav import NAV80_CSS, NAV80_JS  # noqa: E402  (UI-80 F3: navigáció)
 from .ui80_agents import AG80_CSS, AG80_JS  # noqa: E402  (UI-80 F4: ügynökrendszer)
 from .ui80_home import H80_CSS, H80_JS  # noqa: E402  (UI-80 F5: főoldal)
 from .ui80_modes import M80_CSS, M80_JS  # noqa: E402  (UI-80 F6: nézetmódok)
+from .ui80_phone import PH80_CSS, PH80_JS
+from .ui80_dash import DB80_CSS, DB80_JS  # noqa: E402  (webes főoldal)
 from .ui80_a11y import A11Y_CSS, A11Y_JS, hover_guard, motion_guard  # noqa: E402  (UI-80 F7)
 from .ui80_icons import ICON80_CSS, ICON80_JS  # noqa: E402  (UI-80 F2: egységes ikoncsalád)
 
 INDEX_HTML = (INDEX_HTML.replace("@@BG@@", META_BG).replace("/*@@HUD_CSS@@*/", HUD_CSS).replace("/*@@HUD_JS@@*/", HUD_JS)
-              .replace("/*@@EXT_CSS@@*/", EXT_CSS + UNI_CSS + PLAN_CSS + INTEG_CSS + W3_CSS + W11_CSS + W11B_CSS + W12_CSS + M1_CSS + M2_CSS + M3_CSS + M4_CSS + Z1_CSS + E3_CSS + W13_CSS + W14_CSS + W60_CSS + INV_CSS + DOC_CSS + RES_CSS + VOX_CSS + NAV61_CSS + O63_CSS + N63_CSS + T70_CSS + W80_CSS + ICON80_CSS + NAV80_CSS + AG80_CSS + H80_CSS + M80_CSS + T80_CSS + DS_CSS + Z2_CSS + A11Y_CSS).replace("/*@@EXT_JS@@*/", EXT_JS + EN_JS + INTEG_JS + PLAN_JS + UNI_JS + W3_JS + W11_JS + W11B_JS + W12_JS + M1_JS + M2_JS + M3_JS + M4_JS + Z1_JS + E3_JS + W13_JS + W14_JS + W60_JS + INV_JS + DOC_JS + RES_JS + VOX_JS + NAV61_JS + O63_JS + N63_JS + T70_JS + W80_JS + DS_JS + Z2_JS + T80_JS + NAV80_JS + AG80_JS + H80_JS + M80_JS + A11Y_JS)
+              .replace("/*@@EXT_CSS@@*/", EXT_CSS + UNI_CSS + PLAN_CSS + INTEG_CSS + W3_CSS + W11_CSS + W11B_CSS + W12_CSS + M1_CSS + M2_CSS + M3_CSS + M4_CSS + Z1_CSS + E3_CSS + W13_CSS + W14_CSS + W60_CSS + INV_CSS + DOC_CSS + RES_CSS + VOX_CSS + NAV61_CSS + O63_CSS + N63_CSS + T70_CSS + W80_CSS + ICON80_CSS + NAV80_CSS + AG80_CSS + H80_CSS + M80_CSS + PH80_CSS + DB80_CSS + T80_CSS + DS_CSS + Z2_CSS + A11Y_CSS).replace("/*@@EXT_JS@@*/", EXT_JS + EN_JS + INTEG_JS + PLAN_JS + UNI_JS + W3_JS + W11_JS + W11B_JS + W12_JS + M1_JS + M2_JS + M3_JS + M4_JS + Z1_JS + E3_JS + W13_JS + W14_JS + W60_JS + INV_JS + DOC_JS + RES_JS + VOX_JS + NAV61_JS + O63_JS + N63_JS + T70_JS + W80_JS + DS_JS + Z2_JS + T80_JS + NAV80_JS + AG80_JS + H80_JS + M80_JS + PH80_JS + DB80_JS + A11Y_JS)
               # UI-80 F1: a régi sötét szabályok a téma világos/sötét módjához kötődnek (data-mode), nem a téma nevéhez
               .replace("[data-theme=dark]", "[data-mode=dark]")
               # UI-80 F2: az ico() rögtön a definíciója után az új ikoncsaládra vált (az induló gombok is)
