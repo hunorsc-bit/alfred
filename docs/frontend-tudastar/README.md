@@ -33,6 +33,7 @@ Idegen munkákról a repóba nem kerül kép (a repó nyilvános); csak leírás
 | [017](017-videok-stilus-es-mikrointerakciok.md) | 2 videó: @andreedelucaa, @adrien.ninet | stílusok (Brutalist, Hand-drawn kizárva); mikrointerakciók | HUD, fájlfeltöltés | ötlet |
 | [018](018-chaseai-jarvis-os.md) | @chase_ai_, 10 lap „JARVIS OS” | 3 oszlopos Jarvis-irányítópult: mutatók · memória-gömb · skillgombok + hangpanel | **Jarvis HUD**, Ma nézet | vizsgálandó |
 | [019](019-forrasvideok-es-dashboard-v63.md) | 2 videó (@adrien.ninet, @vendeo7) + „Dashboard V63” | orb, pöttyös töltő, hétkártya gyűrűvel | HUD mag, Kezdőlap | ötlet |
+| [020](020-alexcarterr-reggeli-iranyitopult.md) | 2 videó: @alex.carterr_, @kevinfremon | reggeli lap 4 blokkal + AI-összefoglaló; forráslista; hangállapot-gömb | Ma nézet, tudástár, HUD | ötlet |
 
 ## Mintakatalógus (minden lapból összegyűjtve)
 
@@ -111,3 +112,6 @@ Idegen munkákról a repóba nem kerül kép (a repó nyilvános); csak leírás
 | M-ORB | Kész animált gömb komponens | 019 | HUD mag |
 | M-PONTTOLTO | Pöttyös töltésjelző „dolgozik” állapothoz | 019 | állapotjelzés |
 | M-HETKARTYA | Nagy nap/hét kártya gyűrűvel | 019 | Kezdőlap teteje |
+| M-REGGELILAP | Köszöntés · napirend · top 3 · olvasatlan · esedékes · AI-összefoglaló | 020 | Ma nézet |
+| M-FORRASLISTA | Válasz alatt a felhasznált források listája | 020 | tudástár, kutatás |
+| M-HANGGOMB | A HUD magja hangállapot szerint vált | 020 | HUD, hang |
