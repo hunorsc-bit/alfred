@@ -36,7 +36,9 @@ class TestPhoneHome(unittest.TestCase):
     def test_hangsav_es_lap(self):
         js = ui80_phone.PH80_JS
         self.assertIn("recStart()", js)
-        self.assertIn("recStop()", js)
+        self.assertIn("rep80CapStop()", js)                 # a leírt szöveg a mai jelentésbe megy, nem a csevegőbe
+        self.assertIn("op:'note'", js)
+        self.assertIn("/api/voice/stt", js)
         self.assertIn("'aria-modal':'true'", js)
         self.assertIn("Escape", js)
 

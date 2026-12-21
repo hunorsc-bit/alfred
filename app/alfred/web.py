@@ -742,6 +742,18 @@ class WebApp:
         return st
 
 
+_DREP_LOCK = threading.Lock()
+
+
+def _dreports(app):
+    """A napi jelentés tárolója (egyszer jön létre, az Alfréd adatbázisában)."""
+    with _DREP_LOCK:
+        if getattr(app, "_drep", None) is None:
+            from .dailyreport import DailyReports
+            app._drep = DailyReports(app.alfred.store, getattr(app.alfred, "clock", None) or __import__("datetime").datetime.now)
+        return app._drep
+
+
 def make_handler(app: WebApp):
     class H(http.server.BaseHTTPRequestHandler):
         server_version = "Alfred"
@@ -1051,6 +1063,8 @@ def make_handler(app: WebApp):
                 if (q.get("format") or [""])[0] == "md":
                     return self._send(200, pm.markdown(), "text/markdown; charset=utf-8")
                 return self._send(200, {"tools": pm.matrix(), "history": pm.history(30)})
+            if u.path == "/api/report80":                     # napi jelentés (telefonos főoldal, Rögzítés)
+                return self._send(200, _dreports(app).today())
             if u.path == "/api/settings":
                 st = getattr(app.alfred, "settings", None)
                 sc = getattr(app.alfred, "secrets", None)
@@ -1694,6 +1708,23 @@ def make_handler(app: WebApp):
                     return self._send(404, {"error": "nincs postaláda"})
                 iid = body.get("id")
                 return self._send(200, {"marked": nt.mark_read(int(iid) if iid is not None else None)})
+            if u.path == "/api/report80":                     # napi jelentés: mentés, hangjegyzet, lezárás (csak helyben)
+                if app.alfred.read_only():
+                    return self._send(409, {"error": "csak olvasás mód van bekapcsolva – a módosítás tiltott"})
+                from .dailyreport import ReportError
+                dr, op = _dreports(app), str(body.get("op", ""))
+                try:
+                    if op == "save":
+                        return self._send(200, dr.save(body))
+                    if op == "note":
+                        return self._send(200, dr.add_voice(str(body.get("text", ""))[:2000]))
+                    if op == "close":
+                        return self._send(200, dr.close())
+                    if op == "reopen":
+                        return self._send(200, dr.reopen())
+                    return self._send(400, {"error": "ismeretlen művelet"})
+                except ReportError as e:
+                    return self._send(400, {"error": str(e)})
             if u.path == "/api/settings":
                 from .settings import SettingError
                 st = getattr(app.alfred, "settings", None)
