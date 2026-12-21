@@ -37,6 +37,7 @@ Idegen munkákról a repóba nem kerül kép (a repó nyilvános); csak leírás
 | [021](021-promptifex-reszlegfulek-es-mozgas.md) | @promptifex képsor, Logistics kép, @motionlovee videó | részlegfülek, valós hívásszám-jelvény, számozott kártyák, számláló animáció, rugós mozgás | Ügynökök nézet, Kezdőlap | ötlet |
 | [022](022-openultron-es-folyamatterkep.md) | @promptifexappofficial videó, @shiva.bytes 2 videó | válaszidő-jelvény, hibás cella buborékkal, költségnyugta, ágrajz | HUD, Gépház | ötlet |
 | [023](023-falikijelzo-es-jovahagyo-kartya.md) | 6 videó: @jonathon.mj, @farhannrakhangi.ai, @duncanrogoff, @ai.with.andrew, @veraassist, @sebintel | falikijelző-mód, jóváhagyó kártya, javítási tábla, keretsávok, gépsor | HUD, jóváhagyás, Gépház | ötlet |
+| [024](024-design-md-es-munkaterek.md) | @adrien.ninet, @codenameposhan | DESIGN.md a repó gyökerében, előnézettel; munkaterek haladássávval | minden felületi munka, Steve | vizsgálandó |
 
 ## Mintakatalógus (minden lapból összegyűjtve)
 
@@ -132,3 +133,4 @@ Idegen munkákról a repóba nem kerül kép (a repó nyilvános); csak leírás
 | M-JAVITASTABLA | Automatikus javítás után: mi volt · hány · mire javítva | 023 | szöveg, adat |
 | M-KERETSAV | Szolgáltatónkénti felhasználási sáv, 80 % felett borostyán | 023 | Gépház |
 | M-GEPSOR | Eszközönként: feladat + állapot | 023 | több eszköz |
+| M-DESIGNMD | A felület egy fájlos, AI által olvasható leírása + preview.html | 024 | minden felületi munka |
