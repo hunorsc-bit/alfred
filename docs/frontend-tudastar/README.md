@@ -38,6 +38,7 @@ Idegen munkákról a repóba nem kerül kép (a repó nyilvános); csak leírás
 | [022](022-openultron-es-folyamatterkep.md) | @promptifexappofficial videó, @shiva.bytes 2 videó | válaszidő-jelvény, hibás cella buborékkal, költségnyugta, ágrajz | HUD, Gépház | ötlet |
 | [023](023-falikijelzo-es-jovahagyo-kartya.md) | 6 videó: @jonathon.mj, @farhannrakhangi.ai, @duncanrogoff, @ai.with.andrew, @veraassist, @sebintel | falikijelző-mód, jóváhagyó kártya, javítási tábla, keretsávok, gépsor | HUD, jóváhagyás, Gépház | ötlet |
 | [024](024-design-md-es-munkaterek.md) | @adrien.ninet, @codenameposhan | DESIGN.md a repó gyökerében, előnézettel; munkaterek haladássávval | minden felületi munka, Steve | vizsgálandó |
+| [025](025-szervezeti-abra-es-eredmenysor.md) | @usamaakrm képsor (7 kép) | szervezeti ábra az Ügynökök nézet tetején; „Eredmény” sor a lista alján | Ügynökök nézet | ötlet |
 
 ## Mintakatalógus (minden lapból összegyűjtve)
 
@@ -134,3 +135,5 @@ Idegen munkákról a repóba nem kerül kép (a repó nyilvános); csak leírás
 | M-KERETSAV | Szolgáltatónkénti felhasználási sáv, 80 % felett borostyán | 023 | Gépház |
 | M-GEPSOR | Eszközönként: feladat + állapot | 023 | több eszköz |
 | M-DESIGNMD | A felület egy fájlos, AI által olvasható leírása + preview.html | 024 | minden felületi munka |
+| M-SZERVEZET | Alfréd fent, ügynökcsoportok alatta, állapottal | 025 | Ügynökök nézet |
+| M-EREDMENYSOR | Lista/csoport alján egy mondat a közös eredményről | 025 | listák, csoportok |
