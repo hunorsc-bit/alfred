@@ -27,3 +27,9 @@ Egy modell egyetlen HTML-oldalból mozgó anyagot csinál: kinetikus felirat (�
 **irányítópult, ahol a szám felpörög (788 → 929), az oszlopok kinőnek, a gyűrű betöltődik**.
 - **M-SZAMLALO** – új adat érkezésekor a szám rövid (≈400 ms) felpörgése és az oszlopok kinövése; csökkentett mozgásnál azonnal a végérték.
   Csak valós adatnál, betöltéskor egyszer – nem ismétlődő dísz.
+
+## D) „apple-design” skill elvei (@artofthepossible.ai videó, 61 mp – lásd [E16](../egyeb-tudastar/README.md))
+Öt kártyán mutatja, mit kódol a skill: **Response** (azonnali visszajelzés érintésre), **Springs** (rugós, nem lineáris mozgás),
+**Momentum** (a húzás lendülete folytatódik), **Depth** (rétegek, árnyék, elmosás), **Typography** (rendszerbetű, szigorú méretskála).
+Alfrédban a HUD és a mobil nézet érintésvisszajelzéséhez és lapváltásaihoz jó mérce.
+- **M-RUGO** – panelek, lapok nyitása rugós görbével (pl. `cubic-bezier(.2,.9,.3,1.2)`, 250–350 ms); csökkentett mozgásnál áttűnés.
