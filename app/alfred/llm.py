@@ -40,9 +40,25 @@ def with_date(messages: list, now: datetime) -> list:
     return msgs
 
 
+# Kontextusablak (num_ctx): enélkül az Ollama kis alapértéke érvényes, és hosszú beszélgetésnél / tudástár-
+# találatoknál a prompt eleje csendben levágódik. Állítható: ALFRED_NUM_CTX (2048–65536); hibás érték → alap.
+DEFAULT_NUM_CTX = 8192
+NUM_CTX_MIN, NUM_CTX_MAX = 2048, 65536
+
+
+def num_ctx_from_env(env=None) -> int:
+    raw = str((os.environ if env is None else env).get("ALFRED_NUM_CTX", "")).strip()
+    try:
+        v = int(raw)
+    except ValueError:
+        return DEFAULT_NUM_CTX
+    return max(NUM_CTX_MIN, min(NUM_CTX_MAX, v))
+
+
 class OllamaLLM:
-    def __init__(self, model=None, host=None, clock=datetime.now, timeout=180):
+    def __init__(self, model=None, host=None, clock=datetime.now, timeout=180, num_ctx=None):
         self.model = model or os.environ.get("ALFRED_MODEL", "qwen3:8b")
+        self.num_ctx = int(num_ctx) if num_ctx else num_ctx_from_env()
         self.host = (host or os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434")).rstrip("/")
         if not self.host.startswith("http"):
             self.host = "http://" + self.host
@@ -103,7 +119,7 @@ class OllamaLLM:
     def _chat_impl(self, messages: list, json_mode: bool = False, on_token=None, max_tokens=None) -> str:
         body = {"model": self.model, "messages": with_date(messages, self.clock()),
                 "stream": True, "think": False,
-                "options": {"temperature": 0.2 if json_mode else 0.6}}
+                "options": {"temperature": 0.2 if json_mode else 0.6, "num_ctx": self.num_ctx}}
         if max_tokens:
             body["options"]["num_predict"] = int(max_tokens)
         if json_mode:
