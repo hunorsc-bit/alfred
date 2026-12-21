@@ -39,6 +39,7 @@ Idegen munkákról a repóba nem kerül kép (a repó nyilvános); csak leírás
 | [023](023-falikijelzo-es-jovahagyo-kartya.md) | 6 videó: @jonathon.mj, @farhannrakhangi.ai, @duncanrogoff, @ai.with.andrew, @veraassist, @sebintel | falikijelző-mód, jóváhagyó kártya, javítási tábla, keretsávok, gépsor | HUD, jóváhagyás, Gépház | ötlet |
 | [024](024-design-md-es-munkaterek.md) | @adrien.ninet, @codenameposhan | DESIGN.md a repó gyökerében, előnézettel; munkaterek haladássávval | minden felületi munka, Steve | vizsgálandó |
 | [025](025-szervezeti-abra-es-eredmenysor.md) | @usamaakrm képsor (7 kép) | szervezeti ábra az Ügynökök nézet tetején; „Eredmény” sor a lista alján | Ügynökök nézet | ötlet |
+| [026](026-elo-reszfeladatok.md) | @saraev.clips videó | élő részfeladat-lista (kész/fut/vár); napzáró kártyák | csevegés, Ma nézet | ötlet |
 
 ## Mintakatalógus (minden lapból összegyűjtve)
 
@@ -137,3 +138,5 @@ Idegen munkákról a repóba nem kerül kép (a repó nyilvános); csak leírás
 | M-DESIGNMD | A felület egy fájlos, AI által olvasható leírása + preview.html | 024 | minden felületi munka |
 | M-SZERVEZET | Alfréd fent, ügynökcsoportok alatta, állapottal | 025 | Ügynökök nézet |
 | M-EREDMENYSOR | Lista/csoport alján egy mondat a közös eredményről | 025 | listák, csoportok |
+| M-RESZFELADAT | Kérés · haladásvonal · részlépések kész/fut/vár | 026 | csevegés, hosszabb feladatok |
+| M-NAPZARO | Esti 3 kártya: elkészült · elakadt · holnapra marad | 026 | Ma nézet |
