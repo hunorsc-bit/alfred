@@ -35,6 +35,7 @@ Idegen munkákról a repóba nem kerül kép (a repó nyilvános); csak leírás
 | [019](019-forrasvideok-es-dashboard-v63.md) | 2 videó (@adrien.ninet, @vendeo7) + „Dashboard V63” | orb, pöttyös töltő, hétkártya gyűrűvel | HUD mag, Kezdőlap | ötlet |
 | [020](020-alexcarterr-reggeli-iranyitopult.md) | 2 videó: @alex.carterr_, @kevinfremon | reggeli lap 4 blokkal + AI-összefoglaló; forráslista; hangállapot-gömb | Ma nézet, tudástár, HUD | ötlet |
 | [021](021-promptifex-reszlegfulek-es-mozgas.md) | @promptifex képsor, Logistics kép, @motionlovee videó | részlegfülek, valós hívásszám-jelvény, számozott kártyák, számláló animáció, rugós mozgás | Ügynökök nézet, Kezdőlap | ötlet |
+| [022](022-openultron-es-folyamatterkep.md) | @promptifexappofficial videó, @shiva.bytes 2 videó | válaszidő-jelvény, hibás cella buborékkal, költségnyugta, ágrajz | HUD, Gépház | ötlet |
 
 ## Mintakatalógus (minden lapból összegyűjtve)
 
@@ -121,3 +122,7 @@ Idegen munkákról a repóba nem kerül kép (a repó nyilvános); csak leírás
 | M-SZAMKARTYA | Nagy sorszám + cím + leírás + mennyiség, színkóddal | 021 | bevezető |
 | M-SZAMLALO | Szám felpörgése, oszlopok kinövése új adatnál | 021 | Kezdőlap, metrikák |
 | M-RUGO | Panel- és lapnyitás rugós görbével | 021 | HUD, mobil |
+| M-VALASZIDO | Hangválasz mellett valós válaszidő-jelvény | 022 | HUD, hang |
+| M-HIBACELLA | Hibás mező piros kerettel és javító buborékkal | 022 | táblázatok, űrlapok |
+| M-NYUGTA | Havi költség tételes nyugtaként, valós adatból | 022 | Gépház |
+| M-AGRAJZ | Számozott ágrajz a rétegekről, valós állapottal | 022 | Gépház |
