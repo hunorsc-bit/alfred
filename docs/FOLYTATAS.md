@@ -64,6 +64,7 @@ A szabályok a `CLAUDE.md`-ben vannak (magyarul, tömören; kérdés választhat
   jelzi), `docs/telepites.md`, `docs/hibaelharitas.md`; felület: Gép és ügynökök → Kézikönyv (`uiz2.py`, `GET /api/manual`,
   kereséssel); a három fájl a zipbe is kerül. README frissítve, D32. Új menüpont a 8.0-terv után: `test_ui80_nav.ADDED`.
 - **Következő:** Z3 #85 (win-10.00 tiszta telepítéssel) – csak kérésre; előtte a TESZTKARTYA a gépen (U9 a legvégén).
+- **Csapatkézikönyv PDF (2026-12-21):** `python docs/csapat/build.py` + `node docs/csapat/render.js` → `docs/csapat/ki/` (nem kerül a repóba); a számok a kódból jönnek, kiadásonként újragenerálandó.
 
 ## Állapot (2026-12-13)
 

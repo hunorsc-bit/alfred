@@ -2,6 +2,7 @@
 
 | Fájl | Miről szól |
 |---|---|
+| [csapat/](csapat/build.py) | **csapatkézikönyv PDF** (összefoglaló, marketing, DevOps, frontend, backend; generált: `python docs/csapat/build.py` + `node docs/csapat/render.js` → `docs/csapat/ki/`) |
 | [kezikonyv.md](kezikonyv.md) | **felhasználói kézikönyv** (generált: `python -m alfred.kezikonyv ../docs/kezikonyv.md`) |
 | [telepites.md](telepites.md) | telepítési útmutató: pendrive, zip, hordozható |
 | [hibaelharitas.md](hibaelharitas.md) | hibaelhárítás |
