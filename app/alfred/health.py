@@ -88,7 +88,8 @@ def _model(alfred, deep: bool) -> list:
     models = getattr(llm, "models", lambda: None)()
     if models is not None and not any(m.startswith(name) for m in models):
         return [Check("fail", "Modell (Ollama)", f"fut, de a(z) {name} nincs letöltve (ollama pull {name})")]
-    out = [Check("ok", "Modell (Ollama)", f"{name} elérhető")]
+    ctx = getattr(llm, "num_ctx", None)
+    out = [Check("ok", "Modell (Ollama)", f"{name} elérhető" + (f", kontextus: {ctx} token" if ctx else ""))]
     if deep:
         t0 = time.time()
         try:
