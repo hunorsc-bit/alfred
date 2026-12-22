@@ -28,12 +28,12 @@ PH80_CSS = r'''
 /* kiemelt kártya */
 .ph80-hero{background:var(--ph-hero);color:var(--ph-hero-ink);border-radius:var(--r-card);padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 24px var(--ph-shadow)}
 .ph80-hero-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:var(--fs-xs);color:var(--ph-hero-dim)}
-.ph80-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:8px;background:var(--ph-acc);color:var(--ph-on-acc);font-size:var(--fs-xs);font-weight:700}
+.ph80-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:8px;background:var(--ph-acc-deep);color:var(--ph-on-acc);font-size:var(--fs-xs);font-weight:700}
 .ph80-chip.calm{background:var(--ph-hero-box);color:var(--ph-hero-ink)}
 .ph80-hero h2{margin:0;font-size:var(--fs-xl);line-height:1.25;font-weight:700;overflow-wrap:anywhere}
 .ph80-hero p{margin:-8px 0 0;font-size:var(--fs-s);color:var(--ph-hero-dim)}
 .ph80-bar{position:relative;height:26px;border-radius:13px;background:var(--ph-hero-box);overflow:hidden}
-.ph80-bar>b{position:absolute;inset:0 auto 0 0;min-width:26px;border-radius:13px;background:var(--ph-acc);color:var(--ph-on-acc);font-size:var(--fs-xs);font-weight:700;display:flex;align-items:center;justify-content:center;white-space:nowrap;padding:0 10px;box-sizing:border-box}
+.ph80-bar>b{position:absolute;inset:0 auto 0 0;min-width:26px;border-radius:13px;background:var(--ph-acc-deep);color:var(--ph-on-acc);font-size:var(--fs-xs);font-weight:700;display:flex;align-items:center;justify-content:center;white-space:nowrap;padding:0 10px;box-sizing:border-box}
 .ph80-bar>b.empty{background:none;color:var(--ph-hero-dim);justify-content:flex-start}
 .ph80-bar>u{position:absolute;right:4px;top:4px;bottom:4px;width:34px;border-radius:10px;border:1.5px solid var(--ph-hero-dim);opacity:.7}
 .ph80-bar-l{display:flex;justify-content:space-between;font-size:var(--fs-xs);color:var(--ph-hero-dim);margin-top:-6px}

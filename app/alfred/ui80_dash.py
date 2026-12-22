@@ -173,6 +173,63 @@ html[data-mode=dark] .db80 .db80-nav button[aria-current=page],html[data-mode=da
 @media (max-width:1180px){.db80-row{grid-template-columns:repeat(2,minmax(0,1fr))}.db80-hero{grid-template-columns:minmax(0,1fr)}
  .db80-top{grid-template-columns:auto minmax(0,1fr) auto}.db80-nav{justify-content:flex-start;overflow-x:auto;flex-wrap:nowrap}}
 @media (max-width:860px){.db80-row,.db80-row2,.db80-day{grid-template-columns:minmax(0,1fr)}.db80{padding:14px 14px 110px}}
+/* affectUI-minták (saját kóddal): Ügynök-sziget, „Amíg távol voltál”, Rád vár kártyák */
+.db80-askw{display:flex;flex-direction:column;gap:6px;min-width:0;position:relative}
+.af80-isl{position:relative;align-self:flex-start;z-index:30}
+.af80 .af80-pill,.af80-pill{display:inline-flex;align-items:center;gap:10px;border:0;border-radius:999px;background:var(--ph-hero);color:var(--ph-hero-ink);min-height:44px;padding:0 16px 0 8px;cursor:pointer;font:inherit;font-size:var(--fs-s);max-width:min(560px,92vw);box-shadow:0 8px 22px var(--ph-shadow)}
+.af80-pill>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.af80-pill small{color:var(--ph-hero-dim);margin-left:6px}
+.af80-dot{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--ph-hero-box)}
+.af80-dot i{width:8px;height:8px;border-radius:50%;background:var(--ph-ok)}
+.af80-dot.warn i{background:var(--ph-acc)}
+.af80-pill .db80-orb{width:28px;height:28px}
+.af80-pan{position:absolute;left:0;top:calc(100% + 8px);width:min(440px,92vw);background:var(--ph-hero);color:var(--ph-hero-ink);border-radius:22px;padding:16px;box-shadow:0 18px 40px var(--ph-shadow);display:flex;flex-direction:column;gap:10px;box-sizing:border-box}
+.af80-pan h3{margin:0;font-size:var(--fs-xs);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ph-hero-dim)}
+.af80-pan ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.af80-pan li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:var(--fs-s);background:var(--ph-hero-box);border-radius:12px;padding:8px 10px}
+.af80-pan li time{font-size:var(--fs-xs);color:var(--ph-hero-dim)}
+.af80-pan li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.af80-pan li b{font-size:var(--fs-xs);border-radius:999px;padding:2px 8px;background:var(--ph-ok);color:var(--ph-on-ok)}
+.af80-pan li b.bad{background:var(--ph-acc-deep);color:var(--ph-on-acc)}
+.af80-pan p{margin:0;font-size:var(--fs-s);color:var(--ph-hero-dim)}
+.af80-acts{display:flex;gap:8px;flex-wrap:wrap}
+.af80 .af80-acts button,.af80-acts button{border:0;border-radius:999px;background:var(--ph-card);color:var(--ph-ink);font:inherit;font-weight:600;font-size:var(--fs-s);min-height:44px;padding:0 16px;cursor:pointer}
+.af80 .af80-acts button.gh,.af80-acts button.gh{background:var(--ph-hero-box);color:var(--ph-hero-ink)}
+/* Amíg távol voltál */
+.af80-rec{background:var(--ph-card);border-radius:24px;padding:18px 22px;box-shadow:0 1px 2px var(--ph-shadow);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr);gap:20px;align-items:stretch}
+.af80-rec h2{margin:0;font-size:var(--fs-l);font-weight:600}
+.af80-rec h2 small{display:block;font-size:var(--fs-xs);color:var(--ph-dim);font-weight:400;margin-top:2px}
+.af80-night{display:flex;flex-direction:column;gap:10px}
+.af80-hours{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:2px;align-items:end;height:70px;border-bottom:1px solid var(--ph-line)}
+.af80-hours i{display:block;border-radius:3px 3px 0 0;background:var(--ph-line);min-height:2px}
+.af80-hours i.on{background:var(--ph-acc)}.af80-hours i.bad{background:var(--ph-acc-deep)}
+.af80-ax{display:flex;justify-content:space-between;font-size:var(--fs-xs);color:var(--ph-dim)}
+.af80-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.af80-col{border-radius:18px;background:var(--ph-bg);padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.af80-col h3{margin:0;display:flex;justify-content:space-between;align-items:center;font-size:var(--fs-s);font-weight:600}
+.af80-col h3 b{font-size:var(--fs-l)}
+.af80-col.need{background:var(--ph-acc-wash)}.af80-col.need p{color:var(--ph-ink)}.af80-col.need h3 b{color:var(--ph-acc-ink)}
+.af80-col.bad h3 b{color:var(--ph-acc-ink)}.af80-col.ok h3 b{color:var(--ph-ok)}
+.af80-col ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.af80-col li{font-size:var(--fs-xs);color:var(--ph-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.af80-col li time{color:var(--ph-dim);margin-right:6px}
+.af80-col p{margin:0;font-size:var(--fs-xs);color:var(--ph-dim)}
+.af80 .af80-col button,.af80-col button{margin-top:auto;align-self:flex-start;border:0;border-radius:999px;background:var(--ph-card);color:var(--ph-ink);font:inherit;font-weight:600;font-size:var(--fs-xs);min-height:44px;padding:0 14px;cursor:pointer}
+.af80-rech{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.af80 .af80-ok,.af80-ok{border:0;border-radius:999px;background:var(--ph-hero);color:var(--ph-hero-ink);font:inherit;font-weight:600;font-size:var(--fs-s);min-height:44px;padding:0 16px;cursor:pointer;flex:none}
+/* Rád vár jóváhagyó kártyák (a Rád vár oldal saját kártyái és gombjai) */
+.af80-rad{display:flex;flex-direction:column;gap:10px}
+.af80-radh{display:flex;justify-content:space-between;align-items:center}
+.af80-radh h2{margin:0;font-size:var(--fs-l);font-weight:600}
+.af80-radl{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.af80-radl .rv-c{background:var(--ph-card);border:1px solid var(--ph-acc-line);border-radius:20px;color:var(--ph-ink);box-shadow:0 1px 2px var(--ph-shadow)}
+.af80-radl .rv-k{color:var(--ph-dim)}
+.af80-radl .rv-s{color:var(--ph-dim)}
+.af80-radl .x-b{border:0;border-radius:999px;background:var(--ph-hero);color:var(--ph-hero-ink);font-weight:600;padding:0 16px;min-height:44px;cursor:pointer}
+.af80-radl .x-b.ghost{background:var(--ph-bg);color:var(--ph-ink)}
+@media (max-width:860px){.af80-rec{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){.af80-rec{padding:14px;gap:12px;border-radius:22px}.af80-board{gap:8px}.af80-col{padding:10px}.af80-col p,.af80-col ul{display:none}.af80-col h3{flex-direction:column;align-items:flex-start;gap:2px}.af80-isl{align-self:stretch}.af80-isl .af80-pill{width:100%}}
+@media (hover:hover){.af80 .af80-pill:hover,.af80-pill:hover{background:var(--ph-hero-box)}}
 body.db80-on .rail,body.db80-on .main>.top,body.db80-on #nav80sub,body.db80-on #atabs{display:none!important}
 body.db80-on .main{padding:0!important;margin:0!important;max-width:none!important;grid-column:1/-1!important}
 body.db80-on .shell{grid-template-columns:minmax(0,1fr)!important}
@@ -291,13 +348,66 @@ function db80Switch(){return h('nav',{class:'db80-sw','aria-label':'Nézetmód'}
 function db80Draw(loaded){const v=$('v-dash80');if(!v)return;document.body.classList.add('db80-on');
  if(!loaded){m80Load(false);Promise.all([rep80Load(false),t70Refresh()]).then(()=>{if(view==='dash80')db80Draw(true)})}
  const a=document.activeElement,keep=a&&a.id==='db80-in'?[a.selectionStart,a.selectionEnd]:null,y=window.scrollY;
- v.replaceChildren(h('div',{class:'db80'},h('div',{class:'db80-in'},db80Top(),
-  h('div',{class:'db80-hero'},db80Ask(),db80Kpis()),
+ v.replaceChildren(h('div',{class:'db80 af80'},h('div',{class:'db80-in'},db80Top(),
+  h('div',{class:'db80-hero'},h('div',{class:'db80-askw'},af80Island(),db80Ask()),db80Kpis()),
+  af80Recap(),af80Rad(),
   h('div',{class:'db80-row'},db80Agents(),db80Report(),db80Next(),db80Weather()),
   h('div',{class:'db80-row2'},db80Week(),db80Day()),
   ...db80Tiles()),db80Switch()));
  if(keep){const i=$('db80-in');if(i){i.focus();try{i.setSelectionRange(keep[0],keep[1])}catch(e){}}}
  if(loaded)window.scrollTo(0,y)}
+/* ---------- affectUI-minták saját kóddal (Agent Island, Agent Recap / Away Summary, Approval Card) ---------- */
+const AF80={open:false,prev:null,K:'alfred.seen80'};
+const af80Iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'T'+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+':'+String(d.getSeconds()).padStart(2,'0');
+try{AF80.prev=localStorage.getItem(AF80.K)}catch(e){}
+function af80Mark(){try{localStorage.setItem(AF80.K,af80Iso(new Date()))}catch(e){}}
+addEventListener('pagehide',af80Mark);document.addEventListener('visibilitychange',()=>{if(document.hidden)af80Mark()});
+setInterval(()=>{if(!document.hidden)af80Mark()},60000);
+/* lépések: az ügynöklista valós naplójából (ügynökönként a legutóbbi 6 eszközhívás, 24 óra) */
+function af80Steps(){const A=(M80.ag&&M80.ag.agents)||[],L=[];
+ for(const a of A){for(const x of (a.log||[]))L.push({ts:x.ts,ok:x.ok,who:a.name||a.id,what:x.tool,full:(a.log||[]).length>=6});
+  for(const j of (a.jobs||[]))if(j.last_run)L.push({ts:j.last_run,ok:!!j.last_ok,who:a.name||a.id,what:j.name||j.tool||'ütemezett futás',job:true})}
+ return L.sort((x,y)=>String(y.ts).localeCompare(String(x.ts)))}
+function af80Busy(){const ug=m80D('ugynokok');return (ug&&ug.now)||[]}
+/* Ügynök-sziget: mit csinál most Alfréd – kicsi pill, kattintásra a legutóbbi lépések */
+function af80Island(){const now=af80Busy(),rad=m80Rad().length,b=now[0],st=af80Steps().slice(0,5);
+ const label=b?b.name+': '+b.title:rad?rad+' döntés vár rád':'Alfréd figyel – most nem dolgozik senki';
+ const pill=h('button',{class:'af80-pill','aria-expanded':AF80.open?'true':'false','aria-controls':'af80-pan',onclick:()=>{AF80.open=!AF80.open;af80Redraw(true)}},
+  b?h('span',{class:'db80-orb','aria-hidden':'true'}):h('span',{class:'af80-dot'+(rad?' warn':''),'aria-hidden':'true'},h('i',{})),
+  h('span',{},label,b&&b.since?h('small',{},b.since+' óta'):null));
+ const pan=AF80.open?h('div',{class:'af80-pan',id:'af80-pan',role:'region','aria-label':'Ügynök-sziget részletei'},
+  h('h3',{},'Most'),now.length?h('ul',{},now.map(x=>h('li',{},h('time',{},x.since||'most'),h('span',{},x.name+' – '+x.title),h('b',{},'fut')))):h('p',{},'Egyik ügynök sem dolgozik.'),
+  h('h3',{},'Legutóbbi lépések'),st.length?h('ul',{},st.map(x=>h('li',{},h('time',{},String(x.ts).slice(11,16)),h('span',{},x.who+' · '+x.what),h('b',{class:x.ok?'':'bad'},x.ok?'kész':'hiba')))):h('p',{},'Az elmúlt 24 órában nem volt eszközhívás.'),
+  h('div',{class:'af80-acts'},h('button',{onclick:()=>go('agents')},'Ügynökök'),h('button',{class:'gh',onclick:()=>go('rad')},rad?'Rád vár ('+rad+')':'Rád vár'))):null;
+ return h('div',{class:'af80-isl',onkeydown:e=>{if(e.key==='Escape'&&AF80.open){AF80.open=false;af80Redraw(true);const p=document.querySelector('.af80-pill');if(p)p.focus()}}},pill,pan)}
+/* Amíg távol voltál: csak ha volt korábbi látogatás (20 percnél régebben) és azóta történt valami */
+function af80Recap(){const prev=AF80.prev;if(!prev)return null;const since=new Date(prev);if(isNaN(since)||Date.now()-since<20*60000)return null;
+ const S=af80Steps().filter(x=>String(x.ts)>prev),rad=m80Rad().length;if(!S.length&&!rad)return null;
+ const ok=S.filter(x=>x.ok),bad=S.filter(x=>!x.ok),capped=S.some(x=>x.full);
+ const now=new Date(),H=Array(24).fill(0),HB=Array(24).fill(0);
+ for(const x of S){const t=new Date(x.ts),k=23-Math.floor((now-t)/3600000);if(k>=0&&k<24){H[k]++;if(!x.ok)HB[k]++}}
+ const mx=Math.max(1,...H),hm=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+ const li=x=>h('li',{},h('time',{},String(x.ts).slice(11,16)),x.who+' · '+x.what);
+ const ago=Math.round((now-since)/3600000);
+ return h('section',{class:'af80-rec','aria-label':'Amíg távol voltál'},
+  h('div',{class:'af80-night'},h('div',{class:'af80-rech'},h('h2',{},'Amíg távol voltál',h('small',{},(ago>=1?ago+' órája, ':'')+(since.toDateString()===now.toDateString()?'ma ':'')+hm(since)+' óta')),
+    h('button',{class:'af80-ok',onclick:()=>{af80Mark();AF80.prev=af80Iso(new Date());af80Redraw(true)}},'Rendben, láttam')),
+   S.length?null:h('p',{class:'db80-empty'},'Közben egyik ügynök sem lépett – csak a döntésed vár.'),
+   S.length?h('div',{class:'af80-hours',role:'img','aria-label':'Ügynöklépések óránként az elmúlt 24 órában: '+S.length+(capped?' vagy több':'')},H.map((n,k)=>h('i',{class:n?(HB[k]?'bad':'on'):'',style:'height:'+Math.round(n/mx*100)+'%'}))):null,
+   S.length?h('div',{class:'af80-ax'},h('span',{},'24 órája'),h('span',{},'12 órája'),h('span',{},'most')):null),
+  h('div',{class:'af80-board'},
+   h('div',{class:'af80-col need'},h('h3',{},'Rád vár',h('b',{},String(rad))),h('p',{},rad?'Jóváhagyásodra vár – addig semmi nem megy ki.':'Nincs nyitott döntés.'),rad?h('button',{onclick:()=>go('rad')},'Megnyitás'):null),
+   h('div',{class:'af80-col bad'},h('h3',{},'Hiba',h('b',{},String(bad.length))),bad.length?h('ul',{},bad.slice(0,3).map(li)):h('p',{},'Nem volt hibás lépés.'),bad.length?h('button',{onclick:()=>go('agents')},'Ügynökök'):null),
+   h('div',{class:'af80-col ok'},h('h3',{},'Kész',h('b',{},String(ok.length)+(capped?'+':''))),ok.length?h('ul',{},ok.slice(0,3).map(li)):h('p',{},'Nem futott sikeres lépés.'))))}
+/* Rád vár: a Rád vár oldal kártyái (radCard) – ugyanazok a gombok, új végpont nélkül */
+function af80Rad(){const L=m80Rad();if(!L.length||typeof radCard!=='function')return null;const cards=L.slice(0,3).map(radCard).filter(Boolean);if(!cards.length)return null;
+ return h('section',{class:'af80-rad','aria-label':'Rád vár'},h('div',{class:'af80-radh'},h('h2',{},'Rád vár · '+L.length+' döntés'),L.length>3?h('button',{class:'db80-link',onclick:()=>go('rad')},'Mind ('+L.length+')'):null),
+  h('div',{class:'af80-radl'},cards))}
+function af80Redraw(){if(view==='dash80')db80Draw(true);else if(view==='ma80')ph80Draw(true);
+ if(AF80.open){const p=document.querySelector('.af80-pill');if(p)p.focus()}}
+/* telefonon is: a sziget a fejléc alá, az összefoglaló a kiemelt kártya alá */
+{const _p=ph80Draw;ph80Draw=function(){const r=_p.apply(this,arguments);const root=document.querySelector('#v-ma80 .ph80');if(root){root.classList.add('af80');
+ const hd=root.querySelector('.ph80-hd');if(hd)hd.after(af80Island());const hero=root.querySelector('.ph80-hero'),rc=af80Recap();if(hero&&rc)hero.after(rc)}return r};RENDER.ma80=ph80Draw}
 RENDER.dash80=db80Draw;
 setInterval(()=>{if(view==='dash80'&&!document.hidden){m80Load(false);t70Refresh().then(()=>{if(view==='dash80')db80Draw(true)})}},30000);
 /* asztali méreten a Kijelző mód (hud80) helyett az Áttekintés nyílik; telefonon a ma80 */

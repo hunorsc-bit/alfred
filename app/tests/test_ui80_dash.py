@@ -51,6 +51,22 @@ class TestDashHome(unittest.TestCase):
         self.assertIn("'aria-current':id==='dash80'?'page':false", js)
         self.assertIn("role:'img'", js)
 
+    def test_affectui_mintak(self):
+        js = ui80_dash.DB80_JS
+        af = js[js.index("affectUI-minták saját kóddal"):]
+        # Ügynök-sziget: lenyitható, Escape zárja, valós „most” és napló adatból
+        self.assertIn("'aria-expanded':AF80.open?'true':'false'", af)
+        self.assertIn("e.key==='Escape'", af)
+        self.assertIn("m80D('ugynokok')", af)
+        self.assertIn("a.log", af)
+        # Rád vár: a Rád vár oldal saját kártyái és gombjai – új végpont, új hálózati hívás nincs
+        self.assertIn("map(radCard)", af)
+        self.assertNotIn("xapi(", af)
+        self.assertNotIn("fetch(", af)
+        # Amíg távol voltál: csak korábbi látogatás után, és ha történt valami
+        self.assertIn("if(!S.length&&!rad)return null", af)
+        self.assertIn("localStorage", af)
+
 
 if __name__ == "__main__":
     unittest.main()
