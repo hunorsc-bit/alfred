@@ -40,6 +40,7 @@ Idegen munkákról a repóba nem kerül kép (a repó nyilvános); csak leírás
 | [024](024-design-md-es-munkaterek.md) | @adrien.ninet, @codenameposhan | DESIGN.md a repó gyökerében, előnézettel; munkaterek haladássávval | minden felületi munka, Steve | vizsgálandó |
 | [025](025-szervezeti-abra-es-eredmenysor.md) | @usamaakrm képsor (7 kép) | szervezeti ábra az Ügynökök nézet tetején; „Eredmény” sor a lista alján | Ügynökök nézet | ötlet |
 | [026](026-elo-reszfeladatok.md) | @saraev.clips videó | élő részfeladat-lista (kész/fut/vár); napzáró kártyák | csevegés, Ma nézet | ötlet |
+| [027](027-dashboard-v15-es-ui-konyvtarak.md) | képernyőfelvétel (Dashboard V15), @artofthepossible.ai | egy kiemelt kártya, sötét sziget világos lapon, Sankey az időről | Ma nézet (világos), heti visszatekintés | ötlet |
 
 ## Mintakatalógus (minden lapból összegyűjtve)
 
@@ -140,3 +141,6 @@ Idegen munkákról a repóba nem kerül kép (a repó nyilvános); csak leírás
 | M-EREDMENYSOR | Lista/csoport alján egy mondat a közös eredményről | 025 | listák, csoportok |
 | M-RESZFELADAT | Kérés · haladásvonal · részlépések kész/fut/vár | 026 | csevegés, hosszabb feladatok |
 | M-NAPZARO | Esti 3 kártya: elkészült · elakadt · holnapra marad | 026 | Ma nézet |
+| M-EGYKIEMELT | Képernyőnként egy kiemelőszínre töltött kártya, minden más semleges | 027 | Ma nézet, Kezdőlap |
+| M-SOTETSZIGET | Világos lapon egy sötét kártya a legközelebbi eseménynek | 027 | Ma nézet |
+| M-IDOFOLYAM | Sankey-szalagok: a hét órái témánként | 027 | heti visszatekintés |
