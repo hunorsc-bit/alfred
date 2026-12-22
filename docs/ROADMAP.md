@@ -127,7 +127,7 @@ Az alap az UI-80 ágon készül ([terv](terv/8.0-ui-ux-terv.md), #86–#95); itt
 - **Z2 ✅ (2026-12-20):** magyar felhasználói kézikönyv (`docs/kezikonyv.md`, a kódból generálva: menü, 38 ügynök
   példamondatokkal, csempék, beállítások), telepítési útmutató pendrive-ról / zipből / hordozhatóan (`docs/telepites.md`),
   hibaelhárítás (`docs/hibaelharitas.md`); a felületen Gép és ügynökök → Kézikönyv, kereséssel, telefonon is.
-- Tiszta telepítés és frissítés a 9.99-ről; win-10.00 (kiadás csak kérésre).
+- Tiszta telepítés és frissítés a 9.99-ről; win-10.00 kiadva (2026-12-22, a felhasználó kérésére): új főoldal (Áttekintés, telefonos Ma, napi jelentés).
 
 ### M1 – Hordozható változat
 

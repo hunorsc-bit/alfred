@@ -1,4 +1,11 @@
-TESZTKARTYA win-9.99 - pontonkent: MUKODIK / HIBAS / NEM PROBALTAM
+TESZTKARTYA win-10.00 - pontonkent: MUKODIK / HIBAS / NEM PROBALTAM
+
+F. Uj fooldal es napi jelentes (10.00) - 10 perc
+   [ ] Asztalon (Legion Go) inditva az Attekintes nyilik: felso menu, parancsmezo, 3 mutato, kartyak, alul a csempek.
+   [ ] Also lebego valto: Kijelzo -> a Jarvis HUD nyilik; Attekintes -> vissza; Csempek -> a csempe-szerkeszto.
+   [ ] Telefonon a "Ma" oldal nyilik; a narancs + gomb a Rogzites lapot nyitja; nyomva tartott hangjegyzet a mai jelentesbe kerul.
+   [ ] Napi jelentes: szamlalok, Elvegzett munka, Kesesek; "Jelentes lezarasa" -> jegyzet keszul, kifele semmi nem megy.
+   [ ] Ugynok-sziget: kattintasra lenyilik, Esc bezarja; "Amig tavol voltal" csak hosszabb tavollet utan jelenik meg.
 
 T. Tiszta gep - egy ut (menu A) - 30 perc, frissen telepitett Windows 11
    [ ] Pendrive -> ellenorzes.cmd -> telepito -> menu.cmd -> A: 1/6..6/6 lepes, hiba nelkul.

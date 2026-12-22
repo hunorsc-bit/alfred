@@ -1,3 +1,20 @@
+ALFRED 10.00 (win-10.00) - UJ FOOLDAL: ATTEKINTES, TELEFONOS MA, NAPI JELENTES
+
+KEZZEL: alfred-win-10.00.zip + .sha256 a Letoltesekbe -> C:\Alfred\frissites.cmd. Visszalepes: frissites.cmd -Vissza (az elozo valtozat).
+Az adatbazis megmarad; egy uj tabla (daily_reports, a napi jelentesekhez) magatol jon letre, a meglevo adat nem valtozik.
+
+- ATTEKINTES (asztali fooldal): felso menu, nagy parancsmezo, Rad var / Mara teendo / Ugynok kesz mutato;
+  kartyak: Ugynokok (ugynokterkep), Napi jelentes, Kovetkezik, Idojaras (5 napos sav es gorbe);
+  heti terheles, mai menetrend, alatta a Fooldal tovabbi csempei. Indulaskor ez nyilik; a Kijelzo mod az also valtobol.
+- TELEFON ("Ma"): sotet kiemelt kartya a kovetkezo tetellel, gyorsgombok, Kovetkezik lista, lebego also sav;
+  a narancs + gomb: Rogzites (nyomva tartott hangjegyzet a mai jelentesbe, teendo, emlekezteto, level ...).
+- NAPI JELENTES: idojaras, mai tetelek, szamlalok (rendeles, visszaigazolas, ajanlat, szallitas), elvegzett munka
+  hangbol vagy kezzel, kesesek; lezaraskor jegyzet keszul - kifele semmi nem megy, ujranyithato.
+- UGYNOK-SZIGET: ki dolgozik most, lenyitva a legutobbi lepesek; "Amig tavol voltal" osszefoglalo; Rad var kartyak
+  a fooldalon (ugyanazok a gombok, mint a Rad var oldalon).
+- AKADALYMENTESSEG: 0 gepi hiba (axe, 192 nezetallapot); sotetebb narancs a feliratok alatt.
+
+------------------------------------------------------------------
 ALFRED 9.99 (win-9.99) - A FELULET ZARASA (U1-U10)
 
 KEZZEL: alfred-win-9.99.zip + .sha256 a Letoltesekbe -> C:\Alfred\frissites.cmd. Visszalepes: frissites.cmd -Vissza (az elozo valtozat).

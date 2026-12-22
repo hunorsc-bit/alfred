@@ -18,7 +18,7 @@ A cél egy hosszú távon fejleszthető, önállóan működő és tanítható s
 A teljes irányelv a [mesterpromptban](docs/terv/mesterprompt.md) van. Hogy ebből mi kész és mi hiányzik még, azt az
 [útiterv](docs/ROADMAP.md) mutatja.
 
-![Verzió](https://img.shields.io/badge/verzi%C3%B3-9.99%20(win--9.99)-1f6b4f)
+![Verzió](https://img.shields.io/badge/verzi%C3%B3-10.00%20(win--10.00)-1f6b4f)
 ![Platform](https://img.shields.io/badge/Windows%2011-Legion%20Go-0b5cad)
 ![Python](https://img.shields.io/badge/Python-3.13%20stdlib-3776ab)
 ![Modell](https://img.shields.io/badge/modell-qwen3%204B%20%2F%208B%20(Ollama)-555)
@@ -26,7 +26,7 @@ A teljes irányelv a [mesterpromptban](docs/terv/mesterprompt.md) van. Hogy ebb�
 ![Nyelv](https://img.shields.io/badge/fel%C3%BClet-magyar%20%2F%20angol-c0392b)
 
 > **Állapot (2026-12-20):**
-> - A legfrissebb kiadás a **9.99 (win-9.99)**: a felület zárása (lásd lent). Előtte a **9.5 (win-9.50)**: 38 ügynök (mind aktív), 359 kiosztott eszköz, 20 téma, Jarvis HUD,
+> - A legfrissebb kiadás a **10.00 (win-10.00)**: új főoldal – asztali Áttekintés, telefonos Ma, napi jelentés, ügynök-sziget. Előtte a **9.99 (win-9.99)**: a felület zárása (lásd lent). Előtte a **9.5 (win-9.50)**: 38 ügynök (mind aktív), 359 kiosztott eszköz, 20 téma, Jarvis HUD,
 >   „Életem” főpont, Kijelző mód. Kipróbálás a Legion Gón: TESZTKARTYA 9.50.
 > - A **9.51–9.99 UI-zárás**: U1–U8 kész (márka, egységes komponensek, mobil,
 >   adatbiztonság a felületen, WCAG 2.2 AA – 0 axe-hiba 20 témán, üres állapotok tiszta adatbázissal);
