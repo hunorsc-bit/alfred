@@ -1,7 +1,7 @@
 # Ügynökök és eszközök
 
 > Ezt a fájlt az `app/alfred/docgen.py` állítja elő a `roster.py` és a `tools.py` alapján – kézzel ne szerkeszd.
-> Verzió: 9.99 · 38 ügynök (38 aktív) · 359 kiosztott eszköz.
+> Verzió: 10.00 · 38 ügynök (38 aktív) · 359 kiosztott eszköz.
 
 Kockázati szintek: **olvas** – nem változtat semmit · **ír** – helyi adatot módosít · **külső** – a gépen kívülre szól · **pusztító** – töröl vagy felülír. A nem olvasó eszköz a jóváhagyó kapun megy át.
 

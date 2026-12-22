@@ -1,7 +1,7 @@
 # Alfréd – felhasználói kézikönyv
 
 > Generált fájl (`python -m alfred.kezikonyv ../docs/kezikonyv.md`) a futó program menüjéből, ügynöklistájából,
-> Parancstárából, csempéiből és beállításaiból. Verzió: win-9.99. Telepítés: [telepites.md](telepites.md) ·
+> Parancstárából, csempéiből és beállításaiból. Verzió: win-10.00. Telepítés: [telepites.md](telepites.md) ·
 > hibák: [hibaelharitas.md](hibaelharitas.md). Alfrédben: **Gép és ügynökök → Kézikönyv** (telefonon is).
 
 ## 1. Mi az Alfréd

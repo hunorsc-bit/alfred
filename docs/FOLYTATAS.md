@@ -6,6 +6,18 @@
 
 A szabályok a `CLAUDE.md`-ben vannak (magyarul, tömören; kérdés választható opciókkal, ajánlott elöl).
 
+## Állapot (2026-12-22) – win-10.00: új főoldal
+
+- **Telefonos főoldal `ma80`** (`ui80_phone.py`): képernyővideó-minta; sötét kiemelt kártya, gyorsgombok, Következik,
+  lebegő alsó sáv + narancs „Rögzítés” lap (nyomva tartott hang → mai jelentés). Telefonon a hud80 helyett nyílik.
+- **Napi jelentés `rep80`** (`dailyreport.py`, `GET/POST /api/report80`, olvasás módban 409): számlálók, elvégzett munka,
+  késések, lezárás → jegyzet (kifelé semmi). Új tábla: `daily_reports`.
+- **Asztali Áttekintés `dash80`** (`ui80_dash.py`): 2. videó szerkezete + Alfréd csempéi; asztalon a hud80 helyett nyílik,
+  a Kijelző a lebegő nézetváltóból. affectUI-minták saját kóddal: ügynöktérkép, Ügynök-sziget, „Amíg távol voltál”,
+  Rád vár kártyák (`radCard`). Tokenek: `--ph-*` (ui80_tokens). Képek: `docs/kepek/ma80`, `docs/kepek/dash80`.
+- **win-10.00 KIADVA (2026-12-22)** a felhasználó kérésére. Felhő-környezet: „alfred” (5 tervezési mintaoldal engedélyezve).
+- Ismert, nem javított: „emlékeztess ma 23:30-kor, hogy …” holnapra kerül, és a cím „ma , hogy …” lesz (NLP-hiba).
+
 ## Állapot (2026-12-18) – 9.0 E-sor
 
 - **E1–E6 kész, a mainben** (#66–#71 lezárva kommenttel): Thor (ötletnapló), eszköz-hiánylista (`toolgap`,

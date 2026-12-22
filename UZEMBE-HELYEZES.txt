@@ -1,4 +1,4 @@
-ALFRED - UZEMBE HELYEZES LEPESROL LEPESRE (win-9.99)
+ALFRED - UZEMBE HELYEZES LEPESROL LEPESRE (win-10.00)
 
 Ket ut van: (A) friss telepites egy uj gepre, (B) frissites egy mar futo Alfredon.
 Utana mindket uton: (C) beallitas a Gephazban, (D) ellenorzes, (E) visszalepes, ha baj van.
@@ -7,9 +7,9 @@ Az adatbazis a C:\Alfred mappan kivul van (%LOCALAPPDATA%\Alfred) - frissites ne
 ------------------------------------------------------------------
 A) FRISS TELEPITES (uj gep vagy pendrive)
 ------------------------------------------------------------------
-1. Toltsd le: alfred-win-9.99.zip es alfred-win-9.99.zip.sha256 (GitHub Release).
+1. Toltsd le: alfred-win-10.00.zip es alfred-win-10.00.zip.sha256 (GitHub Release).
 2. Ellenorizd a csomagot (cmd, a Letoltesek mappaban):
-     certutil -hashfile alfred-win-9.99.zip SHA256
+     certutil -hashfile alfred-win-10.00.zip SHA256
    Az eredmeny egyezzen a .sha256 fajl elso szavaval. Ha nem egyezik: NE telepitsd.
 3. Csomagold ki ide: C:\Alfred   (a mappaban legyen kozvetlenul a menu.cmd).
 4. Inditsd: C:\Alfred\menu.cmd -> A  (ELSO INDITAS egy lepesben:
@@ -20,12 +20,12 @@ A) FRISS TELEPITES (uj gep vagy pendrive)
 7. Hatter-inditas a Windows-zal: menu.cmd -> H (talca; Ctrl+Alt+A nyitja).
 
 ------------------------------------------------------------------
-B) FRISSITES (9.50 vagy korabbi 9.99 utan)
+B) FRISSITES (9.99 vagy korabbi valtozat utan)
 ------------------------------------------------------------------
 1. A zipet es a .sha256-ot tedd a Letoltesek mappaba (atnevezes nelkul).
 2. Inditsd: C:\Alfred\frissites.cmd
    A frissito ellenorzi a SHA-256-ot, mentest keszit az elozo valtozatrol, majd kicsereli a fajlokat.
-3. Az Alfred ujraindul; a Gephaz -> Frissitesek kartyan latod az uj verziot (win-9.99).
+3. Az Alfred ujraindul; a Gephaz -> Frissitesek kartyan latod az uj verziot (win-10.00).
 
 ------------------------------------------------------------------
 C) BEALLITAS - Gephaz -> "Uzembe helyezes" kartya
