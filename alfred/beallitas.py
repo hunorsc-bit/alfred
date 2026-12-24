@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sys
 from dataclasses import asdict, dataclass, field, fields
 from pathlib import Path
@@ -38,6 +39,9 @@ class Beallitas:
     vedett_nevek: list[str] = field(default_factory=list)
     mentes_darab: int = 30
     engedely_perc: int = 15
+    reggeli_ora: str = "08:00"
+    napzaro_ora: str = "17:00"
+    emlekezteto_naptarba: bool = False
 
     @classmethod
     def betolt(cls, mappa: Path) -> "Beallitas":
@@ -76,14 +80,14 @@ class Beallitas:
                 ertek = [str(e).strip()[:80] for e in ertek if len(str(e).strip()) >= 2][:200]
             if isinstance(ertek, str):
                 ertek = ertek.strip()[:200]
-                if not ertek and f.name != "nev":
+                if not ertek and f.name != "nev" or f.name.endswith("_ora") and not re.fullmatch(r"(?:[01]\d|2[0-3]):[0-5]\d", ertek):
                     continue
             jo[f.name] = ertek
         return jo
 
     def modosit(self, nyers: dict) -> list[str]:
         """A felületről átírható beállítások. Visszaadja, mi változott."""
-        szabad = {"nev", "helyi_modell", "claude_be", "vedett_nevek"}
+        szabad = {"nev", "helyi_modell", "claude_be", "vedett_nevek", "reggeli_ora", "napzaro_ora", "emlekezteto_naptarba"}
         valtozott = []
         for nev, ertek in self._tisztit({k: v for k, v in nyers.items() if k in szabad}).items():
             if ertek != getattr(self, nev):

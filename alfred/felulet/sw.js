@@ -1,5 +1,5 @@
 // Csak a felület vázát tárolja, hogy a gép elérhetetlensége esetén is legyen mit mutatni. Adatot soha.
-const TAR = 'alfred-vaz-2';
+const TAR = 'alfred-vaz-3';
 const VAZ = ['/', '/app.js', '/muszer.js', '/stilus.css', '/barlow-latin-400-normal.woff2', '/barlow-latin-600-normal.woff2',
   '/barlow-latin-ext-400-normal.woff2', '/barlow-latin-ext-600-normal.woff2', '/ikon-180.png'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(TAR).then((t) => t.addAll(VAZ)).then(() => self.skipWaiting())));

@@ -8,6 +8,8 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
+from .idopont import _NAPRAG, NAP, ORA, RELATIV
+
 _HAJT = str.maketrans("áéíóöőúüűÁÉÍÓÖŐÚÜŰ", "aeiooouuuaeiooouuu")
 
 
@@ -42,6 +44,17 @@ def _nincs(_: re.Match, __: str) -> dict:
     return {}
 
 
+def _idovel(m: re.Match, eredeti: str) -> dict | None:
+    """Csak akkor parancs, ha időpont is van benne: a „szólj, ha kész” maradjon beszélgetés."""
+    p = _szoveg(m, eredeti)
+    h = hajt(p["szoveg"])
+    return p if RELATIV.search(h) or NAP.search(h) or ORA.search(h) else None
+
+
+def _nap(m: re.Match, eredeti: str) -> dict:
+    return {"nap": hajt(eredeti[m.start("nap"):m.end("nap")]) if m["nap"] else "ma"}
+
+
 SZABALYOK: list[tuple[str, str, object]] = [
     # törlés: mindig előbb, mint a felvétel, hogy a „töröld” szó ne vesszen el
     ("teendo.torol", rf"(?:torold|toroljed|vedd ki|szedd ki)\s+(?:ki\s+|le\s+)?(?:az?\s+)?(?:osszes|minden)\s+(?P<mi>kesz|elvegzett|lezart)?\s*{_T}\w*",
@@ -51,6 +64,18 @@ SZABALYOK: list[tuple[str, str, object]] = [
     ("teendo.visszahoz", rf"(?:hozd vissza|allitsd vissza|nyisd ujra)\s+(?:az?\s+)?{_SZAM}(?:\s+{_T}\w*)?", _szam),
     ("teendo.kesz", rf"(?:kesz(?:en van)?|megvan|pipald ki|elvegeztem|befejeztem)\s*:?\s+(?:az?\s+)?{_SZAM}(?:\s+{_T}\w*)?", _szam),
     ("teendo.kesz", rf"(?:az?\s+)?{_SZAM}(?:\s+{_T}\w*)?\s+(?:kesz(?:en van)?|megvan|kipipalhato|elvegezve)", _szam),
+    # emlékeztető
+    ("emlekezteto.torol", rf"(?:torold|toroljed|vedd ki)\s+(?:az?\s+)?{_SZAM}\s+emlekezteto\w*", _szam),
+    ("emlekezteto.lista", r"(?:mutasd\s+(?:meg\s+)?az?\s+|mik?\s+az?\s+|milyen\s+)?emlekezteto(?:k|im|ket|imet|m)?(?:\s+(?:van|vannak))?", _nincs),
+    ("emlekezteto.uj", r"(?:emlekeztess|(?:uj\s+)?emlekezteto|allits be\s+(?:egy\s+)?emlekeztetot)\b\s*[:,]?\s*(?P<szoveg>.+)", _szoveg),
+    ("emlekezteto.uj", r"szolj\b\s*[:,]?\s*(?P<szoveg>.+)", _idovel),
+    # naptár, reggeli lap, napzáró, levelek
+    ("naptar.uj", r"(?:ird|tedd|vedd)\s+(?:be|fel)\s+a\s+naptar(?:am)?ba\s*[:,]?\s*(?:hogy\s+)?(?P<szoveg>.+)", _idovel),
+    ("naptar.uj", r"(?:naptarba|uj esemeny|esemeny)\s*:\s*(?P<szoveg>.+)", _szoveg),
+    ("naptar.mutat", rf"(?:mi (?:van|lesz)|mi a program(?:om)?|milyen programom van|mi van a naptar(?:am)?ban|naptar(?:am)?|program(?:om)?)\s*(?P<nap>ma|holnap|holnaputan|(?:jovo )?{_NAPRAG}|a heten|ezen a heten|jovo heten)?", _nap),
+    ("lap.reggeli", r"(?:reggeli\s+(?:lap|osszefoglalo|brief)|mi var (?:ma )?ram(?: ma)?|napindito)", _nincs),
+    ("lap.napzaro", r"(?:(?:esti\s+)?napzaro|zarjuk (?:le )?a napot|esti osszefoglalo)", _nincs),
+    ("level.lista", r"(?:(?:mutasd\s+(?:meg\s+)?az?\s+)?(?:uj\s+|olvasatlan\s+)?level(?:ek|eim|eket|eimet)|(?:van|jott)\s+uj\s+levelem|jott\s+level(?:em)?)", _nincs),
     # felvétel
     ("teendo.uj", rf"(?:uj\s+{_T}|{_T})\s*:\s*(?P<szoveg>.+)", _szoveg),
     ("teendo.uj", rf"(?:vegyel fel|vedd fel|irj fel|adj hozza)\s+(?:egy\s+)?(?:uj\s+)?(?:{_T}\w*)\s*[:,]?\s*(?:hogy\s+)?(?P<szoveg>.+)", _szoveg),
@@ -77,6 +102,8 @@ def ert(szoveg: str) -> Szandek | None:
         m = minta.fullmatch(h, kezd)
         if m:
             p = epit(m, szoveg)
+            if p is None:
+                continue
             if p.get("szoveg") == "":
                 return None
             return Szandek(eszkoz, p)

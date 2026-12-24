@@ -14,7 +14,7 @@ from pathlib import Path
 from . import __version__
 from .tar import Tar
 
-TABLAK = ("uzenet", "teendo", "engedely", "naplo")
+TABLAK = ("uzenet", "teendo", "emlekezteto", "engedely", "naplo")
 
 
 class MentesHiba(Exception):

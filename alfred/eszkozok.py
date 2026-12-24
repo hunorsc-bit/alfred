@@ -125,8 +125,13 @@ def _allapot(mag, p) -> str:
 @eszkoz("sugo.mutat", Kockazat.OLVAS)
 def _sugo(mag, p) -> str:
     return ("Ezeket értem biztosan:\n"
-            "új teendő: Péter visszahívása\n"
-            "teendőim\n"
+            "reggeli lap, napzáró\n"
+            "emlékeztess holnap 9-kor: üveges visszahívása\n"
+            "emlékeztetőim, töröld az 1. emlékeztetőt\n"
+            "mi van ma, mi lesz pénteken, naptár a héten\n"
+            "írd be a naptárba: pénteken 10-kor felmérés (jóváhagyással)\n"
+            "levelek\n"
+            "új teendő: Péter visszahívása\n"            "teendőim\n"
             "kész a 2\n"
             "töröld a 2-t (ehhez a jóváhagyásodat kérem)\n"
             "hozd vissza a 2-t\n"

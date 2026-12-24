@@ -10,7 +10,9 @@ from tesztek.segitseg import Alap
 PIN = "271828"
 
 
-class Szerver(Alap):
+class Kiszolgalt(Alap):
+    """Futó kiszolgáló és egy egyszerű kérésküldő."""
+
     def setUp(self):
         super().setUp()
         self.m = self.mag()
@@ -36,14 +38,16 @@ class Szerver(Alap):
             self.suti_fej = v.getheader("Set-Cookie")
         return v.status, (json.loads(torzs) if "json" in (v.getheader("Content-Type") or "") else torzs), v
 
+
+class Szerver(Kiszolgalt):
     def belep(self):
         self.assertEqual(self.hiv("/api/kezdo", {"pin": PIN})[0], 200)
         self.suti = self.suti_fej.split(";")[0]
 
     def test_belepes_nelkul_semmi(self):
-        for ut in ("/api/uzenetek", "/api/teendok", "/api/allapot"):
+        for ut in ("/api/uzenetek", "/api/teendok", "/api/hud", "/api/ma", "/api/levelek", "/api/level/1", "/api/admin"):
             self.assertEqual(self.hiv(ut)[0], 401)
-        for ut in ("/api/uzenet", "/api/teendo", "/api/beallitas", "/api/engedely/0123456789abcdef"):
+        for ut in ("/api/uzenet", "/api/teendo", "/api/beallitas", "/api/engedely/0123456789abcdef", "/api/admin/kulcs", "/api/admin/gmail", "/api/level/kuld", "/api/frissit"):
             self.assertEqual(self.hiv(ut, {})[0], 401)
 
     def test_elso_pin_csak_a_gepen(self):

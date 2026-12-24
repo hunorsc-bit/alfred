@@ -36,6 +36,12 @@ SEMAK = [
     CREATE INDEX uzenet_valasz ON uzenet(valasz_erre);
     CREATE INDEX engedely_allapot ON engedely(allapot);
     """,
+    """
+    CREATE TABLE emlekezteto (
+        id INTEGER PRIMARY KEY AUTOINCREMENT, szoveg TEXT NOT NULL, mikor REAL NOT NULL, letrehozva REAL NOT NULL,
+        szolt REAL, torolve REAL, naptar TEXT NOT NULL DEFAULT '');
+    CREATE INDEX emlekezteto_mikor ON emlekezteto(mikor);
+    """,
 ]
 KEZDOLANC = "0" * 64
 

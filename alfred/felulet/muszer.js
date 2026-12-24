@@ -82,6 +82,13 @@ export function muszer() {
       c.fillStyle = rgba(SZIN.kesz, .85); c.fillRect(R * .812 - h, -sz / 2, h, sz); c.restore();
     });
 
+    // a mai események és emlékeztetők az óralapon
+    for (const e of adat?.esemenyek || []) {
+      const resz = (mp) => { const x = new Date(mp * 1000); return (x.getHours() * 60 + x.getMinutes()) / 1440; };
+      const tol = Math.max(0, resz(e.kezd)), ig = Math.max(tol + .006, Math.min(1, tol + (e.veg - e.kezd) / 86400));
+      ivszakasz(c, R * .835, irany(tol), irany(ig), R * .026, rgba(VILAGOS, ig < nap ? .35 : .95));
+    }
+
     // a mostani pillanat
     c.save(); c.rotate(irany(nap)); c.fillStyle = rgba(VILAGOS, 1);
     c.beginPath(); c.moveTo(R * .885, 0); c.lineTo(R * .925, -R * .02); c.lineTo(R * .925, R * .02); c.fill();

@@ -16,7 +16,10 @@ from .ertelmezo import claude_keres, ert
 from .eszkozok import ESZKOZOK, EszkozHiba
 from .kapu import Dontes, Kapu, szabaly
 from .merok import GORBE_LEPES, Merok
+from .naptar import Naptar, NaptarHiba
+from .posta import Posta, PostaHiba
 from .tar import Tar
+from .titok import Titkok
 
 naplo = logging.getLogger("alfred")
 NAP_MP = 86400
@@ -30,6 +33,9 @@ class Mag:
         self.tar = Tar(self.mappa / "alfred.db", ora)
         self.kapu = Kapu(self.tar, self.b.engedely_perc)
         self.agy = agy or Agy(self.b, self.tar)
+        self.titkok = Titkok(self.mappa)
+        self.naptar, self.posta = Naptar(self.tar, self.titkok), Posta(self.tar, self.titkok)
+        self._frissit = threading.Event()
         self.merok, self.indult = Merok(self.mappa), self.tar.ora()
         self._rendszer: list[dict] | None = None
         self._ep: tuple[float, bool] = (0.0, True)
@@ -47,13 +53,14 @@ class Mag:
 
     def indit(self) -> None:
         self._felbemaradtak()
-        for cel, nev in ((self._dolgozo, "dolgozo"), (self._or, "or")):
+        for cel, nev in ((self._dolgozo, "dolgozo"), (self._or, "or"), (self._szinkron, "szinkron")):
             sz = threading.Thread(target=cel, name=nev, daemon=True)
             sz.start()
             self._szalak.append(sz)
 
     def leall(self) -> None:
         self._all.set()
+        self._frissit.set()
         self._sor.put(None)
         for sz in self._szalak:
             sz.join(timeout=5)
@@ -76,12 +83,33 @@ class Mag:
                 if kor % 6 == 0:
                     if kor:
                         self.karbantart()
+                    napi.esedekes(self)
                     self._rendszer = self.allapot(friss=False)
             except Exception:
                 naplo.exception("karbantartási hiba")
             kor += 1
             if self._all.wait(GORBE_LEPES):
                 return
+
+    def frissit_most(self) -> None:
+        self._frissit.set()
+
+    def _szinkron(self) -> None:
+        """Ötpercenként, vagy kérésre azonnal: naptár és levelek a helyi gyorstárba. A hiba az Admin fülön látszik."""
+        while not self._all.is_set():
+            self._frissit.clear()
+            self.szinkron()
+            self._frissit.wait(300)
+
+    def szinkron(self) -> None:
+        tol = napi.nap_hatarai(self.tar.ora())[0]
+        for mi in (lambda: self.naptar.frissit(tol, tol + 15 * NAP_MP), self.posta.frissit):
+            try:
+                mi()
+            except (NaptarHiba, PostaHiba) as h:
+                naplo.warning("szinkron: %s", h)
+            except Exception:
+                naplo.exception("szinkronhiba")
 
     def karbantart(self) -> None:
         most = self.tar.ora()
@@ -190,16 +218,16 @@ class Mag:
             jo, eredmeny = False, "A művelet nem sikerült."
         self.kapu.lezar(az, jo, eredmeny)
         self.tar.naploz("eszkoz", eszkoz=nev, engedely=az, jo=jo)
-        self._kozol(eredmeny, jo)
+        self.kozol(eredmeny, jo)
         return jo, eredmeny
 
     def elutasit(self, az: str) -> bool:
         jo = self.kapu.elutasit(az)
         if jo:
-            self._kozol("Rendben, nem csináltam semmit.", True)
+            self.kozol("Rendben, nem csináltam semmit.")
         return jo
 
-    def _kozol(self, szoveg: str, jo: bool) -> None:
+    def kozol(self, szoveg: str, jo: bool = True) -> None:
         self.tar.ir("INSERT INTO uzenet(ido,ki,szoveg,forras,allapot) VALUES(?,?,?,?,?)",
                     self.tar.ora(), "alfred", szoveg, "szabaly", "kesz" if jo else "hiba")
 
@@ -226,6 +254,9 @@ class Mag:
             self._ep = (most, self.tar.ep() and self.tar.naplo_ep())
         ep = self._ep[1]
         sor("Adattár", ep, "ép" if ep else "sérült, tölts vissza egy mentést")
+        for kulcs, nev in (("gmail", "Gmail"), ("icloud", "iPhone-naptár")):
+            if f := self.tar.ertek(kulcs):
+                sor(nev, not f["hiba"], f["hiba"] or "bekötve")
         szabad = shutil.disk_usage(self.mappa).free / 1e9
         sor("Tárhely", szabad > 5, f"{szabad:.0f} GB szabad")
         return ki
@@ -247,8 +278,13 @@ class Mag:
         return {
             "most": most, "indult": self.indult, "gep": self.merok.most(), "rendszer": self._rendszer,
             "aktivitas": aktivitas, "agyak": agyak,
+            "esemenyek": [e for e in self.naptar.esemenyek(*napi.nap_hatarai(most)) if not e["egesz_nap"]]
+            + [{"cim": x["szoveg"], "kezd": x["mikor"], "veg": x["mikor"]} for x in napi.emlekeztetok(self, napi.nap_hatarai(most)[1])],
             "kimeno": self.tar.sor("SELECT COUNT(*) db, COALESCE(SUM(kitakart),0) kitakart FROM kimeno WHERE ido>=?", ma),
             "teendok": self.tar.sor("SELECT COALESCE(SUM(kesz IS NULL),0) nyitott, COALESCE(SUM(kesz>=?),0) ma_kesz "
                                     "FROM teendo WHERE torolve IS NULL", ma),
             "naplo": self.tar.sorok("SELECT id,ido,esemeny,reszlet FROM naplo ORDER BY id DESC LIMIT 7"),
         }
+
+
+from . import napi  # noqa: E402  (az eszközei itt regisztrálnak; a Mag típust használja)

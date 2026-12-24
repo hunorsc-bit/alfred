@@ -15,8 +15,11 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
-from . import __version__
+from . import __version__, napi
+from .agy import AgyHiba
 from .mag import Mag
+from .naptar import NaptarHiba
+from .posta import PostaHiba, jo_cim
 
 naplo = logging.getLogger("alfred")
 FELULET = Path(__file__).parent / "felulet"
@@ -207,6 +210,8 @@ class Kezelo(BaseHTTPRequestHandler):
             kezel(urlsplit(self.path))
         except ApiHiba as h:
             self._json({"hiba": str(h)}, h.kod)
+        except (NaptarHiba, PostaHiba, AgyHiba) as h:
+            self._json({"hiba": str(h)}, 502)
         except (ConnectionError, TimeoutError):
             self.close_connection = True
         except Exception:
@@ -234,9 +239,22 @@ class Kezelo(BaseHTTPRequestHandler):
             return self._json({"teendok": mag.tar.sorok(
                 "SELECT id,szoveg,letrehozva,kesz FROM teendo WHERE torolve IS NULL AND (kesz IS NULL OR kesz>?) "
                 "ORDER BY kesz IS NOT NULL, id", mag.tar.ora() - 7 * 86400)})
-        if ut.path == "/api/allapot":
+        if ut.path == "/api/ma":
+            return self._json(napi.lap(mag))
+        if ut.path == "/api/levelek":
+            f = mag.tar.ertek("gmail")
+            return self._json({"bekotve": bool(f), "hiba": f["hiba"] if f else "", "ido": f["ido"] if f else 0, "levelek": mag.posta.levelek()})
+        if m := re.fullmatch(r"/api/level/(\d{1,12})", ut.path):
+            return self._json(mag.posta.level(m[1]))
+        if ut.path == "/api/admin":
+            g, i, sajat = mag.tar.ertek("gmail"), mag.tar.ertek("icloud"), b._sha(self._token() or "")
             return self._json({"sorok": mag.allapot(), "verzio": __version__,
-                               "beallitas": {k: getattr(mag.b, k) for k in ("nev", "claude_be", "helyi_modell", "vedett_nevek")},
+                               "modellek": mag.agy.ollama.modellek(),
+                               "gmail": g, "icloud": i, "kulcsok": mag.titkok.lista("kulcs:"),
+                               "eszkozok": [{"az": s["kulcs"][:16], "eszkoz": s["eszkoz"], "belepett": s["letrehozva"], "utoljara": s["utoljara"],
+                                             "ez": s["kulcs"] == sajat} for s in mag.tar.sorok("SELECT * FROM munkamenet WHERE lejar>? ORDER BY utoljara DESC", mag.tar.ora())],
+                               "beallitas": {k: getattr(mag.b, k) for k in ("nev", "claude_be", "helyi_modell", "vedett_nevek", "reggeli_ora", "napzaro_ora",
+                                                                            "emlekezteto_naptarba")},
                                "kimeno": mag.tar.sorok("SELECT id,ido,szoveg,kitakart,eredmeny FROM kimeno ORDER BY id DESC LIMIT 20"),
                                "naplo": mag.tar.sorok("SELECT id,ido,esemeny,reszlet FROM naplo ORDER BY id DESC LIMIT 40")})
         raise ApiHiba(404, "Nincs ilyen oldal.")
@@ -286,6 +304,19 @@ class Kezelo(BaseHTTPRequestHandler):
             else:
                 raise ApiHiba(400, "Hibás kérés.")
             return self._json(mag.gombbol(nev, p, eszkoz))
+        if ut.path == "/api/level/vazlat":
+            if adat.get("agy") not in ("auto", "helyi", "claude"):
+                raise ApiHiba(400, "Hibás kérés.")
+            return self._json(napi.vazlat(mag, str(adat.get("uid", "")), str(adat.get("keres", "")), adat["agy"]))
+        if ut.path == "/api/level/kuld":
+            return self._json(mag.gombbol("level.kuld", {k: str(adat.get(k, "")) for k in ("cimzett", "targy", "szoveg", "valasz", "hivatkozas")}, eszkoz))
+        if ut.path == "/api/emlekezteto/torol" and type(adat.get("szam")) is int:
+            return self._json(mag.gombbol("emlekezteto.torol", {"szam": adat["szam"]}, eszkoz))
+        if ut.path == "/api/frissit":
+            mag.szinkron()
+            return self._json({"jo": True})
+        if ut.path.startswith("/api/admin/"):
+            return self._json(self._admin(ut.path.removeprefix("/api/admin/"), adat, mag, b))
         if ut.path == "/api/beallitas":
             valtozott = mag.b.modosit(adat)
             if valtozott:
@@ -293,6 +324,37 @@ class Kezelo(BaseHTTPRequestHandler):
                 mag.tar.naploz("beallitas", mezok=valtozott)
             return self._json({"jo": True, "valtozott": valtozott})
         raise ApiHiba(404, "Nincs ilyen oldal.")
+
+    def _admin(self, mit: str, adat: dict, mag: Mag, b: Belepes) -> dict:
+        """Fiókok, kulcsok és eszközök. A titok csak befelé jön; kifelé legfeljebb az utolsó négy karaktere megy."""
+        if mit in ("gmail", "icloud"):
+            cim, jelszo = str(adat.get("cim", "")).strip(), str(adat.get("jelszo", "")).strip()
+            if not jo_cim(cim) or not 8 <= len(jelszo) <= 100:
+                raise ApiHiba(400, "Add meg az e-mail-címet és az alkalmazásjelszót.")
+            (mag.posta if mit == "gmail" else mag.naptar).bekot(cim, jelszo)
+            mag.frissit_most()
+        elif mit in ("gmail/le", "icloud/le"):
+            (mag.posta if mit == "gmail/le" else mag.naptar).levalaszt()
+        elif mit == "naptar":
+            f = mag.tar.ertek("icloud") or {}
+            if adat.get("cel") not in [n["url"] for n in f.get("naptarak", []) if n["ir"]]:
+                raise ApiHiba(400, "Ebbe a naptárba nem tudok írni.")
+            mag.tar.ertek_be("icloud", {**f, "cel": adat["cel"]})
+        elif mit == "kulcs":
+            nev, ertek = " ".join(str(adat.get("nev", "")).split()), str(adat.get("ertek", "")).strip()
+            if not 2 <= len(nev) <= 40 or not 8 <= len(ertek) <= 4000:
+                raise ApiHiba(400, "Adj nevet a kulcsnak, és illeszd be a teljes kulcsot.")
+            mag.titkok.be("kulcs:" + nev, ertek)
+            mag.tar.naploz("kulcs_mentve", nev=nev)
+        elif mit == "kulcs/torol":
+            if mag.titkok.torol("kulcs:" + str(adat.get("nev", ""))):
+                mag.tar.naploz("kulcs_torolve", nev=adat["nev"])
+        elif mit == "eszkoz/ki" and re.fullmatch(r"[0-9a-f]{16}", str(adat.get("az", ""))):
+            mag.tar.ir("DELETE FROM munkamenet WHERE substr(kulcs,1,16)=?", adat["az"])
+            mag.tar.naploz("eszkoz_kileptetve")
+        else:
+            raise ApiHiba(404, "Nincs ilyen oldal.")
+        return {"jo": True}
 
     def _fajl(self, ut: str) -> None:
         nev = "index.html" if ut == "/" else ut.lstrip("/")
