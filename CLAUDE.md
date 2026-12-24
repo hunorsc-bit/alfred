@@ -7,7 +7,7 @@ A felhasználóval magyarul, tömören. Kérdést választható lehetőségekkel
 - Az `archive/` a régi Alfréd. Nem fejlesztjük, nem hivatkozunk rá, és kódot sem veszünk át belőle.
 
 ## Sorrend
-0. Alap · 1. Napi szervezés (Gmail, iPhone-naptár, emlékeztető, brief) · 2. Magyar hang · 3. Fájlok és keresés · 4. Weboldal · 5. Cég és marketing
+0. Alap · 1. Napi szervezés (Gmail, iPhone-naptár, emlékeztető, brief) · 2. Magyar hang · 3. Fájlok és keresés · 4. Weboldalak (több oldal, nem csak a Walderkrafté; mindegyik külön projekt) · 5. Cég és marketing
 - Új szakasz csak akkor indul, ha az előző a Legion Gón és az iPhone-on kipróbálva kész (`TESZTKARTYA.md`).
 
 ## Biztonság
