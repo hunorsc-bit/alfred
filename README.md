@@ -13,6 +13,7 @@ Ez az új Alfréd: 2026. december 24-én üres lappal indult, a régi kódból s
 - Mielőtt bármi a Claude-hoz menne, kitakarja az összegeket, jelszavakat, számlaszámokat, azonosítókat, telefonszámokat, címeket és a megadott neveket. Az Állapot oldalon látod, mi ment ki.
 - Naponta ment, és minden mentést azonnal próbaképpen vissza is tölt.
 - Bejelentkezéskor elindul, összeomlás után újraindul.
+- A HUD valós adatból rajzol: processzor, memória, tárhely, akku, a mai műveletek, ki válaszolt és mennyi idő alatt, napló.
 
 Még nem tud: Gmail, naptár, emlékeztető, hang, fájlok és keresés. Ezek a következő szakaszok.
 
@@ -50,8 +51,9 @@ Python 3.11+, külső csomag nélkül. Egy üzenet útja: `szerver` → `mag` �
 | `alfred/agy.py` | Ollama és Claude |
 | `alfred/szuro.py` | kitakarás, mielőtt szöveg kimenne |
 | `alfred/tar.py` | SQLite-adattár, láncolt napló |
+| `alfred/merok.py` | a gép mérői a HUD-hoz |
 | `alfred/mentes.py` | mentés, próba-visszatöltés |
-| `alfred/szerver.py`, `alfred/felulet/` | belépés és felület |
+| `alfred/szerver.py`, `alfred/felulet/` | belépés és felület (`muszer.js`: a HUD középső műszere) |
 
 Tesztek: `python -m unittest discover -s tesztek -t .`
 

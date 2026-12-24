@@ -224,7 +224,9 @@ class Kezelo(BaseHTTPRequestHandler):
             utan = parse_qs(ut.query).get("utan", ["0"])[0]
             utan = int(utan) if utan.isdigit() else 0
             sorok = mag.tar.sorok("SELECT id,ido,ki,szoveg,forras,allapot,engedely FROM uzenet WHERE id>? ORDER BY id DESC LIMIT 100", utan)
-            return self._json({"uzenetek": sorok[::-1], "engedelyek": mag.kapu.varok()})
+            return self._json({"uzenetek": sorok[::-1], "engedelyek": mag.kapu.varok(), "dolgozik": getattr(mag.agy, "most", "")})
+        if ut.path == "/api/hud":
+            return self._json(mag.hud())
         if ut.path == "/api/teendok":
             return self._json({"teendok": mag.tar.sorok(
                 "SELECT id,szoveg,letrehozva,kesz FROM teendo WHERE torolve IS NULL AND (kesz IS NULL OR kesz>?) "

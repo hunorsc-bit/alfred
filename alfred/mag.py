@@ -15,6 +15,7 @@ from .beallitas import Beallitas
 from .ertelmezo import claude_keres, ert
 from .eszkozok import ESZKOZOK, EszkozHiba
 from .kapu import Dontes, Kapu, szabaly
+from .merok import GORBE_LEPES, Merok
 from .tar import Tar
 
 naplo = logging.getLogger("alfred")
@@ -29,6 +30,9 @@ class Mag:
         self.tar = Tar(self.mappa / "alfred.db", ora)
         self.kapu = Kapu(self.tar, self.b.engedely_perc)
         self.agy = agy or Agy(self.b, self.tar)
+        self.merok, self.indult = Merok(self.mappa), self.tar.ora()
+        self._rendszer: list[dict] | None = None
+        self._ep: tuple[float, bool] = (0.0, True)
         self._sor: queue.Queue[int | None] = queue.Queue()
         self._all = threading.Event()
         self._szalak: list[threading.Thread] = []
@@ -64,12 +68,20 @@ class Mag:
                 naplo.exception("feldolgozási hiba")
 
     def _or(self) -> None:
-        """Percenként: lejárt engedélyek, napi mentés, lomtár ürítése."""
-        while not self._all.wait(60):
+        """Tíz másodpercenként egy mérés a HUD görbéihez; percenként karbantartás és rendszerellenőrzés."""
+        kor = 0
+        while True:
             try:
-                self.karbantart()
+                self.merok.minta()
+                if kor % 6 == 0:
+                    if kor:
+                        self.karbantart()
+                    self._rendszer = self.allapot(friss=False)
             except Exception:
                 naplo.exception("karbantartási hiba")
+            kor += 1
+            if self._all.wait(GORBE_LEPES):
+                return
 
     def karbantart(self) -> None:
         most = self.tar.ora()
@@ -192,8 +204,8 @@ class Mag:
                     self.tar.ora(), "alfred", szoveg, "szabaly", "kesz" if jo else "hiba")
 
     # --- állapot
-    def allapot(self) -> list[dict]:
-        """Valós mérés, nem kiírt remény: minden sor most ellenőrzött adat."""
+    def allapot(self, friss: bool = True) -> list[dict]:
+        """Valós mérés, nem kiírt remény. Az adattár teljes átnézése drága, a HUD-nak elég tízpercenként."""
         most, ki = self.tar.ora(), []
 
         def sor(nev, jo, szoveg):
@@ -210,8 +222,33 @@ class Mag:
         sor("Claude", c == "kész", "telepítve" if c == "kész" else c)
         u = self.tar.ertek("utolso_mentes", 0)
         sor("Mentés", most - u < 2 * NAP_MP, time.strftime("%m. %d. %H:%M", time.localtime(u)) if u else "még nincs")
-        ep = self.tar.ep() and self.tar.naplo_ep()
+        if friss or most - self._ep[0] > 600:
+            self._ep = (most, self.tar.ep() and self.tar.naplo_ep())
+        ep = self._ep[1]
         sor("Adattár", ep, "ép" if ep else "sérült, tölts vissza egy mentést")
         szabad = shutil.disk_usage(self.mappa).free / 1e9
         sor("Tárhely", szabad > 5, f"{szabad:.0f} GB szabad")
         return ki
+
+    def hud(self) -> dict:
+        """Minden, amit a HUD kirajzol: mért vagy a saját adattárból megszámolt érték."""
+        if self._rendszer is None:
+            self._rendszer = self.allapot(friss=False)
+        most = self.tar.ora()
+        ma = time.mktime((*time.localtime(most)[:3], 0, 0, 0, 0, 0, -1))
+        aktivitas = [0] * 48
+        for s in self.tar.sorok("SELECT ido FROM naplo WHERE ido>=?", ma):
+            t = time.localtime(s["ido"])
+            aktivitas[t.tm_hour * 2 + t.tm_min // 30] += 1
+        agyak = {n: {"db": 0, "atlag": None} for n in ("szabaly", "helyi", "claude")}
+        for s in self.tar.sorok("SELECT v.forras, COUNT(*) db, AVG(v.ido-u.ido) atlag FROM uzenet v JOIN uzenet u ON v.valasz_erre=u.id "
+                                "WHERE v.ido>=? AND v.allapot='kesz' GROUP BY v.forras", ma):
+            agyak[s["forras"]] = {"db": s["db"], "atlag": round(s["atlag"], 2)}
+        return {
+            "most": most, "indult": self.indult, "gep": self.merok.most(), "rendszer": self._rendszer,
+            "aktivitas": aktivitas, "agyak": agyak,
+            "kimeno": self.tar.sor("SELECT COUNT(*) db, COALESCE(SUM(kitakart),0) kitakart FROM kimeno WHERE ido>=?", ma),
+            "teendok": self.tar.sor("SELECT COALESCE(SUM(kesz IS NULL),0) nyitott, COALESCE(SUM(kesz>=?),0) ma_kesz "
+                                    "FROM teendo WHERE torolve IS NULL", ma),
+            "naplo": self.tar.sorok("SELECT id,ido,esemeny,reszlet FROM naplo ORDER BY id DESC LIMIT 7"),
+        }

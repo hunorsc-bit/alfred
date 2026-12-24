@@ -175,17 +175,25 @@ def nehez(szoveg: str) -> bool:
 class Agy:
     def __init__(self, b: Beallitas, tar: Tar):
         self.b, self.ollama, self.claude = b, Ollama(b), Claude(b, tar)
+        self.most = ""  # ki dolgozik éppen: helyi | claude | üres
+
+    def _hiv(self, nev: str, uzenetek: list[dict]) -> str:
+        self.most = nev
+        try:
+            return self.claude.valaszol(uzenetek) if nev == "claude" else self.ollama.valaszol(uzenetek)[0]
+        finally:
+            self.most = ""
 
     def valaszol(self, uzenetek: list[dict], kert: str = "auto") -> Valasz:
         """kert: auto | helyi | claude. A „helyi” kérés soha nem megy ki a gépről."""
         if kert == "helyi":
-            return Valasz(self.ollama.valaszol(uzenetek)[0], "helyi")
+            return Valasz(self._hiv("helyi", uzenetek), "helyi")
         claude_elol = kert == "claude" or nehez(uzenetek[-1]["content"])
         sorrend = ["claude", "helyi"] if claude_elol else ["helyi", "claude"]
         hibak = []
         for nev in sorrend:
             try:
-                szoveg = self.claude.valaszol(uzenetek) if nev == "claude" else self.ollama.valaszol(uzenetek)[0]
+                szoveg = self._hiv(nev, uzenetek)
             except AgyHiba as h:
                 hibak.append(str(h))
                 continue

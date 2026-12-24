@@ -23,8 +23,9 @@ A felhasználóval magyarul, tömören. Kérdést választható lehetőségekkel
 - Kevés és egyszerű: új eszköz csak akkor, ha a szakaszhoz kell.
 - Új parancs: egy sor a `SZABALYOK` táblában, egy eszköz, és teszt a jó és a hasonló, de nem parancs mondatra is.
 - Felületen külső szöveg csak `textContent`-tel.
+- A felület mindenhol Jarvis HUD. A szín jelentést hordoz: zöld a gép, kék a Claude, borostyán rád vár, piros baj. A HUD-on csak mért vagy megszámolt adat lehet; ami nem mérhető, az „nincs adat”.
 
 ## Mielőtt késznek mondod
 - `python -m unittest discover -s tesztek -t .` hibátlan.
-- Felületváltozásnál képernyőkép 390×844 és 1280×800 méretben, világosban és sötétben.
+- Felületváltozásnál képernyőkép 390×844 és 1280×800 méretben.
 - Mondd meg, mit nem próbáltál ki Windowson, iPhone-on vagy élő fiókkal.
