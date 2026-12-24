@@ -147,7 +147,7 @@ def _hangzas(szo: str) -> str:
 def _igazit(szo: str, szotar: list[str], turelem) -> str:
     """A legközelebbi ismert szó, ha elég közel van. Ami egy ismert szó ragozott alakja, az marad."""
     h = hajt(szo)
-    if any(h.startswith(hajt(x)) or len(h) > 4 and hajt(x).startswith(h.removesuffix("i")) for x in szotar if len(x) > 2):  # „hétfői”, „holnapi”
+    if any(h.startswith(hajt(x)) or len(h) > 4 and szotar is _IDOSZO and hajt(x).startswith(h.removesuffix("i")) for x in szotar if len(x) > 2):  # „hétfői” maradjon
         return szo
     tav, jelolt = min((_tavolsag(_hangzas(szo), _hangzas(x)), x) for x in szotar)
     return (jelolt.capitalize() if szo[0].isupper() else jelolt) if tav <= turelem(len(jelolt)) else szo
