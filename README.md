@@ -3,7 +3,7 @@
 Magyar asszisztens, amely a saját gépeden fut (Lenovo Legion Go, Windows 11), és az iPhone-odról is eléred.
 Ez az új Alfréd: 2026. december 24-én üres lappal indult, a régi kódból semmit nem vett át. A régi az [archive](archive/) mappában van; az eszközei az [eszköztárból](eszkoztar/README.md) egyenként beépíthetők, az összegyűjtött minták és ötletek a [tudástárban](tudastar/README.md) vannak.
 
-**Állapot: 0.4.0. Az 1. szakasz (alapfelület és központi AI) kódja kész: kezdőlap, főmenü, beszélgetés írásban és magyar hangon, feladatkezelés. A 3. és a 6. szakaszból is működik már a levelezés, a naptár, a fiókok és a napló.** Az automatikus tesztek lefutnak Windowson is, de a Legion Gón, az iPhone-on, valódi Gmaillel, iClouddal, Ollamával és Claude-fiókkal még nincs kipróbálva. Amit ott meg kell nézni: [TESZTKARTYA.md](TESZTKARTYA.md).
+**Állapot: 0.5.0. Az alkalmazásból frissül, és a régi Alfrédot is eltávolítja (lásd lent). Az 1. szakasz (alapfelület és központi AI) kódja kész: kezdőlap, főmenü, beszélgetés írásban és magyar hangon, feladatkezelés. A 3. és a 6. szakaszból is működik már a levelezés, a naptár, a fiókok és a napló.** Az automatikus tesztek lefutnak Windowson is, de a Legion Gón, az iPhone-on, valódi Gmaillel, iClouddal, Ollamával és Claude-fiókkal még nincs kipróbálva. Amit ott meg kell nézni: [TESZTKARTYA.md](TESZTKARTYA.md).
 
 ## Mit tud most
 
@@ -36,12 +36,24 @@ Az adatbázis, a jóváhagyó kapu, az AI-irányító és minden adat a Legion G
 
 ## Telepítés Windowson
 
-1. Töltsd le ezt az ágat ZIP-ben, és csomagold ki.
-2. Indítsd el a `telepites.cmd` fájlt. Rendszergazdai jog nem kell; minden letöltés előtt kérdez.
+1. Töltsd le a legújabb `alfred-<verzió>.zip` fájlt a GitHub kiadásai közül (a `v` kezdetű, nem a régi `win-` kiadások), és csomagold ki.
+2. Indítsd el a `telepites.cmd` fájlt. Rendszergazdai jog nem kell; minden letöltés előtt kérdez. Ha a gépen ott van a régi Alfréd (`C:\Alfred`), először felajánlja az eltávolítását, előtte a régi adatairól mentést tesz a Dokumentumokba.
 3. A megnyíló böngészőben adj meg egy PIN-t.
 4. iPhone: nyisd meg a telepítő által kiírt `https://….ts.net` címet a Safariban, lépj be, majd Megosztás, Főképernyőhöz adás.
 
 Eltávolítás: `eltavolitas.cmd`. Az adataid megmaradnak (`%LOCALAPPDATA%\AlfredMag`).
+A régi Alfréd külön is eltávolítható: `regi-torles.cmd` (begépelt TOROL szóval, előtte mentés; az új Alfrédhoz nem nyúl).
+
+## Frissítés az alkalmazásból, fejlesztés telefonról
+
+1. Telefonon a Claude Code-ban (claude.ai/code, ezen a repón) leírod, mit szeretnél.
+2. A Claude elkészíti, lefuttatja a teszteket, megemeli a verziót (`alfred/__init__.py`), és feltölti a fő ágra.
+3. A „Kiadás” munkafolyamat a GitHubon újra lefuttatja a teszteket Windowson és Linuxon, majd kiadást készít: `alfred-<verzió>.zip` és `.sha256`.
+4. Alfréd a Legion Gón félóránként megnézi a kiadásokat. Az újat letölti, ellenőrzi az összegét, és a gépen lefuttatja a tesztjeit.
+5. Ha zöldek, a beszélgetésben jóváhagyást kér (csúszka a telefonon), vagy, ha a Rendszerfelügyelet, Frissítés résznél bekapcsoltad, magától telepíti.
+6. Telepítés előtt mentés készül, a régi program az `elozo` mappába kerül. Ha az új egy percen belül nem válaszol, Alfréd visszaáll a régire. Az eredményt megírja a beszélgetésbe.
+
+Szóban vagy írásban: „van frissítés?”, „telepítsd a frissítést”, „állj vissza az előző változatra”. Hangból telepíteni nem lehet, csak csúszkával.
 
 ## Parancsok
 
@@ -63,6 +75,7 @@ Python 3.11+, külső csomag nélkül. Egy üzenet útja: `szerver` → `mag` �
 | Fájl | Feladat |
 | --- | --- |
 | `alfred/mag.py` | üzenet be, válasz ki; karbantartás |
+| `alfred/frissito.py` | új kiadás keresése, letöltése, ellenőrzése, tesztelése; a csere a `windows/frissit.ps1`-gyel |
 | `alfred/ertelmezo.py` | magyar mondatból művelet, egyetlen szabálytáblában |
 | `alfred/kapu.py` | mi futhat le, mi vár rád, mi tilos |
 | `alfred/eszkozok.py` | a műveletek |

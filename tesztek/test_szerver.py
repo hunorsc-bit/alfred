@@ -138,3 +138,22 @@ class Szerver(Kiszolgalt):
             (self.m.mappa / LEALLITO).touch()
             sz.join(5)
         self.assertEqual((len(hibak), ki, sz.is_alive()), (2, [None], False))
+
+
+class FrissitesVegpont(Kiszolgalt):
+    belep = Szerver.belep
+
+    def test_frissites(self):
+        self.assertEqual(self.hiv("/api/frissites")[0], 401)
+        for ut in ("/api/frissites/keres", "/api/frissites/telepit", "/api/frissites/vissza"):
+            self.assertEqual(self.hiv(ut, {})[0], 401)
+        self.belep()
+        kod, v, _ = self.hiv("/api/frissites")
+        self.assertEqual(kod, 200)
+        self.assertEqual((v["kereses"], v["auto"]), (True, False))
+        self.assertNotIn("zip", v)
+        kod, v, _ = self.hiv("/api/frissites/telepit", {})
+        self.assertEqual(kod, 200)
+        self.assertFalse(v["jo"])
+        self.assertIn("Nincs telepíthető", v["szoveg"])
+        self.assertEqual(self.hiv("/api/frissites/torol", {})[0], 404)

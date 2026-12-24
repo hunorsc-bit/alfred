@@ -1,4 +1,4 @@
-# Tesztkártya (0.4.0)
+# Tesztkártya (0.5.0)
 
 A végén, egyben próbáljuk ki. Akkor kész, ha minden sor ki van pipálva, és Alfréd 7 napig leállás nélkül futott.
 
@@ -14,6 +14,15 @@ A végén, egyben próbáljuk ki. Akkor kész, ha minden sor ki van pipálva, é
 - [ ] Rendszerfelügyelet, Teljesítmény: a processzor, a memória és az akku értéke nagyjából egyezik a Windowséval
 - [ ] Újraindítás után magától fut
 - [ ] `python -m alfred --meres qwen3.5:4b qwen3:4b`: melyik modell a jobb
+
+## Régi Alfréd és frissítés
+- [ ] A `telepites.cmd` megtalálja a régi Alfrédot, rákérdez, és eltávolítja; a Dokumentumokban ott a régi adatok mentése
+- [ ] Utána nincs `C:\Alfred`, nincs régi parancsikon, és a régi tálcaikon sem fut; az új Alfréd fut
+- [ ] Rendszerfelügyelet, Frissítés: „Keresés most” a legújabb `v…` kiadást mutatja, nem a régi `win-10.00`-t
+- [ ] Telefonról kért kis változás után (verzióemeléssel) fél órán belül jóváhagyást kér a beszélgetésben
+- [ ] Csúszka után egy-két percre leáll, újraindul, és megírja: „Frissítettem: … → …”
+- [ ] „állj vissza az előző változatra”: csúszka után a régi fut, az adatok megvannak
+- [ ] „telepítsd a frissítést” hangban: nem teszi meg
 
 ## iPhone
 - [ ] A `https://….ts.net` cím megnyílik, belépés PIN-nel

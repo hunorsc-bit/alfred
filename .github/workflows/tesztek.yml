@@ -28,3 +28,7 @@ jobs:
         if: runner.os == 'Windows'
         shell: powershell
         run: .\windows\telepit.ps1 -Proba
+      - name: Régi Alfréd törlése és frissítő csere, próbán
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: .\tesztek\windows_proba.ps1

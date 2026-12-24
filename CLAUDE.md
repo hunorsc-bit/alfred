@@ -53,7 +53,15 @@ A felhasználóval magyarul, tömören. Kérdést választható lehetőségekkel
 - A sisak arca (`sisak.js`, 14 érzelem) Alfréd valódi állapotát mutatja: készen áll, a gép dolgozik (zöld), a Claude dolgozik (kék), rád vár (borostyán), nincs kapcsolat (szürke), válaszol. Nyugalomban nem rajzol folyamatosan.
 - A szín jelentést hordoz, de a bajt mindig szöveg is írja. Csak mért vagy megszámolt adat látszhat; ami nem mérhető, az „nincs adat”.
 
+## Fejlesztés telefonról és kiadás (a felhasználó döntése, 2026-12-24)
+- A felhasználó telefonról, a Claude Code-ban adja a fejlesztési feladatot. A kész munkát a Claude tölti fel; a Legion Gón futó Alfréd magától frissül.
+- Feladatonként: külön ág, tesztek, átnézés, majd összefésülés a `main`-be. Ha a változás a gépen futó programot érinti, a `__version__` (`alfred/__init__.py`) emelkedjen: javításnál a harmadik, új funkciónál a második szám. Csak a verzió emelése indít kiadást (`.github/workflows/kiadas.yml`).
+- A kiadás `v<verzió>` címkéjű, `--latest=false` (a régi Alfréd frissítője a „latest”-et nézi). A csomagba csak az `alfred/`, `windows/`, `tesztek/` és a gyökér `.cmd`, `LICENSE`, `README.md`, `TESZTKARTYA.md` kerül.
+- A gépen a telepítés a kapun megy át (`Kockazat.RENDSZER`): csúszkás jóváhagyás, hangból tilos; magától csak a Frissítés résznél bekapcsolt „jóváhagyás nélkül” mellett, és csak zöld helyi tesztekkel.
+- A régi Alfréd (`C:\Alfred`, `%APPDATA%\Alfred`, `%LOCALAPPDATA%\Alfred`) törlése: `windows/regi-torles.ps1`. Az `AlfredMag` mappákhoz semmi nem nyúlhat.
+- A feltöltés után nézd meg a Kiadás futását, és írd meg a felhasználónak, melyik verzió érkezik a gépre.
+
 ## Mielőtt késznek mondod
-- `python -m unittest discover -s tesztek -t .` hibátlan.
+- `python -m unittest discover -s tesztek -t .` hibátlan. A `windows/` szkriptek változásánál a CI-ban a `tesztek/windows_proba.ps1` is zöld.
 - Felületváltozásnál képernyőkép 390×844 és 1280×800 méretben.
 - Mondd meg, mit nem próbáltál ki Windowson, iPhone-on vagy élő fiókkal.

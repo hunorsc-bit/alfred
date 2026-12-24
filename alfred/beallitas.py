@@ -43,6 +43,8 @@ class Beallitas:
     napzaro_ora: str = "17:00"
     emlekezteto_naptarba: bool = False
     hang_modell: str = "whisper-small-hu-q8_0.bin"
+    frissites_kereses: bool = True    # félóránként megnézi a GitHubon, van-e új kiadás
+    frissites_auto: bool = False      # a zöld tesztű új kiadást jóváhagyás nélkül telepíti
 
     @classmethod
     def betolt(cls, mappa: Path) -> "Beallitas":
@@ -88,7 +90,8 @@ class Beallitas:
 
     def modosit(self, nyers: dict) -> list[str]:
         """A felületről átírható beállítások. Visszaadja, mi változott."""
-        szabad = {"nev", "helyi_modell", "claude_be", "vedett_nevek", "reggeli_ora", "napzaro_ora", "emlekezteto_naptarba", "hang_modell"}
+        szabad = {"nev", "helyi_modell", "claude_be", "vedett_nevek", "reggeli_ora", "napzaro_ora", "emlekezteto_naptarba", "hang_modell",
+                 "frissites_kereses", "frissites_auto"}
         valtozott = []
         for nev, ertek in self._tisztit({k: v for k, v in nyers.items() if k in szabad}).items():
             if ertek != getattr(self, nev):

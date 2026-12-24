@@ -3,3 +3,4 @@
 *.woff2 binary
 *.png binary
 archive/** -text
+tesztek/test_eszkoztar.py export-ignore

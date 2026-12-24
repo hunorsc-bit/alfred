@@ -46,6 +46,7 @@ class Mag:
         self._sor: queue.Queue[int | None] = queue.Queue()
         self._all = threading.Event()
         self._szalak: list[threading.Thread] = []
+        self.frissito = frissito.Frissito(self.mappa, self.b.port)
 
     # --- élettartam
     def _felbemaradtak(self) -> None:
@@ -54,10 +55,13 @@ class Mag:
                         "WHERE allapot='dolgozom'").rowcount
         self.kapu.felbemaradt()
         self.tar.naploz("indulas", verzio=__version__, felbemaradt=n)
+        if e := self.frissito.eredmeny():
+            self.kozol(str(e.get("szoveg") or "A frissítés véget ért.")[:500], bool(e.get("jo")))
+            self.tar.naploz("frissites_eredmeny", jo=bool(e.get("jo")), verzio=str(e.get("verzio", ""))[:20])
 
     def indit(self) -> None:
         self._felbemaradtak()
-        for cel, nev in ((self._dolgozo, "dolgozo"), (self._or, "or"), (self._szinkron, "szinkron")):
+        for cel, nev in ((self._dolgozo, "dolgozo"), (self._or, "or"), (self._szinkron, "szinkron"), (self._frissites, "frissites")):
             sz = threading.Thread(target=cel, name=nev, daemon=True)
             sz.start()
             self._szalak.append(sz)
@@ -104,6 +108,16 @@ class Mag:
             self._frissit.clear()
             self.szinkron()
             self._frissit.wait(300)
+
+    def _frissites(self) -> None:
+        """Két perccel indulás után, majd félóránként: van-e új kiadás a GitHubon (lásd frissito.py)."""
+        varj = 120
+        while not self._all.wait(varj):
+            try:
+                self.frissito.kor(self)
+            except Exception:
+                naplo.exception("frissítési hiba")
+            varj = 1800
 
     def szinkron(self) -> None:
         tol = napi.nap_hatarai(self.tar.ora())[0]
@@ -250,6 +264,13 @@ class Mag:
             self.kozol("Rendben, nem csináltam semmit.")
         return jo
 
+    def kerdez_engedely(self, eszkoz: str, p: dict, leiras: str) -> str:
+        """Alfréd magától kér jóváhagyást (például frissítéshez): üzenet csúszkával, ugyanazon a kapun át."""
+        az = self.kapu.ker(eszkoz, p, leiras, "gep")
+        self.tar.ir("INSERT INTO uzenet(ido,ki,szoveg,forras,allapot,engedely) VALUES(?,?,?,?,?,?)",
+                    self.tar.ora(), "alfred", f"Jóváhagyást kérek.\n{leiras}", "szabaly", "kesz", az)
+        return az
+
     def kozol(self, szoveg: str, jo: bool = True) -> None:
         self.tar.ir("INSERT INTO uzenet(ido,ki,szoveg,forras,allapot) VALUES(?,?,?,?,?)",
                     self.tar.ora(), "alfred", szoveg, "szabaly", "kesz" if jo else "hiba")
@@ -311,4 +332,4 @@ class Mag:
         }
 
 
-from . import napi  # noqa: E402  (az eszközei itt regisztrálnak; a Mag típust használja)
+from . import frissito, napi  # noqa: E402  (az eszközeik itt regisztrálnak; a Mag típust használják)

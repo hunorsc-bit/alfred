@@ -18,7 +18,7 @@ const MODULOK = [
   ['auto', '06', 'Automatizálási központ', [['folyamatok', 'Munkafolyamatok'], ['szabalyok', 'Szabályok'], ['ugynokok', 'AI-ügynökök', 2, 'Szakértők, akiknek Alfréd kiadja a munkát, és összegzi az eredményüket.']]],
   ['projekt', '07', 'Projektközpont', [['projektek', 'Projektek', 4, 'Építkezések és weboldalak, mindegyik külön projektként.'], ['munkalapok', 'Munkalapok', 4, 'Mi készült el, ki csinálta, mennyi anyag kellett hozzá.'], ['hataridok', 'Határidők', 4, 'Minden projekt határideje egy listában.']]],
   ['tudas', '08', 'Tudásközpont', [['dokumentumok', 'Dokumentumok', 3, 'PDF, Word, Excel és képek a Legion Góról.'], ['kereses', 'Keresés', 3, 'Kérdezhetsz a saját irataidból, és látod, melyikből jött a válasz.']]],
-  ['rendszer', '09', 'Rendszer\u00ADfelügyelet', [['teljesitmeny', 'Teljesítmény'], ['allapotok', 'Állapotok'], ['naplok', 'Naplók'], ['hibak', 'Hibák']]],
+  ['rendszer', '09', 'Rendszer\u00ADfelügyelet', [['teljesitmeny', 'Teljesítmény'], ['allapotok', 'Állapotok'], ['naplok', 'Naplók'], ['hibak', 'Hibák'], ['frissites', 'Frissítés']]],
 ];
 const SZAKASZ = { 2: 'AI-szakértői rendszer', 3: 'Céges és magánmodul', 4: 'Projekt- és tervezőközpont', 5: 'Távoli elérés és automatizálás', 6: 'Adminisztráció és rendszerfelügyelet' };
 const LAPOK = [['kezdolap', 'Kezdőlap'], ['alfred', 'Alfréd'], ['ertesitesek', 'Értesítések'], ['beallitasok', 'Beállítások']];
@@ -648,6 +648,40 @@ function hangPanel(hg) {
       hangok.length > 1 ? valaszt('Felolvasóhang', hangok.map((x) => [x.name, x.name]), hangok.some((x) => x.name === b.hang) ? b.hang : hangok[0].name, (v) => hangBeall({ hang: v })) : null, uzen));
 }
 
+// --- 09 Rendszerfelügyelet, Frissítés: új kiadás a GitHubról, csere jóváhagyással
+async function frissitesLap() {
+  const v = await tolt('frissites', 'Megnézem a frissítést…'); if (!v) return;
+  const uzen = h('p', { role: 'status', class: 'halk' });
+  const gomb = (felirat, ut, fo = false) => h('button', { class: fo ? 'fo-gomb' : 'sor-gomb', onclick: async (e) => {
+    e.target.disabled = true; uzen.textContent = '';
+    try {
+      const x = await api('frissites/' + ut, {});
+      uzen.textContent = x.szoveg.split('\n')[0];
+      if (x.engedely) { await frissit(true); lapra('alfred', 'beszelgetes'); return; }
+      setTimeout(() => { if (a.al === 'frissites') frissitesLap(); }, 1500);
+    } catch (x) { uzen.textContent = x.message; }
+    e.target.disabled = false;
+  } }, felirat);
+  const teszt = { zold: ['zöldek ezen a gépen', true], hibas: ['nem zöldek, ezért nem telepítem', false] }[v.tesztek];
+  const kesz = v.kesz && v.tesztek === 'zold' && v.kesz === v.elerheto;
+  fejreszek(h('div', { class: 'ket-oszlop' }, resz('Változat',
+    sorElem('Most fut', v.most, true),
+    sorElem('Legújabb kiadás', v.elerheto ? v.elerheto + ' (új)' : v.legujabb ? v.legujabb + ', ez fut' : 'nincs adat', v.elerheto || !v.legujabb ? null : true),
+    sorElem('Utoljára megnézve', v.ellenorizve ? napSzo(v.ellenorizve) : 'még nem', null),
+    v.dolgozik ? sorElem('Most', { 'letöltés': 'letöltöm', tesztek: 'futnak a tesztjei', 'telepítés': 'telepítem', vissza: 'visszaállok' }[v.dolgozik] || v.dolgozik, null) : null,
+    teszt ? sorElem('Az új változat tesztjei', teszt[0], teszt[1]) : null,
+    v.teszt_osszeg ? h('p', { class: 'halk apro' }, v.teszt_osszeg) : null,
+    v.hiba ? h('p', { class: 'hibas' }, v.hiba) : null,
+    v.megjegyzes && v.elerheto ? h('details', {}, h('summary', {}, 'Mi változott'), h('pre', {}, v.megjegyzes)) : null,
+    h('div', { class: 'gombsor' }, gomb('Keresés most', 'keres'), kesz && v.telepitheto ? gomb('Telepítés', 'telepit', true) : null,
+      v.elozo && v.telepitheto ? gomb(`Vissza a ${v.elozo} változatra`, 'vissza') : null), uzen,
+    v.telepitheto ? null : h('p', { class: 'halk apro' }, 'Telepíteni csak a Legion Gón futó Alfréd tud.')),
+  resz('Hogyan frissül', kapcsolo('Félóránként megnézi, van-e új változat', v.kereses, 'frissites_kereses', 'Csak a GitHubról tölt le, ellenőrző összeggel.'),
+    kapcsolo('Jóváhagyás nélkül telepítse', v.auto, 'frissites_auto', 'Csak akkor, ha az új változat tesztjei ezen a gépen zöldek. Különben a csúszkával hagyod jóvá.'),
+    h('p', { class: 'halk' }, 'Telepítés előtt mentés készül, a régi változat megmarad. Ha az új nem indul el, magától visszaáll a régire.'),
+    h('p', { class: 'halk' }, 'Fejlesztést telefonról a Claude Code-ban kérhetsz. Amit a Claude feltölt a GitHubra, az új változatként ide érkezik.'))));
+}
+
 function ertesitesek() {
   const g = gondok(), d = a.hud, jon = (d?.esemenyek || []).filter((e) => e.kezd > Date.now() / 1000).sort((x, y) => x.kezd - y.kezd);
   fejreszek(h('h1', { class: 'lapcim' }, 'Értesítések'), h('div', { class: 'ket-oszlop' }, resz('Rád vár', a.engedelyek.length ? [h('ul', { class: 'pontok' }, a.engedelyek.map((e) => h('li', {}, e.leiras.split('\n')[0]))), h('a', { class: 'fo-gomb', href: '#alfred/beszelgetes' }, 'Megnézem és döntök')] : ures('Nincs jóváhagyásra váró művelet.')),
@@ -679,6 +713,7 @@ const TARTALOM = {
   },
   teljesitmeny() { if (a.hud) fejreszek(h('div', { class: 'ket-oszlop' }, gepPanel(a.hud), napSzalag(a.hud))); },
   allapotok() { if (a.hud) fejreszek(rendszerPanel(a.hud.rendszer, 'Állapotok')); },
+  frissites: frissitesLap,
   async naplok() { const v = await tolt('admin', 'Megnézem…'); if (v) fejreszek(resz('Az utolsó műveletek', naploLista(v.naplo))); },
   async hibak() {
     const v = await tolt('admin', 'Megnézem…'); if (!v) return;
