@@ -124,7 +124,7 @@ class Felismeres(unittest.TestCase):
 class Kimondva(unittest.TestCase):
     def test_kimondott_mondatok(self):
         for mondat, eszkoz in {"Új teendő Péter visszahívása": "teendo.uj", "Kész a kettő": "teendo.kesz", "Töröld a hármat": "teendo.torol",
-                               "Emlékeztess holnap kilenckor, hogy hívjam fel az üvegest": "emlekezteto.uj", "Alfréd, stop!": "hang.stop", "Stopp!": "hang.stop", "Mégse": "hang.stop"}.items():
+                               "Emlékeztess holnap kilenckor, hogy hívjam fel az üvegest": "emlekezteto.uj", "Alfréd, stop!": "hang.stop", "Stopp!": "hang.stop", "Mégse": "hang.stop", "Még se": "hang.stop"}.items():
             self.assertEqual(ert(mondat).eszkoz, eszkoz, mondat)
         for mondat in ("elég a pénz erre?", "Kész egy ház?", "új teendők", "hogy áll meg a kocsi?"):
             self.assertIsNone(ert(mondat), mondat)
@@ -136,7 +136,7 @@ class Kimondva(unittest.TestCase):
                             "Írt be a naptárba Pénteken tíz kor helyszíni felmérés": "Írd be a naptárba Pénteken tízkor helyszíni felmérés", "Szói húsz perc múlva, hogy induljak": "Szólj húsz perc múlva, hogy induljak"}.items():
             self.assertEqual(kimondott(hallott), jo)
         # ami nem lesz tőle parancs, az változatlanul megy a modellhez
-        for m in ("Milyen szigetelés kell a falba?", "Készül már a ház?", "A holnapi időjárás milyen lesz?", "Mesélj a teendőkről általában", "Kedves Péter, köszönöm a levelét"):
+        for m in ("Milyen szigetelés kell a falba?", "Készül már a ház?", "A holnapi időjárás milyen lesz?", "Mesélj a teendőkről általában", "Kedves Péter, köszönöm a levelét", "Új teendő hétfői szállítás", "Új teendő a szerdai számla"):
             self.assertEqual(kimondott(m), m)
 
 

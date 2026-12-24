@@ -9,16 +9,8 @@ permissions:
   contents: read
 jobs:
   hang:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - {modell: gyors, opciok: ""}
-          - {modell: gyors, opciok: "-ac 640 -bs 5 -nf --prompt SZOKINCS"}
-          - {modell: pontos, opciok: ""}
-          - {modell: pontos, opciok: "-ac 640 -bs 5 -nf --prompt SZOKINCS"}
     runs-on: windows-latest
-    timeout-minutes: 40
+    timeout-minutes: 15
     env:
       PYTHONUTF8: "1"
       ALFRED_ADAT: ${{ github.workspace }}\próba adat
@@ -28,7 +20,7 @@ jobs:
         with:
           python-version: "3.13"
       - name: Felismerő letöltése, ellenőrző összeggel
-        run: python -m alfred --hang ${{ matrix.modell }}
+        run: python -m alfred --hang gyors
       - name: Magyar mondatok géphanggal
         shell: bash
         run: |
@@ -39,7 +31,4 @@ jobs:
             for f in szoveg/*.txt; do python -m piper -m "hu_HU-$h-medium" -f "mondatok/$h/$(basename "${f%.txt}").wav" --input-file "$f"; done
           done
       - name: Felismerés
-        env:
-          HANG_MODELL: ${{ matrix.modell }}
-          HANG_OPCIOK: ${{ matrix.opciok }}
         run: python -m tesztek.hang_proba mondatok

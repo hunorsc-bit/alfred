@@ -82,7 +82,7 @@ SZABALYOK: list[tuple[str, str, object]] = [
     ("teendo.uj", r"(?:ird fel|jegyezd fel|jegyezd meg|vedd fel(?:\s+a\s+(?:listara|teendok koze|teendokhoz))?)\s*[:,]?\s*(?:hogy\s+)?(?P<szoveg>.+)", _szoveg),
     ("teendo.uj", rf"uj\s+{_T}\s*,?\s+(?P<szoveg>\S.+)", _szoveg),  # kimondva nincs kettőspont
     # megállítás és visszavonás
-    ("hang.stop", r"(?:stopp?|allj(?: meg| le)?|megsem?|hagyd(?: abba| el)?|vond vissza|visszavonom|csendet?|eleg(?: lesz)?)", _nincs),
+    ("hang.stop", r"(?:stopp?|allj(?: meg| le)?|meg ?sem?|hagyd(?: abba| el)?|vond vissza|visszavonom|csendet?|eleg(?: lesz)?)", _nincs),
     # megnézés
     ("teendo.lista", rf"(?:mik?\s+az?\s+|mutasd\s+(?:meg\s+)?az?\s+|sorold fel az?\s+|milyen\s+)?(?:(?:nyitott|mai)\s+)?{_T}(?:k|im|ket|imet|m|lista|listat|listam)?(?:\s+(?:van|vannak|varnak)(?:\s+(?:rem|ram|ma))?)?", _nincs),
     ("teendo.lista", r"mi(?:t)?\s+(?:a\s+|kell\s+)?(?:dolgom|tennem|csinalnom|intezni valom)(?:\s+(?:van|ma))*", _nincs),
@@ -147,7 +147,7 @@ def _hangzas(szo: str) -> str:
 def _igazit(szo: str, szotar: list[str], turelem) -> str:
     """A legközelebbi ismert szó, ha elég közel van. Ami egy ismert szó ragozott alakja, az marad."""
     h = hajt(szo)
-    if any(h.startswith(hajt(x)) for x in szotar if len(x) > 2):
+    if any(h.startswith(hajt(x)) or len(h) > 4 and hajt(x).startswith(h.removesuffix("i")) for x in szotar if len(x) > 2):  # „hétfői”, „holnapi”
         return szo
     tav, jelolt = min((_tavolsag(_hangzas(szo), _hangzas(x)), x) for x in szotar)
     return (jelolt.capitalize() if szo[0].isupper() else jelolt) if tav <= turelem(len(jelolt)) else szo

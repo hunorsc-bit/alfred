@@ -90,8 +90,8 @@ class Hang:
 
     @staticmethod
     def ablak(mp: float) -> int:
-        """A modell alapból 30 másodpercet dolgoz fel; rövid mondatnál a harmada is elég, és jóval gyorsabb."""
-        return min(1500, max(512, int(mp * 50) + 150))
+        """A modell alapból 30 másodpercet dolgoz fel; rövid mondatnál kevesebb is elég, és jóval gyorsabb."""
+        return min(1500, max(640, int(mp * 50) + 150))
 
     def kesz(self) -> bool:
         return bool(self._program() and self.modellek())
