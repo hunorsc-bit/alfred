@@ -1,8 +1,10 @@
 import http.client
 import json
 import threading
+from pathlib import Path
+from unittest import mock
 
-from alfred.szerver import Kiszolgalo
+from alfred.szerver import LEALLITO, Kiszolgalo
 from tesztek.segitseg import Alap
 
 PIN = "271828"
@@ -111,3 +113,24 @@ class Szerver(Alap):
         self.assertEqual(sorted(v["valtozott"]), ["nev", "vedett_nevek"])
         self.assertEqual((self.m.b.port, self.m.b.vedett_nevek), (8790, ["Kiss Anna"]))
         self.assertTrue((self.mappa / "beallitas.json").exists())
+
+    def test_leallit_akkor_is_ha_a_jelfajlt_meg_fogja_valaki(self):
+        """Windowson a frissen létrehozott jelfájl törlése elsőre elbukhat; ettől a kiszolgáló nem omolhat össze."""
+        k = Kiszolgalo(self.m, 0)
+        self.addCleanup(k.server_close)
+        hibak, eredeti = [], Path.unlink
+
+        def torol(ut, **p):
+            if ut.name == LEALLITO and len(hibak) < 2:
+                hibak.append(ut)
+                raise PermissionError("foglalt")
+            return eredeti(ut, **p)
+
+        ki = []
+        sz = threading.Thread(target=lambda: ki.append(k.serve_forever(poll_interval=.05)), daemon=True)
+        self.k.shutdown()  # a közös kiszolgáló ne vigye el a jelfájlt
+        with mock.patch.object(Path, "unlink", torol):
+            sz.start()
+            (self.m.mappa / LEALLITO).touch()
+            sz.join(5)
+        self.assertEqual((len(hibak), ki, sz.is_alive()), (2, [None], False))

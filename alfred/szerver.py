@@ -113,7 +113,10 @@ class Kiszolgalo(ThreadingHTTPServer):
         """Fél másodpercenként fut: a leállító parancs egy jelfájllal kéri a szabályos leállást."""
         jel = self.mag.mappa / LEALLITO
         if jel.exists():
-            jel.unlink(missing_ok=True)
+            try:
+                jel.unlink(missing_ok=True)
+            except OSError:
+                return  # Windowson a létrehozó még foghatja; fél másodperc múlva újra
             threading.Thread(target=self.shutdown, daemon=True).start()
 
     def handle_error(self, request, client_address):
