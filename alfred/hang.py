@@ -28,6 +28,12 @@ MODELLEK = {  # fájlnév: (rövid név, letöltés, ellenőrző összeg)
 PROGRAM = ("https://github.com/ggml-org/whisper.cpp/releases/download/v1.9.2/whisper-bin-x64.zip", "49dcc16de826f20bd53d44f947a1ae49dfa81f86cad67a64d80820cb192d674a")
 
 
+# Ezt a szövegrészt a felismerő előzménynek veszi, így könnyebben hallja Alfréd szavait.
+SZOKINCS = ("Alfréd, új teendő: csavar rendelése. Mik a teendőim? Kész a kettő. Hozd vissza a hármat. Emlékeztess holnap kilenckor, hogy hívjam fel Pétert. "
+            "Szólj tíz perc múlva. Mi van ma? Írd be a naptárba. Mutasd a leveleimet. Reggeli lap. Napzáró. Stop.")
+OPCIOK = ["-bs", "5", "--prompt", SZOKINCS]
+
+
 class HangHiba(Exception):
     """Emberi nyelvű hiba: ezt látja a felhasználó."""
 
@@ -65,6 +71,7 @@ def tisztit(szoveg: str) -> str:
 class Hang:
     def __init__(self, mappa: Path, valasztott: str = ""):
         self.mappa, self.valasztott, self._zar = Path(mappa) / "hang", valasztott, threading.Lock()
+        self.opciok = OPCIOK
 
     def _program(self) -> Path | None:
         return next((p for n in ("whisper-cli.exe", "whisper-cli") if (p := self.mappa / n).is_file()), None)
@@ -85,22 +92,25 @@ class Hang:
             raise HangHiba("A magyar hang még nincs telepítve. Indítsd el újra a telepítőt a Legion Gón.")
         adat, jel = _ellenoriz(wav), secrets.token_hex(6)
         be, ki = self.mappa / f"be-{jel}.wav", self.mappa / f"ki-{jel}.txt"
+        lista = self.mappa / f"kero-{jel}.txt"
         # A fájlnevek szándékosan ékezet nélküli, rövid nevek a program saját mappájában: a felhasználónév ékezete így nem számít.
-        parancs = [str(self._program()), "-m", self.modell(), "-f", be.name, "-l", "hu", "-t", str(max(2, min(8, (os.cpu_count() or 4) // 2))),
-                   "-bs", "1", "-bo", "1", "-nt", "-np", "-sns", "-otxt", "-of", ki.stem]
+        # A kapcsolók fájlból mennek: a Windows a parancssorban elrontaná a magyar betűket.
+        kapcsolok = ["-m", self.modell(), "-f", be.name, "-l", "hu", "-t", str(max(2, min(8, (os.cpu_count() or 4) // 2))),
+                     "-nt", "-np", "-sns", "-otxt", "-of", ki.stem, *self.opciok]
         extra = {"creationflags": subprocess.CREATE_NO_WINDOW} if sys.platform == "win32" else {}
         with self._zar:
             try:
                 be.write_bytes(adat)
-                f = subprocess.run(parancs, cwd=self.mappa, capture_output=True, stdin=subprocess.DEVNULL, timeout=IDOKORLAT, **extra)
+                lista.write_text("\n".join(kapcsolok) + "\n", encoding="utf-8", newline="\n")
+                f = subprocess.run([str(self._program()), "@" + lista.name], cwd=self.mappa, capture_output=True, stdin=subprocess.DEVNULL, timeout=IDOKORLAT, **extra)
                 nyers = ki.read_text(encoding="utf-8", errors="replace") if f.returncode == 0 and ki.is_file() else None
             except subprocess.TimeoutExpired as h:
                 raise HangHiba("A beszédfelismerés túl sokáig tartott.") from h
             except OSError as h:
                 raise HangHiba("A beszédfelismerő nem indult el.") from h
             finally:
-                be.unlink(missing_ok=True)
-                ki.unlink(missing_ok=True)
+                for t in (be, ki, lista):
+                    t.unlink(missing_ok=True)
         if nyers is None:
             raise HangHiba("A beszédfelismerés nem sikerült.")
         if not re.search(r"\w", szoveg := tisztit(nyers)):

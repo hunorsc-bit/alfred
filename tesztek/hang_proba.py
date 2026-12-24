@@ -5,6 +5,7 @@ python -m tesztek.hang_proba MAPPA   (a mappában 01.wav, 02.wav, … a MONDATOK
 
 import array
 import io
+import os
 import sys
 import time
 import wave
@@ -12,7 +13,7 @@ from pathlib import Path
 
 from alfred.beallitas import adatmappa
 from alfred.ertelmezo import ert
-from alfred.hang import RATA, Hang, HangHiba
+from alfred.hang import MODELLEK, RATA, SZOKINCS, Hang, HangHiba
 
 MONDATOK = [
     ("Új teendő, Péter visszahívása.", "teendo.uj"), ("Mik a teendőim?", "teendo.lista"), ("Kész az első.", "teendo.kesz"), ("Kész a kettő.", "teendo.kesz"),
@@ -30,7 +31,8 @@ def atalakit(ut: Path) -> bytes:
     with wave.open(str(ut)) as w:
         rata, be = w.getframerate(), array.array("h", w.readframes(w.getnframes()))
     n = int(len(be) * RATA / rata)
-    ki = array.array("h", (be[min(len(be) - 1, int(i * rata / RATA))] for i in range(n)))
+    r = rata / RATA  # három minta súlyozott átlaga: enyhe szűrés, hogy a magas hangok ne torzítsanak
+    ki = array.array("h", (int(.25 * be[max(0, int(i * r) - 1)] + .5 * be[min(len(be) - 1, int(i * r))] + .25 * be[min(len(be) - 1, int(i * r) + 1)]) for i in range(n)))
     t = io.BytesIO()
     with wave.open(t, "wb") as w:
         w.setnchannels(1)
@@ -43,6 +45,11 @@ def atalakit(ut: Path) -> bytes:
 def fo(mappa: str) -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     h, jo, idok = Hang(adatmappa()), 0, []
+    if os.environ.get("HANG_OPCIOK"):
+        h.opciok = [SZOKINCS if x == "SZOKINCS" else x for x in os.environ["HANG_OPCIOK"].split()]
+    if os.environ.get("HANG_MODELL"):
+        h.valasztott = list(MODELLEK)[os.environ["HANG_MODELL"] == "pontos"]
+    print("opciók:", " ".join(h.opciok)[:60])
     print("felismerő:", h.modell() or "nincs telepítve")
     for i, (mondat, vart) in enumerate(MONDATOK, 1):
         k = time.perf_counter()

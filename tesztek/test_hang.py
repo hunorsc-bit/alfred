@@ -46,6 +46,7 @@ def kesz_hang(mappa: Path) -> Hang:
 def felismero(szoveg: str, latott: list | None = None):
     """A whisper-cli helyett: ellenőrzi, hogy a felvétel ott van, és a kért fájlba írja a szöveget."""
     def fut(parancs, cwd=None, **_):
+        parancs = [parancs[0], *(Path(cwd) / parancs[1].removeprefix("@")).read_text(encoding="utf-8").splitlines()]
         with wave.open(str(Path(cwd) / parancs[parancs.index("-f") + 1])) as w:
             assert w.getframerate() == 16000
         if latott is not None:
