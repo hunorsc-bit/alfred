@@ -1,0 +1,3 @@
+{"name": "Alfréd", "short_name": "Alfréd", "lang": "hu", "start_url": "/", "display": "standalone",
+ "background_color": "#F1F4EF", "theme_color": "#F1F4EF",
+ "icons": [{"src": "/ikon-180.png", "sizes": "180x180", "type": "image/png"}, {"src": "/ikon-512.png", "sizes": "512x512", "type": "image/png"}]}

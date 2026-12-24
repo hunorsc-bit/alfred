@@ -1,0 +1,30 @@
+name: Tesztek
+on:
+  push:
+    branches: [main, uj-alfred]
+    paths-ignore: ["archive/**"]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  teszt:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+        python: ["3.11", "3.13"]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m unittest discover -s tesztek -t .
+      - name: Telepítő próbamódban
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: .\windows\telepit.ps1 -Proba
