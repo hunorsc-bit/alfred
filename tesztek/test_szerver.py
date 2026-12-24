@@ -38,12 +38,12 @@ class Kiszolgalt(Alap):
             self.suti_fej = v.getheader("Set-Cookie")
         return v.status, (json.loads(torzs) if "json" in (v.getheader("Content-Type") or "") else torzs), v
 
-
-class Szerver(Kiszolgalt):
     def belep(self):
         self.assertEqual(self.hiv("/api/kezdo", {"pin": PIN})[0], 200)
         self.suti = self.suti_fej.split(";")[0]
 
+
+class Szerver(Kiszolgalt):
     def test_belepes_nelkul_semmi(self):
         for ut in ("/api/uzenetek", "/api/teendok", "/api/hud", "/api/ma", "/api/levelek", "/api/level/1", "/api/admin"):
             self.assertEqual(self.hiv(ut)[0], 401)

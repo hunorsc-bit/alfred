@@ -38,6 +38,7 @@ class Mag:
         self.titkok = Titkok(self.mappa)
         self.naptar, self.posta = Naptar(self.tar, self.titkok), Posta(self.tar, self.titkok)
         self.hang = Hang(self.mappa, self.b.hang_modell)
+        self.munkas = Munkas(self)
         self._frissit = threading.Event()
         self._szal, self._vissza = threading.local(), (0, None)
         self.merok, self.indult = Merok(self.mappa), self.tar.ora()
@@ -53,11 +54,12 @@ class Mag:
         n = self.tar.ir("UPDATE uzenet SET allapot='hiba', szoveg='Közben újraindultam. Küldd el újra, kérlek.' "
                         "WHERE allapot='dolgozom'").rowcount
         self.kapu.felbemaradt()
+        self.munkas.felbemaradtak()
         self.tar.naploz("indulas", verzio=__version__, felbemaradt=n)
 
     def indit(self) -> None:
         self._felbemaradtak()
-        for cel, nev in ((self._dolgozo, "dolgozo"), (self._or, "or"), (self._szinkron, "szinkron")):
+        for cel, nev in ((self._dolgozo, "dolgozo"), (self._or, "or"), (self._szinkron, "szinkron"), (self.munkas.ciklus, "munka")):
             sz = threading.Thread(target=cel, name=nev, daemon=True)
             sz.start()
             self._szalak.append(sz)
@@ -66,6 +68,7 @@ class Mag:
         self._all.set()
         self._frissit.set()
         self._sor.put(None)
+        self.munkas.sorba(None)
         for sz in self._szalak:
             sz.join(timeout=5)
         self.tar.naploz("leallas")
@@ -88,6 +91,7 @@ class Mag:
                     if kor:
                         self.karbantart()
                     napi.esedekes(self)
+                    fejlesztes.atvesz(self)
                     self._rendszer = self.allapot(friss=False)
             except Exception:
                 naplo.exception("karbantartási hiba")
@@ -107,7 +111,7 @@ class Mag:
 
     def szinkron(self) -> None:
         tol = napi.nap_hatarai(self.tar.ora())[0]
-        for mi in (lambda: self.naptar.frissit(tol, tol + 15 * NAP_MP), self.posta.frissit):
+        for mi in (lambda: self.naptar.frissit(tol - 38 * NAP_MP, tol + 100 * NAP_MP), self.posta.frissit):  # a havi naptárhoz is elég
             try:
                 mi()
             except (NaptarHiba, PostaHiba) as h:
@@ -121,6 +125,7 @@ class Mag:
         if most - self.tar.ertek("utolso_mentes", 0) >= NAP_MP:
             mentes.keszit(self.tar, self.mappa, self.b.mentes_darab)
         self.tar.ir("DELETE FROM teendo WHERE torolve IS NOT NULL AND torolve < ?", most - 30 * NAP_MP)
+        magan.karbantart(self)
         self.tar.ir("DELETE FROM munkamenet WHERE lejar < ?", most)
         self.tar.ir("DELETE FROM kimeno WHERE ido < ?", most - 90 * NAP_MP)
 
@@ -155,34 +160,42 @@ class Mag:
         if not be:
             return
         self._szal.valasz = valasz_az
+        szakerto, bizalmas = "", False
         try:
-            szoveg, forras, engedely = self._valasz(be)
+            szoveg, forras, engedely, szakerto, bizalmas = self._valasz(be)
             allapot = "kesz"
         except (EszkozHiba, AgyHiba, mentes.MentesHiba) as h:
             szoveg, forras, engedely, allapot = str(h), "szabaly", None, "hiba"
         except Exception:
             naplo.exception("váratlan hiba")
             szoveg, forras, engedely, allapot = "Váratlan hiba történt. A részletek a naplófájlban vannak.", "szabaly", None, "hiba"
-        self.tar.ir("UPDATE uzenet SET szoveg=?, forras=?, allapot=?, engedely=?, ido=? WHERE id=? AND allapot='dolgozom'",
-                    szoveg, forras, allapot, engedely, self.tar.ora(), valasz_az)
+        self.tar.ir("UPDATE uzenet SET szoveg=?, forras=?, allapot=?, engedely=?, szakerto=?, bizalmas=?, ido=? WHERE id=? AND allapot='dolgozom'",
+                    szoveg, forras, allapot, engedely, szakerto, int(bizalmas), self.tar.ora(), valasz_az)
+        if bizalmas:  # a kérdés is ide tartozik: egyik sem mehet ki később előzményként
+            self.tar.ir("UPDATE uzenet SET bizalmas=1 WHERE id=?", be["id"])
 
-    def _valasz(self, be: dict) -> tuple[str, str, str | None]:
+    def _valasz(self, be: dict) -> tuple[str, str, str | None, str, bool]:
         szandek = ert(be["szoveg"])
         if szandek:
-            return self._muvelet(szandek.eszkoz, szandek.parameterek, be["csatorna"])
+            return *self._muvelet(szandek.eszkoz, szandek.parameterek, be["csatorna"]), "", False
         kert, kerdes = be["agy"], claude_keres(be["szoveg"])
         if kerdes and kert != "helyi":
             kert = "claude"
-        v = self.agy.valaszol(self._elozmeny(be["id"], kerdes or be["szoveg"]), kert)
-        self.tar.naploz("valasz", agy=v.forras)
-        return v.szoveg + (f"\n\n({v.megjegyzes})" if v.megjegyzes else ""), v.forras, None
+        kerdes = kerdes or be["szoveg"]
+        if nevvel := szakertok.megszolitott(kerdes):
+            ki, kerdes = nevvel
+        else:
+            ki = szakertok.valaszt(kerdes)
+        v, sajat = szakertok.kerdez(self, ki, self._elozmeny(be["id"], kerdes), kert)
+        self.tar.naploz("valasz", agy=v.forras, szakerto=ki)
+        return v.szoveg + (f"\n\n({v.megjegyzes})" if v.megjegyzes else ""), v.forras, None, ki, sajat or be["agy"] == "helyi"
 
     def _elozmeny(self, eddig: int, utolso: str) -> list[dict]:
         """Csak az agyakkal folytatott beszélgetés; a teendőparancsok nem tartoznak rájuk."""
-        sorok = self.tar.sorok("SELECT u.ki, u.szoveg FROM uzenet u LEFT JOIN uzenet v ON v.valasz_erre=u.id "
+        sorok = self.tar.sorok("SELECT u.ki, u.szoveg, u.bizalmas FROM uzenet u LEFT JOIN uzenet v ON v.valasz_erre=u.id "
                                "WHERE u.id<? AND CASE u.ki WHEN 'te' THEN v.forras ELSE u.forras END IN ('helyi','claude') "
                                "AND u.allapot='kesz' ORDER BY u.id DESC LIMIT ?", eddig, ELOZMENY)
-        elozmeny = [{"role": "user" if s["ki"] == "te" else "assistant", "content": s["szoveg"][:4000]} for s in reversed(sorok)]
+        elozmeny = [{"role": "user" if s["ki"] == "te" else "assistant", "content": s["szoveg"][:4000], "bizalmas": s["bizalmas"]} for s in reversed(sorok)]
         return [*elozmeny, {"role": "user", "content": utolso}]
 
     # --- „Stop”: mindig a legutóbbi dologra vonatkozik
@@ -304,6 +317,10 @@ class Mag:
             "esemenyek": [e for e in self.naptar.esemenyek(*napi.nap_hatarai(most)) if not e["egesz_nap"]]
             + [{"cim": x["szoveg"], "kezd": x["mikor"], "veg": x["mikor"]} for x in napi.emlekeztetok(self, napi.nap_hatarai(most)[1])],
             "kimeno": self.tar.sor("SELECT COUNT(*) db, COALESCE(SUM(kitakart),0) kitakart FROM kimeno WHERE ido>=?", ma),
+            "szakertok": {s["szakerto"]: s["db"] for s in self.tar.sorok(
+                "SELECT szakerto, COUNT(*) db FROM (SELECT szakerto FROM uzenet WHERE ido>=? AND ki='alfred' AND allapot='kesz' AND forras IN ('helyi','claude') "
+                "UNION ALL SELECT szakerto FROM lepes WHERE kesz>=?) GROUP BY szakerto", ma, ma)},
+            "munkak": {s["allapot"]: s["db"] for s in self.tar.sorok("SELECT allapot, COUNT(*) db FROM munka WHERE torolve IS NULL GROUP BY allapot")},
             "teendok": self.tar.sor("SELECT COALESCE(SUM(kesz IS NULL),0) nyitott, COALESCE(SUM(kesz>=?),0) ma_kesz "
                                     "FROM teendo WHERE torolve IS NULL", ma),
             "kozpont": {"gmail": bool(self.tar.ertek("gmail")), "icloud": bool(self.tar.ertek("icloud")), "olvasatlan": len(self.posta.levelek()),
@@ -311,4 +328,5 @@ class Mag:
         }
 
 
-from . import napi  # noqa: E402  (az eszközei itt regisztrálnak; a Mag típust használja)
+from . import fejlesztes, kereses, magan, napi, szakertok  # noqa: E402, F401  (az eszközeik itt regisztrálnak; a Mag típust használják)
+from .munka import Munkas  # noqa: E402

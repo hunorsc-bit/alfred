@@ -1,48 +1,24 @@
 ﻿# Alfréd telepítése a bejelentkezett felhasználónak. Rendszergazdai jog nem kell.
 # -Proba: kérdés és külső letöltés nélkül, csak a program másolása és ellenőrzése.
-param([switch]$Proba, [string]$Cel = (Join-Path $env:LOCALAPPDATA 'Programs\AlfredMag'))
+# -Frissites: kérdés és letöltés nélkül lecseréli a programot erre a változatra, és újraindítja (frissites.cmd).
+param([switch]$Proba, [switch]$Frissites, [string]$Cel = (Join-Path $env:LOCALAPPDATA 'Programs\AlfredMag'))
 $ErrorActionPreference = 'Stop'
 try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch { }
 $Port = 8790
 $Modell = 'qwen3.5:4b'
 $Forras = Split-Path -Parent $PSScriptRoot
+. (Join-Path $PSScriptRoot 'kozos.ps1')
 
 function Lepes([string]$szoveg) { Write-Host "`n$szoveg" -ForegroundColor Cyan }
 
 function Igen([string]$kerdes) {
-    if ($Proba) { return $false }
+    if ($Proba -or $Frissites) { return $false }
     return (Read-Host "$kerdes (i/n)") -match '^\s*i'
-}
-
-function Python-Keres {
-    $jeloltek = @()
-    $py = Get-Command py -ErrorAction SilentlyContinue
-    if ($py) { try { $jeloltek += & $py.Source -3 -c 'import sys; print(sys.executable)' 2>$null } catch { } }
-    $jeloltek += Get-ChildItem (Join-Path $env:LOCALAPPDATA 'Programs\Python\Python3*\python.exe') -ErrorAction SilentlyContinue |
-        Sort-Object FullName -Descending | ForEach-Object FullName
-    # A WindowsApps mappában lévő python.exe csak az áruházat nyitja meg, az nem jó.
-    $jeloltek += Get-Command python -All -ErrorAction SilentlyContinue | Where-Object { $_.Source -notlike '*WindowsApps*' } | ForEach-Object Source
-    foreach ($j in $jeloltek) {
-        if (-not $j) { continue }
-        try {
-            & $j -c 'import sys, sqlite3; sys.exit(0 if sys.version_info >= (3, 11) else 1)' 2>$null
-            if ($LASTEXITCODE -eq 0) { return $j }
-        } catch { }
-    }
-    return $null
-}
-
-function Winget-Telepit([string]$azonosito, [string]$nev) {
-    if (-not (Get-Command winget -ErrorAction SilentlyContinue)) { throw "A winget nem érhető el. Telepítsd kézzel: $nev" }
-    & winget install --id $azonosito --exact --accept-source-agreements --accept-package-agreements
-    if ($LASTEXITCODE -ne 0) { Write-Warning "$nev telepítése nem sikerült ($LASTEXITCODE)." }
-    # Az új programok útvonala a mostani ablakban még nem látszik.
-    $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
 }
 
 Lepes '1. Python'
 $Python = Python-Keres
-if (-not $Python -and -not $Proba) {
+if (-not $Python -and -not $Proba -and -not $Frissites) {
     Winget-Telepit 'Python.Python.3.13' 'Python'
     $Python = Python-Keres
 }
@@ -52,7 +28,11 @@ Write-Host "Rendben: $Python"
 Lepes '2. Alfréd'
 if (Test-Path (Join-Path $Cel 'alfred')) {
     Push-Location $Cel
-    try { & $Python -m alfred --leallit; & $Python -m alfred --mentes } finally { Pop-Location }
+    try {
+        & $Python -m alfred --leallit
+        if ($LASTEXITCODE -ne 0) { throw 'A futó Alfréd nem állt le. Zárd be a Feladatkezelőben (pythonw.exe), és próbáld újra.' }
+        & $Python -m alfred --mentes
+    } finally { Pop-Location }
     if ($LASTEXITCODE -ne 0) { throw 'A mostani adatról nem sikerült mentést készíteni, ezért nem frissítek.' }
     Remove-Item (Join-Path $Cel 'alfred') -Recurse -Force
 }
@@ -82,6 +62,7 @@ foreach ($ut in $parancsikonok.Keys) {
 }
 Write-Host 'Bejelentkezéskor magától elindul. A Start menüben is ott van.'
 
+if (-not $Frissites) {
 Lepes '4. Helyi modell (Ollama)'
 if (-not (Get-Command ollama -ErrorAction SilentlyContinue)) {
     if (Igen 'Telepítsem az Ollamát? Ez fut internet nélkül is.') { Winget-Telepit 'Ollama.Ollama' 'Ollama' }
@@ -104,10 +85,12 @@ if (-not (Get-Command claude -ErrorAction SilentlyContinue)) {
 if (Get-Command claude -ErrorAction SilentlyContinue) {
     Write-Host 'Ha még nem léptél be: írd be egy új ablakba, hogy claude, és kövesd a böngészőt.'
 }
+}
 
 Lepes '7. Indítás'
 Start-Process $Pythonw -ArgumentList '-m', 'alfred', '--felugyelt', '--megnyit' -WorkingDirectory $Cel
 Write-Host "A böngészőben megnyílik: http://localhost:$Port. Ott add meg az első PIN-t."
+if ($Frissites) { Write-Host "`nKész, az új változat fut." -ForegroundColor Green; exit 0 }
 
 Lepes '8. Telefon (Tailscale)'
 if (Get-Command tailscale -ErrorAction SilentlyContinue) {

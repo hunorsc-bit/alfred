@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import logging
 import logging.handlers
+import os
 import signal
 import sys
 import subprocess
@@ -42,6 +43,9 @@ def fo(argv: list[str] | None = None) -> int:
     a.add_argument("--uj-pin", action="store_true", help="törli az elfelejtett PIN-t, a gépen adhatsz újat")
     a.add_argument("--meres", nargs="+", metavar="MODELL", help="helyi modellek mérése a magyar kérdéssoron")
     a.add_argument("--hang", choices=["gyors", "pontos"], help="letölti a magyar beszédfelismerőt")
+    a.add_argument("--keresek", action="store_true", help="a Claude Code-nak: kiírja a nyitott fejlesztési kéréseket")
+    a.add_argument("--keres", nargs=3, metavar=("SZÁM", "ÁLLAPOT", "SZÖVEG"), help="a Claude Code-tól: egy kérés állapota (folyamatban, kesz, kerdes, elvetve) és egy mondat")
+    a.add_argument("--fejleszto-mappa", metavar="MAPPA", help="beállítja, hol van a fejlesztői másolat (a fejlesztes.cmd hívja)")
     p = a.parse_args(argv)
     for f in (sys.stdout, sys.stderr):
         if f and hasattr(f, "reconfigure"):
@@ -49,6 +53,19 @@ def fo(argv: list[str] | None = None) -> int:
 
     mappa = adatmappa()
     b = Beallitas.betolt(mappa)
+    if p.keresek or p.keres:
+        from .fejlesztes import kiir, valaszol
+        mappa = Path(os.environ.get("ALFRED_KERESEK") or mappa)  # fejlesztés közben a futó Alfréd kérései kellenek, nem a próbamappáé
+        try:
+            _kiir(valaszol(mappa, *p.keres) if p.keres else kiir(mappa))
+        except ValueError as h:
+            _kiir(str(h))
+            return 1
+        return 0
+    if p.fejleszto_mappa:
+        from .fejlesztes import beallit
+        _kiir(f"Fejlesztői mappa: {beallit(mappa, p.fejleszto_mappa)}")
+        return 0
     _naplozas(mappa, konzol=True)
     if p.meres:
         from .meres import mer

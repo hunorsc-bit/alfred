@@ -3,3 +3,8 @@
 *.woff2 binary
 *.png binary
 archive/** -text
+# A GitHubról letöltött ZIP csak azt tartalmazza, ami a telepítéshez kell.
+archive export-ignore
+tudastar export-ignore
+eszkoztar export-ignore
+.claude export-ignore

@@ -13,11 +13,12 @@ import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, quote, urlsplit
 
-from . import __version__, napi
+from . import __version__, fejlesztes, magan, napi, szakertok
 from .agy import AgyHiba
 from .ertelmezo import kimondott
+from .eszkozok import ESZKOZOK, EszkozHiba
 from .hang import MODELLEK, HangHiba
 from .mag import Mag
 from .naptar import NaptarHiba
@@ -155,7 +156,7 @@ class Kezelo(BaseHTTPRequestHandler):
                 return ertek
         return None
 
-    def _kuld(self, kod: int, torzs: bytes, tipus: str, suti: str | None = None, tarol: bool = False) -> None:
+    def _kuld(self, kod: int, torzs: bytes, tipus: str, suti: str | None = None, tarol: bool = False, fajlnev: str = "") -> None:
         self.send_response(kod)
         for k, v in {
             "Content-Type": tipus, "Content-Length": str(len(torzs)),
@@ -166,6 +167,8 @@ class Kezelo(BaseHTTPRequestHandler):
                                        "form-action 'none'; frame-ancestors 'none'",
         }.items():
             self.send_header(k, v)
+        if fajlnev:
+            self.send_header("Content-Disposition", "attachment; filename*=UTF-8''" + quote(fajlnev))
         if suti is not None:
             self.send_header("Set-Cookie", suti)
         self.end_headers()
@@ -233,7 +236,9 @@ class Kezelo(BaseHTTPRequestHandler):
         if ut.path == "/api/uzenetek":
             utan = parse_qs(ut.query).get("utan", ["0"])[0]
             utan = int(utan) if utan.isdigit() else 0
-            sorok = mag.tar.sorok("SELECT id,ido,ki,szoveg,forras,allapot,engedely FROM uzenet WHERE id>? ORDER BY id DESC LIMIT 100", utan)
+            sorok = mag.tar.sorok("SELECT id,ido,ki,szoveg,forras,allapot,engedely,szakerto FROM uzenet WHERE id>? ORDER BY id DESC LIMIT 100", utan)
+            for s in sorok:
+                s["szakerto"] = szakertok.NEVEK.get(s["szakerto"], "") if s["szakerto"] != szakertok.FOSZERVEZO else ""
             return self._json({"uzenetek": sorok[::-1], "engedelyek": mag.kapu.varok(), "dolgozik": getattr(mag.agy, "most", "")})
         if ut.path == "/api/hud":
             return self._json(mag.hud())
@@ -243,6 +248,22 @@ class Kezelo(BaseHTTPRequestHandler):
                 "ORDER BY kesz IS NOT NULL, id", mag.tar.ora() - 7 * 86400)})
         if ut.path == "/api/ma":
             return self._json(napi.lap(mag))
+        if (m := re.fullmatch(r"/api/magan/([a-z]+)", ut.path)) and m[1] in magan.LAPOK:
+            try:
+                return self._json(magan.lap(mag, m[1], parse_qs(ut.query).get("nap", [""])[0]))
+            except EszkozHiba as h:
+                raise ApiHiba(400, str(h)) from h
+        if ut.path == "/api/munkak":
+            return self._json({"munkak": mag.munkas.lista(), "szakertok": [
+                {"kulcs": s.kulcs, "nev": s.nev, "terulet": s.terulet, "korlat": s.korlat, "agy": "helyi" if s.adat else s.agy} for s in szakertok.SZAKERTOK.values()]})
+        if m := re.fullmatch(r"/api/munka/(\d{1,9})/jelentes", ut.path):
+            try:
+                nev, tartalom = mag.munkas.fajl(int(m[1]))
+            except EszkozHiba as h:
+                raise ApiHiba(404, str(h)) from h
+            return self._kuld(200, tartalom, "application/vnd.openxmlformats-officedocument.wordprocessingml.document", fajlnev=nev)
+        if ut.path == "/api/fejlesztes":
+            return self._json(fejlesztes.allapot(mag))
         if ut.path == "/api/levelek":
             f = mag.tar.ertek("gmail")
             return self._json({"bekotve": bool(f), "hiba": f["hiba"] if f else "", "ido": f["ido"] if f else 0, "levelek": mag.posta.levelek()})
@@ -257,7 +278,7 @@ class Kezelo(BaseHTTPRequestHandler):
                                "eszkozok": [{"az": s["kulcs"][:16], "eszkoz": s["eszkoz"], "belepett": s["letrehozva"], "utoljara": s["utoljara"],
                                              "ez": s["kulcs"] == sajat} for s in mag.tar.sorok("SELECT * FROM munkamenet WHERE lejar>? ORDER BY utoljara DESC", mag.tar.ora())],
                                "beallitas": {k: getattr(mag.b, k) for k in ("nev", "claude_be", "helyi_modell", "vedett_nevek", "reggeli_ora", "napzaro_ora",
-                                                                            "emlekezteto_naptarba")},
+                                                                            "emlekezteto_naptarba", "rolam")},
                                "kimeno": mag.tar.sorok("SELECT id,ido,szoveg,kitakart,eredmeny FROM kimeno ORDER BY id DESC LIMIT 20"),
                                "naplo": mag.tar.sorok("SELECT id,ido,esemeny,reszlet FROM naplo ORDER BY id DESC LIMIT 40")})
         raise ApiHiba(404, "Nincs ilyen oldal.")
@@ -305,12 +326,22 @@ class Kezelo(BaseHTTPRequestHandler):
         if ut.path == "/api/teendo":
             nev = f"teendo.{adat.get('muvelet')}"
             if nev == "teendo.uj":
-                p = {"szoveg": str(adat.get("szoveg", ""))}
+                p = {k: adat.get(k) for k in ("szoveg", "nap", "ora", "fontos")}
+                p["szoveg"] = str(p["szoveg"] or "")
+            elif nev == "teendo.modosit" and type(adat.get("szam")) is int:
+                p = {k: adat.get(k) for k in ("szam", "szoveg", "nap", "ora", "fontos")}
+            elif nev == "teendo.mara":
+                p = {}
             elif nev in ("teendo.kesz", "teendo.torol", "teendo.visszahoz") and type(adat.get("szam")) is int:
                 p = {"szam": adat["szam"]}
             else:
                 raise ApiHiba(400, "Hibás kérés.")
             return self._json(mag.gombbol(nev, p, eszkoz))
+        if m := re.fullmatch(r"/api/(magan|munka|fejlesztes)/([a-z]+)", ut.path):
+            nev = f"{m[1]}.{m[2]}"
+            if nev not in ESZKOZOK or any(type(adat.get(k, 0)) is not int for k in ("id", "szulo", "lepes")) or type(adat.get("szoveg", "")) is not str:
+                raise ApiHiba(400, "Hibás kérés.")
+            return self._json(mag.gombbol(nev, adat, eszkoz))
         if ut.path == "/api/level/vazlat":
             if adat.get("agy") not in ("auto", "helyi", "claude"):
                 raise ApiHiba(400, "Hibás kérés.")

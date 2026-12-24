@@ -4,3 +4,5 @@ __pycache__/
 *.log
 beallitas.json
 mentesek/
+.proba-adat/
+jelentesek/

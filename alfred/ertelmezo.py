@@ -55,6 +55,13 @@ def _nap(m: re.Match, eredeti: str) -> dict:
     return {"nap": hajt(eredeti[m.start("nap"):m.end("nap")]) if m["nap"] else "ma"}
 
 
+def _kiadas(m: re.Match, eredeti: str) -> dict | None:
+    """Összeg és hogy mire. A céges költés nem a magánpénz közé való, azt a beszélgetésre hagyjuk."""
+    osszeg = int(re.sub(r"\D", "", m["osszeg"])) * (1000 if m["ezer"] else 1)
+    mire = eredeti[m.start("szoveg"):m.end("szoveg")].strip(" .,:;„”\"")
+    return None if not osszeg or re.search(r"\bceges|\bceg", hajt(mire)) else {"osszeg": osszeg, "szoveg": mire}
+
+
 SZABALYOK: list[tuple[str, str, object]] = [
     # törlés: mindig előbb, mint a felvétel, hogy a „töröld” szó ne vesszen el
     ("teendo.torol", rf"(?:torold|toroljed|vedd ki|szedd ki)\s+(?:ki\s+|le\s+)?(?:az?\s+)?(?:osszes|minden)\s+(?P<mi>kesz|elvegzett|lezart)?\s*{_T}\w*",
@@ -76,6 +83,23 @@ SZABALYOK: list[tuple[str, str, object]] = [
     ("lap.reggeli", r"(?:reggeli\s+(?:lap|osszefoglalo|brief)|mi var (?:ma )?ram(?: ma)?|napindito)", _nincs),
     ("lap.napzaro", r"(?:(?:esti\s+)?napzaro|zarjuk (?:le )?a napot|esti osszefoglalo)", _nincs),
     ("level.lista", r"(?:(?:mutasd\s+(?:meg\s+)?az?\s+)?(?:uj\s+|olvasatlan\s+)?level(?:ek|eim|eket|eimet)|(?:van|jott)\s+uj\s+levelem|jott\s+level(?:em)?)", _nincs),
+    # magánközpont: lista, pénz, jegyzet, keresés
+    ("lista.mutat", r"(?:mi van\s+a\s+|mutasd\s+(?:meg\s+)?a\s+|olvasd fel a\s+)?bevasarlolista(?:n|t|m|mon|mat)?|mit kell (?:venni|vennem|vasarolni|vasarolnom)(?: a boltban| ma)?", _nincs),
+    ("lista.bovit", r"(?:bevasarlolista(?:ra|hoz|mra)?|bevasarlas)\s*:\s*(?P<szoveg>.+)", _szoveg),
+    ("lista.bovit", r"(?:ird|tedd|vedd|rakd|add|jegyezd)\s+(?:fel\s+|ra\s+|hozza\s+)?a\s+bevasarlolista(?:ra|hoz|mra|mhoz)\s*[:,]?\s*(?:hogy\s+)?(?P<szoveg>.+)", _szoveg),
+    ("lista.bovit", r"(?:ird|tedd|vedd|rakd|add)\s+(?:fel\s+|ra\s+|hozza\s+)?(?P<szoveg>.+?)\s+a\s+bevasarlolista(?:ra|hoz|mra|mhoz)", _szoveg),
+    ("penz.kiadas", r"(?:el)?(?:koltottem|kifizettem|fizettem)\s+(?P<osszeg>\d[\d .]*)\s*(?P<ezer>ezer)?\s*(?:ft|forint\w*)\s*[:,]?\s*(?P<szoveg>.*)", _kiadas),
+    ("penz.kiadas", r"kiadas\s*:\s*(?P<osszeg>\d[\d .]*)\s*(?P<ezer>ezer)?\s*(?:ft|forint\w*)?\s*[:,]?\s*(?P<szoveg>.*)", _kiadas),
+    ("penz.mutat", r"(?:mennyit koltottem|mennyi penzem maradt)(?: ebben a honapban| a honapban| eddig)?|penzugyeim", _nincs),
+    ("jegyzet.uj", r"(?:uj\s+)?jegyzet\s*:\s*(?P<szoveg>.+)", _szoveg),
+    ("keres.sajat", r"(?:keresd meg|keress ra|keress|keresd)\s+(?:a\s+)?(?:jegyzeteimben|jegyzeteim kozott|teendoim kozott|sajat adataimban|adataimban)\s*[:,]?\s*(?P<szoveg>.+)", _szoveg),
+    # szakértők: nagyobb munka tervvel; fejlesztési kérés a Claude Code-nak
+    ("munka.uj", r"(?:dolgozz(?:atok)? (?:rajta|ezen)|oszd ki|(?:uj )?(?:nagy|csapat)\s?munka)\s*[:,]\s*(?P<szoveg>.+)", _szoveg),
+    ("munka.indit", r"(?:indulhat(?: a munka| a terv)?|kezdjetek(?: el)?|folytasd a munkat|johet a munka)", _nincs),
+    ("munka.allj", r"(?:allitsd (?:le|meg) a munkat|allj le a munkaval|hagyjatok abba)", _nincs),
+    ("fejlesztes.lista", r"(?:mutasd a )?fejlesztesi (?:keresek|keresem|kereseim|lista|listat)", _nincs),
+    ("fejlesztes.uj", r"(?:(?:steve\s*[:,]\s*)?fejleszd|fejlesztes)\s*:\s*(?P<szoveg>.+)", _szoveg),
+    ("fejlesztes.uj", r"(?:uj\s+)?fejlesztesi (?:keres|otlet|hiba)\s*[:,]?\s+(?P<szoveg>.+)", _szoveg),
     # felvétel
     ("teendo.uj", rf"(?:uj\s+{_T}|{_T})\s*:\s*(?P<szoveg>.+)", _szoveg),
     ("teendo.uj", rf"(?:vegyel fel|vedd fel|irj fel|adj hozza)\s+(?:egy\s+)?(?:uj\s+)?(?:{_T}\w*)\s*[:,]?\s*(?:hogy\s+)?(?P<szoveg>.+)", _szoveg),
@@ -107,7 +131,7 @@ def ert(szoveg: str) -> Szandek | None:
             p = epit(m, szoveg)
             if p is None:
                 continue
-            if p.get("szoveg") == "":
+            if p.get("szoveg") == "" and "osszeg" not in p:
                 return None
             return Szandek(eszkoz, p)
     return None

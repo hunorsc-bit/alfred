@@ -43,6 +43,7 @@ class Beallitas:
     napzaro_ora: str = "17:00"
     emlekezteto_naptarba: bool = False
     hang_modell: str = "whisper-small-hu-q8_0.bin"
+    rolam: str = ""             # amit a szakértők tudhatnak; a szűrőn át a Claude-hoz is mehet
 
     @classmethod
     def betolt(cls, mappa: Path) -> "Beallitas":
@@ -80,15 +81,15 @@ class Beallitas:
             if isinstance(ertek, list):
                 ertek = [str(e).strip()[:80] for e in ertek if len(str(e).strip()) >= 2][:200]
             if isinstance(ertek, str):
-                ertek = ertek.strip()[:200]
-                if not ertek and f.name != "nev" or f.name.endswith("_ora") and not re.fullmatch(r"(?:[01]\d|2[0-3]):[0-5]\d", ertek):
+                ertek = ertek.strip()[:1500 if f.name == "rolam" else 300]
+                if not ertek and f.name not in ("nev", "rolam") or f.name.endswith("_ora") and not re.fullmatch(r"(?:[01]\d|2[0-3]):[0-5]\d", ertek):
                     continue
             jo[f.name] = ertek
         return jo
 
     def modosit(self, nyers: dict) -> list[str]:
         """A felületről átírható beállítások. Visszaadja, mi változott."""
-        szabad = {"nev", "helyi_modell", "claude_be", "vedett_nevek", "reggeli_ora", "napzaro_ora", "emlekezteto_naptarba", "hang_modell"}
+        szabad = {"nev", "helyi_modell", "claude_be", "vedett_nevek", "reggeli_ora", "napzaro_ora", "emlekezteto_naptarba", "hang_modell", "rolam"}
         valtozott = []
         for nev, ertek in self._tisztit({k: v for k, v in nyers.items() if k in szabad}).items():
             if ertek != getattr(self, nev):

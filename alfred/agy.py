@@ -59,13 +59,13 @@ class Ollama:
         except (OSError, ValueError, KeyError):
             return None
 
-    def valaszol(self, uzenetek: list[dict], modell: str | None = None) -> tuple[str, dict]:
+    def valaszol(self, uzenetek: list[dict], modell: str | None = None, szerep: str = SZEREP) -> tuple[str, dict]:
         modell = modell or self.b.helyi_modell
         try:
             v = self._hiv("/api/chat", {
                 "model": modell, "stream": False, "think": False, "keep_alive": "10m",
                 "options": {"num_ctx": self.b.helyi_kontextus, "temperature": 0.4},
-                "messages": [{"role": "system", "content": SZEREP}, *uzenetek]}, self.b.helyi_idokorlat)
+                "messages": [{"role": "system", "content": szerep}, *({"role": u["role"], "content": u["content"]} for u in uzenetek)]}, self.b.helyi_idokorlat)
         except urllib.error.HTTPError as h:
             if h.code == 404:
                 raise AgyHiba(f"A helyi modell nincs letöltve ({modell}). Parancs: ollama pull {modell}") from h
@@ -113,7 +113,11 @@ class Claude:
         tiltott = {"ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL", "CLAUDECODE"}
         return {k: v for k, v in os.environ.items() if k not in tiltott}
 
-    def valaszol(self, uzenetek: list[dict]) -> str:
+    def valaszol(self, uzenetek: list[dict], szerep: str = SZEREP) -> str:
+        # Ami „csak a gépen” készült, vagy saját adatból született, az előzményként sem megy ki.
+        uzenetek = [u for u in uzenetek if not u.get("bizalmas")]
+        if not uzenetek:
+            raise AgyHiba("Ez a kérés nem mehet ki a gépről.")
         if not self.b.claude_be:
             raise AgyHiba("A Claude ki van kapcsolva a beállításokban.")
         ut = self.parancs()
@@ -126,7 +130,7 @@ class Claude:
         kerdes = "A beszélgetés eddig, az utolsó üzenetre válaszolj:\n\n" + "\n\n".join(sorok)
         eredmeny = "hiba"
         try:
-            valasz = self._futtat(ut, kerdes)
+            valasz = self._futtat(ut, kerdes, szerep)
             eredmeny = "válasz"
             return takaro.vissza(valasz)
         finally:
@@ -134,9 +138,9 @@ class Claude:
                         self.tar.ora(), "claude", kerdes, takaro.darab, eredmeny)
             self.tar.naploz("claude_hivas", karakter=len(kerdes), kitakart=takaro.darab, eredmeny=eredmeny)
 
-    def _futtat(self, ut: str, kerdes: str) -> str:
+    def _futtat(self, ut: str, kerdes: str, szerep: str) -> str:
         parancs = [ut, "-p", "--output-format", "json", "--tools", "", "--safe-mode", "--strict-mcp-config",
-                   "--no-session-persistence", "--system-prompt", SZEREP]
+                   "--no-session-persistence", "--system-prompt", szerep]
         extra = {"creationflags": 0x08000000} if sys.platform == "win32" else {}  # ne villanjon fel ablak
         with tempfile.TemporaryDirectory(prefix="alfred-") as ures:
             try:
@@ -175,25 +179,30 @@ def nehez(szoveg: str) -> bool:
 class Agy:
     def __init__(self, b: Beallitas, tar: Tar):
         self.b, self.ollama, self.claude = b, Ollama(b), Claude(b, tar)
-        self.most = ""  # ki dolgozik éppen: helyi | claude | üres
+        self._fut: list[str] = []  # a beszélgetés és egy feladat lépése egyszerre is dolgozhat
 
-    def _hiv(self, nev: str, uzenetek: list[dict]) -> str:
-        self.most = nev
+    @property
+    def most(self) -> str:
+        """Ki dolgozik éppen: helyi | claude | üres."""
+        return "claude" if "claude" in self._fut else self._fut[-1] if self._fut else ""
+
+    def _hiv(self, nev: str, uzenetek: list[dict], szerep: str) -> str:
+        self._fut.append(nev)
         try:
-            return self.claude.valaszol(uzenetek) if nev == "claude" else self.ollama.valaszol(uzenetek)[0]
+            return self.claude.valaszol(uzenetek, szerep) if nev == "claude" else self.ollama.valaszol(uzenetek, szerep=szerep)[0]
         finally:
-            self.most = ""
+            self._fut.remove(nev)
 
-    def valaszol(self, uzenetek: list[dict], kert: str = "auto") -> Valasz:
+    def valaszol(self, uzenetek: list[dict], kert: str = "auto", szerep: str = SZEREP, claude_elol: bool = False) -> Valasz:
         """kert: auto | helyi | claude. A „helyi” kérés soha nem megy ki a gépről."""
         if kert == "helyi":
-            return Valasz(self._hiv("helyi", uzenetek), "helyi")
-        claude_elol = kert == "claude" or nehez(uzenetek[-1]["content"])
+            return Valasz(self._hiv("helyi", uzenetek, szerep), "helyi")
+        claude_elol = claude_elol or kert == "claude" or nehez(uzenetek[-1]["content"])
         sorrend = ["claude", "helyi"] if claude_elol else ["helyi", "claude"]
         hibak = []
         for nev in sorrend:
             try:
-                szoveg = self._hiv(nev, uzenetek)
+                szoveg = self._hiv(nev, uzenetek, szerep)
             except AgyHiba as h:
                 hibak.append(str(h))
                 continue

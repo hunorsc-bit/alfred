@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import re
 import time
 from dataclasses import dataclass
+from datetime import date
 from typing import TYPE_CHECKING, Callable
 
 from . import mentes
@@ -57,12 +59,41 @@ def _ido(mag, p) -> str:
     return f"{t.tm_hour}:{t.tm_min:02d}, {t.tm_year}. {HONAP[t.tm_mon - 1]} {t.tm_mday}., {NAP[t.tm_wday]}."
 
 
+def _mikor(p: dict, alap: dict | None = None) -> tuple[str, str, int]:
+    """Nap, időpont, fontosság (0–3); ami nincs megadva, az az alapértéknél marad."""
+    a = {"nap": "", "ora": "", "fontos": 0} | (alap or {}) | {k: p[k] for k in ("nap", "ora", "fontos") if p.get(k) is not None}
+    try:
+        nap = date.fromisoformat(a["nap"]).isoformat() if a["nap"] else ""
+    except (ValueError, TypeError) as h:
+        raise EszkozHiba("Hibás dátum.") from h
+    if a["ora"] and not re.fullmatch(r"(?:[01]\d|2[0-3]):[0-5]\d", str(a["ora"])) or a["fontos"] not in (0, 1, 2, 3):
+        raise EszkozHiba("Hibás időpont vagy fontosság.")
+    return nap, a["ora"], a["fontos"]
+
+
+@eszkoz("teendo.modosit", Kockazat.IR)
+def _modosit(mag, p) -> str:
+    s = _egy(mag, p["szam"], "torolve IS NULL")
+    szoveg = " ".join(str(p.get("szoveg") or s["szoveg"]).split())[:500]
+    mag.tar.ir("UPDATE teendo SET szoveg=?, nap=?, ora=?, fontos=? WHERE id=?", szoveg, *_mikor(p, s), s["id"])
+    return f"Módosítottam: {szoveg}"
+
+
+@eszkoz("teendo.mara", Kockazat.IR)
+def _mara(mag, p) -> str:
+    """Ami korábbi napról maradt, átkerül a mai napra."""
+    m = date.fromtimestamp(mag.tar.ora()).isoformat()
+    n = mag.tar.ir("UPDATE teendo SET nap=? WHERE kesz IS NULL AND torolve IS NULL AND nap<>'' AND nap<?", m, m).rowcount
+    return f"{n} teendőt áttettem mára." if n else "Nincs elmaradt teendő."
+
+
 @eszkoz("teendo.uj", Kockazat.IR)
 def _uj(mag, p) -> str:
     szoveg = " ".join(str(p["szoveg"]).split())[:500]
     if not szoveg:
         raise EszkozHiba("Üres teendőt nem tudok felvenni.")
-    az = mag.tar.ir("INSERT INTO teendo(szoveg,letrehozva) VALUES(?,?)", szoveg, mag.tar.ora()).lastrowid
+    nap, ora, fontos = _mikor(p)
+    az = mag.tar.ir("INSERT INTO teendo(szoveg,letrehozva,nap,ora,fontos) VALUES(?,?,?,?,?)", szoveg, mag.tar.ora(), nap, ora, fontos).lastrowid
 
     def vissza() -> str:
         mag.tar.ir("UPDATE teendo SET torolve=? WHERE id=?", mag.tar.ora(), az)
@@ -154,11 +185,17 @@ def _sugo(mag, p) -> str:
             "mi van ma, mi lesz pénteken, naptár a héten\n"
             "írd be a naptárba: pénteken 10-kor felmérés (jóváhagyással)\n"
             "levelek\n"
-            "új teendő: Péter visszahívása\n"            "teendőim\n"
+            "új teendő: Péter visszahívása\n"
+            "teendőim\n"
+            "bevásárlólista: tej, kenyér; mi van a bevásárlólistán\n"
+            "költöttem 5400 forintot tankolásra; mennyit költöttem\n"
+            "jegyzet: a padló 18 mm vastag; keresd meg a jegyzeteimben: padló\n"
+            "dolgozz rajta: … (nagyobb munka, tervvel és szakértőkkel); indulhat; állítsd le a munkát\n"
+            "fejlesztés: … (kérés a Claude Code-nak, aki Alfrédot fejleszti)\n"
             "kész a 2\n"
             "töröld a 2-t (ehhez a jóváhagyásodat kérem)\n"
             "hozd vissza a 2-t\n"
             "stop (fél percen belül visszavonja az utolsót)\n"
             "mentés, állapot, hány óra van\n"
             "Bármi mást is kérdezhetsz, arra a helyi modell vagy a Claude válaszol. "
-            "Ha „Claude,” kezdettel írsz, biztosan ő felel.")
+            "Ha „Claude,” kezdettel írsz, biztosan ő felel. Szakértőt is szólíthatsz: Friday, Dr. Strange, Rose, Steve, Zeus, Veronica.")

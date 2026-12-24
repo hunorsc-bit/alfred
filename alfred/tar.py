@@ -42,6 +42,32 @@ SEMAK = [
         szolt REAL, torolve REAL, naptar TEXT NOT NULL DEFAULT '');
     CREATE INDEX emlekezteto_mikor ON emlekezteto(mikor);
     """,
+    # 0.5.0: magánközpont (tételek napi pipákkal), szakértők, feladatkártyák
+    """
+    ALTER TABLE teendo ADD COLUMN nap TEXT NOT NULL DEFAULT '';
+    ALTER TABLE teendo ADD COLUMN ora TEXT NOT NULL DEFAULT '';
+    ALTER TABLE teendo ADD COLUMN fontos INTEGER NOT NULL DEFAULT 0;
+    ALTER TABLE uzenet ADD COLUMN szakerto TEXT NOT NULL DEFAULT '';
+    ALTER TABLE uzenet ADD COLUMN bizalmas INTEGER NOT NULL DEFAULT 0;
+    UPDATE uzenet SET bizalmas=1 WHERE agy='helyi' OR valasz_erre IN (SELECT id FROM uzenet WHERE agy='helyi');
+    CREATE TABLE magan (
+        id INTEGER PRIMARY KEY AUTOINCREMENT, fajta TEXT NOT NULL, szulo INTEGER NOT NULL DEFAULT 0,
+        nap TEXT NOT NULL DEFAULT '', adat TEXT NOT NULL, letrehozva REAL NOT NULL, torolve REAL);
+    CREATE INDEX magan_fajta ON magan(fajta, nap);
+    CREATE TABLE pipa (
+        tetel INTEGER NOT NULL, nap TEXT NOT NULL, ertek REAL NOT NULL, PRIMARY KEY (tetel, nap)) WITHOUT ROWID;
+    CREATE TABLE munka (
+        id INTEGER PRIMARY KEY AUTOINCREMENT, cel TEXT NOT NULL, agy TEXT NOT NULL, allapot TEXT NOT NULL, uzenet TEXT NOT NULL DEFAULT '',
+        osszegzes TEXT NOT NULL DEFAULT '', forras TEXT NOT NULL DEFAULT '', letrehozva REAL NOT NULL, kesz REAL, torolve REAL);
+    CREATE TABLE lepes (
+        id INTEGER PRIMARY KEY AUTOINCREMENT, munka INTEGER NOT NULL, szakerto TEXT NOT NULL, feladat TEXT NOT NULL,
+        allapot TEXT NOT NULL DEFAULT 'var', eredmeny TEXT NOT NULL DEFAULT '', forras TEXT NOT NULL DEFAULT '',
+        bizalmas INTEGER NOT NULL DEFAULT 0, kezdve REAL, kesz REAL);
+    CREATE INDEX lepes_munka ON lepes(munka);
+    CREATE TABLE fejlesztes (
+        id INTEGER PRIMARY KEY AUTOINCREMENT, szoveg TEXT NOT NULL, allapot TEXT NOT NULL DEFAULT 'uj', valasz TEXT NOT NULL DEFAULT '',
+        letrehozva REAL NOT NULL, modositva REAL NOT NULL, torolve REAL);
+    """,
 ]
 KEZDOLANC = "0" * 64
 
