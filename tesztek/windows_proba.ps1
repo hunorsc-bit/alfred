@@ -48,17 +48,17 @@ $f = Join-Path $PSScriptRoot '..\windows\frissit.ps1'
 Kell ((Get-Content (Join-Path $cel 'alfred\__init__.py') -Raw) -match '0\.9\.0') 'az új változat a helyén'
 Kell ((Get-Content (Join-Path $cel 'elozo\alfred\__init__.py') -Raw) -match '0\.4\.0') 'a régi az elozo mappában'
 Kell (Test-Path (Join-Path $cel 'windows\frissit.ps1')) 'a frissítő szkript a program mellett'
-$e = Get-Content (Join-Path $adat 'frissites\eredmeny.json') -Raw | ConvertFrom-Json
+$e = Get-Content (Join-Path $adat 'frissites\eredmeny.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 Kell ($e.jo -and $e.verzio -eq '0.9.0' -and $e.szoveg -match 'állj vissza') 'eredmény: sikerült, a teljes szöveggel'
 & $f -Proba -Vissza -Cel $cel -Python 'python' -Adat $adat -Regi '0.9.0'
 Kell ((Get-Content (Join-Path $cel 'alfred\__init__.py') -Raw) -match '0\.4\.0') 'visszaállás: a régi a helyén'
 Kell ((Get-Content (Join-Path $cel 'elozo\alfred\__init__.py') -Raw) -match '0\.9\.0') 'visszaállás után az új az elozo mappában'
 Init (Join-Path $gy 'rossz') '0.8.0'
 & $f -Proba -Cel $cel -Python 'python' -Adat $adat -Regi '0.4.0' -Uj (Join-Path $gy 'rossz') -Verzio '0.9.0'
-$e = Get-Content (Join-Path $adat 'frissites\eredmeny.json') -Raw | ConvertFrom-Json
+$e = Get-Content (Join-Path $adat 'frissites\eredmeny.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 Kell (-not $e.jo -and ((Get-Content (Join-Path $cel 'alfred\__init__.py') -Raw) -match '0\.4\.0')) 'eltérő verziójú csomagot nem telepít'
 & $f -Proba -ProbaNemValaszol -Cel $cel -Python 'python' -Adat $adat -Regi '0.4.0' -Uj $csomag -Verzio '0.9.0'
-$e = Get-Content (Join-Path $adat 'frissites\eredmeny.json') -Raw | ConvertFrom-Json
+$e = Get-Content (Join-Path $adat 'frissites\eredmeny.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 Kell (-not $e.jo -and ((Get-Content (Join-Path $cel 'alfred\__init__.py') -Raw) -match '0\.4\.0')) 'ha az új nem válaszol, a régi visszakerül'
 Kell ((Get-Content (Join-Path $cel 'elozo\alfred\__init__.py') -Raw) -match '0\.9\.0') 'a hibás új az elozo mappában marad'
 Kell (-not (Test-Path (Join-Path $cel '_uj')) -and -not (Test-Path (Join-Path $cel '_csere'))) 'nem marad félkész mappa'
