@@ -24,6 +24,11 @@ A felhasználóval magyarul, tömören. Kérdést választható lehetőségekkel
 - A szerver csak a 127.0.0.1 címen figyel.
 - A repó nyilvános: személyes adat, adatbázis, jelszó, PIN, token soha nem kerülhet bele.
 
+## Segítők (`.claude/agents/`)
+- `tervezo` (Opus): nagyobb változás előtt · `kodolo` (Sonnet): a terv egy lépése · `kereso` (Haiku): gyors keresés · `atnezo` (Opus): szakasz végén, feltöltés előtt mindig.
+- Könnyű munka olcsóbb modellre megy, a nehéz az erősebbre. Egyszerre legfeljebb három segítő fusson, hogy az előfizetés kerete kitartson.
+- Külső ügynökcsomag (például Ruflo) csak a felhasználó külön döntésével kerülhet a projektbe.
+
 ## Kód
 - Python alapkönyvtár, külső csomag csak indokolt esetben, a felhasználó jóváhagyásával.
 - Kevés és egyszerű: új eszköz csak akkor, ha a szakaszhoz kell.
