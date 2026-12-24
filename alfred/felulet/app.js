@@ -129,6 +129,7 @@ function bevitelEpit() {
     try {
       await api('uzenet', { szoveg, agy: a.agy, kulcs });
       kulcs = null; if (beirt) { bevitel.value = ''; magassag(); }
+      kuldGomb.disabled = false; // a következő üzenet ne várjon a frissítésre
       await frissit(true);
       if (a.lap === 'hud') { hud.elem.scrollTop = 0; hudTolt(); }
     } catch (e) { hiba.textContent = e.message + (beirt ? ' Az üzeneted itt maradt.' : ''); hiba.hidden = false; }
