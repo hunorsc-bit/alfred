@@ -52,7 +52,7 @@ class Fejlesztes(Alap):
         self.assertEqual(fejlesztes.keresek(m)[0]["allapot"], "kerdes")
 
     def _mappa(self):
-        d = self.mappa / "fejl"
+        d = self.mappa.resolve() / "fejl"
         (d / ".git").mkdir(parents=True)
         for f in ("CLAUDE.md", "fejlesztes.cmd"):
             (d / f).write_text("x", encoding="utf-8")

@@ -247,8 +247,9 @@ export function maganLapok({ h, api, a, resz, ures, tolt, cedula, frissit, lapra
   addEventListener('pagehide', kiment); document.addEventListener('visibilitychange', () => { if (document.hidden) kiment(); });
   async function jegyzetLap() {
     await kiment(); const d = await nyit('jegyzet', ''); if (!d) return;
-    const j = d.jegyzetek.find((x) => x.id === jegyzet) || d.jegyzetek[0], valt = async (id) => { await kiment(); jegyzet = id; await jegyzetLap(); };
-    const ujLap = async () => { await kiment(); const v = await api('magan/uj', { fajta: 'jegyzet' }); jegyzet = +v.szoveg; await jegyzetLap(); oldal().querySelector('.m-jegycim')?.focus(); };
+    if (fuggo) Object.assign(d.jegyzetek.find((x) => x.id === fuggo.adat.id) || {}, fuggo.adat); // ami még nem ment el, az az érvényes
+    const j = d.jegyzetek.find((x) => x.id === jegyzet) || d.jegyzetek[0], valt = async (id) => { if (!(await kiment())) return; jegyzet = id; await jegyzetLap(); };
+    const ujLap = async () => { if (!(await kiment())) return; const v = await api('magan/uj', { fajta: 'jegyzet' }); jegyzet = +v.szoveg; await jegyzetLap(); oldal().querySelector('.m-jegycim')?.focus(); };
     const cime = (x) => x.cim || x.szoveg.split('\n')[0].slice(0, 60) || (x.rajz.length ? 'Rajz' : 'Üres jegyzet');
     const lapok = h('section', { class: 'panel m-lapok' }, cimsor('Jegyzetek', plusz('Új jegyzet', ujLap)), h('nav', { 'aria-label': 'Jegyzetek' }, d.jegyzetek.map((x) => h('button', { type: 'button', 'aria-current': x === j ? 'true' : null, onclick: () => valt(x.id) }, h('b', {}, cime(x)), h('span', { class: 'apro' }, kiir(iso(new Date((x.modositva || x.letrehozva) * 1000)), { month: 'short', day: 'numeric' }))))));
     if (!j) { kirak(d, h('div', { class: 'm-jegyzet' }, lapok, h('div', { class: 'm-papir ures' }, ures('Még nincs jegyzeted.'), h('button', { class: 'fo-gomb', onclick: ujLap }, 'Új jegyzet')))); return; }

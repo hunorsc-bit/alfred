@@ -97,9 +97,9 @@ polish.measure;Tartalék;01 Céges központ;Kérésre;magyar szövegmérés: 10 
 task.add;Kész;02 Magánközpont;1. Alapfelület és központi AI;feladat létrehozása;ír;Friday (napi szervező);teendo.uj;app/alfred/tools.py
 task.cancel;Kész;02 Magánközpont;1. Alapfelület és központi AI;feladat megszakítása;ír;Friday (napi szervező);teendo.torol;app/alfred/tools.py
 task.done;Kész;02 Magánközpont;1. Alapfelület és központi AI;feladat késznek jelölése;ír;Friday (napi szervező);teendo.kesz;app/alfred/tools.py
-task.edit;Beépíthető;02 Magánközpont;1. Alapfelület és központi AI;teendő módosítása (id, title? új cím, due? határidő: ÉÉÉÉ-HH-NN / holnap / péntek);ír;Friday (napi szervező);;app/alfred/e4tools.py
+task.edit;Kész;02 Magánközpont;1. Alapfelület és központi AI;teendő módosítása (id, title? új cím, due? határidő: ÉÉÉÉ-HH-NN / holnap / péntek);ír;Friday (napi szervező);teendo.modosit;app/alfred/e4tools.py
 task.list;Kész;02 Magánközpont;1. Alapfelület és központi AI;feladatok listája;olvas;Friday (napi szervező);teendo.lista;app/alfred/tools.py
-task.search;Beépíthető;02 Magánközpont;1. Alapfelület és központi AI;keresés a teendők között – a lezártak is (query);olvas;Friday (napi szervező);;app/alfred/e4tools.py
+task.search;Kész;02 Magánközpont;1. Alapfelület és központi AI;keresés a teendők között – a lezártak is (query);olvas;Friday (napi szervező);keres.sajat;app/alfred/e4tools.py
 activity.today;Beépíthető;02 Magánközpont;3. Céges és magánmodul;ki mit csinált: ügynökönkénti műveletek a nyomkövetésből (hours?=24);olvas;Friday (napi szervező);;app/alfred/insights.py
 birthday.set;Beépíthető;02 Magánközpont;3. Céges és magánmodul;születésnap feljegyzése (name, date: május 3 / 05-03 / 1990-05-03) – jóváhagyással;ír;Friday (napi szervező);;app/alfred/fury.py
 birthday.upcoming;Beépíthető;02 Magánközpont;3. Céges és magánmodul;közelgő születésnapok (days? alap 30);olvas;Friday (napi szervező);;app/alfred/fury.py
@@ -144,17 +144,17 @@ gift.idea;Tartalék;02 Magánközpont;Kérésre;ajándékötlet feljegyzése (na
 gift.list;Tartalék;02 Magánközpont;Kérésre;ajándékötletek (name?);olvas;;;app/alfred/fury.py
 goal.add;Tartalék;02 Magánközpont;Kérésre;cél felvétele (title, due? határidő, habit? kapcsolódó szokás);ír;;;app/alfred/e4tools.py
 goal.list;Tartalék;02 Magánközpont;Kérésre;nyitott célok és haladás (határidő, kapcsolódó szokás sorozata);olvas;;;app/alfred/e4tools.py
-habit.add;Tartalék;02 Magánközpont;Kérésre;új szokás felvétele (name, per_week? 1–7, alap: naponta);ír;;;app/alfred/lifestyle.py
-habit.archive;Tartalék;02 Magánközpont;Kérésre;"szokás archiválása (name; a pipák megmaradnak)";ír;;;app/alfred/lifestyle.py
-habit.check;Tartalék;02 Magánközpont;Kérésre;szokás kipipálása (name, day?: ma/tegnap/ÉÉÉÉ-HH-NN);ír;;;app/alfred/lifestyle.py
-habit.list;Tartalék;02 Magánközpont;Kérésre;szokások mai állapota és sorozata;olvas;;;app/alfred/lifestyle.py
+habit.add;Kész;02 Magánközpont;Kérésre;új szokás felvétele (name, per_week? 1–7, alap: naponta);ír;;magan.uj (szokás);app/alfred/lifestyle.py
+habit.archive;Kész;02 Magánközpont;Kérésre;"szokás archiválása (name; a pipák megmaradnak)";ír;;magan.torol (szokás, 30 napig visszahozható);app/alfred/lifestyle.py
+habit.check;Kész;02 Magánközpont;Kérésre;szokás kipipálása (name, day?: ma/tegnap/ÉÉÉÉ-HH-NN);ír;;magan.pipa (szokás);app/alfred/lifestyle.py
+habit.list;Kész;02 Magánközpont;Kérésre;szokások mai állapota és sorozata;olvas;;Magánközpont, Ma;app/alfred/lifestyle.py
 habit.stats;Tartalék;02 Magánközpont;Kérésre;szokás-kimutatás: teljesítés % és leghosszabb sorozat (name?, days?=30);olvas;;;app/alfred/e4tools.py
-habit.uncheck;Tartalék;02 Magánközpont;Kérésre;szokás pipájának visszavonása (name, day?);ír;;;app/alfred/lifestyle.py
+habit.uncheck;Kész;02 Magánközpont;Kérésre;szokás pipájának visszavonása (name, day?);ír;;magan.pipa (szokás);app/alfred/lifestyle.py
 journal.add;Tartalék;02 Magánközpont;Kérésre;naplóbejegyzés (text, day?: ma/tegnap/ÉÉÉÉ-HH-NN);ír;;;app/alfred/lifestyle.py
 journal.onthisday;Tartalék;02 Magánközpont;Kérésre;naplóbejegyzések a korábbi évek ugyanezen napjáról (day?);olvas;;;app/alfred/lifestyle.py
 journal.recent;Tartalék;02 Magánközpont;Kérésre;legutóbbi naplóbejegyzések (n?);olvas;;;app/alfred/lifestyle.py
 journal.search;Tartalék;02 Magánközpont;Kérésre;keresés a naplóban (query, n?);olvas;;;app/alfred/lifestyle.py
-mood.log;Tartalék;02 Magánközpont;Kérésre;hangulat rögzítése (score 1–5, note?);ír;;;app/alfred/lifestyle.py
+mood.log;Kész;02 Magánközpont;Kérésre;hangulat rögzítése (score 1–5, note?);ír;;magan.nap (közérzet, energia);app/alfred/lifestyle.py
 mood.week;Tartalék;02 Magánközpont;Kérésre;hangulat az elmúlt 7 napban;olvas;;;app/alfred/lifestyle.py
 music.moods;Tartalék;02 Magánközpont;Kérésre;a zenemappa áttekintése hangulatok szerint;olvas;;;app/alfred/jerome.py
 music.next;Tartalék;02 Magánközpont;Kérésre;következő szám;ír;;;app/alfred/jerome.py
@@ -291,10 +291,10 @@ nb.add;Beépíthető;08 Tudásközpont;3. Céges és magánmodul;dokumentum hozz
 nb.ask;Beépíthető;08 Tudásközpont;3. Céges és magánmodul;kérdés egy forrásfüzethez, forrásmegjelöléssel (name, question);olvas;Rose (kutatás);;app/alfred/notebook.py
 nb.list;Beépíthető;08 Tudásközpont;3. Céges és magánmodul;forrásfüzetek listája;olvas;Rose (kutatás);;app/alfred/notebook.py
 nb.summary;Beépíthető;08 Tudásközpont;3. Céges és magánmodul;egy forrásfüzet összefoglalója (felolvasható) (name);olvas;Rose (kutatás);;app/alfred/notebook.py
-note.add;Beépíthető;08 Tudásközpont;3. Céges és magánmodul;jegyzet mentése;ír;Friday (napi szervező);;app/alfred/tools.py
-note.delete;Beépíthető;08 Tudásközpont;3. Céges és magánmodul;jegyzet törlése;töröl;Friday (napi szervező);;app/alfred/tools.py
-note.list;Beépíthető;08 Tudásközpont;3. Céges és magánmodul;legutóbbi jegyzetek;olvas;Friday (napi szervező);;app/alfred/tools.py
-note.search;Beépíthető;08 Tudásközpont;3. Céges és magánmodul;keresés a jegyzetekben;olvas;Friday (napi szervező);;app/alfred/tools.py
+note.add;Kész;08 Tudásközpont;3. Céges és magánmodul;jegyzet mentése;ír;Friday (napi szervező);jegyzet.uj;app/alfred/tools.py
+note.delete;Kész;08 Tudásközpont;3. Céges és magánmodul;jegyzet törlése;töröl;Friday (napi szervező);magan.torol (jegyzet);app/alfred/tools.py
+note.list;Kész;08 Tudásközpont;3. Céges és magánmodul;legutóbbi jegyzetek;olvas;Friday (napi szervező);Magánközpont, Jegyzet;app/alfred/tools.py
+note.search;Kész;08 Tudásközpont;3. Céges és magánmodul;keresés a jegyzetekben;olvas;Friday (napi szervező);keres.sajat;app/alfred/tools.py
 office.files;Beépíthető;08 Tudásközpont;3. Céges és magánmodul;a Kimenet és a Sablonok mappa tartalma;olvas;Dr. Strange (fájlok és tudás);;app/alfred/stark.py
 pdf.table;Beépíthető;08 Tudásközpont;3. Céges és magánmodul;táblázatok kinyerése PDF-ből (vagy Wordből) Excelbe a Kimenet mappába (path);ír;Dr. Strange (fájlok és tudás);;app/alfred/docconv.py
 research.list;Beépíthető;08 Tudásközpont;3. Céges és magánmodul;kutatások listája, vagy egy kutatás állapota (job?);olvas;Rose (kutatás);;app/alfred/research60.py
@@ -341,7 +341,7 @@ banner.status;Kész;09 Rendszerfelügyelet;6. Adminisztráció és rendszerfelü
 banner.stop;Beépíthető;09 Rendszerfelügyelet;6. Adminisztráció és rendszerfelügyelet;vészleállítás: a futó generálás megszakítása és a modell kiürítése;ír;Gépház (háttér);;app/alfred/tools.py
 banner.unload;Beépíthető;09 Rendszerfelügyelet;6. Adminisztráció és rendszerfelügyelet;a modell kiürítése a memóriából;ír;Gépház (háttér);;app/alfred/tools.py
 dev.publish;Beépíthető;09 Rendszerfelügyelet;6. Adminisztráció és rendszerfelügyelet;Steve-feladat kiküldése GitHub-issue-ként a nyilvános repóba (id) – mindig jóváhagyással;külső;Steve (weboldal);;app/alfred/tools.py
-dev.task;Beépíthető;09 Rendszerfelügyelet;6. Adminisztráció és rendszerfelügyelet;fejlesztési feladat Steve-nek (hangból is): igény + feladatlap a Claude Code-nak (text);ír;Steve (weboldal);;app/alfred/tools.py
+dev.task;Kész;09 Rendszerfelügyelet;6. Adminisztráció és rendszerfelügyelet;fejlesztési feladat Steve-nek (hangból is): igény + feladatlap a Claude Code-nak (text);ír;Steve (weboldal);fejlesztes.uj;app/alfred/tools.py
 doctor.run;Beépíthető;09 Rendszerfelügyelet;6. Adminisztráció és rendszerfelügyelet;Rendszerellenőrzés;olvas;Gépház (háttér);;app/alfred/core.py
 measure.report;Beépíthető;09 Rendszerfelügyelet;6. Adminisztráció és rendszerfelügyelet;a mérések összesítője: modellek, tudástár-minőség, hang, akku, saját használat napjai;olvas;Gépház (háttér);;app/alfred/measure50.py
 metrics.show;Beépíthető;09 Rendszerfelügyelet;6. Adminisztráció és rendszerfelügyelet;hatékonysági mérőszámok: késleltetés, modellhasználat, token/mp, jóváhagyások (days? 1–30);olvas;Gépház (háttér);;app/alfred/tools.py
@@ -352,9 +352,9 @@ ultron.rerun;Beépíthető;09 Rendszerfelügyelet;6. Adminisztráció és rendsz
 ultron.status;Beépíthető;09 Rendszerfelügyelet;6. Adminisztráció és rendszerfelügyelet;Ultron háttérfelügyelet: Forge, mentés, lemez, napló, frissítés állapota;olvas;Gépház (háttér);;app/alfred/ultron.py
 ultron.update_check;Beépíthető;09 Rendszerfelügyelet;6. Adminisztráció és rendszerfelügyelet;újabb kiadás keresése és letöltése (telepíteni nem telepít);ír;Gépház (háttér);;app/alfred/ultron.py
 ultron.update_status;Beépíthető;09 Rendszerfelügyelet;6. Adminisztráció és rendszerfelügyelet;távfrissítés állapota: futó és várakozó verzió;olvas;Gépház (háttér);;app/alfred/ultron.py
-dev.add;Tartalék;09 Rendszerfelügyelet;Kérésre;fejlesztési igény rögzítése egy ügynökhöz (agent, text);ír;;;app/alfred/tools.py
-dev.done;Tartalék;09 Rendszerfelügyelet;Kérésre;fejlesztési igény lezárása vagy újranyitása (id, state? done|open);ír;;;app/alfred/tools.py
-dev.list;Tartalék;09 Rendszerfelügyelet;Kérésre;fejlesztési igények listázása (agent?, status? open|done|all);olvas;;;app/alfred/tools.py
+dev.add;Kész;09 Rendszerfelügyelet;Kérésre;fejlesztési igény rögzítése egy ügynökhöz (agent, text);ír;;fejlesztes.uj;app/alfred/tools.py
+dev.done;Kész;09 Rendszerfelügyelet;Kérésre;fejlesztési igény lezárása vagy újranyitása (id, state? done|open);ír;;fejlesztes: a Claude Code írja vissza (python -m alfred --keres);app/alfred/tools.py
+dev.list;Kész;09 Rendszerfelügyelet;Kérésre;fejlesztési igények listázása (agent?, status? open|done|all);olvas;;fejlesztes.lista;app/alfred/tools.py
 pkg.export;Tartalék;09 Rendszerfelügyelet;Kérésre;saját eszköz kiírása .alfred csomagba a Kimenet mappába (name);ír;;;app/alfred/extend.py
 pkg.import;Tartalék;09 Rendszerfelügyelet;Kérésre;.alfred csomag telepítése ellenőrzéssel: hash, Sentinel, jóváhagyás (path);ír;;;app/alfred/extend.py
 ultron.usb_backup;Tartalék;09 Rendszerfelügyelet;Kérésre;titkosított mentés a kijelölt pendrive-ra (drive?);ír;;;app/alfred/ultron.py

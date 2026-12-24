@@ -212,14 +212,15 @@ def lap(mag: "Mag") -> dict:
     most = mag.tar.ora()
     tol, ig = nap_hatarai(most)
     h_tol, h_ig = nap_hatarai(most, 1)
-    nyitott = mag.tar.sorok("SELECT id,szoveg,letrehozva FROM teendo WHERE kesz IS NULL AND torolve IS NULL ORDER BY id")
+    nyitott = mag.tar.sorok("SELECT id,szoveg,letrehozva,nap FROM teendo WHERE kesz IS NULL AND torolve IS NULL "
+                             "ORDER BY CASE WHEN nap='' THEN 1 WHEN nap<=? THEN 0 ELSE 2 END, fontos DESC, id", datetime.fromtimestamp(most).date().isoformat())
     levelek = mag.posta.levelek() if mag.posta.bekotve() else []
     return {
         "most": most, "esemenyek": mag.naptar.esemenyek(tol, ig), "holnapi": mag.naptar.esemenyek(h_tol, h_ig),
         "emlekeztetok": emlekeztetok(mag, h_ig), "legfontosabb": nyitott[:3], "nyitott": len(nyitott),
         "levelek": [x for x in levelek if x["fontos"]][:5], "olvasatlan": len(levelek),
         "elkeszult": mag.tar.sorok("SELECT id,szoveg FROM teendo WHERE kesz>=? AND torolve IS NULL ORDER BY kesz", tol),
-        "elakadt": [x for x in nyitott if most - x["letrehozva"] > ELAKADT_NAP * 86400][:5],
+        "elakadt": [x for x in nyitott if most - x["letrehozva"] > ELAKADT_NAP * 86400 and x["nap"] <= datetime.fromtimestamp(most).date().isoformat()][:5],
         "gmail": mag.posta.bekotve(), "icloud": mag.naptar.bekotve(),
     }
 

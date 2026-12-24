@@ -1,4 +1,6 @@
-# Tesztkártya (0.4.0)
+# Tesztkártya (0.5.0)
+
+**Az első fél óra a Legion Gón:** telepítés, PIN, egy teendő, egy kérdés a helyi modellnek, a Magánközpont Ma lapja, egy feladatkártya. A többi ráér.
 
 A végén, egyben próbáljuk ki. Akkor kész, ha minden sor ki van pipálva, és Alfréd 7 napig leállás nélkül futott.
 
@@ -25,6 +27,27 @@ A végén, egyben próbáljuk ki. Akkor kész, ha minden sor ki van pipálva, é
 - [ ] A csúszka ujjal húzva jóváhagy
 - [ ] Alvó Legion Gónál érthető hibaüzenet jön, és a beírt szöveg megmarad
 
+## Magánközpont
+- [ ] Ma: napirendi pont felvétele, kipipálása; a hét fiolája emelkedik
+- [ ] Követő (víz, 8 pohár), szokás, közérzet: másnap üresen indul, a tegnapi megmarad
+- [ ] Teendők: felvétel napra és fontossággal; ami elmaradt, másnap az Elmaradt résznél van
+- [ ] „bevásárlólista: tej, kenyér” írásban és hangban is; a boltban az iPhone-on kipipálható
+- [ ] Jegyzet: ujjal vagy tollal rajzolva is, a másik eszközön is megjelenik
+- [ ] Pénz: „költöttem 5400 forintot tankolásra” jó összeggel és kategóriával kerül be
+- [ ] Törlés mindenhol csúszkát kér, és a lap alján visszahozható
+
+## Szakértők és feladatkártyák
+- [ ] „Hogyan osszam be a holnapi napomat?”: Friday válaszol, a gépen, a saját programjaidból
+- [ ] „Veronica, írj egy rövid posztot…”: Veronica válaszol
+- [ ] Feladatok: egy valódi cél; a terv értelmes, a lépés kivehető, „Indulhat” után halad, megállítható
+- [ ] A Word-jelentés megnyílik a Legion Gón és az iPhone-on is
+- [ ] Mennyi idő alatt lesz kész egy háromlépéses feladat a helyi modellel, és mennyi alatt a Claude-dal
+
+## Fejlesztés a Claude Code-dal
+- [ ] `fejlesztes.cmd` végigfut, a másolat elkészül
+- [ ] Az iPhone-on a Claude alkalmazás Code részében megjelenik az „Alfréd fejlesztése”
+- [ ] Egy Alfrédban felvett kérést a Claude Code lát, és az állapota visszajön Alfrédba
+
 ## Magyar hang
 - [ ] A telepítő letölti a beszédfelismerőt; a Beállítások, Hang résznél „a gépen fut” látszik
 - [ ] Legion Go: „Beszélj hozzám”, majd „új teendő, csavar rendelése”: magától befejezi, felveszi, kimondja
@@ -43,4 +66,4 @@ A végén, egyben próbáljuk ki. Akkor kész, ha minden sor ki van pipálva, é
 - [ ] Emlékeztető a naptárba is: az iPhone akkor is szól, ha a Legion Go alszik
 - [ ] Válasz egy saját magadnak küldött levélre: csak a csúszka után megy el, és pontosan az, amit láttál
 - [ ] Reggel 8-kor és délután 5-kor megjön az összefoglaló; ha a gép aludt, ébredés után
-- [ ] Újratelepítés után a jelszavak és a kulcsok megmaradnak
+- [ ] `frissites.cmd` után a jelszavak, a kulcsok és a Magánközpont adatai megmaradnak

@@ -21,7 +21,8 @@ _FAJLOK = {
 
 
 def _stilus(az: str, nev: str, meret: int, felkover: bool, elotte: int, utana: int, szint: int | None = None) -> str:
-    return (f'<w:style w:type="paragraph" {"w:default=\"1\" " if az == "Normal" else ""}w:styleId="{az}"><w:name w:val="{nev}"/>'
+    alap = 'w:default="1" ' if az == "Normal" else ""
+    return (f'<w:style w:type="paragraph" {alap}w:styleId="{az}"><w:name w:val="{nev}"/>'
             + ('' if az == "Normal" else '<w:basedOn w:val="Normal"/><w:next w:val="Normal"/>')
             + f'<w:pPr>{"<w:keepNext/>" if szint is not None else ""}<w:spacing w:before="{elotte}" w:after="{utana}" w:line="276" w:lineRule="auto"/>'
             + (f'<w:outlineLvl w:val="{szint}"/>' if szint is not None else '')

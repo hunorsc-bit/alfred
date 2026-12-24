@@ -42,6 +42,7 @@ Idegen munkákról a repóba nem kerül kép (a repó nyilvános); csak leírás
 | [026](026-elo-reszfeladatok.md) | @saraev.clips videó | élő részfeladat-lista (kész/fut/vár); napzáró kártyák | csevegés, Ma nézet | ötlet |
 | [027](027-dashboard-v15-es-ui-konyvtarak.md) | képernyőfelvétel (Dashboard V15), @artofthepossible.ai | egy kiemelt kártya, sötét sziget világos lapon, Sankey az időről | Ma nézet (világos), heti visszatekintés | ötlet |
 | [028](028-fejlesztoi-forrasok.md) | „5 awesome sites for web developers” linklista | kész komponensek, színmérés képről, ötletfal | Alfréd apró visszajelzései, weboldalak | vizsgálandó |
+| [029](029-napi-tervezo.md) | napi tervező alkalmazás videója | napi haladás egy számban, hétsáv, áthozott teendők, étrendrács, „mennyi marad” | 02 Magánközpont | beépítve, saját megjelenéssel |
 
 ## Mintakatalógus (minden lapból összegyűjtve)
 
@@ -145,3 +146,8 @@ Idegen munkákról a repóba nem kerül kép (a repó nyilvános); csak leírás
 | M-EGYKIEMELT | Képernyőnként egy kiemelőszínre töltött kártya, minden más semleges | 027 | Ma nézet, Kezdőlap |
 | M-SOTETSZIGET | Világos lapon egy sötét kártya a legközelebbi eseménynek | 027 | Ma nézet |
 | M-IDOFOLYAM | Sankey-szalagok: a hét órái témánként | 027 | heti visszatekintés |
+| M-NAPISZAM | A nap minden pipálható tétele egyetlen számban | 029 | Magánközpont, Ma (beépítve) |
+| M-HETSAV | A hét napjai, mindegyiken a haladás szintje | 029 | Magánközpont, Ma és Rutin (beépítve) |
+| M-ATHOZOTT | Az elmaradt teendők külön, egy gombbal mára | 029 | Magánközpont, Teendők (beépítve) |
+| M-ETRENDRACS | Heti étrend napi oszlopokban | 029 | Magánközpont, Bevásárlás (beépítve) |
+| M-MARAD | A hónap egyetlen fő száma: mennyi marad | 029 | Magánközpont, Pénz (beépítve) |

@@ -55,7 +55,7 @@ SZAKERTOK: dict[str, Szakerto] = {s.kulcs: s for s in (
     Szakerto("rose", "Rose", "kutatás és összehasonlítás",
              "Utánajársz dolgoknak: lehetőségek, árak, szabályok, összehasonlítás. A webet most nem éred el, ezért csak azt írd, amit biztosan tudsz, jelöld, ami azóta változhatott, "
              "és a végén sorold fel, minek és melyik hivatalos helyen kell utánanézni.",
-             (("nezz(?:el|uk)? utana", 5), ("jarj utana", 5), ("derits", 4), ("hasonlit", 3), ("ujdonsag", 4), ("mennyibe kerul", 4), ("(?:meg)?eri(?: meg)?", 1), ("erdemes", 2), ("versenytars", 4),
+             (("nezz(?:el|uk)? utana", 5), ("jarj utana", 5), ("keress ra", 5), ("derits", 4), ("hasonlit", 3), ("ujdonsag", 4), ("mennyibe kerul", 4), ("(?:meg)?eri(?: meg)?", 1), ("erdemes", 2), ("versenytars", 4),
               ("konkurenc", 4), ("tamogatas", 3), ("palyazat", 3), ("jogszabaly", 3), ("rendelet", 2), ("engedely", 2), ("kulfold", 2), ("gyarto", 2), ("marka", 2), ("kutat", 4), ("piac", 2), ("velemeny", 2),
               ("arfolyam", 3), ("mennyi most", 2), ("legjobb", 1)),
              agy="claude", korlat="A webet még nem éri el, ezért azt is leírja, minek kell utánanézned. Az élő keresés az 5. szakaszban jön."),

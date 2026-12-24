@@ -55,9 +55,20 @@ def _nap(m: re.Match, eredeti: str) -> dict:
     return {"nap": hajt(eredeti[m.start("nap"):m.end("nap")]) if m["nap"] else "ma"}
 
 
+def _osszeg(nyers: str, szorzo: str | None) -> int:
+    """„5 400”, „5.400”, „12 ezer”, „1,5 millió”. Amit nem lehet egyértelműen érteni („5.4”), arra 0: pénznél nem találgatunk."""
+    nyers = nyers.strip(" .,").replace(" ", "")
+    if re.fullmatch(r"\d+|\d{1,3}(?:\.\d{3})+", nyers):
+        egesz = int(nyers.replace(".", ""))
+        return egesz * {"ezer": 1000, "millio": 10**6}.get(szorzo or "", 1)
+    if szorzo and re.fullmatch(r"\d+[.,]\d{1,2}", nyers):
+        return round(float(nyers.replace(",", ".")) * {"ezer": 1000, "millio": 10**6}[szorzo])
+    return 0
+
+
 def _kiadas(m: re.Match, eredeti: str) -> dict | None:
     """Összeg és hogy mire. A céges költés nem a magánpénz közé való, azt a beszélgetésre hagyjuk."""
-    osszeg = int(re.sub(r"\D", "", m["osszeg"])) * (1000 if m["ezer"] else 1)
+    osszeg = _osszeg(m["osszeg"], m["ezer"])
     mire = eredeti[m.start("szoveg"):m.end("szoveg")].strip(" .,:;„”\"")
     return None if not osszeg or re.search(r"\bceges|\bceg", hajt(mire)) else {"osszeg": osszeg, "szoveg": mire}
 
@@ -86,10 +97,11 @@ SZABALYOK: list[tuple[str, str, object]] = [
     # magánközpont: lista, pénz, jegyzet, keresés
     ("lista.mutat", r"(?:mi van\s+a\s+|mutasd\s+(?:meg\s+)?a\s+|olvasd fel a\s+)?bevasarlolista(?:n|t|m|mon|mat)?|mit kell (?:venni|vennem|vasarolni|vasarolnom)(?: a boltban| ma)?", _nincs),
     ("lista.bovit", r"(?:bevasarlolista(?:ra|hoz|mra)?|bevasarlas)\s*:\s*(?P<szoveg>.+)", _szoveg),
+    ("lista.bovit", r"bevasarlolista(?:ra|mra|hoz)\s*,?\s+(?P<szoveg>.+)", _szoveg),  # kimondva nincs kettőspont
     ("lista.bovit", r"(?:ird|tedd|vedd|rakd|add|jegyezd)\s+(?:fel\s+|ra\s+|hozza\s+)?a\s+bevasarlolista(?:ra|hoz|mra|mhoz)\s*[:,]?\s*(?:hogy\s+)?(?P<szoveg>.+)", _szoveg),
     ("lista.bovit", r"(?:ird|tedd|vedd|rakd|add)\s+(?:fel\s+|ra\s+|hozza\s+)?(?P<szoveg>.+?)\s+a\s+bevasarlolista(?:ra|hoz|mra|mhoz)", _szoveg),
-    ("penz.kiadas", r"(?:el)?(?:koltottem|kifizettem|fizettem)\s+(?P<osszeg>\d[\d .]*)\s*(?P<ezer>ezer)?\s*(?:ft|forint\w*)\s*[:,]?\s*(?P<szoveg>.*)", _kiadas),
-    ("penz.kiadas", r"kiadas\s*:\s*(?P<osszeg>\d[\d .]*)\s*(?P<ezer>ezer)?\s*(?:ft|forint\w*)?\s*[:,]?\s*(?P<szoveg>.*)", _kiadas),
+    ("penz.kiadas", r"(?:el)?(?:koltottem|kifizettem|fizettem)\s+(?P<osszeg>\d[\d .,]*)\s*(?P<ezer>ezer|millio)?\s*(?:ft(?:-?ot)?|forint\w*)\s*[:,]?\s*(?P<szoveg>.*)", _kiadas),
+    ("penz.kiadas", r"kiadas\s*:\s*(?P<osszeg>\d[\d .,]*)\s*(?P<ezer>ezer|millio)?\s*(?:ft(?:-?ot)?|forint\w*)?\s*[:,]?\s*(?P<szoveg>.*)", _kiadas),
     ("penz.mutat", r"(?:mennyit koltottem|mennyi penzem maradt)(?: ebben a honapban| a honapban| eddig)?|penzugyeim", _nincs),
     ("jegyzet.uj", r"(?:uj\s+)?jegyzet\s*:\s*(?P<szoveg>.+)", _szoveg),
     ("keres.sajat", r"(?:keresd meg|keress ra|keress|keresd)\s+(?:a\s+)?(?:jegyzeteimben|jegyzeteim kozott|teendoim kozott|sajat adataimban|adataimban)\s*[:,]?\s*(?P<szoveg>.+)", _szoveg),

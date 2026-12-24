@@ -3,17 +3,20 @@
 Magyar asszisztens, amely a saját gépeden fut (Lenovo Legion Go, Windows 11), és az iPhone-odról is eléred.
 Ez az új Alfréd: 2026. december 24-én üres lappal indult, a régi kódból semmit nem vett át. A régi az [archive](archive/) mappában van; az eszközei az [eszköztárból](eszkoztar/README.md) egyenként beépíthetők, az összegyűjtött minták és ötletek a [tudástárban](tudastar/README.md) vannak.
 
-**Állapot: 0.4.0. Az 1. szakasz (alapfelület és központi AI) kódja kész: kezdőlap, főmenü, beszélgetés írásban és magyar hangon, feladatkezelés. A 3. és a 6. szakaszból is működik már a levelezés, a naptár, a fiókok és a napló.** Az automatikus tesztek lefutnak Windowson is, de a Legion Gón, az iPhone-on, valódi Gmaillel, iClouddal, Ollamával és Claude-fiókkal még nincs kipróbálva. Amit ott meg kell nézni: [TESZTKARTYA.md](TESZTKARTYA.md).
+**Állapot: 0.5.0. Az 1. szakasz (alapfelület és központi AI) és a 2. szakasz (AI-szakértői rendszer) kódja kész, a 3. szakaszból a teljes Magánközpont is. A levelezés, a fiókok és a napló már korábban elkészült.** Az automatikus tesztek lefutnak Windowson is, de a Legion Gón, az iPhone-on, valódi Gmaillel, iClouddal, Ollamával és Claude-fiókkal még nincs kipróbálva. Amit ott meg kell nézni: [TESZTKARTYA.md](TESZTKARTYA.md).
 
 ## Mit tud most
 
 - **Kezdőlap:** nagy óra, a főmenü kilenc modulja élő állapottal, és a „Beszélj hozzám” gomb.
 - **00 Alfréd központ:** beszélgetés a LED-sisakkal, amelynek az arca Alfréd valódi állapotát mutatja; feladatok, döntések, és hogy ki válaszolt.
+- **Szakértők:** Friday (napi szervezés), Dr. Strange (keresés a saját adatokban), Rose (kutatás), Steve (weboldalak), Zeus (a cég ügyei), Veronica (marketing). Alfréd dönti el, kihez kerül a kérés, de név szerint is szólíthatod őket.
+- **Feladatkártyák:** egy nagyobb célt Alfréd lépésekre bont, és kiosztja. Előbb a tervet látod, csak az „indulhat” után kezdenek neki. Bármikor megállítható, onnan folytatható; a végén közös összegzés és Word-jelentés készül.
 - **Magyar hang:** koppintasz és beszélsz; a szünetből tudja, hogy befejezted. A beszédet a Legion Gón futó whisper.cpp írja le, a választ a készülék saját magyar hangja mondja ki, a hangod nem megy ki. „Stop”: fél percen belül visszavonja az utolsó dolgot. Folyamatos beszélgetésnél közbe is szólhatsz. Hangból törölni nem lehet.
-- **02 Magánközpont:** napirend az iPhone naptárából, emlékeztetők, teendők, esti napzáró. Reggel 8-kor és délután 5-kor magától is összefoglal; az időpontok átírhatók.
+- **02 Magánközpont:** a mai nap (napirend, követők, szokások, közérzet), teendők napra és fontosság szerint, havi naptár, bevásárlólista és heti étrend, rutinok, edzésnapló, jegyzetek kézírással, a havi pénzed és a saját szabályaid. Mondatból is: „bevásárlólista: tej”, „költöttem 5400 forintot tankolásra”. Ami itt van, az nem megy ki a gépről. Reggel 8-kor és délután 5-kor magától is összefoglal; az időpontok átírhatók.
 - **Emlékeztető** magyar mondatból: „emlékeztess holnap 9-kor: üveges visszahívása”. Ha a Jogosultságoknál bekapcsolod, az iPhone naptárába is beírja, riasztással, így akkor is szól, ha a gép alszik.
 - **01 Céges központ:** levelek; az olvasatlanok, a személyesek elöl. Választ fogalmaz, küldeni csak a jóváhagyásoddal küld. Olvasáskor semmit nem jelöl olvasottnak.
 - **04 Adminisztráció:** összekapcsolt fiókok, API-kulcsok, belépett eszközök, jogosultságok, védett nevek.
+- **06 Fejlesztés:** közös lista a Claude Code-dal, aki Alfrédot fejleszti: leírod vagy elmondod, mit szeretnél, ő dolgozik rajta, és visszaírja, hol tart.
 - **09 Rendszerfelügyelet:** processzor, memória, tárhely, akku, állapotok, napló, hibák. Csak mért adat.
 - **Két agy:** alapból a gépen futó modell (Ollama), nehezebb feladatnál a Claude.
 - Mielőtt bármi a Claude-hoz menne, kitakarja az összegeket, jelszavakat, számlaszámokat, azonosítókat, telefonszámokat, címeket és a megadott neveket. Az Adminisztráció, Biztonság résznél látod, mi ment ki.
@@ -36,11 +39,13 @@ Az adatbázis, a jóváhagyó kapu, az AI-irányító és minden adat a Legion G
 
 ## Telepítés Windowson
 
-1. Töltsd le ezt az ágat ZIP-ben, és csomagold ki.
-2. Indítsd el a `telepites.cmd` fájlt. Rendszergazdai jog nem kell; minden letöltés előtt kérdez.
+1. Töltsd le: [Alfréd ZIP-ben](https://github.com/hunorsc-bit/alfred/archive/refs/heads/main.zip), és csomagold ki (jobb gomb, Az összes kibontása).
+2. Indítsd el a `telepites.cmd` fájlt. Ha a Windows figyelmeztet: További információ, Futtatás mindenképpen. Rendszergazdai jog nem kell; minden letöltés előtt kérdez.
 3. A megnyíló böngészőben adj meg egy PIN-t.
 4. iPhone: nyisd meg a telepítő által kiírt `https://….ts.net` címet a Safariban, lépj be, majd Megosztás, Főképernyőhöz adás.
 
+Frissítés: töltsd le és csomagold ki az új változatot, és indítsd el a `frissites.cmd` fájlt; előbb mentést készít, az adataid megmaradnak.
+Fejlesztés a Claude Code-dal: `fejlesztes.cmd`. Első alkalommal letölt egy külön másolatot; utána a Claude alkalmazás Code részében, a telefonodról is eléred. A módosításokhoz tőled kér engedélyt.
 Eltávolítás: `eltavolitas.cmd`. Az adataid megmaradnak (`%LOCALAPPDATA%\AlfredMag`).
 
 ## Parancsok
@@ -54,6 +59,8 @@ Eltávolítás: `eltavolitas.cmd`. Az adataid megmaradnak (`%LOCALAPPDATA%\Alfre
 | `python -m alfred --uj-pin` | törli az elfelejtett PIN-t |
 | `python -m alfred --leallit` | leállítja |
 | `python -m alfred --hang gyors` | letölti a magyar beszédfelismerőt (`gyors` vagy `pontos`), ellenőrző összeggel |
+| `python -m alfred --keresek` | a Claude Code-nak: a nyitott fejlesztési kérések |
+| `python -m alfred --keres 3 kesz "…"` | a Claude Code-tól: egy kérés állapota (`folyamatban`, `kerdes`, `kesz`, `elvetve`) |
 | `python -m alfred --meres qwen3.5:4b qwen3:4b` | összeméri a helyi modelleket 20 magyar kérdésen |
 
 ## Felépítés
@@ -67,6 +74,10 @@ Python 3.11+, külső csomag nélkül. Egy üzenet útja: `szerver` → `mag` �
 | `alfred/kapu.py` | mi futhat le, mi vár rád, mi tilos |
 | `alfred/eszkozok.py` | a műveletek |
 | `alfred/agy.py` | Ollama és Claude |
+| `alfred/szakertok.py` | a szakértők: ki mihez ért, kihez kerül a kérés, ki dolgozhat saját adatból |
+| `alfred/munka.py`, `alfred/jelentes.py` | feladatkártyák: terv, lépések, összegzés; Word-jelentés |
+| `alfred/magan.py`, `alfred/kereses.py` | a Magánközpont adatai; keresés a saját adatokban |
+| `alfred/fejlesztes.py` | közös kéréslista a Claude Code-dal |
 | `alfred/hang.py` | felvételből szöveg, a gépen futó whisper.cpp-vel |
 | `alfred/szuro.py` | kitakarás, mielőtt szöveg kimenne |
 | `alfred/tar.py` | SQLite-adattár, láncolt napló |
@@ -77,7 +88,7 @@ Python 3.11+, külső csomag nélkül. Egy üzenet útja: `szerver` → `mag` �
 | `alfred/titok.py` | jelszavak és kulcsok, a Windows titkosításával |
 | `alfred/merok.py` | a gép mérői |
 | `alfred/mentes.py` | mentés, próba-visszatöltés |
-| `alfred/szerver.py`, `alfred/felulet/` | belépés és felület (`app.js`: főmenü és oldalak, `sisak.js`: a LED-sisak és a 14 érzelem, `hang.js`: mikrofon és felolvasás) |
+| `alfred/szerver.py`, `alfred/felulet/` | belépés és felület (`app.js`: főmenü és oldalak, `magan.js`: a Magánközpont lapjai, `sisak.js`: a LED-sisak és a 14 érzelem, `hang.js`: mikrofon és felolvasás) |
 
 Tesztek: `python -m unittest discover -s tesztek -t .`
 Hangpróba valódi felismerővel, három géphanggal: a GitHubon a „Hangpróba” futás (`tesztek/hang_proba.py`).

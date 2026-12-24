@@ -182,12 +182,12 @@ class Kezelo(BaseHTTPRequestHandler):
         biztos = "; Secure" if self.headers.get("X-Forwarded-Proto") == "https" else ""
         return f"{SUTI}={token}; Path=/; HttpOnly; SameSite=Strict; Max-Age={mp}{biztos}"
 
-    def _torzs(self) -> dict:
+    def _torzs(self, legfeljebb: int = 200_000) -> dict:
         try:
             hossz = int(self.headers.get("Content-Length") or 0)
         except ValueError:
             hossz = -1
-        if not 0 <= hossz <= 200_000:
+        if not 0 <= hossz <= legfeljebb:
             self.close_connection = True
             raise ApiHiba(413, "Túl nagy kérés.")
         try:
@@ -286,7 +286,7 @@ class Kezelo(BaseHTTPRequestHandler):
     def _post(self, ut) -> None:
         hang = ut.path == "/api/hang"  # ennek a törzse hangfelvétel; csak az ellenőrzések után olvassuk be
         self.close_connection = self.close_connection or hang
-        adat = {} if hang else self._torzs()
+        adat = {} if hang else self._torzs(1_500_000 if ut.path == "/api/magan/modosit" else 200_000)  # a jegyzet rajza nagyobb lehet
         # Más weboldal ezt a fejlécet nem tudja elküldeni a nevedben.
         if self.headers.get("X-Alfred") != "1":
             raise ApiHiba(403, "Tiltott kérés.")

@@ -140,6 +140,12 @@ class Magan(Alap):
         d = magan.lap(self.m, "teendok")
         self.assertEqual([(x["id"], x["fontos"], x["ora"]) for x in d["aznap"]], [(1, 3, ""), (3, 1, "14:00")])
 
+    def test_reggeli_lap_a_mait_es_fontosat_hozza_elore(self):
+        from alfred import napi
+        for szoveg, k in (("nap nélkül", {}), ("jövő héten", {"nap": "2026-12-30", "fontos": 3}), ("mai sima", {"nap": "2026-12-25"}), ("mai fontos", {"nap": "2026-12-25", "fontos": 3})):
+            self.m.gombbol("teendo.uj", {"szoveg": szoveg, **k}, "gep")
+        self.assertEqual([x["szoveg"] for x in napi.lap(self.m)["legfontosabb"]], ["mai fontos", "mai sima", "nap nélkül"])
+
     def test_jegyzet_es_rajz(self):
         j = self.uj("jegyzet")
         self.assertTrue(self.tesz("modosit", id=j, cim="Terasz", szoveg="  a\n b ", rajz=[[0, 1, 2, 3, 4]])["jo"])
@@ -157,12 +163,14 @@ class Magan(Alap):
             ("bevásárlólista: tej, kenyér", "lista.bovit", {"szoveg": "tej, kenyér"}), ("Írd fel a bevásárlólistára, hogy vaj", "lista.bovit", {"szoveg": "vaj"}),
             ("tedd fel a tejfölt a bevásárlólistára", "lista.bovit", {"szoveg": "a tejfölt"}), ("mi van a bevásárlólistán?", "lista.mutat", {}), ("mit kell venni a boltban", "lista.mutat", {}),
             ("költöttem 5 400 forintot tankolásra", "penz.kiadas", {"osszeg": 5400, "szoveg": "tankolásra"}), ("kiadás: 12 ezer Ft mozi", "penz.kiadas", {"osszeg": 12000, "szoveg": "mozi"}),
-            ("fizettem 3000 forintot", "penz.kiadas", {"osszeg": 3000, "szoveg": ""}), ("mennyit költöttem ebben a hónapban?", "penz.mutat", {}), ("jegyzet: a padló 18 mm", "jegyzet.uj", {"szoveg": "a padló 18 mm"}),
+            ("fizettem 3000 forintot", "penz.kiadas", {"osszeg": 3000, "szoveg": ""}), ("fizettem 5.000 Ft-ot parkolásra", "penz.kiadas", {"osszeg": 5000, "szoveg": "parkolásra"}),
+            ("költöttem 1,5 ezer forintot kávéra", "penz.kiadas", {"osszeg": 1500, "szoveg": "kávéra"}), ("elköltöttem 1.2 millió forintot autóra", "penz.kiadas", {"osszeg": 1200000, "szoveg": "autóra"}),
+            ("bevásárlólistára tej és kenyér", "lista.bovit", {"szoveg": "tej és kenyér"}), ("mennyit költöttem ebben a hónapban?", "penz.mutat", {}), ("jegyzet: a padló 18 mm", "jegyzet.uj", {"szoveg": "a padló 18 mm"}),
         ]:
             s = ert(mondat)
             self.assertIsNotNone(s, mondat)
             self.assertEqual((s.eszkoz, s.parameterek), (eszkoz, p), mondat)
-        for m in ("Mennyit költöttünk céges reklámra tavaly?", "költöttem 5000 forintot céges tankolásra", "Milyen legyen a bevásárlólista egy hétre?", "Készíts jegyzetet a tegnapi megbeszélésről", "a boltban voltam"):
+        for m in ("Mennyit költöttünk céges reklámra tavaly?", "költöttem 5000 forintot céges tankolásra", "Milyen legyen a bevásárlólista egy hétre?", "Készíts jegyzetet a tegnapi megbeszélésről", "a boltban voltam", "költöttem 5.4 forintot"):
             self.assertIsNone(ert(m), m)
 
     def test_lista_a_fo_listara_kerul_es_visszavonhato(self):
