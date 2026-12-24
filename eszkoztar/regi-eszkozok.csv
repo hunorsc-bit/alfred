@@ -94,6 +94,12 @@ vat.calc;Beépíthető;01 Céges központ;3. Céges és magánmodul;ÁFA-számí
 incoterms.explain;Tartalék;01 Céges központ;Kérésre;Incoterms® 2020 szokvány magyarázata (code: EXW, FCA, DAP, DDP, FOB, CIF …);olvas;;;app/alfred/calc.py
 mail.themes;Tartalék;01 Céges központ;Kérésre;visszatérő témák a beérkezett levelekben (days?=7);olvas;;;app/alfred/insights.py
 polish.measure;Tartalék;01 Céges központ;Kérésre;magyar szövegmérés: 10 feladat nyersen és csiszolva, hibaszám + Excel;ír;;;app/alfred/polish.py
+task.add;Kész;02 Magánközpont;1. Alapfelület és központi AI;feladat létrehozása;ír;Friday (napi szervező);teendo.uj;app/alfred/tools.py
+task.cancel;Kész;02 Magánközpont;1. Alapfelület és központi AI;feladat megszakítása;ír;Friday (napi szervező);teendo.torol;app/alfred/tools.py
+task.done;Kész;02 Magánközpont;1. Alapfelület és központi AI;feladat késznek jelölése;ír;Friday (napi szervező);teendo.kesz;app/alfred/tools.py
+task.edit;Beépíthető;02 Magánközpont;1. Alapfelület és központi AI;teendő módosítása (id, title? új cím, due? határidő: ÉÉÉÉ-HH-NN / holnap / péntek);ír;Friday (napi szervező);;app/alfred/e4tools.py
+task.list;Kész;02 Magánközpont;1. Alapfelület és központi AI;feladatok listája;olvas;Friday (napi szervező);teendo.lista;app/alfred/tools.py
+task.search;Beépíthető;02 Magánközpont;1. Alapfelület és központi AI;keresés a teendők között – a lezártak is (query);olvas;Friday (napi szervező);;app/alfred/e4tools.py
 activity.today;Beépíthető;02 Magánközpont;3. Céges és magánmodul;ki mit csinált: ügynökönkénti műveletek a nyomkövetésből (hours?=24);olvas;Friday (napi szervező);;app/alfred/insights.py
 birthday.set;Beépíthető;02 Magánközpont;3. Céges és magánmodul;születésnap feljegyzése (name, date: május 3 / 05-03 / 1990-05-03) – jóváhagyással;ír;Friday (napi szervező);;app/alfred/fury.py
 birthday.upcoming;Beépíthető;02 Magánközpont;3. Céges és magánmodul;közelgő születésnapok (days? alap 30);olvas;Friday (napi szervező);;app/alfred/fury.py
@@ -124,12 +130,6 @@ reminder.delete;Kész;02 Magánközpont;3. Céges és magánmodul;emlékeztető 
 reminder.list;Kész;02 Magánközpont;3. Céges és magánmodul;emlékeztetők a következő N napban vagy egy napon;olvas;Friday (napi szervező);emlekezteto.lista;app/alfred/tools.py
 reminder.snooze;Beépíthető;02 Magánközpont;3. Céges és magánmodul;emlékeztető elhalasztása (id, minutes?=10 vagy when?: „holnap 9”);ír;Friday (napi szervező);;app/alfred/e4tools.py
 report.daily;Beépíthető;02 Magánközpont;3. Céges és magánmodul;napi beszámoló: beszerzés, levéltémák, ki mit csinált, döntésre vár, napirend (szöveg + felolvasható változat);olvas;Friday (napi szervező);;app/alfred/insights.py
-task.add;Kész;02 Magánközpont;3. Céges és magánmodul;feladat létrehozása;ír;Friday (napi szervező);teendo.uj;app/alfred/tools.py
-task.cancel;Kész;02 Magánközpont;3. Céges és magánmodul;feladat megszakítása;ír;Friday (napi szervező);teendo.torol;app/alfred/tools.py
-task.done;Kész;02 Magánközpont;3. Céges és magánmodul;feladat késznek jelölése;ír;Friday (napi szervező);teendo.kesz;app/alfred/tools.py
-task.edit;Beépíthető;02 Magánközpont;3. Céges és magánmodul;teendő módosítása (id, title? új cím, due? határidő: ÉÉÉÉ-HH-NN / holnap / péntek);ír;Friday (napi szervező);;app/alfred/e4tools.py
-task.list;Kész;02 Magánközpont;3. Céges és magánmodul;feladatok listája;olvas;Friday (napi szervező);teendo.lista;app/alfred/tools.py
-task.search;Beépíthető;02 Magánközpont;3. Céges és magánmodul;keresés a teendők között – a lezártak is (query);olvas;Friday (napi szervező);;app/alfred/e4tools.py
 watch.calendar;Beépíthető;02 Magánközpont;3. Céges és magánmodul;Wong naptár-szinkron: külső naptárak beolvasása, ütközések (now?=1: futtasd most);olvas;Friday (napi szervező);;app/alfred/router_w70.py
 weather.forecast;Beépíthető;02 Magánközpont;3. Céges és magánmodul;előrejelzés 7 napra (place?, when?: ma/holnap/hétvége/1–7);olvas;Friday (napi szervező);;app/alfred/storm.py
 weather.now;Beépíthető;02 Magánközpont;3. Céges és magánmodul;időjárás most (place?: alapból a beállított város);olvas;Friday (napi szervező);;app/alfred/storm.py

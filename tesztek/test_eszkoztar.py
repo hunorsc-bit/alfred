@@ -5,6 +5,7 @@ import re
 import unittest
 from pathlib import Path
 
+import alfred.mag  # noqa: F401 – betölti az összes eszközt
 from alfred.eszkozok import ESZKOZOK
 
 GYOKER = Path(__file__).resolve().parents[1]
