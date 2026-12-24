@@ -11,6 +11,14 @@ A felhasználóval magyarul, tömören. Kérdést választható lehetőségekkel
 - A szakaszok megállás nélkül követik egymást; a Legion Gón és az iPhone-on a végén, egyben próbáljuk ki (`TESZTKARTYA.md`). Addig minden szakaszhoz automatikus teszt kell.
 - Egy közös rendszer, eszközönként saját elrendezés: az adat, a kapu és az AI-irányító a Legion Gón van, a telefon és a böngésző ugyanahhoz kapcsolódik. Külön alkalmazás nem készül.
 
+## Hang
+- A felismerés a gépen fut (whisper.cpp, `alfred/hang.py`); a felvétel azonnal törlődik, naplóba a szövege sem kerül. Letöltés csak rögzített ellenőrző összeggel.
+- A „hang” csatornáról törlés nem indulhat, és jóváhagyni sem lehet szóban: a csúszkát kézzel kell végighúzni.
+- „Stop” mindig a legutóbbi dologra vonatkozik (`Mag.stop`), fél percig. Új, visszavonható művelet adja meg a visszavonását a `mag.visszavonhato(…)` hívással.
+- Félrehallott parancsszót a `kimondott()` javít, de csak akkor, ha így érthető parancs lesz belőle.
+- Felolvasni csak a készüléken futó hanggal szabad (`localService`), a böngésző távoli hangja kiküldené a szöveget.
+- Felismerő, beállítás vagy parancsszabály cseréjekor nézd meg a „Hangpróba” futást a GitHubon.
+
 ## Főmenü (`MODULOK` az `app.js`-ben)
 00 Alfréd központ · 01 Céges központ · 02 Magánközpont · 03 Távoli elérés · 04 Adminisztráció · 05 Tervezőműhely · 06 Automatizálási központ · 07 Projektközpont · 08 Tudásközpont · 09 Rendszerfelügyelet · Értesítések · Beállítások
 - Új funkció a megfelelő modul almenüjébe kerül. Ami nincs kész, ott az almenü megmondja, melyik szakaszban jön; kitalált adat soha.

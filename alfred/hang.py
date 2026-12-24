@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import array
+import difflib
 import hashlib
 import io
 import os
@@ -29,7 +30,7 @@ PROGRAM = ("https://github.com/ggml-org/whisper.cpp/releases/download/v1.9.2/whi
 
 
 # Ezt a szövegrészt a felismerő előzménynek veszi, így könnyebben hallja Alfréd szavait.
-SZOKINCS = ("Alfréd, új teendő: csavar rendelése. Mik a teendőim? Kész a kettő. Hozd vissza a hármat. Emlékeztess holnap kilenckor, hogy hívjam fel Pétert. "
+SZOKINCS = ("Alfréd, új teendő: csavar rendelése. Mik a teendőim? Kész az első. Kész a kettő. Hozd vissza a hármat. Emlékeztess holnap kilenckor, hogy hívjam fel Pétert. "
             "Szólj tíz perc múlva. Mi van ma? Írd be a naptárba. Mutasd a leveleimet. Reggeli lap. Napzáró. Stop.")
 OPCIOK = ["-bs", "5", "-nf", "--prompt", SZOKINCS]
 
@@ -65,6 +66,10 @@ def _ellenoriz(wav: bytes) -> bytes:
 def tisztit(szoveg: str) -> str:
     """A felismerő jegyzetei ([zene], (nevetés)) és a mondatvégi pont nélkül: így a parancsszabályok is felismerik."""
     s = " ".join(re.sub(r"\[[^\]]*\]|\([^)]*\)|[♪*]+", " ", szoveg).split())
+    mondatok = re.findall(r"[^.!?]+[.!?]*", s)
+    # Rövid felvételnél a modell néha megismétli a mondatot: ilyenkor az első kell.
+    if len(mondatok) > 1 and all(difflib.SequenceMatcher(None, mondatok[0].strip().lower(), m.strip().lower()).ratio() > .8 for m in mondatok[1:]):
+        s = mondatok[0].strip()
     return re.sub(r"(?<=\w)\.$", "", s) if s.count(".") == 1 else s
 
 
@@ -85,8 +90,8 @@ class Hang:
 
     @staticmethod
     def ablak(mp: float) -> int:
-        """A modell alapból 30 másodpercet dolgoz fel; rövid mondatnál a fele is elég, és kétszer olyan gyors."""
-        return min(1500, max(768, int(mp * 50) + 100))
+        """A modell alapból 30 másodpercet dolgoz fel; rövid mondatnál a harmada is elég, és jóval gyorsabb."""
+        return min(1500, max(512, int(mp * 50) + 150))
 
     def kesz(self) -> bool:
         return bool(self._program() and self.modellek())

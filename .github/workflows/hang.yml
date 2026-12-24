@@ -13,11 +13,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {modell: gyors, opciok: "-bs 5 -nf --prompt SZOKINCS"}
-          - {modell: gyors, opciok: "-ac 512 -bs 5 -nf --prompt SZOKINCS"}
-          - {modell: pontos, opciok: "-bs 5 -nf --prompt SZOKINCS"}
-          - {modell: pontos, opciok: "-ac 512 -bs 5 -nf --prompt SZOKINCS"}
-          - {modell: pontos, opciok: "-ac 512 -bs 2 -nf --prompt SZOKINCS"}
+          - {modell: gyors, opciok: ""}
+          - {modell: gyors, opciok: "-ac 640 -bs 5 -nf --prompt SZOKINCS"}
+          - {modell: pontos, opciok: ""}
+          - {modell: pontos, opciok: "-ac 640 -bs 5 -nf --prompt SZOKINCS"}
     runs-on: windows-latest
     timeout-minutes: 40
     env:

@@ -89,7 +89,7 @@ SZABALYOK: list[tuple[str, str, object]] = [
     ("ido.most", r"(?:hany ora(?: van)?|mennyi az ido|milyen nap van(?: ma)?|hanyadika van(?: ma)?|mi a mai datum)", _nincs),
     ("mentes.keszit", r"(?:keszits\s+(?:egy\s+)?(?:biztonsagi\s+)?mentest|ments(?:d)?\s+(?:most|el mindent)|(?:biztonsagi\s+)?mentes(?:\s+most)?)", _nincs),
     ("allapot.mutat", r"(?:allapot(?:od)?|minden rendben(?: van)?|hogy allsz|mukodsz)", _nincs),
-    ("sugo.mutat", r"(?:segitseg|sugo|mit tudsz(?: csinalni)?|miben tudsz segiteni)", _nincs),
+    ("sugo.mutat", r"(?:segitseg|sugo|mit? tudsz(?: csinalni)?|miben tudsz segiteni)", _nincs),
 ]
 _MEGSZOLITAS = re.compile(r"^\s*(?:(?:hello|szia|hallod|kerlek|legy szives)[ ,!]+)*(?:alfred[ ,:!]+)?(?:(?:kerlek|legy szives|legyszi)[ ,]+)?")
 _VEGE = r"(?:[ ,]+(?:kerlek|legy szives|legyszi|koszonom|koszi))?[ .!?]*"
@@ -139,12 +139,17 @@ def _tavolsag(a: str, b: str) -> int:
     return sor[-1]
 
 
+def _hangzas(szo: str) -> str:
+    """Ahogy hangzik: a „szólj” és a „szói” ugyanaz."""
+    return re.sub(r"(.)\1+", r"\1", re.sub(r"l[jy]|j", "i", hajt(szo)))
+
+
 def _igazit(szo: str, szotar: list[str], turelem) -> str:
     """A legközelebbi ismert szó, ha elég közel van. Ami egy ismert szó ragozott alakja, az marad."""
     h = hajt(szo)
     if any(h.startswith(hajt(x)) for x in szotar if len(x) > 2):
         return szo
-    tav, jelolt = min((_tavolsag(h, hajt(x)), x) for x in szotar)
+    tav, jelolt = min((_tavolsag(_hangzas(szo), _hangzas(x)), x) for x in szotar)
     return (jelolt.capitalize() if szo[0].isupper() else jelolt) if tav <= turelem(len(jelolt)) else szo
 
 

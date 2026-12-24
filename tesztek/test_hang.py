@@ -92,6 +92,7 @@ class Felismeres(unittest.TestCase):
     def test_tisztitas(self):
         self.assertEqual(tisztit(" [BLANK_AUDIO] Mi van ma? "), "Mi van ma?")
         self.assertEqual(tisztit("Levelek."), "Levelek")
+        self.assertEqual(tisztit("Napzáró. Napszáró."), "Napzáró")
         self.assertEqual(tisztit("Írd fel. Holnap is kell."), "Írd fel. Holnap is kell.")
 
     def test_letoltes_csak_egyezo_osszeggel(self):
@@ -132,7 +133,7 @@ class Kimondva(unittest.TestCase):
     def test_felrehallott_szavak(self):
         for hallott, jo in {"Hoszd vissza harmadikat": "Hozd vissza harmadikat", "Emlékeztes holnap kilánckor, hogy hívjam fel az üvegest": "Emlékeztess holnap kilenckor, hogy hívjam fel az üvegest",
                             "Napszáró": "Napzáró", "Írt fel, hogy csavart kell rendelni": "Írd fel, hogy csavart kell rendelni",
-                            "Írt be a naptárba Pénteken tíz kor helyszíni felmérés": "Írd be a naptárba Pénteken tízkor helyszíni felmérés", "Szóli húsz perc múlva, hogy induljak": "Szólj húsz perc múlva, hogy induljak"}.items():
+                            "Írt be a naptárba Pénteken tíz kor helyszíni felmérés": "Írd be a naptárba Pénteken tízkor helyszíni felmérés", "Szói húsz perc múlva, hogy induljak": "Szólj húsz perc múlva, hogy induljak"}.items():
             self.assertEqual(kimondott(hallott), jo)
         # ami nem lesz tőle parancs, az változatlanul megy a modellhez
         for m in ("Milyen szigetelés kell a falba?", "Készül már a ház?", "A holnapi időjárás milyen lesz?", "Mesélj a teendőkről általában", "Kedves Péter, köszönöm a levelét"):

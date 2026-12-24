@@ -1,4 +1,4 @@
-# Tesztkártya (0.3.0)
+# Tesztkártya (0.4.0)
 
 A végén, egyben próbáljuk ki. Akkor kész, ha minden sor ki van pipálva, és Alfréd 7 napig leállás nélkül futott.
 
@@ -24,6 +24,17 @@ A végén, egyben próbáljuk ki. Akkor kész, ha minden sor ki van pipálva, é
 - [ ] Visszalépés (húzás a képernyő szélétől) az előző oldalra visz
 - [ ] A csúszka ujjal húzva jóváhagy
 - [ ] Alvó Legion Gónál érthető hibaüzenet jön, és a beírt szöveg megmarad
+
+## Magyar hang
+- [ ] A telepítő letölti a beszédfelismerőt; a Beállítások, Hang résznél „a gépen fut” látszik
+- [ ] Legion Go: „Beszélj hozzám”, majd „új teendő, csavar rendelése”: magától befejezi, felveszi, kimondja
+- [ ] Utána „stop”: visszavonja
+- [ ] iPhone: a mikrofont egyszer kell engedélyezni, a felolvasás a hangszóróból szól
+- [ ] Mennyi idő telik el a mondat végétől a válaszig (cél: 3 másodperc alatt)
+- [ ] 50 saját mondatból legalább 45 jó művelet lesz
+- [ ] Folyamatos beszélgetés: Alfréd a saját hangját nem veszi közbeszólásnak, a tiédet igen
+- [ ] „Töröld az 1-et” hangban: nem teszi meg
+- [ ] Zajos helyen (utca, építkezés) is felismeri a beszéd végét
 
 ## Napi szervezés
 - [ ] Gmail bekötése alkalmazásjelszóval; a Céges központban megjelennek az olvasatlanok, és a Gmailben olvasatlanok maradnak
