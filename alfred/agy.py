@@ -140,17 +140,18 @@ class Claude:
         extra = {"creationflags": 0x08000000} if sys.platform == "win32" else {}  # ne villanjon fel ablak
         with tempfile.TemporaryDirectory(prefix="alfred-") as ures:
             try:
-                f = subprocess.run(parancs, input=kerdes, capture_output=True, encoding="utf-8", errors="replace",
-                                   timeout=self.b.claude_idokorlat, cwd=ures, env=self._kornyezet(), **extra)
+                # Bájtként megy, hogy a Windows ne írja át a sorvégeket: a napló pontosan azt mutassa, ami kiment.
+                f = subprocess.run(parancs, input=kerdes.encode(), capture_output=True, timeout=self.b.claude_idokorlat, cwd=ures, env=self._kornyezet(), **extra)
             except subprocess.TimeoutExpired as h:
                 raise AgyHiba("A Claude nem válaszolt időben.") from h
             except OSError as h:
                 raise AgyHiba("A Claude Code nem indult el.") from h
+        ki, hiba = f.stdout.decode("utf-8", "replace"), f.stderr.decode("utf-8", "replace")
         try:
-            v = json.loads(f.stdout)
+            v = json.loads(ki)
             szoveg, hibas = str(v.get("result") or "").strip(), bool(v.get("is_error"))
         except (ValueError, AttributeError):
-            szoveg, hibas = (f.stdout or f.stderr or "").strip(), True
+            szoveg, hibas = (ki or hiba).strip(), True
         if not hibas and f.returncode == 0 and szoveg:
             return szoveg
         kicsi = szoveg.lower()
