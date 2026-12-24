@@ -1,7 +1,7 @@
 # Alfréd
 
 Magyar asszisztens, amely a saját gépeden fut (Lenovo Legion Go, Windows 11), és az iPhone-odról is eléred.
-Ez az új Alfréd: 2026. december 24-én üres lappal indult, a régi kódból semmit nem vett át. A régi az [archive](archive/) mappában van.
+Ez az új Alfréd: 2026. december 24-én üres lappal indult, a régi kódból semmit nem vett át. A régi az [archive](archive/) mappában van; az eszközei az [eszköztárból](eszkoztar/README.md) egyenként beépíthetők, az összegyűjtött minták és ötletek a [tudástárban](tudastar/README.md) vannak.
 
 **Állapot: 0.4.0. Az 1. szakasz (alapfelület és központi AI) kódja kész: kezdőlap, főmenü, beszélgetés írásban és magyar hangon, feladatkezelés. A 3. és a 6. szakaszból is működik már a levelezés, a naptár, a fiókok és a napló.** Az automatikus tesztek lefutnak Windowson is, de a Legion Gón, az iPhone-on, valódi Gmaillel, iClouddal, Ollamával és Claude-fiókkal még nincs kipróbálva. Amit ott meg kell nézni: [TESZTKARTYA.md](TESZTKARTYA.md).
 

@@ -3,8 +3,11 @@
 Magyar asszisztens Windows 11-re (Legion Go), iPhone-ról Tailscale-en. Üres lappal indult 2026-12-24-én.
 A felhasználóval magyarul, tömören. Kérdést választható lehetőségekkel tegyél fel, az ajánlottat előre.
 
-## Archívum
-- Az `archive/` a régi Alfréd. Nem fejlesztjük, nem hivatkozunk rá, és kódot sem veszünk át belőle.
+## Eszköztár és tudástárak (használatban, a felhasználó döntése, 2026-12-24)
+- Új funkció vagy felület előtt nézd meg az `eszkoztar/`-t (régi eszközök, külső források, kép- és bejáróprogramok) és a `tudastar/`-t (minták, ötletek). Ha van hozzá tétel, abból indulj ki.
+- Az `archive/` a régi Alfréd: nem fejlesztjük, és az új kód nem futtatja, nem importálja. Egy-egy eszközét be lehet építeni, átnézve, az új mag szabályai szerint, saját teszttel; a lépések az `eszkoztar/README.md`-ben vannak. Egész régi fájlt nem másolunk át.
+- Beépítés után írd át az `eszkoztar/regi-eszkozok.csv` sorát Kész-re.
+- Amit a felhasználó linkként, képként vagy videóként küld, az tételként a megfelelő tudástárba kerül (`tudastar/` és a claude.ai-os párja), licenccel és állapottal. Telepíteni csak külön kérésre szabad.
 
 ## Sorrend (a felhasználó hat szakasza, 2026-12-24)
 1. Alapfelület és központi AI (kezdőlap, navigáció, Alfréd kommunikáció írásban és magyar hangon, feladatkezelés) · 2. AI-szakértői rendszer · 3. Céges és magánmodul (ügyfelek, dokumentumok, keresés, naptár) · 4. Projekt- és tervezőközpont (rajzok, projektek, több weboldal, mindegyik külön projekt) · 5. Távoli elérés és automatizálás · 6. Adminisztráció és rendszerfelügyelet
