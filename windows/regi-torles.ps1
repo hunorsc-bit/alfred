@@ -27,6 +27,13 @@ foreach ($m in $mappak) {
         throw "Ezt a mappát nem törlöm, mert nem a régi Alfrédé: $teljes"
     }
 }
+# A telepítő maga sem lehet a törlendő mappákban (például C:\Alfred alá kicsomagolva).
+$innen = [IO.Path]::GetFullPath($PSScriptRoot).TrimEnd('\') + '\'
+foreach ($m in $mappak) {
+    if ($innen.StartsWith([IO.Path]::GetFullPath($m).TrimEnd('\') + '\', [StringComparison]::OrdinalIgnoreCase)) {
+        throw "A telepítő a régi Alfréd mappájában van ($m). Csomagold ki máshová (például a Letöltésekbe), és indítsd onnan."
+    }
+}
 $parancsikonok = @(
     (Join-Path $Inditopult 'Alfred.lnk'),
     (Join-Path $Programok 'Alfred.lnk'),
@@ -71,11 +78,17 @@ $ideigl = Join-Path ([IO.Path]::GetTempPath()) ('alfred-regi-' + [guid]::NewGuid
 New-Item -ItemType Directory -Force $ideigl | Out-Null
 try {
     if (Test-Path $Roaming) { Copy-Item $Roaming (Join-Path $ideigl 'Roaming-Alfred') -Recurse -Force }
+    # a hordozható régi változat a C:\Alfred alatt tartotta az adatait
+    foreach ($al in 'data', 'home', 'Kimenet') {
+        $ut = Join-Path $Gyoker $al
+        if (Test-Path $ut) { Copy-Item $ut (Join-Path $ideigl ('C-Alfred-' + $al)) -Recurse -Force }
+    }
     $adat = Join-Path $Local 'data'
     if (Test-Path $adat) { Copy-Item $adat (Join-Path $ideigl 'Local-Alfred-data') -Recurse -Force }
     if (Get-ChildItem $ideigl -Recurse -File -ErrorAction SilentlyContinue | Select-Object -First 1) {
         Compress-Archive -Path (Join-Path $ideigl '*') -DestinationPath $zip -Force
         Write-Host "  Mentés: $zip"
+        Write-Host '  Ebben a régi Alfréd kulcsai és jelszavai is benne lehetnek. Ha átnézted, töröld, vagy tedd biztos helyre (ne felhőbe).' -ForegroundColor Yellow
     } else { Write-Host '  Nem volt menthető régi adat.' }
 } catch {
     throw "A mentés nem sikerült ($($_.Exception.Message)), ezért nem töröltem semmit."

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import logging
+import os
 import logging.handlers
 import signal
 import sys
@@ -65,6 +66,7 @@ def fo(argv: list[str] | None = None) -> int:
         return 0
 
     if p.felugyelt:
+        _pid(mappa, "felugyelo.pid")
         return _felugyel(p.megnyit)
 
     from .mag import Mag
@@ -116,6 +118,7 @@ def fo(argv: list[str] | None = None) -> int:
             mag.tar.naploz("pin_torolve")
         (mappa / LEALLITO).unlink(missing_ok=True)
         k = Kiszolgalo(mag, b.port)
+        _pid(mappa, "alfred.pid")
         mag.indit()
         for jel in (signal.SIGINT, signal.SIGTERM):
             signal.signal(jel, lambda *_: threading.Thread(target=k.shutdown, daemon=True).start())
@@ -127,6 +130,14 @@ def fo(argv: list[str] | None = None) -> int:
         return 0
     finally:
         mag.leall()
+
+
+def _pid(mappa: Path, nev: str) -> None:
+    """A frissítő ebből tudja, pontosan melyik folyamatot állítsa le, ha a szabályos leállás nem sikerül."""
+    try:
+        (mappa / nev).write_text(str(os.getpid()), encoding="ascii")
+    except OSError:
+        pass
 
 
 def _felugyel(megnyit: bool) -> int:

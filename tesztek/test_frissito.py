@@ -226,6 +226,7 @@ class Kapuval(Alap):
         self.m.frissito.elokeszit()
         v = self.kerdez(self.m, "telepítsd a frissítést", csatorna="hang")
         self.assertIsNone(v["engedely"])
+        self.assertIn("Frissíteni hangból nem lehet", v["szoveg"])
         self.assertEqual(self.inditott, [])
 
     def test_nincs_mit_telepiteni(self):
@@ -241,6 +242,22 @@ class Kapuval(Alap):
         u = self.m.tar.sor("SELECT * FROM uzenet WHERE engedely=?", varok[0]["id"])
         self.assertIn(UJ, u["szoveg"])
         self.assertEqual(self.inditott, [])
+
+    def test_lejart_jovahagyas_utan_masnap_ujra_ker(self):
+        self.m.frissito.kor(self.m)
+        az = self.m.kapu.varok()[0]["id"]
+        self.m.elutasit(az)
+        self.m.frissito.kor(self.m)
+        self.assertEqual(self.m.kapu.varok(), [], "aznap nem kérdez újra")
+        self.m.frissito._ir(kerdezve_ido=0)
+        self.m.frissito.kor(self.m)
+        self.assertEqual(len(self.m.kapu.varok()), 1)
+
+    def test_telepites_alatt_nem_tolt_le(self):
+        self.m.frissito.keres()
+        self.m.frissito.elokeszit()
+        self.m.frissito._ir(dolgozik="telepítés", kesz=None)
+        self.assertIsNone(self.m.frissito.elokeszit()["kesz"])
 
     def test_kor_automatikusan(self):
         self.m.b.frissites_auto = True

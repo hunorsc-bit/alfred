@@ -15,7 +15,7 @@ from .beallitas import Beallitas
 from .ertelmezo import claude_keres, ert
 from .eszkozok import ESZKOZOK, EszkozHiba
 from .hang import Hang
-from .kapu import Dontes, Kapu, szabaly
+from .kapu import Dontes, Kapu, Kockazat, szabaly
 from .merok import GORBE_LEPES, Merok
 from .naptar import Naptar, NaptarHiba
 from .posta import Posta, PostaHiba
@@ -231,7 +231,8 @@ class Mag:
         dontes = szabaly(e.kockazat, csatorna)
         if dontes is Dontes.TILOS:
             self.tar.naploz("tiltott", eszkoz=nev, csatorna=csatorna)
-            return "Törölni hangból nem lehet. Írd be, és utána hagyd jóvá.", "szabaly", None
+            mit = "Frissíteni" if e.kockazat is Kockazat.RENDSZER else "Törölni"
+            return f"{mit} hangból nem lehet. Írd be, és utána hagyd jóvá.", "szabaly", None
         leiras = nev
         if e.elokeszit:
             p, leiras = e.elokeszit(self, p)

@@ -103,7 +103,8 @@ class Frissito:
         self.mappa = Path(mappa) / "frissites"
         self.port, self.olvas, self.program, self.python, self.rendszer = port, olvas, Path(program), python, rendszer
         self.indito = indito or _leval
-        self._zar = threading.Lock()
+        self._zar = threading.Lock()        # egyszerre egy letöltés/teszt vagy telepítés
+        self._fajl_zar = threading.RLock()  # az állapotfájl olvasása és írása
         self.mappa.mkdir(parents=True, exist_ok=True)
 
     # --- állapot (a felület ezt mutatja)
@@ -112,20 +113,29 @@ class Frissito:
         return self.mappa / "allapot.json"
 
     def allapot(self) -> dict:
-        try:
-            a = json.loads(self._fajl.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            a = {}
+        with self._fajl_zar:
+            try:
+                a = json.loads(self._fajl.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                a = {}
         return {"most": __version__, "elerheto": None, "ellenorizve": 0, "kesz": None, "tesztek": "", "hiba": "",
                 "dolgozik": "", "kerdezve": None, "telepitheto": self.rendszer == "win32", **a, "elozo": self._elozo()}
 
     def _ir(self, **valtozas) -> dict:
-        a = {k: v for k, v in self.allapot().items() if k not in ("most", "telepitheto", "elozo")}
-        a.update(valtozas)
-        ideigl = self._fajl.with_suffix(".uj")
-        ideigl.write_text(json.dumps(a, ensure_ascii=False, indent=1), encoding="utf-8")
-        os.replace(ideigl, self._fajl)
-        return self.allapot()
+        with self._fajl_zar:
+            a = {k: v for k, v in self.allapot().items() if k not in ("most", "telepitheto", "elozo")}
+            a.update(valtozas)
+            ideigl = self._fajl.with_suffix(f".{threading.get_ident()}.uj")
+            ideigl.write_text(json.dumps(a, ensure_ascii=False, indent=1), encoding="utf-8")
+            for _ in range(5):  # Windowson egy épp futó olvasás pillanatra foghatja
+                try:
+                    os.replace(ideigl, self._fajl)
+                    break
+                except PermissionError:
+                    time.sleep(0.2)
+            else:
+                ideigl.unlink(missing_ok=True)
+            return self.allapot()
 
     def _elozo(self) -> str | None:
         f = self.program / "elozo" / "alfred" / "__init__.py"
@@ -166,7 +176,7 @@ class Frissito:
         try:
             a = self.allapot()
             uj = a.get("elerheto")
-            if not uj or not a.get("zip") or not a.get("sha"):
+            if not uj or not a.get("zip") or not a.get("sha") or a.get("dolgozik") in ("telepítés", "vissza"):
                 return a
             if a.get("kesz") == uj and a.get("tesztek") == "zold" and (self.mappa / f"uj-{uj}").is_dir():
                 return a
@@ -224,6 +234,14 @@ class Frissito:
         """Elindítja a cserét egy külön folyamatban, és azonnal visszatér. Alfréd utána újraindul."""
         if self.rendszer != "win32":
             raise FrissitoHiba("Telepíteni csak a Legion Gón (Windowson) tudok.")
+        if not self._zar.acquire(blocking=False):
+            raise FrissitoHiba("Most töltöm le vagy tesztelem az új változatot. Pár perc múlva próbáld újra.")
+        try:
+            return self._telepit(vissza)
+        finally:
+            self._zar.release()
+
+    def _telepit(self, vissza: bool) -> str:
         a = self.allapot()
         if vissza:
             if not a["elozo"]:
@@ -271,9 +289,14 @@ class Frissito:
             return
         a = self.elokeszit()
         uj = a.get("kesz")
-        if not uj or a.get("tesztek") != "zold" or a.get("kerdezve") == uj or not a["telepitheto"]:
+        if not uj or a.get("tesztek") != "zold" or not a["telepitheto"]:
             return
-        self._ir(kerdezve=uj)
+        # Egy változatért naponta legfeljebb egyszer kérdez (a jóváhagyás 15 perc után lejár).
+        if a.get("kerdezve") == uj and time.time() - float(a.get("kerdezve_ido") or 0) < 86400:
+            return
+        if any(x["eszkoz"] == "frissites.telepit" for x in mag.kapu.varok()):
+            return
+        self._ir(kerdezve=uj, kerdezve_ido=time.time())
         if mag.b.frissites_auto:
             mag.kozol(f"Új változat érkezett ({uj}), a tesztjei ezen a gépen zöldek. Telepítem, ahogy beállítottad.")
             mag.tar.naploz("frissites_auto", verzio=uj)
