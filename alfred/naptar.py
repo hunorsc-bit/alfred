@@ -43,7 +43,7 @@ class Naptar:
              fiok: tuple[str, str] | None = None) -> tuple[bytes, str]:
         nev, jelszo = fiok or (self.tar.ertek("icloud", {}).get("cim", ""), self.titkok.ki("icloud") or "")
         if not nev or not jelszo:
-            raise NaptarHiba("Az iPhone-naptár még nincs bekötve. Az Admin fülön tudod megadni.")
+            raise NaptarHiba("Az iPhone-naptár még nincs bekötve. Az Adminisztráció, Fiókok résznél tudod megadni.")
         nyito = urllib.request.build_opener(_NeKovesse, urllib.request.HTTPSHandler(context=ssl.create_default_context()))
         for _ in range(4):
             if not self._szabad(url):
@@ -151,7 +151,7 @@ class Naptar:
     def felvesz(self, cim: str, kezd: float, perc: int = 60, riaszt: int | None = 0, hely: str = "") -> str:
         f = self.tar.ertek("icloud")
         if not f or not f.get("cel"):
-            raise NaptarHiba("Nincs írható naptár. Az Admin fülön kösd be, vagy válassz egyet.")
+            raise NaptarHiba("Nincs írható naptár. Az Adminisztráció, Fiókok résznél kösd be, vagy válassz egyet.")
         uid = secrets.token_hex(16)
         url = urljoin(f["cel"], f"{uid}.ics")
         self._hiv("PUT", url, ics.keszit(uid, cim, kezd, kezd + perc * 60, self.tar.ora(), riaszt, hely),

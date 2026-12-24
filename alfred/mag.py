@@ -95,7 +95,7 @@ class Mag:
         self._frissit.set()
 
     def _szinkron(self) -> None:
-        """Ötpercenként, vagy kérésre azonnal: naptár és levelek a helyi gyorstárba. A hiba az Admin fülön látszik."""
+        """Ötpercenként, vagy kérésre azonnal: naptár és levelek a helyi gyorstárba. A hiba az Értesítéseknél látszik."""
         while not self._all.is_set():
             self._frissit.clear()
             self.szinkron()
@@ -283,7 +283,8 @@ class Mag:
             "kimeno": self.tar.sor("SELECT COUNT(*) db, COALESCE(SUM(kitakart),0) kitakart FROM kimeno WHERE ido>=?", ma),
             "teendok": self.tar.sor("SELECT COALESCE(SUM(kesz IS NULL),0) nyitott, COALESCE(SUM(kesz>=?),0) ma_kesz "
                                     "FROM teendo WHERE torolve IS NULL", ma),
-            "naplo": self.tar.sorok("SELECT id,ido,esemeny,reszlet FROM naplo ORDER BY id DESC LIMIT 7"),
+            "kozpont": {"gmail": bool(self.tar.ertek("gmail")), "icloud": bool(self.tar.ertek("icloud")), "olvasatlan": len(self.posta.levelek()),
+                        "reggeli": self.b.reggeli_ora, "napzaro": self.b.napzaro_ora, "mentes": self.tar.ertek("utolso_mentes", 0)},
         }
 
 

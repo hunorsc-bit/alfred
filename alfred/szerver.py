@@ -24,7 +24,7 @@ from .posta import PostaHiba, jo_cim
 naplo = logging.getLogger("alfred")
 FELULET = Path(__file__).parent / "felulet"
 TIPUS = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8",
-         ".png": "image/png", ".woff2": "font/woff2", ".webmanifest": "application/manifest+json", ".txt": "text/plain; charset=utf-8"}
+         ".png": "image/png", ".webp": "image/webp", ".woff2": "font/woff2", ".webmanifest": "application/manifest+json", ".txt": "text/plain; charset=utf-8"}
 MUNKAMENET_NAP = 30
 SUTI = "alfred"
 LEALLITO = "leallitas.jel"
@@ -361,4 +361,4 @@ class Kezelo(BaseHTTPRequestHandler):
         cel = (FELULET / nev).resolve()
         if not cel.is_relative_to(FELULET.resolve()) or not cel.is_file() or cel.suffix not in TIPUS:
             raise ApiHiba(404, "Nincs ilyen oldal.")
-        self._kuld(200, cel.read_bytes(), TIPUS[cel.suffix], tarol=cel.suffix in (".woff2", ".png"))
+        self._kuld(200, cel.read_bytes(), TIPUS[cel.suffix], tarol=cel.suffix in (".woff2", ".png", ".webp"))

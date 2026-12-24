@@ -80,7 +80,7 @@ class Posta:
     def _fiok(self) -> tuple[str, str]:
         cim, jelszo = self.tar.ertek("gmail", {}).get("cim", ""), self.titkok.ki("gmail")
         if not cim or not jelszo:
-            raise PostaHiba("A Gmail még nincs bekötve. Az Admin fülön tudod megadni.")
+            raise PostaHiba("A Gmail még nincs bekötve. Az Adminisztráció, Fiókok résznél tudod megadni.")
         return cim, jelszo
 
     @contextmanager

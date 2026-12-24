@@ -1,0 +1,35 @@
+"""A felület fájljai: minden, amire a váz hivatkozik, megvan és kiszolgálható; a főmenü almenüinek van tartalma vagy őszinte jelzése."""
+
+import re
+import unittest
+
+from alfred.szerver import FELULET, TIPUS
+
+
+class Felulet(unittest.TestCase):
+    def szoveg(self, nev: str) -> str:
+        return (FELULET / nev).read_text(encoding="utf-8")
+
+    def test_minden_hivatkozott_fajl_megvan(self):
+        sw, html, css, js = (self.szoveg(n) for n in ("sw.js", "index.html", "stilus.css", "app.js"))
+        vaz = set(re.findall(r"'/([\w.-]+)'", sw.split("];")[0]))
+        kell = set(re.findall(r'(?:src|href)="/([\w.-]+)"', html)) | set(re.findall(r'url\("?/([\w.-]+)"?\)', css))
+        for nev in ("app.js", "sisak.js"):
+            kell |= set(re.findall(r"from '\./([\w.-]+)'", self.szoveg(nev))) | set(re.findall(r"'/([\w-]+\.(?:webp|png))'", self.szoveg(nev)))
+        for nev in vaz | kell:
+            self.assertTrue((FELULET / nev).is_file(), nev)
+            self.assertIn((FELULET / nev).suffix, TIPUS, nev)
+        # amit a lap betölt, az elérhetetlen gépnél is legyen meg a telefonon (a két ikon és a leíró kivétel)
+        self.assertEqual(kell - vaz - {"alfred.webmanifest", "ikon-512.png"}, set())
+        self.assertNotIn("innerHTML", js)
+
+    def test_minden_almenu_vagy_mukodik_vagy_megmondja_mikor_jon(self):
+        js = self.szoveg("app.js")
+        modulok = js[js.index("const MODULOK"):js.index("const SZAKASZ")]
+        self.assertEqual(re.findall(r"^  \['\w+', '(\d\d)'", modulok, re.M), [f"{i:02}" for i in range(10)])
+        almenuk = re.findall(r"\['(\w+)', '[^']+'(, \d, '[^']+')?\]", modulok)
+        tartalom = js[js.index("const TARTALOM"):]
+        for kulcs, keszul in almenuk:
+            if not keszul and kulcs != "beszelgetes":
+                self.assertRegex(tartalom, rf"\b{kulcs}\b\s*[(:]", kulcs)
+        self.assertGreater(len(almenuk), 30)

@@ -53,7 +53,8 @@ def _uj(mag, p) -> str:
     az = mag.tar.ir("INSERT INTO emlekezteto(szoveg,mikor,letrehozva) VALUES(?,?,?)", mi, t, mag.tar.ora()).lastrowid
     ki = f"Szólok {mikor(t, mag.tar.ora())}-kor: {mi}"
     if not (mag.b.emlekezteto_naptarba and mag.naptar.bekotve()):
-        return ki + "\nEzt itt, Alfrédban jelzem. Hogy az iPhone is szóljon, kösd be a naptárat az Admin fülön."
+        hol = "kapcsold be az Adminisztráció, Jogosultságok résznél" if mag.naptar.bekotve() else "kösd be a naptárat az Adminisztráció, Fiókok résznél"
+        return ki + f"\nEzt itt, Alfrédban jelzem. Hogy az iPhone is szóljon, {hol}."
     try:
         mag.tar.ir("UPDATE emlekezteto SET naptar=? WHERE id=?", mag.naptar.felvesz(mi, t, 15), az)
         return ki + "\nAz iPhone naptárába is beírtam, riasztással."
@@ -97,7 +98,7 @@ def emlekeztetok(mag: "Mag", ig: float | None = None) -> list[dict]:
 # --- naptár
 def _naptar_elo(mag, p) -> tuple[dict, str]:
     if not mag.naptar.bekotve():
-        raise EszkozHiba("Az iPhone-naptár még nincs bekötve. Az Admin fülön tudod megadni.")
+        raise EszkozHiba("Az iPhone-naptár még nincs bekötve. Az Adminisztráció, Fiókok résznél tudod megadni.")
     t, mi = _bont(mag, p["szoveg"], "írd be a naptárba: pénteken 10-kor felmérés")
     return {"cim": mi, "kezd": t, "perc": 60}, f"Esemény az iPhone naptárába:\n{mikor(t, mag.tar.ora())}, 1 óra: {mi}"
 
@@ -151,7 +152,7 @@ def _levelek(mag, p) -> str:
     except PostaHiba as h:
         raise EszkozHiba(str(h)) from h
     if l is None:
-        raise EszkozHiba("A Gmail még nincs bekötve. Az Admin fülön tudod megadni.")
+        raise EszkozHiba("A Gmail még nincs bekötve. Az Adminisztráció, Fiókok résznél tudod megadni.")
     f = [x for x in l if x["fontos"]]
     if not l:
         return "Nincs olvasatlan leveled az elmúlt két hétből."
@@ -166,7 +167,7 @@ def _kuldes_elo(mag, p) -> tuple[dict, str]:
     if not szoveg:
         raise EszkozHiba("Üres levelet nem küldök.")
     if not mag.posta.bekotve():
-        raise EszkozHiba("A Gmail még nincs bekötve. Az Admin fülön tudod megadni.")
+        raise EszkozHiba("A Gmail még nincs bekötve. Az Adminisztráció, Fiókok résznél tudod megadni.")
     return ({"cimzett": cim, "targy": targy, "szoveg": szoveg, "valasz": str(p.get("valasz", ""))[:500], "hivatkozas": str(p.get("hivatkozas", ""))[:2000]},
             f"Levél küldése a nevedben\nCímzett: {cim}\nTárgy: {targy or '(nincs)'}\n\n{szoveg}")
 

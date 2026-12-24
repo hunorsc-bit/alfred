@@ -14,6 +14,7 @@ class Hud(Alap):
         self.assertEqual(self.kerdez(m, "Mennyi egy raklap tégla?")["allapot"], "hiba")  # egyik agy sem él, nem számít válasznak
         d = m.hud()
         self.assertEqual(d["teendok"], {"nyitott": 1, "ma_kesz": 1})
+        self.assertEqual((d["kozpont"]["gmail"], d["kozpont"]["olvasatlan"], d["kozpont"]["reggeli"]), (False, 0, "08:00"))
         self.assertEqual(d["agyak"]["szabaly"]["db"], 3)
         self.assertEqual(d["kimeno"], {"db": 0, "kitakart": 0})
         self.assertEqual(sum(d["aktivitas"]), len(m.tar.sorok("SELECT id FROM naplo")))
