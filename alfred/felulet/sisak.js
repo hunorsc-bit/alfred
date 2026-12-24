@@ -88,14 +88,14 @@ export const beszed = (t) => Math.min(1, max(0, sin(t * 1.1) + 0.72) * (0.30 + 0
 
 export const SZIN = { hang: [255, 72, 44], gep: [70, 226, 140], claude: [74, 176, 255], var: [255, 172, 52], nincs: [150, 132, 130] };
 // Alfréd állapota: melyik érzelem, milyen színnel. Zöld a gép, kék a Claude, borostyán rád vár, szürke nincs kapcsolat.
-const ALLAPOT = { kesz: ['nyugodt', 'hang'], helyi: ['dolgozik', 'gep'], claude: ['gondol', 'claude'], var: ['kerdez', 'var'], nincs: ['hiba', 'nincs'], alszik: ['alszik', 'hang'] };
+const ALLAPOT = { kesz: ['nyugodt', 'hang'], helyi: ['dolgozik', 'gep'], claude: ['gondol', 'claude'], var: ['kerdez', 'var'], nincs: ['hiba', 'nincs'], alszik: ['alszik', 'hang'], figyel: ['figyel', 'hang'], beszel: ['beszel', 'hang'] };
 
 // hely(szeles, magas) megmondja, hol és mekkora legyen a sisak a vásznon: { cx, cy, m }
 export function sisak(hely) {
   const vaszon = document.createElement('canvas'); vaszon.setAttribute('aria-hidden', 'true');
   const g = vaszon.getContext('2d'), nyugodt = matchMedia('(prefers-reduced-motion: reduce)'), kep = { hej: new Image(), feny: new Image() }, seged = [document.createElement('canvas'), document.createElement('canvas')];
   const most = { szin: [...SZIN.hang], fenyek: fenyKep('nyugodt', 0), dol: 0, ido: 2, hang: 0, ero: 0, atlag: 0.1 };
-  let allapot = 'kesz', atmenet = null, meret = null, kep_ = 0, elozo = 0, pislogas = 0, ora = 0;
+  let kulso = 0, allapot = 'kesz', atmenet = null, meret = null, kep_ = 0, elozo = 0, pislogas = 0, ora = 0;
 
   const kell = (t) => atmenet && t < atmenet.meddig ? [atmenet.mi, atmenet.szin] : ALLAPOT[allapot];
   const rajz = () => { if (meret) sisakRajz(g, meret, most, kep, seged); };
@@ -104,10 +104,10 @@ export function sisak(hely) {
     if (t - elozo < 30) { kep_ = requestAnimationFrame(lep); return; } // másodpercenként legfeljebb 30 kép
     const dt = Math.min(0.1, (t - elozo) / 1000), [mi, sz] = kell(t); elozo = t; let kesz = true;
     if (atmenet && t >= atmenet.meddig) atmenet = atmenet.utana ? { mi: atmenet.utana, szin: 'hang', meddig: t + 1800 } : null;
-    const meg = !!atmenet || allapot === 'helyi' || allapot === 'claude';
+    const meg = !!atmenet || ['helyi', 'claude', 'figyel', 'beszel'].includes(allapot);
     if (meg) most.ido += dt;
     const fele = (x, y, k, e = 0.01) => { const u = x + (y - x) * Math.min(1, dt * k); if (abs(y - u) > e) { kesz = false; return u; } return y; };
-    most.hang = mi === 'beszel' ? most.hang + (beszed(most.ido) - most.hang) * Math.min(1, dt * 16) : fele(most.hang, 0, 7);
+    most.hang = mi === 'beszel' ? most.hang + (beszed(most.ido) - most.hang) * Math.min(1, dt * 16) : fele(most.hang, allapot === 'figyel' ? kulso : 0, allapot === 'figyel' ? 14 : 7);
     const p = pislogas ? abs((t - pislogas) / 90 - 1) : 1; if (pislogas && t - pislogas > 180) pislogas = 0;
     const cel = fenyKep(mi, most.ido, most.hang, Math.min(1, p)); let ossz = 0;
     most.fenyek = most.fenyek.map((x, i) => { const y = fele(x, cel[i], 15, 0.03); ossz += y; return y; }); most.atlag = ossz / LED.length;
@@ -130,6 +130,7 @@ export function sisak(hely) {
   return {
     elem: vaszon,
     allit(uj) { if (uj !== allapot) { allapot = uj; indul(); } },
+    szint(v) { kulso = v; }, // figyelés közben a hullámok a te hangodat követik
     erez, // rövid érzelem, utána vissza az állapothoz
     szol(szoveg, utana) { erez('beszel', Math.min(5000, 900 + szoveg.length * 22), utana); }, // új válasz: a hosszával arányos ideig beszél, aztán jöhet egy érzelem
     ketyeg() { if (++ora % 7 === 0 && !nyugodt.matches && !kep_ && (allapot === 'kesz' || allapot === 'var') && meret && vaszon.isConnected && !document.hidden) { pislogas = performance.now(); indul(); } },

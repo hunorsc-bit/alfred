@@ -1,0 +1,33 @@
+name: Hangpróba
+# A valódi beszédfelismerő próbája Windowson, gépi magyar hanggal. A felhasználó hangját a végén, a Legion Gón mérjük.
+on:
+  push:
+    branches: [uj-alfred]
+    paths: ["alfred/hang.py", "alfred/ertelmezo.py", "tesztek/hang_proba.py", ".github/workflows/hang.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  hang:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    env:
+      PYTHONUTF8: "1"
+      ALFRED_ADAT: ${{ github.workspace }}\próba adat
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Felismerő letöltése, ellenőrző összeggel
+        run: python -m alfred --hang gyors
+      - name: Magyar mondatok géphanggal
+        shell: bash
+        run: |
+          pip install -q piper-tts
+          python -m piper.download_voices hu_HU-anna-medium
+          mkdir mondatok && python -m tesztek.hang_proba --mondatok mondatok
+          for f in mondatok/*.txt; do python -m piper -m hu_HU-anna-medium -f "${f%.txt}.wav" --input-file "$f"; done
+          ls mondatok | head -4
+      - name: Felismerés
+        run: python -m tesztek.hang_proba mondatok

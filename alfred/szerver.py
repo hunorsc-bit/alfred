@@ -17,6 +17,7 @@ from urllib.parse import parse_qs, urlsplit
 
 from . import __version__, napi
 from .agy import AgyHiba
+from .hang import MODELLEK, HangHiba
 from .mag import Mag
 from .naptar import NaptarHiba
 from .posta import PostaHiba, jo_cim
@@ -251,6 +252,7 @@ class Kezelo(BaseHTTPRequestHandler):
             return self._json({"sorok": mag.allapot(), "verzio": __version__,
                                "modellek": mag.agy.ollama.modellek(),
                                "gmail": g, "icloud": i, "kulcsok": mag.titkok.lista("kulcs:"),
+                               "hang": {"kesz": mag.hang.kesz(), "modell": mag.hang.modell(), "modellek": [[n, MODELLEK[n][0]] for n in mag.hang.modellek()]},
                                "eszkozok": [{"az": s["kulcs"][:16], "eszkoz": s["eszkoz"], "belepett": s["letrehozva"], "utoljara": s["utoljara"],
                                              "ez": s["kulcs"] == sajat} for s in mag.tar.sorok("SELECT * FROM munkamenet WHERE lejar>? ORDER BY utoljara DESC", mag.tar.ora())],
                                "beallitas": {k: getattr(mag.b, k) for k in ("nev", "claude_be", "helyi_modell", "vedett_nevek", "reggeli_ora", "napzaro_ora",
@@ -260,7 +262,9 @@ class Kezelo(BaseHTTPRequestHandler):
         raise ApiHiba(404, "Nincs ilyen oldal.")
 
     def _post(self, ut) -> None:
-        adat = self._torzs()
+        hang = ut.path == "/api/hang"  # ennek a törzse hangfelvétel; csak az ellenőrzések után olvassuk be
+        self.close_connection = self.close_connection or hang
+        adat = {} if hang else self._torzs()
         # Más weboldal ezt a fejlécet nem tudja elküldeni a nevedben.
         if self.headers.get("X-Alfred") != "1":
             raise ApiHiba(403, "Tiltott kérés.")
@@ -281,6 +285,8 @@ class Kezelo(BaseHTTPRequestHandler):
         if ut.path == "/api/kilepes":
             b.kilep(self._token(), bool(adat.get("mind")))
             return self._json({"jo": True}, suti=self._suti("", 0))
+        if hang:
+            return self._json(self._hang(mag))
         if ut.path == "/api/uzenet":
             kulcs = adat.get("kulcs")
             try:
@@ -321,9 +327,21 @@ class Kezelo(BaseHTTPRequestHandler):
             valtozott = mag.b.modosit(adat)
             if valtozott:
                 mag.b.ment(mag.mappa)
+                mag.hang.valasztott = mag.b.hang_modell
                 mag.tar.naploz("beallitas", mezok=valtozott)
             return self._json({"jo": True, "valtozott": valtozott})
         raise ApiHiba(404, "Nincs ilyen oldal.")
+
+    def _hang(self, mag: Mag) -> dict:
+        """Felvételből szöveg, szövegből kérés. A „hang” csatornán érkező kérés törölni nem tud."""
+        hossz, agy = self.headers.get("Content-Length") or "", self.headers.get("X-Agy") or "auto"
+        if not hossz.isdigit() or not 44 < int(hossz) <= 1_000_000 or agy not in ("auto", "helyi", "claude"):
+            raise ApiHiba(400, "Hibás vagy túl hosszú hangfelvétel.")
+        try:
+            szoveg = mag.hang.atir(self.rfile.read(int(hossz)))
+        except HangHiba as h:
+            raise ApiHiba(422, str(h)) from h
+        return {"szoveg": szoveg, "valasz": mag.fogad(szoveg, "hang", agy)}
 
     def _admin(self, mit: str, adat: dict, mag: Mag, b: Belepes) -> dict:
         """Fiókok, kulcsok és eszközök. A titok csak befelé jön; kifelé legfeljebb az utolsó négy karaktere megy."""

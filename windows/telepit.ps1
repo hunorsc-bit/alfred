@@ -91,7 +91,13 @@ if (Get-Command ollama -ErrorAction SilentlyContinue) {
     if (-not $megvan -and (Igen "Letöltsem a $Modell modellt? Kb. 3,4 GB.")) { & ollama pull $Modell }
 }
 
-Lepes '5. Claude'
+Lepes '5. Magyar hang'
+if (Igen 'Letöltsem a magyar beszédfelismerőt? Kb. 270 MB. A gépen fut, a hangod nem megy ki.') {
+    Push-Location $Cel
+    try { & $Python -m alfred --hang gyors } finally { Pop-Location }
+}
+
+Lepes '6. Claude'
 if (-not (Get-Command claude -ErrorAction SilentlyContinue)) {
     if (Igen 'Telepítsem a Claude Code-ot? Ehhez Pro vagy nagyobb Claude-előfizetés kell.') { Winget-Telepit 'Anthropic.ClaudeCode' 'Claude Code' }
 }
@@ -99,11 +105,11 @@ if (Get-Command claude -ErrorAction SilentlyContinue) {
     Write-Host 'Ha még nem léptél be: írd be egy új ablakba, hogy claude, és kövesd a böngészőt.'
 }
 
-Lepes '6. Indítás'
+Lepes '7. Indítás'
 Start-Process $Pythonw -ArgumentList '-m', 'alfred', '--felugyelt', '--megnyit' -WorkingDirectory $Cel
 Write-Host "A böngészőben megnyílik: http://localhost:$Port. Ott add meg az első PIN-t."
 
-Lepes '7. Telefon (Tailscale)'
+Lepes '8. Telefon (Tailscale)'
 if (Get-Command tailscale -ErrorAction SilentlyContinue) {
     if (Igen 'Elérhető legyen Alfréd az iPhone-odról, a saját Tailscale-hálózatodon belül?') {
         & tailscale serve --bg $Port

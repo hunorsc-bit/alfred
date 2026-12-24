@@ -52,6 +52,17 @@ def _uj(mag, p) -> str:
     t, mi = _bont(mag, p["szoveg"], "emlékeztess holnap 9-kor: üveges visszahívása")
     az = mag.tar.ir("INSERT INTO emlekezteto(szoveg,mikor,letrehozva) VALUES(?,?,?)", mi, t, mag.tar.ora()).lastrowid
     ki = f"Szólok {mikor(t, mag.tar.ora())}-kor: {mi}"
+
+    def vissza() -> str:
+        if mag.tar.sor("SELECT naptar FROM emlekezteto WHERE id=?", az)["naptar"]:
+            # Az iPhone naptárából törölni külső művelet: azt csak a jóváhagyásod után teszem meg.
+            leiras = _torles_elo(mag, {"szam": az})[1]
+            mag.kapu.ker("emlekezteto.torol", {"szam": az}, leiras, "gep")
+            return "Az iPhone naptárába már beírtam. A törléséhez húzd végig a csúszkát."
+        mag.tar.ir("UPDATE emlekezteto SET torolve=? WHERE id=?", mag.tar.ora(), az)
+        return f"Visszavontam, nem szólok: {mi}"
+
+    mag.visszavonhato(vissza)
     if not (mag.b.emlekezteto_naptarba and mag.naptar.bekotve()):
         hol = "kapcsold be az Adminisztráció, Jogosultságok résznél" if mag.naptar.bekotve() else "kösd be a naptárat az Adminisztráció, Fiókok résznél"
         return ki + f"\nEzt itt, Alfrédban jelzem. Hogy az iPhone is szóljon, {hol}."

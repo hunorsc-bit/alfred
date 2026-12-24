@@ -63,6 +63,12 @@ def _uj(mag, p) -> str:
     if not szoveg:
         raise EszkozHiba("Üres teendőt nem tudok felvenni.")
     az = mag.tar.ir("INSERT INTO teendo(szoveg,letrehozva) VALUES(?,?)", szoveg, mag.tar.ora()).lastrowid
+
+    def vissza() -> str:
+        mag.tar.ir("UPDATE teendo SET torolve=? WHERE id=?", mag.tar.ora(), az)
+        return f"Visszavontam, nem vettem fel: {szoveg}"
+
+    mag.visszavonhato(vissza)
     return f"Felvettem. {az}. {szoveg}"
 
 
@@ -78,6 +84,12 @@ def _lista(mag, p) -> str:
 def _kesz(mag, p) -> str:
     s = _egy(mag, p["szam"], "kesz IS NULL AND torolve IS NULL")
     mag.tar.ir("UPDATE teendo SET kesz=? WHERE id=?", mag.tar.ora(), s["id"])
+
+    def vissza() -> str:
+        mag.tar.ir("UPDATE teendo SET kesz=NULL WHERE id=?", s["id"])
+        return f"Visszavontam, újra nyitott: {s['szoveg']}"
+
+    mag.visszavonhato(vissza)
     return f"Kész: {s['szoveg']}"
 
 
@@ -108,6 +120,12 @@ def _torol(mag, p) -> str:
 def _vissza(mag, p) -> str:
     s = _egy(mag, p["szam"], "(torolve IS NOT NULL OR kesz IS NOT NULL)")
     mag.tar.ir("UPDATE teendo SET torolve=NULL, kesz=NULL WHERE id=?", s["id"])
+
+    def vissza() -> str:
+        mag.tar.ir("UPDATE teendo SET torolve=?, kesz=? WHERE id=?", s["torolve"], s["kesz"], s["id"])
+        return f"Visszavontam: {s['szoveg']}"
+
+    mag.visszavonhato(vissza)
     return f"Visszahoztam: {s['id']}. {s['szoveg']}"
 
 
@@ -115,6 +133,11 @@ def _vissza(mag, p) -> str:
 def _mentes(mag, p) -> str:
     ut = mentes.keszit(mag.tar, mag.mappa, mag.b.mentes_darab)
     return f"Elkészült a mentés, és a próba-visszatöltése is sikerült. ({ut.name})"
+
+
+@eszkoz("hang.stop", Kockazat.IR)
+def _stop(mag, p) -> str:
+    return mag.stop()
 
 
 @eszkoz("allapot.mutat", Kockazat.OLVAS)
@@ -135,6 +158,7 @@ def _sugo(mag, p) -> str:
             "kész a 2\n"
             "töröld a 2-t (ehhez a jóváhagyásodat kérem)\n"
             "hozd vissza a 2-t\n"
+            "stop (fél percen belül visszavonja az utolsót)\n"
             "mentés, állapot, hány óra van\n"
             "Bármi mást is kérdezhetsz, arra a helyi modell vagy a Claude válaszol. "
             "Ha „Claude,” kezdettel írsz, biztosan ő felel.")

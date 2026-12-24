@@ -41,6 +41,7 @@ def fo(argv: list[str] | None = None) -> int:
     a.add_argument("--visszatolt", metavar="FÁJL", help="mentés visszatöltése (Alfréd legyen leállítva)")
     a.add_argument("--uj-pin", action="store_true", help="törli az elfelejtett PIN-t, a gépen adhatsz újat")
     a.add_argument("--meres", nargs="+", metavar="MODELL", help="helyi modellek mérése a magyar kérdéssoron")
+    a.add_argument("--hang", choices=["gyors", "pontos"], help="letölti a magyar beszédfelismerőt")
     p = a.parse_args(argv)
     for f in (sys.stdout, sys.stderr):
         if f and hasattr(f, "reconfigure"):
@@ -52,6 +53,15 @@ def fo(argv: list[str] | None = None) -> int:
     if p.meres:
         from .meres import mer
         mer(b, p.meres, _kiir)
+        return 0
+
+    if p.hang:
+        from .hang import MODELLEK, Hang, HangHiba
+        try:
+            Hang(mappa).telepit(list(MODELLEK)[p.hang == "pontos"], _kiir)
+        except HangHiba as h:
+            _kiir(str(h))
+            return 1
         return 0
 
     if p.felugyelt:

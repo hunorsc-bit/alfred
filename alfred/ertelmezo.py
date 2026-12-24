@@ -24,7 +24,7 @@ class Szandek:
     parameterek: dict = field(default_factory=dict)
 
 
-SZAMNEV = {"elso": 1, "egyes": 1, "masodik": 2, "kettes": 2, "harmadik": 3, "harmas": 3, "negyedik": 4, "negyes": 4,
+SZAMNEV = {"egy": 1, "ketto": 2, "harom": 3, "harma": 3, "negy": 4, "nyolc": 8, "kilenc": 9, "tiz": 10, "elso": 1, "egyes": 1, "masodik": 2, "kettes": 2, "harmadik": 3, "harmas": 3, "negyedik": 4, "negyes": 4,
            "otodik": 5, "otos": 5, "hatodik": 6, "hatos": 6, "hetedik": 7, "hetes": 7, "nyolcadik": 8, "nyolcas": 8,
            "kilencedik": 9, "kilences": 9, "tizedik": 10, "tizes": 10}
 _SZAM = r"(?P<szam>\d{1,6}|" + "|".join(SZAMNEV) + r")(?:\.|[- ]?(?:as|es|os|e?t|at|ast|est|ost|ot))?"
@@ -80,6 +80,9 @@ SZABALYOK: list[tuple[str, str, object]] = [
     ("teendo.uj", rf"(?:uj\s+{_T}|{_T})\s*:\s*(?P<szoveg>.+)", _szoveg),
     ("teendo.uj", rf"(?:vegyel fel|vedd fel|irj fel|adj hozza)\s+(?:egy\s+)?(?:uj\s+)?(?:{_T}\w*)\s*[:,]?\s*(?:hogy\s+)?(?P<szoveg>.+)", _szoveg),
     ("teendo.uj", r"(?:ird fel|jegyezd fel|jegyezd meg|vedd fel(?:\s+a\s+(?:listara|teendok koze|teendokhoz))?)\s*[:,]?\s*(?:hogy\s+)?(?P<szoveg>.+)", _szoveg),
+    ("teendo.uj", rf"uj\s+{_T}\s*,?\s+(?P<szoveg>\S.+)", _szoveg),  # kimondva nincs kettőspont
+    # megállítás és visszavonás
+    ("hang.stop", r"(?:stop|allj(?: meg| le)?|megsem?|hagyd(?: abba| el)?|vond vissza|visszavonom|csendet?|eleg(?: lesz)?)", _nincs),
     # megnézés
     ("teendo.lista", rf"(?:mik?\s+az?\s+|mutasd\s+(?:meg\s+)?az?\s+|sorold fel az?\s+|milyen\s+)?(?:(?:nyitott|mai)\s+)?{_T}(?:k|im|ket|imet|m|lista|listat|listam)?(?:\s+(?:van|vannak|varnak)(?:\s+(?:rem|ram|ma))?)?", _nincs),
     ("teendo.lista", r"mi(?:t)?\s+(?:a\s+|kell\s+)?(?:dolgom|tennem|csinalnom|intezni valom)(?:\s+(?:van|ma))*", _nincs),
