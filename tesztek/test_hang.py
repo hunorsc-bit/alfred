@@ -16,7 +16,7 @@ from pathlib import Path
 from unittest import mock
 
 from alfred import hang
-from alfred.ertelmezo import ert
+from alfred.ertelmezo import ert, kimondott
 from alfred.hang import Hang, HangHiba, tisztit
 
 from tesztek.segitseg import Alap
@@ -123,10 +123,20 @@ class Felismeres(unittest.TestCase):
 class Kimondva(unittest.TestCase):
     def test_kimondott_mondatok(self):
         for mondat, eszkoz in {"Új teendő Péter visszahívása": "teendo.uj", "Kész a kettő": "teendo.kesz", "Töröld a hármat": "teendo.torol",
-                               "Emlékeztess holnap kilenckor, hogy hívjam fel az üvegest": "emlekezteto.uj", "Alfréd, stop!": "hang.stop", "Mégse": "hang.stop"}.items():
+                               "Emlékeztess holnap kilenckor, hogy hívjam fel az üvegest": "emlekezteto.uj", "Alfréd, stop!": "hang.stop", "Stopp!": "hang.stop", "Mégse": "hang.stop"}.items():
             self.assertEqual(ert(mondat).eszkoz, eszkoz, mondat)
         for mondat in ("elég a pénz erre?", "Kész egy ház?", "új teendők", "hogy áll meg a kocsi?"):
             self.assertIsNone(ert(mondat), mondat)
+
+
+    def test_felrehallott_szavak(self):
+        for hallott, jo in {"Hoszd vissza harmadikat": "Hozd vissza harmadikat", "Emlékeztes holnap kilánckor, hogy hívjam fel az üvegest": "Emlékeztess holnap kilenckor, hogy hívjam fel az üvegest",
+                            "Napszáró": "Napzáró", "Írt fel, hogy csavart kell rendelni": "Írd fel, hogy csavart kell rendelni",
+                            "Írt be a naptárba Pénteken tíz kor helyszíni felmérés": "Írd be a naptárba Pénteken tízkor helyszíni felmérés", "Szóli húsz perc múlva, hogy induljak": "Szólj húsz perc múlva, hogy induljak"}.items():
+            self.assertEqual(kimondott(hallott), jo)
+        # ami nem lesz tőle parancs, az változatlanul megy a modellhez
+        for m in ("Milyen szigetelés kell a falba?", "Készül már a ház?", "A holnapi időjárás milyen lesz?", "Mesélj a teendőkről általában", "Kedves Péter, köszönöm a levelét"):
+            self.assertEqual(kimondott(m), m)
 
 
 class Stop(Alap):

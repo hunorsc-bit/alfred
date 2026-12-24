@@ -1,6 +1,6 @@
 """Valódi próba a felismerővel: kimondott magyar mondatokból a várt művelet lesz-e. Nem egységteszt, külön indul.
 
-python -m tesztek.hang_proba MAPPA   (a mappában 01.wav, 02.wav, … a MONDATOK sorrendjében, 16 bites WAV)
+python -m tesztek.hang_proba MAPPA   (hangonként egy almappa, benne 01.wav, 02.wav, … a MONDATOK sorrendjében)
 """
 
 import array
@@ -12,7 +12,7 @@ import wave
 from pathlib import Path
 
 from alfred.beallitas import adatmappa
-from alfred.ertelmezo import ert
+from alfred.ertelmezo import ert, kimondott
 from alfred.hang import MODELLEK, RATA, SZOKINCS, Hang, HangHiba
 
 MONDATOK = [
@@ -51,18 +51,20 @@ def fo(mappa: str) -> int:
         h.valasztott = list(MODELLEK)[os.environ["HANG_MODELL"] == "pontos"]
     print("opciók:", " ".join(h.opciok)[:60])
     print("felismerő:", h.modell() or "nincs telepítve")
-    for i, (mondat, vart) in enumerate(MONDATOK, 1):
-        k = time.perf_counter()
-        try:
-            szoveg = h.atir(atalakit(Path(mappa) / f"{i:02}.wav"))
-        except HangHiba as e:
-            szoveg = f"({e})"
-        idok.append(time.perf_counter() - k)
-        lett = getattr(ert(szoveg), "eszkoz", None)
-        jo += lett == vart
-        print(f"{'OK ' if lett == vart else 'ROSSZ'} {idok[-1]:4.1f} mp | {mondat} | {szoveg} | {lett}")
-    print(f"{jo}/{len(MONDATOK)} jó művelet, átlag {sum(idok) / len(idok):.1f} mp")
-    return 0 if jo >= len(MONDATOK) // 2 else 1
+    for hang in sorted(p for p in Path(mappa).iterdir() if p.is_dir()):
+        for i, (mondat, vart) in enumerate(MONDATOK, 1):
+            k = time.perf_counter()
+            try:
+                szoveg = h.atir(atalakit(hang / f"{i:02}.wav"))
+            except HangHiba as e:
+                szoveg = f"({e})"
+            idok.append(time.perf_counter() - k)
+            javitott = kimondott(szoveg)
+            lett = getattr(ert(javitott), "eszkoz", None)
+            jo += lett == vart
+            print(f"{'OK ' if lett == vart else 'ROSSZ'} {idok[-1]:4.1f} mp | {hang.name} | {mondat} | {szoveg} | {'' if javitott == szoveg else javitott} | {lett}")
+    print(f"{jo}/{len(idok)} jó művelet, átlag {sum(idok) / len(idok):.1f} mp")
+    return 0 if jo >= len(idok) * .7 else 1
 
 
 if __name__ == "__main__":

@@ -13,14 +13,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {modell: gyors, opciok: "-bs 1 -bo 1"}
-          - {modell: gyors, opciok: "-bs 5"}
-          - {modell: gyors, opciok: "-bs 5 --prompt SZOKINCS"}
-          - {modell: gyors, opciok: "-bs 5 -ac 768 --prompt SZOKINCS"}
-          - {modell: pontos, opciok: "-bs 1 -bo 1"}
-          - {modell: pontos, opciok: "-bs 1 -bo 1 --prompt SZOKINCS"}
-          - {modell: pontos, opciok: "-bs 1 -bo 1 -ac 768 --prompt SZOKINCS"}
-          - {modell: pontos, opciok: "-bs 5 -ac 768 --prompt SZOKINCS"}
+          - {modell: gyors, opciok: "-bs 5 -nf --prompt SZOKINCS"}
+          - {modell: gyors, opciok: "-ac 512 -bs 5 -nf --prompt SZOKINCS"}
+          - {modell: pontos, opciok: "-bs 5 -nf --prompt SZOKINCS"}
+          - {modell: pontos, opciok: "-ac 512 -bs 5 -nf --prompt SZOKINCS"}
+          - {modell: pontos, opciok: "-ac 512 -bs 2 -nf --prompt SZOKINCS"}
     runs-on: windows-latest
     timeout-minutes: 40
     env:
@@ -37,10 +34,11 @@ jobs:
         shell: bash
         run: |
           pip install -q piper-tts
-          python -m piper.download_voices hu_HU-anna-medium
-          mkdir mondatok && python -m tesztek.hang_proba --mondatok mondatok
-          for f in mondatok/*.txt; do python -m piper -m hu_HU-anna-medium -f "${f%.txt}.wav" --input-file "$f"; done
-          ls mondatok | head -4
+          mkdir szoveg && python -m tesztek.hang_proba --mondatok szoveg
+          for h in anna berta imre; do
+            python -m piper.download_voices "hu_HU-$h-medium"; mkdir -p "mondatok/$h"
+            for f in szoveg/*.txt; do python -m piper -m "hu_HU-$h-medium" -f "mondatok/$h/$(basename "${f%.txt}").wav" --input-file "$f"; done
+          done
       - name: Felismerés
         env:
           HANG_MODELL: ${{ matrix.modell }}

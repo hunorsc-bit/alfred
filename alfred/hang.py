@@ -31,7 +31,7 @@ PROGRAM = ("https://github.com/ggml-org/whisper.cpp/releases/download/v1.9.2/whi
 # Ezt a szövegrészt a felismerő előzménynek veszi, így könnyebben hallja Alfréd szavait.
 SZOKINCS = ("Alfréd, új teendő: csavar rendelése. Mik a teendőim? Kész a kettő. Hozd vissza a hármat. Emlékeztess holnap kilenckor, hogy hívjam fel Pétert. "
             "Szólj tíz perc múlva. Mi van ma? Írd be a naptárba. Mutasd a leveleimet. Reggeli lap. Napzáró. Stop.")
-OPCIOK = ["-bs", "5", "--prompt", SZOKINCS]
+OPCIOK = ["-bs", "5", "-nf", "--prompt", SZOKINCS]
 
 
 class HangHiba(Exception):
@@ -83,6 +83,11 @@ class Hang:
         van = self.modellek()
         return self.valasztott if self.valasztott in van else van[0] if van else ""
 
+    @staticmethod
+    def ablak(mp: float) -> int:
+        """A modell alapból 30 másodpercet dolgoz fel; rövid mondatnál a fele is elég, és kétszer olyan gyors."""
+        return min(1500, max(768, int(mp * 50) + 100))
+
     def kesz(self) -> bool:
         return bool(self._program() and self.modellek())
 
@@ -96,7 +101,7 @@ class Hang:
         # A fájlnevek szándékosan ékezet nélküli, rövid nevek a program saját mappájában: a felhasználónév ékezete így nem számít.
         # A kapcsolók fájlból mennek: a Windows a parancssorban elrontaná a magyar betűket.
         kapcsolok = ["-m", self.modell(), "-f", be.name, "-l", "hu", "-t", str(max(2, min(8, (os.cpu_count() or 4) // 2))),
-                     "-nt", "-np", "-sns", "-otxt", "-of", ki.stem, *self.opciok]
+                     "-nt", "-np", "-sns", "-otxt", "-of", ki.stem, "-ac", str(self.ablak(len(adat) / 2 / RATA)), *self.opciok]
         extra = {"creationflags": subprocess.CREATE_NO_WINDOW} if sys.platform == "win32" else {}
         with self._zar:
             try:

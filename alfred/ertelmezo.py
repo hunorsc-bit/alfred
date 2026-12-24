@@ -82,7 +82,7 @@ SZABALYOK: list[tuple[str, str, object]] = [
     ("teendo.uj", r"(?:ird fel|jegyezd fel|jegyezd meg|vedd fel(?:\s+a\s+(?:listara|teendok koze|teendokhoz))?)\s*[:,]?\s*(?:hogy\s+)?(?P<szoveg>.+)", _szoveg),
     ("teendo.uj", rf"uj\s+{_T}\s*,?\s+(?P<szoveg>\S.+)", _szoveg),  # kimondva nincs kettőspont
     # megállítás és visszavonás
-    ("hang.stop", r"(?:stop|allj(?: meg| le)?|megsem?|hagyd(?: abba| el)?|vond vissza|visszavonom|csendet?|eleg(?: lesz)?)", _nincs),
+    ("hang.stop", r"(?:stopp?|allj(?: meg| le)?|megsem?|hagyd(?: abba| el)?|vond vissza|visszavonom|csendet?|eleg(?: lesz)?)", _nincs),
     # megnézés
     ("teendo.lista", rf"(?:mik?\s+az?\s+|mutasd\s+(?:meg\s+)?az?\s+|sorold fel az?\s+|milyen\s+)?(?:(?:nyitott|mai)\s+)?{_T}(?:k|im|ket|imet|m|lista|listat|listam)?(?:\s+(?:van|vannak|varnak)(?:\s+(?:rem|ram|ma))?)?", _nincs),
     ("teendo.lista", r"mi(?:t)?\s+(?:a\s+|kell\s+)?(?:dolgom|tennem|csinalnom|intezni valom)(?:\s+(?:van|ma))*", _nincs),
@@ -119,3 +119,44 @@ def claude_keres(szoveg: str) -> str | None:
     kezd = _MEGSZOLITAS.match(h).end()
     m = _CLAUDE.match(h[kezd:])
     return szoveg[kezd + m.end():].strip() if m else None
+
+
+# --- kimondott mondat: a beszédfelismerő elírásai
+_PARANCSSZO = ("új teendő teendők teendőim kész hozd vissza töröld emlékeztess emlékeztető emlékeztetőim szólj írd vedd naptárba mutasd "
+               "levelek leveleim leveleimet reggeli napzáró stop mégse állj hány óra").split()
+_IDOSZO = ("ötkor hatkor hétkor nyolckor kilenckor tízkor tizenegykor tizenkettőkor holnap holnapután hétfőn kedden szerdán csütörtökön "
+           "pénteken szombaton vasárnap délelőtt délután").split()
+_KETTEVAGOTT = re.compile(r"\b(egy|ket|harom|negy|ot|hat|het|nyolc|kilenc|tiz|tizenegy|tizenket|tizenketto)[ -]+(?=kor\b)")
+
+
+def _tavolsag(a: str, b: str) -> int:
+    sor = list(range(len(b) + 1))
+    for i, x in enumerate(a, 1):
+        uj = [i]
+        for j, y in enumerate(b, 1):
+            uj.append(min(sor[j] + 1, uj[-1] + 1, sor[j - 1] + (x != y)))
+        sor = uj
+    return sor[-1]
+
+
+def _igazit(szo: str, szotar: list[str], turelem) -> str:
+    """A legközelebbi ismert szó, ha elég közel van. Ami egy ismert szó ragozott alakja, az marad."""
+    h = hajt(szo)
+    if any(h.startswith(hajt(x)) for x in szotar if len(x) > 2):
+        return szo
+    tav, jelolt = min((_tavolsag(h, hajt(x)), x) for x in szotar)
+    return (jelolt.capitalize() if szo[0].isupper() else jelolt) if tav <= turelem(len(jelolt)) else szo
+
+
+def kimondott(szoveg: str) -> str:
+    """Kijavítja a félrehallott parancs- és időszavakat, de csak akkor, ha így érthető parancs lesz a mondatból."""
+    s = szoveg
+    for m in reversed(list(_KETTEVAGOTT.finditer(hajt(s)))):
+        s = s[:m.end(1)] + s[m.end():]
+    s = re.sub(r"(?<=[a-záéíóöőúüű])-(?=[a-záéíóöőúüű]{4})", " ", s)
+    s = re.sub(r"\w{5,}", lambda m: _igazit(m[0], _IDOSZO, lambda _: 1), s)
+    if ert(s):
+        return s
+    n = iter(range(99))
+    t = re.sub(r"\w+", lambda m: _igazit(m[0], _PARANCSSZO, lambda k: 0 if k < 3 else 1 if k < 7 else 2) if next(n) < 4 else m[0], s)
+    return t if ert(t) else szoveg

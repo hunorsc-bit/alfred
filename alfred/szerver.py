@@ -17,6 +17,7 @@ from urllib.parse import parse_qs, urlsplit
 
 from . import __version__, napi
 from .agy import AgyHiba
+from .ertelmezo import kimondott
 from .hang import MODELLEK, HangHiba
 from .mag import Mag
 from .naptar import NaptarHiba
@@ -338,7 +339,7 @@ class Kezelo(BaseHTTPRequestHandler):
         if not hossz.isdigit() or not 44 < int(hossz) <= 1_000_000 or agy not in ("auto", "helyi", "claude"):
             raise ApiHiba(400, "Hibás vagy túl hosszú hangfelvétel.")
         try:
-            szoveg = mag.hang.atir(self.rfile.read(int(hossz)))
+            szoveg = kimondott(mag.hang.atir(self.rfile.read(int(hossz))))
         except HangHiba as h:
             raise ApiHiba(422, str(h)) from h
         return {"szoveg": szoveg, "valasz": mag.fogad(szoveg, "hang", agy)}
