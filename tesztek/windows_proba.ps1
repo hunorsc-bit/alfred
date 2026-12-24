@@ -1,7 +1,13 @@
 ﻿# Windowsos próba a CI-ban: a régi Alfréd törlése és a frissítő cseréje, kamu mappákon.
 $ErrorActionPreference = 'Stop'
 $gy = Join-Path ([IO.Path]::GetTempPath()) ('alfred-proba-' + [guid]::NewGuid().ToString('N'))
-function Kell([bool]$feltetel, [string]$mi) { if (-not $feltetel) { throw "HIBA: $mi" }; Write-Host "rendben: $mi" }
+function Kell([bool]$feltetel, [string]$mi) {
+    if (-not $feltetel) {
+        foreach ($f in (Join-Path $gy 'Adat\frissites\eredmeny.json'), (Join-Path $gy 'Adat\frissites\frissit.log')) { if (Test-Path $f) { Write-Host "--- $f"; Get-Content $f -Encoding UTF8 | Write-Host } }
+        throw "HIBA: $mi"
+    }
+    Write-Host "rendben: $mi"
+}
 function Init([string]$mappa, [string]$v) {
     New-Item -ItemType Directory -Force (Join-Path $mappa 'alfred') | Out-Null
     Set-Content (Join-Path $mappa 'alfred\__init__.py') "__version__ = `"$v`"" -Encoding UTF8

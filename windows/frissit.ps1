@@ -23,7 +23,7 @@ $env:ALFRED_ADAT = $Adat
 function L([string]$s) { Add-Content -Path $naplo -Value ((Get-Date).ToString('yyyy-MM-dd HH:mm:ss') + ' ' + $s) -Encoding UTF8 }
 function Eredmeny([bool]$jo, [string]$szoveg, [string]$v) {
     L $szoveg
-    $e = [ordered]@{ jo = $jo; szoveg = $szoveg; verzio = $v; ido = [int][double]::Parse((Get-Date -UFormat %s)) }
+    $e = [ordered]@{ jo = $jo; szoveg = $szoveg; verzio = $v; ido = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds() }
     [IO.File]::WriteAllText((Join-Path $mappa 'eredmeny.json'), (ConvertTo-Json $e), (New-Object Text.UTF8Encoding($false)))
 }
 function Verzio-Itt([string]$mappaUt) {
