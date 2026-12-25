@@ -346,7 +346,7 @@ function folyamRajz() {
   // A még függő kérés szövegét a jóváhagyó cédula mutatja, ne legyen ott kétszer.
   const fuggo = new Set(a.engedelyek.map((e) => e.id)), latszik = lista.filter((u) => !fuggo.has(u.engedely)), elemek = latszik.map(uzenetElem), v = latszik.at(-1);
   if (v?.ki === 'alfred' && v.allapot !== 'dolgozom' && !a.engedelyek.length) elemek.at(-1).classList.add('mondat', meretez(v.szoveg.length));
-  folyam.replaceChildren(...(elemek.length || a.engedelyek.length ? elemek : [koszontes()]), ...a.engedelyek.map(cedula), a.engedelyek.length ? '' : gyorsgombok());
+  folyam.replaceChildren(...(elemek.length || a.engedelyek.length ? elemek : [koszontes()]), ...a.engedelyek.map((e) => cedula(e)), a.engedelyek.length ? '' : gyorsgombok());
   if (alul) folyam.scrollTop = folyam.scrollHeight;
 }
 
@@ -666,7 +666,7 @@ const TARTALOM = {
   async dontesek() {
     const v = await tolt('admin', 'Megnézem…'); if (!v) return;
     const e = v.naplo.filter((n) => /^engedely/.test(n.esemeny));
-    fejreszek(resz('Most rád vár', a.engedelyek.length ? a.engedelyek.map(cedula) : ures('Nincs jóváhagyásra váró művelet.')), resz('Korábbi döntések', e.length ? naploLista(e) : ures('A legutóbbi műveletek között nem volt döntés.')));
+    fejreszek(resz('Most rád vár', a.engedelyek.length ? a.engedelyek.map((e) => cedula(e)) : ures('Nincs jóváhagyásra váró művelet.')), resz('Korábbi döntések', e.length ? naploLista(e) : ures('A legutóbbi műveletek között nem volt döntés.')));
   },
   ai() { const d = a.hud; if (d) fejreszek(agyakPanel(d), szakertoPanel(d), rendszerPanel(d.rendszer.filter((s) => ['Helyi modell', 'Claude'].includes(s.nev)), 'Ki tud most dolgozni'), resz('Hogyan dönt Alfréd', h('p', {}, 'Az ismert magyar parancsot szabály intézi el. A többi kérés ahhoz a szakértőhöz kerül, akinek a területe; ha senkié, Alfréd maga válaszol.'), h('p', {}, 'Ami a saját adataidból készül, azt csak a gépen futó modell látja. A többi nehezebb feladat kitakarva mehet a Claude-hoz.'), h('p', {}, h('a', { href: '#auto/ugynokok' }, 'Kik a szakértők?')))); },
   levelek: () => levelekTolt(),

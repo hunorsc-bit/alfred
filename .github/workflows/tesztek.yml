@@ -28,18 +28,7 @@ jobs:
         if: runner.os == 'Windows'
         shell: powershell
         run: .\windows\telepit.ps1 -Proba
-      - name: Frissítés, valódi indítás és leállítás
+      - name: Valódi indítás, frissítés, fejlesztői indító, eltávolítás
         if: runner.os == 'Windows'
         shell: powershell
-        run: |
-          .\windows\telepit.ps1 -Frissites
-          $jo = $false
-          foreach ($i in 1..30) { Start-Sleep 1; try { $v = Invoke-RestMethod http://localhost:8790/api/en; $jo = $true; break } catch { } }
-          if (-not $jo) { Get-Content "$env:LOCALAPPDATA\AlfredMag\alfred.log" -ErrorAction SilentlyContinue; throw 'Alfréd nem indult el.' }
-          Write-Host "Fut: $($v.verzio)"
-          if (-not (Test-Path (Join-Path ([Environment]::GetFolderPath('Startup')) 'Alfréd.lnk'))) { throw 'Nincs automatikus indítás.' }
-          .\windows\telepit.ps1 -Frissites   # a futó változat cseréje: leállítás, mentés, másolás, újraindítás
-          Start-Sleep 5; Invoke-RestMethod http://localhost:8790/api/en | Out-Null
-          .\windows\fejleszt.ps1 -Proba
-          .\windows\eltavolit.ps1
-          if (-not (Test-Path "$env:LOCALAPPDATA\AlfredMag\alfred.db")) { throw 'Az adatok nem maradtak meg.' }
+        run: .\windows\proba.ps1
