@@ -662,7 +662,7 @@ function munkaLista(munkak) {
         h('p', { class: 'halk apro' }, LEPES_ALLAPOT[l.allapot] + (l.agy ? ', ' + AGY_NEV[l.agy] : '') + (l.veg && l.kezd ? `, ${Math.max(1, Math.round(l.veg - l.kezd))} mp` : '')),
         l.eredmeny && l.allapot !== 'dolgozik' ? h('details', {}, h('summary', {}, 'Válasza'), h('pre', {}, l.eredmeny)) : null))),
       m.eredmeny && m.allapot === 'kesz' ? h('div', { class: 'levelszoveg' }, m.eredmeny) : null,
-      fut ? h('button', { class: 'sor-gomb', onclick: async (e) => { e.target.disabled = true; try { await api('szakertok/leallit', { az: m.id }); } catch (x) { hiba.textContent = x.message; } } }, 'Leállítás') : null, hiba);
+      fut ? h('button', { class: 'sor-gomb', onclick: async (e) => { e.target.disabled = true; try { const x = await api('szakertok/leallit', { az: m.id }); e.target.textContent = x.jo ? 'Leállítom (a mostani lépés után)' : 'Már nem fut'; } catch (x) { hiba.textContent = x.message; } } }, 'Leállítás') : null, hiba);
   });
 }
 async function szakertokLap() {

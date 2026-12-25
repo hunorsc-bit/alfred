@@ -126,7 +126,7 @@ class Szakertok(Alap):
         m = self._mag(AlAgy())
         m.szakertok._indit = lambda: None   # ne induljon el a háttérben
         self.kerdez(m, "szakértők: melyik ablak jobb?")
-        self.assertEqual(self.kerdez(m, "stop")["szoveg"], "Leállítottam a szakértői munkát.")
+        self.assertEqual(self.kerdez(m, "stop")["szoveg"], "Leállítom a szakértői munkát.")
         self.assertEqual(m.tar.sor("SELECT allapot FROM munka ORDER BY id DESC LIMIT 1")["allapot"], "megallitva")
 
     def test_ures_es_hosszu(self):
@@ -159,8 +159,8 @@ class Szakertok(Alap):
         m.szakertok.futtat(az)
         self.assertIn("kész", self.kerdez(m, "szakértői munkák")["szoveg"])
 
-    def test_regebbi_adattar_is_indul(self):
-        """Visszaállás után a régebbi program is elindul az újabb adattáron."""
+    def test_ujabb_semaju_adattaron_is_indul(self):
+        """Visszaállás után a program akkor is elindul, ha egy újabb változat már bővítette az adattárat."""
         m = self._mag(AlAgy())
         m.tar.ir("PRAGMA user_version=99")
         m.tar.bezar()
@@ -168,3 +168,61 @@ class Szakertok(Alap):
         t = Tar(self.mappa / "alfred.db")
         self.addCleanup(t.bezar)
         self.assertIsNotNone(t.sor("SELECT COUNT(*) db FROM munka"))
+        self.assertEqual(t.sema_ujabb, 99)
+
+    def test_feluletrol_csak_a_gepen_szoveggel(self):
+        m = self._mag(AlAgy(forras="claude"))
+        m.szakertok._indit = lambda: None
+        self.assertTrue(m.gombbol("szakertok.munka", {"szoveg": "csak a gépen: árajánlat 6 ablakra", "agy": "auto"}, "telefon")["jo"])
+        self.assertEqual(m.tar.sor("SELECT kert FROM munka ORDER BY id DESC LIMIT 1")["kert"], "helyi")
+
+    def test_leallitott_munka_nem_indul_el(self):
+        m = self._mag(AlAgy())
+        az, _ = m.szakertok.kiad("melyik a jobb?", hatter=False)
+        self.assertTrue(m.szakertok.leallit(az))
+        m.szakertok.futtat(az)
+        self.assertEqual(m.agy.hivasok, [])
+        self.assertEqual(m.tar.sor("SELECT allapot FROM munka WHERE id=?", az)["allapot"], "megallitva")
+
+    def test_futas_kozbeni_leallitas_utolso_lepesnel(self):
+        m = self._mag(AlAgy())
+        az, _ = m.szakertok.kiad("melyik a jobb?", hatter=False)
+        eredeti = m.agy.valaszol
+
+        def kozben(uzenetek, kert="auto", szerep=""):
+            if "Ellenőrző vagy" in szerep:
+                m.szakertok.leallit(az)
+            return eredeti(uzenetek, kert, szerep)
+        m.agy.valaszol = kozben
+        m.szakertok.futtat(az)
+        self.assertEqual(m.tar.sor("SELECT allapot FROM munka WHERE id=?", az)["allapot"], "megallitva")
+        self.assertNotIn("Kész a szakértői munka", self.utolso(m)["szoveg"])
+
+    def test_szamolo_eredmenye_nem_megy_ki_az_osszegzessel(self):
+        m = self._mag(AlAgy(forras="claude"))
+        az, kik = m.szakertok.kiad("írj levelet és számold ki a bruttó árat", "auto", hatter=False)
+        self.assertIn("szamolo", kik)
+        m.szakertok.futtat(az)
+        zaro = [h[1] for h in m.agy.hivasok if "szakértőid válaszaiból" in h[2] or "Ellenőrző vagy" in h[2]]
+        self.assertEqual(zaro, ["helyi", "helyi"])
+
+    def test_hattérszal_ujraindul(self):
+        import time
+        m = self._mag(AlAgy())
+        az, _ = m.szakertok.kiad("melyik a jobb?")
+        for _ in range(100):
+            if m.tar.sor("SELECT allapot FROM munka WHERE id=?", az)["allapot"] == "kesz":
+                break
+            time.sleep(0.05)
+        self.assertEqual(m.tar.sor("SELECT allapot FROM munka WHERE id=?", az)["allapot"], "kesz")
+        m.szakertok.leall()
+
+    def test_valodi_agy_helyi_keresnel_nem_hiv_claude_ot(self):
+        """A valódi Agy útján: „helyi” kérésnél a Claude akkor sem indul, ha a helyi modell hibázik."""
+        m = self.mag(claude_be=True)
+        hivott = []
+        m.agy.claude.valaszol = lambda *a, **k: hivott.append(1) or "kint"
+        az, _ = m.szakertok.kiad("melyik a jobb?", "helyi", hatter=False)
+        m.szakertok.futtat(az)   # az Ollama itt nem fut: minden lépés hibás
+        self.assertEqual(hivott, [])
+        self.assertEqual(m.tar.sor("SELECT allapot FROM munka WHERE id=?", az)["allapot"], "hiba")

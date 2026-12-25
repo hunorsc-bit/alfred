@@ -332,7 +332,7 @@ class Kezelo(BaseHTTPRequestHandler):
             return self._json(mag.gombbol("szakertok.munka", {"szoveg": str(adat.get("szoveg", "")), "agy": adat.get("agy", "auto")}, eszkoz))
         if ut.path == "/api/szakertok/leallit" and type(adat.get("az")) is int:
             jo = mag.szakertok.leallit(adat["az"])
-            return self._json({"jo": jo, "szoveg": "Leállítom." if jo else "Ez a munka már nem fut."})
+            return self._json({"jo": jo, "szoveg": "Leállítom; ami épp fut, az a mostani lépés után áll meg." if jo else "Ez a munka már nem fut."})
         if m := re.fullmatch(r"/api/frissites/(keres|telepit|vissza)", ut.path):
             return self._json(mag.gombbol(f"frissites.{m[1]}", {}, eszkoz))
         if ut.path == "/api/frissit":

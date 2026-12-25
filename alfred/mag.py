@@ -274,9 +274,9 @@ class Mag:
                     self.tar.ora(), "alfred", f"Jóváhagyást kérek.\n{leiras}", "szabaly", "kesz", az)
         return az
 
-    def kozol(self, szoveg: str, jo: bool = True) -> None:
+    def kozol(self, szoveg: str, jo: bool = True, forras: str = "szabaly") -> None:
         self.tar.ir("INSERT INTO uzenet(ido,ki,szoveg,forras,allapot) VALUES(?,?,?,?,?)",
-                    self.tar.ora(), "alfred", szoveg, "szabaly", "kesz" if jo else "hiba")
+                    self.tar.ora(), "alfred", szoveg, forras, "kesz" if jo else "hiba")
 
     # --- állapot
     def allapot(self, friss: bool = True) -> list[dict]:
@@ -300,7 +300,7 @@ class Mag:
         if friss or most - self._ep[0] > 600:
             self._ep = (most, self.tar.ep() and self.tar.naplo_ep())
         ep = self._ep[1]
-        sor("Adattár", ep, "ép" if ep else "sérült, tölts vissza egy mentést")
+        sor("Adattár", ep, ("ép" + (", egy újabb Alfréd is használta" if self.tar.sema_ujabb else "")) if ep else "sérült, tölts vissza egy mentést")
         for kulcs, nev in (("gmail", "Gmail"), ("icloud", "iPhone-naptár")):
             if f := self.tar.ertek(kulcs):
                 sor(nev, not f["hiba"], f["hiba"] or "bekötve")

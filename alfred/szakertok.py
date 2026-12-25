@@ -49,13 +49,13 @@ SZAKERTOK: list[Szakerto] = [
              r"level|e-?mail|ajanlat|valasz\w* ra|fogalmaz|szoveg|poszt|hirdet|marketing|bemutatkoz|megkereses"),
     Szakerto("muszaki", "Műszaki tanácsadó", "Nyílászáró, építés, anyagok, szerelés, hőszigetelés.", "auto",
              "Építőipari műszaki tanácsadó vagy (nyílászárók, hőszigetelés, szerelés, anyagok). Gyakorlati, szakszerű választ adsz, és megmondod, mit kell a helyszínen ellenőrizni.",
-             r"ablak|ajto|nyilaszar|redony|uveg|profil|szigetel|beepit|szerel|fal|teto|epit|anyag|hoatbocsat|parazar|parkany|tok"),
+             r"ablak|ajto|nyilaszar|redony|uveg|profil|szigetel|beepit|szerel|\bfal\b|falba|teto|epit|anyag|hoatbocsat|parazar|parkany|\btok\b"),
     Szakerto("szamolo", "Számoló", "Mennyiség, terület, ár, áfa és anyagszükséglet, lépésenként.", "helyi",
              "Számoló vagy: lépésenként, képlettel számolsz, és a végén egy sorban kiemeled az eredményt mértékegységgel. Ha egy adat hiányzik, nem becsülöd meg, hanem jelzed.",
-             r"szamol|mennyi|hany|osszeg|ar(?:a|at|ak)?\b|afa|brutto|netto|negyzetmeter|m2|folyometer|terulet|darab|koltseg|kalkul"),
+             r"szamol|mennyi|hany|osszeg|\bar(?:a|at|ak)?\b|afa|brutto|netto|negyzetmeter|m2|folyometer|terulet|darab|koltseg|kalkul"),
     Szakerto("tervezo", "Tervező", "Lépésekre bontás, ütemezés, ellenőrzőlista.", "auto",
              "Tervező vagy: a feladatot számozott, végrehajtható lépésekre bontod, sorrenddel és ha kell, határidővel. Legfeljebb 8 lépés.",
-             r"terv|utemez|lepes|hogyan (?:fogjak|kezdjem)|sorrend|hatarido|projekt|szervez|elokeszit|lista"),
+             r"\btervez|\bterv\b|utemez|lepes|hogyan (?:fogjak|kezdjem)|sorrend|hatarido|projekt|szervez|elokeszit|lista"),
     Szakerto("elemzo", "Elemző", "Összefoglalás, összehasonlítás, előnyök, kockázatok.", "auto",
              "Elemző vagy: összefoglalod a lényeget, összeveted a lehetőségeket, és felsorolod az előnyöket, hátrányokat, kockázatokat. A végén egy mondatos javaslat.",
              r"elemez|osszefoglal|osszehasonlit|melyik (?:a )?jobb|elony|hatrany|kockazat|dont|velemeny|ertekel|megeri"),
@@ -121,7 +121,7 @@ class Koordinator:
 
     def _indit(self) -> None:
         with self._zar:
-            if self._szal and self._szal.is_alive():
+            if self._szal is not None and self._szal.is_alive():
                 return
             self._szal = threading.Thread(target=self._dolgozik, name="szakertok", daemon=True)
             self._szal.start()
@@ -131,7 +131,11 @@ class Koordinator:
             try:
                 az = self._sor.get(timeout=5)
             except queue.Empty:
-                return
+                with self._zar:  # amíg zárolva vagyunk, a kiad() nem tesz be újat észrevétlenül
+                    if self._sor.empty():
+                        self._szal = None
+                        return
+                continue
             if self._vege.is_set():
                 return
             try:
@@ -146,13 +150,14 @@ class Koordinator:
         self._vege.set()
 
     def leallit(self, az: int) -> bool:
-        m = self.mag.tar.sor("SELECT allapot FROM munka WHERE id=?", az)
-        if not m or m["allapot"] not in ("var", "dolgozik"):
-            return False
-        self._leallit.add(az)
-        if m["allapot"] == "var":
-            self._lezar(az, "megallitva", None)
-        return True
+        """Ami még nem indult el, az azonnal leáll; ami fut, az a folyamatban lévő lépés után."""
+        if self.mag.tar.ir("UPDATE munka SET allapot='megallitva', kesz=? WHERE id=? AND allapot='var'", self.mag.tar.ora(), az).rowcount:
+            self.mag.tar.ir("UPDATE munkalepes SET allapot='kimaradt' WHERE munka=? AND allapot IN ('var','dolgozik')", az)
+            return True
+        if self.mag.tar.sor("SELECT 1 FROM munka WHERE id=? AND allapot='dolgozik'", az):
+            self._leallit.add(az)
+            return True
+        return False
 
     # --- a munka maga
     def _lepes(self, az: int, sorszam: int, **mezok) -> None:
@@ -171,12 +176,13 @@ class Koordinator:
         return v.szoveg, v.forras
 
     def futtat(self, az: int) -> None:
+        if not self.mag.tar.ir("UPDATE munka SET allapot='dolgozik' WHERE id=? AND allapot='var'", az).rowcount:
+            return  # közben leállították, vagy már fut
         m = self.mag.tar.sor("SELECT * FROM munka WHERE id=?", az)
-        if not m or m["allapot"] != "var":
-            return
-        self.mag.tar.ir("UPDATE munka SET allapot='dolgozik' WHERE id=?", az)
         lepesek = self.mag.tar.sorok("SELECT * FROM munkalepes WHERE munka=? ORDER BY sorszam", az)
         feladat, kert, eredmenyek, agyak = m["feladat"], m["kert"], [], set()
+        # A Számoló eredménye (összegek, árak) ne menjen ki az összegzéssel sem.
+        zaro = "helyi" if any(l["szakerto"] == "szamolo" for l in lepesek) else kert
         osszegzes = ""
         for l in lepesek:
             if self._vege.is_set():
@@ -190,10 +196,10 @@ class Koordinator:
                 if l["szakerto"] == "osszegzes":
                     if not eredmenyek:
                         raise AgyHiba("Egyik szakértő sem tudott válaszolni.")
-                    szoveg, forras = self._osszegez(feladat, kert, eredmenyek)
+                    szoveg, forras = self._osszegez(feladat, zaro, eredmenyek)
                     osszegzes = szoveg
                 elif l["szakerto"] == ELLENORZO.kulcs:
-                    szoveg, forras = self._kerdez(ELLENORZO, kert, f"A feladat:\n{feladat}\n\nA kész válasz, amit át kell nézned:\n{osszegzes}")
+                    szoveg, forras = self._kerdez(ELLENORZO, zaro, f"A feladat:\n{feladat}\n\nA kész válasz, amit át kell nézned:\n{osszegzes}")
                 else:
                     sz = SZAKERTO[l["szakerto"]]
                     szoveg, forras = self._kerdez(sz, kert, feladat)
@@ -207,6 +213,10 @@ class Koordinator:
                 continue
             agyak.add(forras)
             self._lepes(az, l["sorszam"], allapot="kesz", agy=forras, eredmeny=szoveg[:8000], veg=self.mag.tar.ora())
+        if az in self._leallit:
+            self._lezar(az, "megallitva", None)
+            self.mag.kozol("Leállítottam a szakértői munkát.")
+            return
         ellenorzes = self.mag.tar.sor("SELECT eredmeny, allapot FROM munkalepes WHERE munka=? AND szakerto=?", az, ELLENORZO.kulcs)
         vegso = osszegzes
         if ellenorzes and ellenorzes["allapot"] == "kesz" and not re.fullmatch(r"\W*rendben\W*", ellenorzes["eredmeny"] or "", re.I):
@@ -214,7 +224,8 @@ class Koordinator:
         self._lezar(az, "kesz", vegso)
         nevek = ", ".join(n for n, _ in eredmenyek)
         hol = "a gépen" if agyak == {"helyi"} else "a Claude segítségével" if agyak == {"claude"} else "a gépen és a Claude segítségével"
-        self.mag.kozol(f"Kész a szakértői munka: {feladat[:80]}\n\n{vegso}\n\n(Dolgozott rajta: {nevek}; {hol}.)")
+        self.mag.kozol(f"Kész a szakértői munka: {feladat[:80]}\n\n{vegso}\n\n(Dolgozott rajta: {nevek}; {hol}.)",
+                       forras="claude" if "claude" in agyak else "helyi")
 
     def _osszegez(self, feladat: str, kert: str, eredmenyek: list[tuple[str, str]]) -> tuple[str, str]:
         reszek = "\n\n".join(f"[{nev}]\n{szoveg}" for nev, szoveg in eredmenyek)
@@ -244,9 +255,9 @@ class Koordinator:
 @eszkoz("szakertok.munka", Kockazat.IR)
 def _munka(mag, p) -> str:
     szoveg = str(p.get("szoveg", ""))
-    kert = str(p.get("agy") or ("helyi" if re.search(r"csak a gepen", hajt(szoveg)) else "auto"))
+    kert = "helyi" if re.search(r"csak a gepen", hajt(szoveg)) else str(p.get("agy") or "auto")
     az, kik = mag.szakertok.kiad(szoveg, kert)
-    mag.visszavonhato(lambda: "Leállítottam a szakértői munkát." if mag.szakertok.leallit(az) else "Rendben.")
+    mag.visszavonhato(lambda: "Leállítom a szakértői munkát." if mag.szakertok.leallit(az) else "Rendben.")
     nevek = ", ".join(SZAKERTO[k].nev for k in kik)
     return (f"Kiadtam a munkát: {nevek}. Utána összegzem, az ellenőrző átnézi, és ide írom az eredményt. "
             "Az állását az Alfréd központ, AI-koordináció résznél látod.")
