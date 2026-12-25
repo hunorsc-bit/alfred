@@ -10,7 +10,7 @@ permissions:
 jobs:
   kep:
     runs-on: windows-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     env:
       PYTHONUTF8: "1"
     steps:
@@ -18,8 +18,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
+      - name: A gyári nyelvvel (itt angol, ezért hibázhat)
+        continue-on-error: true
+        run: python -m tesztek.ocr_proba
       - name: Magyar felismerőnyelv
         shell: powershell
         continue-on-error: true
+        timeout-minutes: 14
         run: Get-WindowsCapability -Online -Name 'Language.OCR~~~hu*' | Add-WindowsCapability -Online | Out-String
-      - run: python -m tesztek.ocr_proba
+      - name: Magyar nyelvvel
+        run: python -m tesztek.ocr_proba

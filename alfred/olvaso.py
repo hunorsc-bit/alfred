@@ -232,6 +232,8 @@ def _ocr(ut: Path, oldalak: int = OCR_OLDAL) -> list[str]:
 def ocr_sorok(ki: str) -> list[str]:
     """A felismerő szavai helyükkel jönnek; ebből ugyanúgy lesznek sorok, mint a PDF-nél."""
     lapok: dict[int, list] = {}
+    if not ki.strip():
+        raise OlvasoHiba("A Windows szövegfelismerője nem indult el.")
     for sor in ki.splitlines():
         d = sor.split("\t")
         if d[0] == "HIBA":
@@ -287,7 +289,8 @@ def olvas(ut: Path, ocr=_ocr) -> dict:
             lapok = {".docx": _docx, ".xlsx": _xlsx, ".pptx": _pptx, ".odt": _odf, ".ods": _odf, ".odp": _odf, ".rtf": _rtf, ".eml": _eml}[vegz](b)
     ki, marad = [], SZOVEG_MAX
     for s in lapok:
-        s = re.sub(r"\n{3,}", "\n\n", re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", "", s)).strip()[:marad]
+        s = s.replace("\r\n", "\n").replace("\r", "\n")
+        s = re.sub(r"\n{3,}", "\n\n", re.sub(r"[\x00-\x08\x0b-\x1f\x7f]", "", s)).strip()[:marad]
         marad -= len(s)
         ki.append(s)
     return {"oldalak": ki, "kep": kep, "gond": gond}

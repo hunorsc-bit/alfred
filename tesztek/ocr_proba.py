@@ -9,7 +9,7 @@ import tempfile
 from pathlib import Path
 
 from alfred import szamla
-from alfred.olvaso import OCR, Olvaso
+from alfred.olvaso import OCR, Olvaso, OlvasoHiba
 
 SOROK = ["SZÁMLA", "Számlaszám: UV-2026-118", "Eladó: Tűzvölgyi Faipari Kft.", "2112 Veresegyház, Fő út 4.", "Adószám: 12345676-2-41", "Vevő: Walderkraft Kft.", "",
          "Számla kelte: 2026.12.03.", "Teljesítés: 2026.12.01.", "Fizetési határidő: 2026.12.18.", "", "Beltéri ajtó|6 db|85 000|510 000", "Őrlemény és szállítás|1 db|20 000|20 000", "",
@@ -47,10 +47,16 @@ def main() -> int:
         subprocess.run(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(d / "rajz.ps1"), "-Be", str(d / "be.txt"), "-Ki", str(d / nev), "-Fok", str(fok)], check=True)
     subprocess.run(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(d / "rajz.ps1"), "-Be", str(d / "be.txt"), "-Ki", str(d / "lap.jpg"), "-Fok", "0"], check=True)
     (d / "szkennelt számla.pdf").write_bytes(szkennelt((d / "lap.jpg").read_bytes()))
-    print(subprocess.run(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(OCR), "-Ut", str(d / "egyenes.png")], capture_output=True).stdout.decode("utf-8", "replace")[:400])
+    f = subprocess.run(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(OCR), "-Ut", str(d / "egyenes.png")], capture_output=True)
+    print("nyers kimenet:", f.returncode, f.stdout.decode("utf-8", "replace")[:300], "| hibák:", f.stderr.decode("utf-8", "replace")[:1500], flush=True)
     o = Olvaso()
     for nev in ("egyenes.png", "ferde.jpg", "szkennelt számla.pdf"):
-        v = o.olvas(d / nev)
+        try:
+            v = o.olvas(d / nev)
+        except OlvasoHiba as h:
+            print(f"===== {nev}: {h}", flush=True)
+            hiba += 1
+            continue
         r = szamla.olvas("\n".join(v["oldalak"]), v["kep"], "Walderkraft Kft.", ma="2026-12-25")
         m = r["mezok"]
         jo = (m["brutto"], m["netto"], m["afa"], m["hatarido"], m["kelt"], m["adoszam"], m["szam"]) == (673100, 530000, 143100, "2026-12-18", "2026-12-03", "12345676-2-41", "UV-2026-118")

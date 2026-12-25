@@ -118,6 +118,7 @@ class Irodai(unittest.TestCase):
 
     def test_egyeb_fajtak(self):
         self.assertEqual(olvas(self.fajl("a.txt", "árvíztűrő".encode("cp1250")))["oldalak"], ["árvíztűrő"])
+        self.assertEqual(olvas(self.fajl("w.txt", b"egy\r\nketto\rharom"))["oldalak"], ["egy\nketto\nharom"], "a windowsos sorvég sem maradhat benne")
         self.assertEqual(olvas(self.fajl("a.html", "<style>x{}</style><table><tr><td>Nettó</td><td>5 Ft</td></tr></table><script>rossz()</script>"))["oldalak"], ["Nettó   5 Ft"])
         self.assertIn("Szia, hétfőn megyek", olvas(self.fajl("a.rtf", rb"{\rtf1{\fonttbl{\f0 Arial;}}\f0 Szia, h\'e9tf\u337?n megyek\par}"))["oldalak"][0])
         self.assertIn("Tárgy: Ajánlat", olvas(self.fajl("a.eml", "From: a@pelda.hu\nTo: b@pelda.hu\nSubject: =?utf-8?b?QWrDoW5sYXQ=?=\nContent-Type: text/plain; charset=utf-8\n\nJó napot!"))["oldalak"][0])
