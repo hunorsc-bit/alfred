@@ -79,6 +79,15 @@ class Fejlesztes(Alap):
         self.assertFalse(hasattr(m.b, "fejleszto_mappa"))
         self.assertIsNone(fejlesztes.fejleszto_mappa(m))
 
+    def test_kezi_lezaras_es_ujranyitas(self):
+        m = self.mag()
+        self.kerdez(m, "fejlesztés: nagyobb gomb")
+        self.assertTrue(m.gombbol("fejlesztes.lezar", {"id": 1}, "telefon")["jo"])
+        self.assertIn("Nincs nyitott", fejlesztes.kiir(self.mappa))
+        m.gombbol("fejlesztes.lezar", {"id": 1, "ujra": True}, "telefon")
+        self.assertIn("nagyobb gomb", fejlesztes.kiir(self.mappa).lower())
+        self.assertFalse(m.gombbol("fejlesztes.lezar", {"id": 9}, "telefon")["jo"])
+
     def test_torles_jovahagyassal(self):
         m = self.mag()
         self.kerdez(m, "fejlesztés: rossz ötlet")

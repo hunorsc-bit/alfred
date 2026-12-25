@@ -269,6 +269,11 @@ class Kezelo(BaseHTTPRequestHandler):
             return self._json({"bekotve": bool(f), "hiba": f["hiba"] if f else "", "ido": f["ido"] if f else 0, "levelek": mag.posta.levelek()})
         if m := re.fullmatch(r"/api/level/(\d{1,12})", ut.path):
             return self._json(mag.posta.level(m[1]))
+        if ut.path == "/api/frissites":
+            a = mag.frissito.allapot()
+            return self._json({**{k: a.get(k) for k in ("most", "elerheto", "legujabb", "ellenorizve", "kesz", "tesztek", "teszt_osszeg", "hiba",
+                                                         "dolgozik", "telepitheto", "elozo", "megjegyzes")},
+                               "kereses": mag.b.frissites_kereses, "auto": mag.b.frissites_auto})
         if ut.path == "/api/admin":
             g, i, sajat = mag.tar.ertek("gmail"), mag.tar.ertek("icloud"), b._sha(self._token() or "")
             return self._json({"sorok": mag.allapot(), "verzio": __version__,
@@ -350,6 +355,8 @@ class Kezelo(BaseHTTPRequestHandler):
             return self._json(mag.gombbol("level.kuld", {k: str(adat.get(k, "")) for k in ("cimzett", "targy", "szoveg", "valasz", "hivatkozas")}, eszkoz))
         if ut.path == "/api/emlekezteto/torol" and type(adat.get("szam")) is int:
             return self._json(mag.gombbol("emlekezteto.torol", {"szam": adat["szam"]}, eszkoz))
+        if m := re.fullmatch(r"/api/frissites/(keres|telepit|vissza)", ut.path):
+            return self._json(mag.gombbol(f"frissites.{m[1]}", {}, eszkoz))
         if ut.path == "/api/frissit":
             mag.szinkron()
             return self._json({"jo": True})

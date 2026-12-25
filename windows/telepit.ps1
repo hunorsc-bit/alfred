@@ -1,6 +1,6 @@
 ﻿# Alfréd telepítése a bejelentkezett felhasználónak. Rendszergazdai jog nem kell.
 # -Proba: kérdés és külső letöltés nélkül, csak a program másolása és ellenőrzése.
-# -Frissites: kérdés és letöltés nélkül lecseréli a programot erre a változatra, és újraindítja (frissites.cmd).
+# -Frissites: kérdés és letöltés nélkül lecseréli a programot erre a változatra, és újraindítja. A szokásos frissítés az alkalmazásból megy (frissit.ps1).
 param([switch]$Proba, [switch]$Frissites, [string]$Cel = (Join-Path $env:LOCALAPPDATA 'Programs\AlfredMag'))
 $ErrorActionPreference = 'Stop'
 try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch { }
@@ -15,6 +15,14 @@ function Igen([string]$kerdes) {
     if ($Proba -or $Frissites) { return $false }
     return (Read-Host "$kerdes (i/n)") -match '^\s*i'
 }
+
+Lepes '0. Régi Alfréd'
+$regiNyom = @('C:\Alfred', (Join-Path $env:APPDATA 'Alfred'), (Join-Path $env:LOCALAPPDATA 'Alfred')) | Where-Object { Test-Path $_ }
+if (-not $regiNyom) { Write-Host 'Nincs régi Alfréd ezen a gépen.' }
+elseif ($Proba -or $Frissites) { & (Join-Path $PSScriptRoot 'regi-torles.ps1') -Proba }
+elseif (Igen 'Megvan a régi Alfréd (C:\Alfred). Eltávolítsam? Előtte a régi adatairól mentés készül a Dokumentumokba.') {
+    & (Join-Path $PSScriptRoot 'regi-torles.ps1') -Igen
+} else { Write-Host 'A régi Alfréd marad. Később a regi-torles.cmd távolítja el.' }
 
 Lepes '1. Python'
 $Python = Python-Keres
@@ -39,6 +47,9 @@ if (Test-Path (Join-Path $Cel 'alfred')) {
 New-Item -ItemType Directory -Force $Cel | Out-Null
 Copy-Item (Join-Path $Forras 'alfred') $Cel -Recurse -Force
 Copy-Item (Join-Path $PSScriptRoot 'eltavolit.ps1') $Cel -Force
+# a frissítő és a visszaállás szkriptje a program mellett is ott van
+New-Item -ItemType Directory -Force (Join-Path $Cel 'windows') | Out-Null
+foreach ($f in 'frissit.ps1', 'eltavolit.ps1', 'regi-torles.ps1') { Copy-Item (Join-Path $PSScriptRoot $f) (Join-Path $Cel 'windows') -Force }
 Push-Location $Cel
 try { & $Python -m alfred --verzio } finally { Pop-Location }
 if ($LASTEXITCODE -ne 0) { throw 'Alfréd nem indul el.' }

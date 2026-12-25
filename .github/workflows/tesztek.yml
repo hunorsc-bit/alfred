@@ -31,4 +31,8 @@ jobs:
       - name: Valódi indítás, frissítés, fejlesztői indító, eltávolítás
         if: runner.os == 'Windows'
         shell: powershell
-        run: .\windows\proba.ps1
+        run: .\tesztek\windows_inditas.ps1
+      - name: Régi Alfréd törlése és frissítő csere, próbán
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: .\tesztek\windows_proba.ps1

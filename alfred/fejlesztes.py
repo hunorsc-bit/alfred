@@ -129,6 +129,16 @@ def _lista(mag, p) -> str:
     return f"{len(k)} nyitott fejlesztési kérés:\n" + "\n".join(f"{x['id']}. {x['szoveg']} ({ALLAPOTOK[x['allapot']]})" for x in k) if k else "Nincs nyitott fejlesztési kérés. Újat így adhatsz: „fejlesztés: …”"
 
 
+@eszkoz("fejlesztes.lezar", Kockazat.IR)
+def _lezar(mag, p) -> str:
+    """Kézi lezárás vagy újranyitás: a felhőben dolgozó Claude Code nem tudja visszaírni, hogy elkészült."""
+    uj = "uj" if p.get("ujra") else "kesz"
+    if not mag.tar.ir("UPDATE fejlesztes SET allapot=?, modositva=? WHERE id=? AND torolve IS NULL", uj, mag.tar.ora(), p.get("id") or 0).rowcount:
+        raise EszkozHiba("Ez a kérés már nincs meg.")
+    kiad(mag)
+    return "Újranyitottam." if uj == "uj" else "Lezártam."
+
+
 def _torles_elo(mag, p) -> tuple[dict, str]:
     s = mag.tar.sor("SELECT * FROM fejlesztes WHERE id=? AND torolve IS NULL", p.get("id") or 0)
     if not s:

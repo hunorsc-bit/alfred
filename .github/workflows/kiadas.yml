@@ -1,0 +1,79 @@
+name: Kiadás
+# A fő ágra feltöltött új verzióból (alfred/__init__.py, __version__) GitHub Release lesz:
+# alfred-<verzió>.zip és .sha256. A régi Alfréd frissítője a „latest” kiadást nézi, ezért ez nem lesz „latest”.
+# Ezt tölti le és telepíti az Alfréd a Legion Gón (alfred/frissito.py).
+on:
+  push:
+    branches: [main]
+    paths: ["alfred/__init__.py"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: kiadas
+  cancel-in-progress: false
+jobs:
+  verzio:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      verzio: ${{ steps.v.outputs.verzio }}
+      uj: ${{ steps.v.outputs.uj }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=$(python3 -c "import re;print(re.search(r'__version__ = \"(\d+\.\d+\.\d+)\"', open('alfred/__init__.py').read())[1])")
+          echo "verzio=$v" >> "$GITHUB_OUTPUT"
+          if gh api "repos/${{ github.repository }}/releases/tags/v$v" >/dev/null 2>&1; then
+            echo "uj=nem" >> "$GITHUB_OUTPUT"; echo "A v$v kiadás már megvan."
+          else
+            echo "uj=igen" >> "$GITHUB_OUTPUT"
+          fi
+  teszt:
+    needs: verzio
+    if: needs.verzio.outputs.uj == 'igen'
+    strategy:
+      fail-fast: true
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m unittest discover -s tesztek -t .
+      - name: Windowsos próba
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: .\tesztek\windows_proba.ps1
+  kiadas:
+    needs: [verzio, teszt]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      V: ${{ needs.verzio.outputs.verzio }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Csomag
+        run: |
+          git archive --format=zip --prefix="alfred-$V/" -o "alfred-$V.zip" HEAD \
+            alfred windows tesztek telepites.cmd eltavolitas.cmd regi-torles.cmd fejlesztes.cmd LICENSE README.md TESZTKARTYA.md
+          sha256sum "alfred-$V.zip" > "alfred-$V.zip.sha256"
+          cat "alfred-$V.zip.sha256"
+      - name: A csomag tesztjei a kibontott zipből
+        run: |
+          mkdir proba && cd proba && unzip -q "../alfred-$V.zip" && cd "alfred-$V"
+          PYTHONUTF8=1 python3 -m unittest discover -s tesztek -t .
+      - name: GitHub Release
+        run: |
+          gh release create "v$V" "alfred-$V.zip" "alfred-$V.zip.sha256" --target "$GITHUB_SHA" --latest=false \
+            --title "Alfréd $V" --notes "$(git log -1 --format=%B | sed '/^Co-Authored-By:/d;/^Claude-Session:/d')"

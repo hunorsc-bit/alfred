@@ -124,6 +124,9 @@ SZABALYOK: list[tuple[str, str, object]] = [
     ("teendo.lista", r"mi(?:t)?\s+(?:a\s+|kell\s+)?(?:dolgom|tennem|csinalnom|intezni valom)(?:\s+(?:van|ma))*", _nincs),
     ("ido.most", r"(?:hany ora(?: van)?|mennyi az ido|milyen nap van(?: ma)?|hanyadika van(?: ma)?|mi a mai datum)", _nincs),
     ("mentes.keszit", r"(?:keszits\s+(?:egy\s+)?(?:biztonsagi\s+)?mentest|ments(?:d)?\s+(?:most|el mindent)|(?:biztonsagi\s+)?mentes(?:\s+most)?)", _nincs),
+    ("frissites.vissza", r"(?:allj|allitsd|terj)\s+vissza\s+az?\s+elozo\s+(?:valtozatra|verziora)", _nincs),
+    ("frissites.telepit", r"(?:telepitsd|told fel|rakd fel|vedd fel)\s+az?\s+(?:uj\s+)?(?:frissitest|valtozatot|verziot)|frissits(?:\s+most)?|frissitsd magad", _nincs),
+    ("frissites.keres", r"(?:van(?:\s+uj)?\s+frissites|van\s+uj\s+(?:valtozat|verzio)|nezd meg(?:,)?\s+(?:van-?e\s+)?(?:uj\s+)?frissites(?:t)?|frissites(?:\s+kereses)?)", _nincs),
     ("allapot.mutat", r"(?:allapot(?:od)?|minden rendben(?: van)?|hogy allsz|mukodsz)", _nincs),
     ("sugo.mutat", r"(?:segitseg|sugo|mit? tudsz(?: csinalni)?|miben tudsz segiteni)", _nincs),
 ]

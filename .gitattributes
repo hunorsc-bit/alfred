@@ -8,3 +8,4 @@ archive export-ignore
 tudastar export-ignore
 eszkoztar export-ignore
 .claude export-ignore
+tesztek/test_eszkoztar.py export-ignore

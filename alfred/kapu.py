@@ -18,6 +18,7 @@ class Kockazat(str, Enum):
     IR = "ir"            # a gépen ír, visszavonható
     KULSO = "kulso"      # kimegy a gépről
     TOROL = "torol"      # töröl
+    RENDSZER = "rendszer"  # Alfréd saját programját cseréli (frissítés, visszaállás)
 
 
 class Dontes(str, Enum):
@@ -29,7 +30,7 @@ class Dontes(str, Enum):
 def szabaly(kockazat: Kockazat, csatorna: str) -> Dontes:
     if kockazat in (Kockazat.OLVAS, Kockazat.IR):
         return Dontes.MEHET
-    if kockazat is Kockazat.TOROL and csatorna == "hang":
+    if kockazat in (Kockazat.TOROL, Kockazat.RENDSZER) and csatorna == "hang":
         return Dontes.TILOS
     return Dontes.VAR
 

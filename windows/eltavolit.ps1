@@ -11,5 +11,5 @@ if (Test-Path $ikon) {
     }
 }
 foreach ($ut in $ikon, $startmenu) { if (Test-Path $ut) { Remove-Item $ut } }
-if (Test-Path (Join-Path $Cel 'alfred')) { Remove-Item (Join-Path $Cel 'alfred') -Recurse -Force }
+foreach ($m in 'alfred', 'elozo', 'windows', '_csere') { if (Test-Path (Join-Path $Cel $m)) { Remove-Item (Join-Path $Cel $m) -Recurse -Force } }
 Write-Host "Alfréd eltávolítva. Az adataid itt maradtak: $(Join-Path $env:LOCALAPPDATA 'AlfredMag')"

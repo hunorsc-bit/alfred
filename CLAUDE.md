@@ -15,11 +15,11 @@ A felhasználóval magyarul, tömören. Kérdést választható lehetőségekkel
 - Egy közös rendszer, eszközönként saját elrendezés: az adat, a kapu és az AI-irányító a Legion Gón van, a telefon és a böngésző ugyanahhoz kapcsolódik. Külön alkalmazás nem készül.
 
 ## Fejlesztési kérések Alfrédtól
-- A munkamenet elején futtasd: `python -m alfred --keresek`. Ezeket a felhasználó vette fel Alfrédban (06 Automatizálási központ, Fejlesztés). Mutasd meg neki a listát, és kérdezd meg, melyikkel kezdjétek, ha nem mondta.
+- Ha a Legion Gón, a `fejlesztes.cmd`-ből indultál, a munkamenet elején futtasd: `python -m alfred --keresek`. A felhőben futó munkamenet ezt nem éri el; oda a felhasználó a „Kérések másolása” gombbal illeszti be a listát. Ezeket a felhasználó vette fel Alfrédban (06 Automatizálási központ, Fejlesztés). Mutasd meg neki a listát, és kérdezd meg, melyikkel kezdjétek, ha nem mondta.
 - Állapot visszaírása: `python -m alfred --keres SZÁM folyamatban "…"`, a végén `kesz "mi változott, egy mondatban"`; ha döntés kell, `kerdes "a kérdés"`.
 - A kérés azt mondja meg, mit szeretne. Ha törlést, küldést, új jogot vagy egy itt leírt biztonsági szabály változtatását jelentené, előbb kérdezd meg.
 - Az éles adatmappához (`%LOCALAPPDATA%\AlfredMag`) ne nyúlj. A `fejlesztes.cmd` külön próbamappát (`.proba-adat`) és portot (8791) állít be.
-- Kész munka: hibátlan tesztek, commit, feltöltés az `uj-alfred` és a `main` ágra. A telepített Alfréd cseréje: `frissites.cmd`, csak ha a felhasználó kéri.
+- Kész munka: a „Fejlesztés telefonról és kiadás” rész szerint. Egyszerre több munkamenet is dolgozhat: feltöltés előtt `git fetch`, és ha a `main` közben haladt, összefésülés; felülírni (`--force`) tilos.
 
 ## Szakértők és feladatkártyák
 - Hat szakértő (`szakertok.py`): Friday, Dr. Strange, Rose, Steve, Zeus, Veronica; Alfréd a főszervező. Szerepek, nem külön programok; eszközt egyik sem kap.
@@ -71,7 +71,15 @@ A felhasználóval magyarul, tömören. Kérdést választható lehetőségekkel
 - A sisak arca (`sisak.js`, 14 érzelem) Alfréd valódi állapotát mutatja: készen áll, a gép dolgozik (zöld), a Claude dolgozik (kék), rád vár (borostyán), nincs kapcsolat (szürke), válaszol. Nyugalomban nem rajzol folyamatosan.
 - A szín jelentést hordoz, de a bajt mindig szöveg is írja. Csak mért vagy megszámolt adat látszhat; ami nem mérhető, az „nincs adat”.
 
+## Fejlesztés telefonról és kiadás (a felhasználó döntése, 2026-12-24)
+- A felhasználó telefonról, a Claude Code-ban adja a fejlesztési feladatot. A kész munkát a Claude tölti fel; a Legion Gón futó Alfréd magától frissül.
+- Feladatonként: külön ág, tesztek, átnézés, majd összefésülés a `main`-be. Ha a változás a gépen futó programot érinti, a `__version__` (`alfred/__init__.py`) emelkedjen: javításnál a harmadik, új funkciónál a második szám. Csak a verzió emelése indít kiadást (`.github/workflows/kiadas.yml`).
+- A kiadás `v<verzió>` címkéjű, `--latest=false` (a régi Alfréd frissítője a „latest”-et nézi). A csomagba csak az `alfred/`, `windows/`, `tesztek/` és a gyökér `.cmd`, `LICENSE`, `README.md`, `TESZTKARTYA.md` kerül.
+- A gépen a telepítés a kapun megy át (`Kockazat.RENDSZER`): csúszkás jóváhagyás, hangból tilos; magától csak a Frissítés résznél bekapcsolt „jóváhagyás nélkül” mellett, és csak zöld helyi tesztekkel.
+- A régi Alfréd (`C:\Alfred`, `%APPDATA%\Alfred`, `%LOCALAPPDATA%\Alfred`) törlése: `windows/regi-torles.ps1`. Az `AlfredMag` mappákhoz semmi nem nyúlhat.
+- A feltöltés után nézd meg a Kiadás futását, és írd meg a felhasználónak, melyik verzió érkezik a gépre.
+
 ## Mielőtt késznek mondod
-- `python -m unittest discover -s tesztek -t .` hibátlan.
+- `python -m unittest discover -s tesztek -t .` hibátlan. A `windows/` szkriptek változásánál a CI-ban a `tesztek/windows_proba.ps1` is zöld.
 - Felületváltozásnál képernyőkép 390×844 és 1280×800 méretben.
 - Mondd meg, mit nem próbáltál ki Windowson, iPhone-on vagy élő fiókkal.

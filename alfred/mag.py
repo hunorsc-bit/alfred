@@ -15,7 +15,7 @@ from .beallitas import Beallitas
 from .ertelmezo import claude_keres, ert
 from .eszkozok import ESZKOZOK, EszkozHiba
 from .hang import Hang
-from .kapu import Dontes, Kapu, szabaly
+from .kapu import Dontes, Kapu, Kockazat, szabaly
 from .merok import GORBE_LEPES, Merok
 from .naptar import Naptar, NaptarHiba
 from .posta import Posta, PostaHiba
@@ -47,6 +47,7 @@ class Mag:
         self._sor: queue.Queue[int | None] = queue.Queue()
         self._all = threading.Event()
         self._szalak: list[threading.Thread] = []
+        self.frissito = frissito.Frissito(self.mappa, self.b.port)
 
     # --- élettartam
     def _felbemaradtak(self) -> None:
@@ -56,10 +57,13 @@ class Mag:
         self.kapu.felbemaradt()
         self.munkas.felbemaradtak()
         self.tar.naploz("indulas", verzio=__version__, felbemaradt=n)
+        if e := self.frissito.eredmeny():
+            self.kozol(str(e.get("szoveg") or "A frissítés véget ért.")[:500], bool(e.get("jo")))
+            self.tar.naploz("frissites_eredmeny", jo=bool(e.get("jo")), verzio=str(e.get("verzio", ""))[:20])
 
     def indit(self) -> None:
         self._felbemaradtak()
-        for cel, nev in ((self._dolgozo, "dolgozo"), (self._or, "or"), (self._szinkron, "szinkron"), (self.munkas.ciklus, "munka")):
+        for cel, nev in ((self._dolgozo, "dolgozo"), (self._or, "or"), (self._szinkron, "szinkron"), (self.munkas.ciklus, "munka"), (self._frissites, "frissites")):
             sz = threading.Thread(target=cel, name=nev, daemon=True)
             sz.start()
             self._szalak.append(sz)
@@ -108,6 +112,16 @@ class Mag:
             self._frissit.clear()
             self.szinkron()
             self._frissit.wait(300)
+
+    def _frissites(self) -> None:
+        """Két perccel indulás után, majd félóránként: van-e új kiadás a GitHubon (lásd frissito.py)."""
+        varj = 120
+        while not self._all.wait(varj):
+            try:
+                self.frissito.kor(self)
+            except Exception:
+                naplo.exception("frissítési hiba")
+            varj = 1800
 
     def szinkron(self) -> None:
         tol = napi.nap_hatarai(self.tar.ora())[0]
@@ -230,7 +244,8 @@ class Mag:
         dontes = szabaly(e.kockazat, csatorna)
         if dontes is Dontes.TILOS:
             self.tar.naploz("tiltott", eszkoz=nev, csatorna=csatorna)
-            return "Törölni hangból nem lehet. Írd be, és utána hagyd jóvá.", "szabaly", None
+            mit = "Frissíteni" if e.kockazat is Kockazat.RENDSZER else "Törölni"
+            return f"{mit} hangból nem lehet. Írd be, és utána hagyd jóvá.", "szabaly", None
         leiras = nev
         if e.elokeszit:
             p, leiras = e.elokeszit(self, p)
@@ -262,6 +277,13 @@ class Mag:
         if jo:
             self.kozol("Rendben, nem csináltam semmit.")
         return jo
+
+    def kerdez_engedely(self, eszkoz: str, p: dict, leiras: str) -> str:
+        """Alfréd magától kér jóváhagyást (például frissítéshez): üzenet csúszkával, ugyanazon a kapun át."""
+        az = self.kapu.ker(eszkoz, p, leiras, "gep")
+        self.tar.ir("INSERT INTO uzenet(ido,ki,szoveg,forras,allapot,engedely) VALUES(?,?,?,?,?,?)",
+                    self.tar.ora(), "alfred", f"Jóváhagyást kérek.\n{leiras}", "szabaly", "kesz", az)
+        return az
 
     def kozol(self, szoveg: str, jo: bool = True) -> None:
         self.tar.ir("INSERT INTO uzenet(ido,ki,szoveg,forras,allapot) VALUES(?,?,?,?,?)",
@@ -328,5 +350,5 @@ class Mag:
         }
 
 
-from . import fejlesztes, kereses, magan, napi, szakertok  # noqa: E402, F401  (az eszközeik itt regisztrálnak; a Mag típust használják)
+from . import fejlesztes, frissito, kereses, magan, napi, szakertok  # noqa: E402, F401  (az eszközeik itt regisztrálnak; a Mag típust használják)
 from .munka import Munkas  # noqa: E402
