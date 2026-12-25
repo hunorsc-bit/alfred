@@ -119,10 +119,10 @@ SZABALYOK: list[tuple[str, str, object]] = [
     ("ceg.ajanlatok", r"(?:(?:mutasd (?:meg )?az? )?(?:nyitott |elkuldott )?ajanlata(?:im|imat)|mire varok valaszt|melyik ajanlat(?:om)? var valaszra)", _nincs),
     ("irat.keres", r"(?:keresd (?:meg|elo)|keress ra|keress|keresd)\s+(?:az?\s+)?(?:irataim(?:ban| kozott)|dokumentumaim(?:ban| kozott)|fajljaim(?:ban| kozott)|irat(?:ok)?ban|dokumentumok(?:ban| kozott)|fajlok(?:ban| kozott))\s*[:,]?\s*(?P<szoveg>.+)", _szoveg),
     # projektek (07 Projektközpont)
-    ("projekt.mondat", r"uj\s+(?P<web>weboldal\s+)?projekt\s*[:,]\s*(?P<szoveg>.+)", _projekt),
-    ("projekt.munkalap", r"munkalap(?:\s*,\s*|\s+)(?P<projekt>[^:,]{2,80}?)\s*:\s*(?P<szoveg>.+)", _munkalap),
+    ("projekt.mondat", r"uj\s+(?P<web>weboldal\s+)?projekt\s*:\s*(?!.*\?)(?P<szoveg>.+)", _projekt),
+    ("projekt.munkalap", r"munkalap(?:\s*,\s*|\s+)(?!.*\?)(?P<projekt>[^:,]{2,80}?)\s*:\s*(?!.*\?)(?P<szoveg>.+)", _munkalap),
     ("projekt.lista", r"(?:mutasd (?:meg )?a )?projekt(?:ek|jeim|jeimet)|(?:hol tartanak|hogy allnak) a projekt(?:ek|jeim)", _nincs),
-    ("projekt.hataridok", r"(?:mik a |melyek a |mutasd (?:meg )?a )?projekt ?hataridok|(?:milyen|mik a) hataridok(?: vannak)?(?: a projekteknel)?", _nincs),
+    ("projekt.hataridok", r"(?:mik a |melyek a |mutasd (?:meg )?a )?projekt ?hataridok|(?:milyen|mik a) hataridok(?: vannak)? a projekt(?:eknel|jeimnel)", _nincs),
     # szakértők: nagyobb munka tervvel; fejlesztési kérés a Claude Code-nak
     ("munka.uj", r"(?:dolgozz(?:atok)? (?:rajta|ezen)|oszd ki|(?:uj )?(?:nagy|csapat)\s?munka)\s*[:,]\s*(?P<szoveg>.+)", _szoveg),
     ("munka.indit", r"(?:indulhat(?: a munka| a terv)?|kezdjetek(?: el)?|folytasd a munkat|johet a munka)", _nincs),

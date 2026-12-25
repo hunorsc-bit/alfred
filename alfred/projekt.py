@@ -12,6 +12,7 @@ from datetime import date
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from . import ceg
 from .ertelmezo import hajt
 from .eszkozok import EszkozHiba, eszkoz
 from .kapu import Kockazat
@@ -93,7 +94,6 @@ def _projektek_lap(mag: "Mag") -> dict:
                    "hataridok": sorted((t for t in hi if t["szulo"] == p["id"]), key=lambda t: (bool(t["kesz"]), t["nap"])), "kovetkezo": kov,
                    "rajz_db": sum(r["szulo"] == p["id"] for r in rz), "dokumentum_db": sum(d["szulo"] == p["id"] for d in dk)})
     sor = {a: i for i, a in enumerate(["Folyamatban", "Előkészítés", "Szünetel", "Kész"])}
-    from . import ceg  # a Céges központ ügyfelei a javaslatlistához; körkörös import nélkül
     return {"projektek": sorted(ki, key=lambda p: (sor[p["allapot"]], p["kovetkezo"]["nap"] if p["kovetkezo"] else "9999", hajt(p["cim"]))),
             "tipusok": TIPUS, "allapotok": ["Előkészítés", "Folyamatban", "Szünetel", "Kész"], "ugyfelek": sorted({u["cim"] for u in ceg.TAR.lista(mag, "ugyfel")}, key=hajt)}
 
@@ -173,6 +173,11 @@ def _uj(mag, p) -> str:
 
 @eszkoz("projekt.modosit", Kockazat.IR)
 def _modosit(mag, p) -> str:
+    with mag.tar.tranzakcio():  # az átsorolás és a mezők együtt mentődnek, vagy egyik sem
+        return _modosit_most(mag, p)
+
+
+def _modosit_most(mag, p) -> str:
     t = TAR.egy(mag, p.get("id") or 0)
     if t["fajta"] == "projekt" and "cim" in p and any(hajt(x["cim"]) == hajt(" ".join(str(p["cim"]).split())) and x["id"] != t["id"] for x in _projektek(mag).values()):
         raise EszkozHiba(f"Már van ilyen nevű projekt: {p['cim']}.")
@@ -182,6 +187,17 @@ def _modosit(mag, p) -> str:
             raise EszkozHiba("Válaszd ki, melyik projekthez tartozik.")
         mag.tar.ir("UPDATE projekt SET szulo=? WHERE id=?", s["id"], t["id"])
     return TAR.modosit(mag, p)
+
+
+def _visszahoz(mag, p) -> str:
+    """Részt csak élő projekt alá lehet visszahozni: előbb a projektet kell."""
+    t = TAR.egy(mag, p.get("id") or 0, torolt=True)
+    if t["szulo"] and not mag.tar.sor("SELECT 1 FROM projekt WHERE id=? AND torolve IS NULL", t["szulo"]):
+        raise EszkozHiba("Előbb a projektet hozd vissza, ehhez tartozik.")
+    return TAR._visszahoz(mag, p)
+
+
+eszkoz("projekt.visszahoz", Kockazat.IR)(_visszahoz)
 
 
 @eszkoz("projekt.kesz", Kockazat.IR)
@@ -220,11 +236,11 @@ def _mondat(mag, p) -> str:
 @eszkoz("projekt.munkalap", Kockazat.IR)
 def _munkalap(mag, p) -> str:
     """„munkalap, Kovács-ház: 8 óra zsaluzás, Feri” – a projekt neve, az órák és ki csinálta."""
-    pr = _keres(mag, p["projekt"])
+    pr = _keres(mag, str(p.get("projekt", "")))
     if not pr:
-        raise EszkozHiba(f"Nem találom ezt a projektet: {p['projekt']}. A Projektközpontban nézd meg a pontos nevét.")
-    s = p["szoveg"]
-    ora_ = re.search(r"(\d+(?:[.,]\d+)?)\s*(?:ora|óra|h\b)", s, re.I)
+        raise EszkozHiba(f"Nem találom ezt a projektet: {p.get('projekt', '')}. A Projektközpontban nézd meg a pontos nevét.")
+    s = str(p.get("szoveg", ""))
+    ora_ = re.search(r"(?<![\d.,])(\d+(?:[.,]\d+)?)\s*(?:orat?|oran(?: at)?|h)\b", hajt(s))  # „8 óra”, „8 órát”, „8 órán át”; a „18 órakor” időpont, nem munkaidő
     s2 = (s[:ora_.start()] + s[ora_.end():]) if ora_ else s
     reszek = [x.strip(" ,;.") for x in re.split(r"[,;]", s2) if x.strip(" ,;.")]
     if not reszek:
@@ -261,9 +277,9 @@ def _hataridoim(mag, p) -> str:
 
 # --- kezdőlap, reggeli lap
 def allas(mag: "Mag") -> dict:
-    h = hataridok(mag)
-    return {"fut": sum(p["allapot"] in ("Folyamatban", "Előkészítés") for p in _projektek(mag).values()), "lejart": sum(x["hatra"] < 0 for x in h), "heten": sum(0 <= x["hatra"] <= 7 for x in h),
-            "rajz": len(TAR.lista(mag, "rajz")), "dokumentum": len(TAR.lista(mag, "dokumentum"))}
+    h, p = hataridok(mag), _projektek(mag)
+    return {"fut": sum(x["allapot"] in ("Folyamatban", "Előkészítés") for x in p.values()), "lejart": sum(x["hatra"] < 0 for x in h), "heten": sum(0 <= x["hatra"] <= 7 for x in h),
+            "rajz": sum(t["szulo"] in p for t in TAR.lista(mag, "rajz")), "dokumentum": sum(t["szulo"] in p for t in TAR.lista(mag, "dokumentum"))}
 
 
 def reggeli(mag: "Mag") -> list[str]:

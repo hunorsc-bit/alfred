@@ -87,12 +87,13 @@ class Projekt(Alap):
               "Alfréd, új weboldal projekt: pekseg.hu": ("projekt.mondat", {"szoveg": "pekseg.hu", "web": True}),
               "munkalap, Kovács-ház: 8 óra zsaluzás, Feri": ("projekt.munkalap", {"szoveg": "8 óra zsaluzás, Feri", "projekt": "Kovács-ház"}),
               "projektjeim": ("projekt.lista", {}), "hogy állnak a projektek?": ("projekt.lista", {}),
-              "projekthatáridők": ("projekt.hataridok", {}), "mik a határidők?": ("projekt.hataridok", {})}
+              "projekthatáridők": ("projekt.hataridok", {}), "milyen határidők vannak a projekteknél?": ("projekt.hataridok", {})}
         for mondat, (eszkoz, p) in jo.items():
             with self.subTest(mondat):
                 s = ert(mondat)
                 self.assertEqual((s.eszkoz, s.parameterek), (eszkoz, p))
-        for mondat in ("munkalapok", "munkalap: 8 óra", "projekt", "új projektor kell", "a projektek jók", "mi az a projekt?", "határidő", "milyen projektet ajánlasz?"):
+        for mondat in ("munkalapok", "munkalap: 8 óra", "projekt", "új projektor kell", "a projektek jók", "mi az a projekt?", "határidő", "milyen projektet ajánlasz?", "mik a határidők?",
+                       "új projekt, hogyan kezdjem?", "új projekt: hogyan kezdjem?", "munkalap kitöltése: hogy kell?"):
             with self.subTest(mondat):
                 s = ert(mondat)
                 self.assertFalse(s and s.eszkoz.startswith("projekt"), mondat)
@@ -118,6 +119,33 @@ class Projekt(Alap):
         projekt.TAR.kidob(self.m, h)
         self.assertEqual(projekt.lap(self.m, "projektek")["kuka"][0]["id"], h)
         self.assertTrue(self.m.gombbol("projekt.visszahoz", {"id": h}, "gep")["jo"])
+
+
+    def test_orak_a_mondatbol(self):
+        self.uj("projekt", cim="Kovács-ház")
+        for mondat, varas in (("munkalap, kovács: 8 órát zsaluztunk, Feri", "Munkalap felvéve, Kovács-ház: zsaluztunk, 8 óra, Feri."),
+                              ("munkalap, kovács: 2,5 órán át falazás", "Munkalap felvéve, Kovács-ház: falazás, 2,5 óra."),
+                              ("munkalap, kovács: 18 órakor kész a zsaluzás", "Munkalap felvéve, Kovács-ház: 18 órakor kész a zsaluzás.")):
+            with self.subTest(mondat):
+                self.assertEqual(self.kerdez(self.m, mondat)["szoveg"], varas)
+
+    def test_atsorolas_hibanal_nem_marad_felig(self):
+        h, g = self.uj("projekt", cim="Kovács-ház"), self.uj("projekt", cim="Nagy-ház")
+        ml = self.uj("munkalap", szulo=h, cim="Zsaluzás", ora="8")
+        self.assertFalse(self.m.gombbol("projekt.modosit", {"id": ml, "szulo": g, "ora": "30"}, "gep")["jo"])
+        self.assertEqual(projekt.TAR.egy(self.m, ml)["szulo"], h)
+
+    def test_torolt_projekt_reszei(self):
+        h = self.uj("projekt", cim="Kovács-ház")
+        r = self.uj("rajz", szulo=h, cim="Homlokzat")
+        projekt.TAR.kidob(self.m, r)
+        projekt.TAR.kidob(self.m, h)
+        self.assertEqual((projekt.lap(self.m, "rajzok")["csoportok"], projekt.allas(self.m)["rajz"]), ([], 0))
+        v = self.m.gombbol("projekt.visszahoz", {"id": r}, "gep")
+        self.assertEqual((v["jo"], v["szoveg"]), (False, "Előbb a projektet hozd vissza, ehhez tartozik."))
+        self.assertTrue(self.m.gombbol("projekt.visszahoz", {"id": h}, "gep")["jo"])
+        self.assertTrue(self.m.gombbol("projekt.visszahoz", {"id": r}, "gep")["jo"])
+        self.assertFalse(self.m.gombbol("projekt.munkalap", {"szoveg": "x"}, "gep")["jo"], "hiányzó projektnév: érthető hiba, nem 500")
 
 
 class ProjektVegpont(Kiszolgalt):

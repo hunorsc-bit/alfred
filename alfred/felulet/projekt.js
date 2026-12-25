@@ -61,6 +61,7 @@ export function projektLapok(kozos) {
   // --- Munkalapok
   async function munkalapok() {
     const d = await nyit('munkalapok'); if (!d) return;
+    if (!d.projektek.some((p) => p.id === szuro)) szuro = 0;
     const l = szuro ? d.munkalapok.filter((m) => m.szulo === szuro) : d.munkalapok, honap = kiir(d.honap + '-01', { month: 'long' });
     const uj = () => d.projektek.length ? urlap('Új munkalap', [['projekt', 'Melyik projekt?', projektValaszto(d)], ...MUNKALAP(d)], { projekt: d.projektek.find((p) => p.id === szuro)?.cim, nap: d.ma }, (v) => pr('uj', { ...v, fajta: 'munkalap', szulo: pid(d, v.projekt) })) : lapra('projekt', 'projektek');
     const tablazat = (cim, sorok) => sorok.length ? panel(cimsor(cim), lista(sorok.map((x) => h('li', {}, h('div', {}, h('p', {}, x.nev), h('p', { class: 'halk apro' }, `${x.db} munkalap`)), h('b', { class: 'osszeg' }, ora(x.ora)))))) : null;
@@ -99,6 +100,7 @@ export function projektLapok(kozos) {
   function tervLap(fajta, cim, sz, csakKep) {
     return async function lap() {
       const d = await nyit(csakKep ? 'haromd' : fajta === 'rajz' ? 'rajzok' : 'dokumentacio'); if (!d) return;
+      if (!d.projektek.some((p) => p.id === szuro)) szuro = 0;
       const uzen = h('p', { role: 'status', class: 'halk' }), alap = d.projektek.find((p) => p.id === szuro)?.cim || d.projektek[0]?.cim;
       const MEZOK = () => [['projekt', 'Melyik projekthez?', projektValaszto(d)], ['cim', 'Mi ez?', 'szoveg', { placeholder: fajta === 'rajz' ? 'Például: földszinti alaprajz' : 'Például: építési engedély' }], ['tipus', 'Fajtája', d.tipusok],
         ...(fajta === 'rajz' ? [['valtozat', 'Változat', 'szoveg', { placeholder: 'Például: B' }]] : [['hatarido', 'Határidő (ha van)', 'nap']]), ['jegyzet', 'Jegyzet', 'hosszu']];
