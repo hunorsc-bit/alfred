@@ -5,6 +5,8 @@ import unittest
 from alfred import szamla
 from alfred.szamla import ado_jo, bank_jo, olvas
 
+from . import szamla_proba
+
 SAJAT = {"sajat_nev": "Walderkraft Kft.", "sajat_ado": "27654320-2-10", "ma": "2026-12-25"}
 HALO = """Eladó:   Vevő:
 Kovács és Fia Asztalos Bt.   Walderkraft Kft.
@@ -85,6 +87,16 @@ class Szamla(unittest.TestCase):
     def test_sajat_kimeno_szamla(self):
         self.assertTrue(olvas("Számla\nEladó: Walderkraft Kft.\nAdószám: 27654320-2-10\nVevő: Kiss Anna\nFizetendő: 10 000 Ft", **SAJAT)["kimeno"])
         self.assertFalse(olvas(HALO, **SAJAT)["kimeno"])
+
+    def test_mintasor(self):
+        for minta in szamla_proba.ADAT["szamlak"]:
+            r = szamla_proba.olvas(minta["szoveg"])
+            self.assertEqual(szamla_proba.merleg(r, minta), (len(minta["jo"]), [], []), minta["nev"])
+            self.assertLessEqual(set(minta["bizonytalan"]), set(r["bizonytalan"]), minta["nev"])
+
+    def test_osszekevert_sorrendnel_is_ritka_a_csendes_hiba(self):
+        z = szamla_proba.zavar(8)
+        self.assertLess(z["csendes"] / z["mezo"], 0.005, z)
 
     def test_ellenorzo_szamjegyek(self):
         self.assertTrue(ado_jo("12345676"))

@@ -2,7 +2,7 @@ name: Képfelismerés
 # A Windows beépített szövegfelismerőjének valódi próbája, magyar nyelvvel, rajzolt számlán. A felhasználó fotóit a Legion Gón mérjük.
 on:
   push:
-    branches: [uj-alfred]
+    branches: [main]
     paths: ["alfred/ocr.ps1", "alfred/olvaso.py", "alfred/pdf.py", "alfred/szamla.py", "tesztek/ocr_proba.py", ".github/workflows/kep.yml"]
   workflow_dispatch:
 permissions:

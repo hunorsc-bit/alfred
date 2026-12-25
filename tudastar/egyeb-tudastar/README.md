@@ -6,6 +6,8 @@ bemutató-ötletek, olvasnivaló.
 
 A csillagszámok és licencek a beküldött képekről valók, nincsenek ellenőrizve.
 
+A Claude-kiegészítők és munkamódszerek összevont, rangsorolt listája: [claude-kiegeszitok.md](claude-kiegeszitok.md).
+
 ## Állapotok
 
 `ötlet` → `vizsgálandó` → `kipróbálva` → `beépítve` / `elvetve`

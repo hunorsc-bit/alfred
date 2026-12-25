@@ -3,6 +3,9 @@
 Magyar asszisztens Windows 11-re (Legion Go), iPhone-ról Tailscale-en. Üres lappal indult 2026-12-24-én.
 A felhasználóval magyarul, tömören. Kérdést választható lehetőségekkel tegyél fel, az ajánlottat előre.
 
+## Teljes terv
+- Mit szeretne a felhasználó, mi készült el, és mit kell még megírni: [TERV.md](TERV.md). Új szakasz vagy nagyobb feladat előtt olvasd el az oda tartozó pontját; ami kész, azt ott is írd át.
+
 ## Eszköztár és tudástárak (használatban, a felhasználó döntése, 2026-12-24)
 - Új funkció vagy felület előtt nézd meg az `eszkoztar/`-t (régi eszközök, külső források, kép- és bejáróprogramok) és a `tudastar/`-t (minták, ötletek). Ha van hozzá tétel, abból indulj ki.
 - Az `archive/` a régi Alfréd: nem fejlesztjük, és az új kód nem futtatja, nem importálja. Egy-egy eszközét be lehet építeni, átnézve, az új mag szabályai szerint, saját teszttel; a lépések az `eszkoztar/README.md`-ben vannak. Egész régi fájlt nem másolunk át.
@@ -36,7 +39,7 @@ A felhasználóval magyarul, tömören. Kérdést választható lehetőségekkel
 - Minden tétel a `magan`, illetve a `ceg` táblában van, a fajtákat a `FAJTAK` írja le (`magan.py`, `ceg.py`); új fajta ide kerül, nem új táblába. A közös rész (mezők, törlés a kapun át, visszahozás) a `tetel.py`, a felületen a `keszlet.js`.
 - Összeget mindig a kód számol, soha nem a modell. A felület és a `ceg.osszesit` ugyanúgy kerekít.
 - Alfréd számlát nem állít ki és nem utal: a „kifizetve” csak nyilvántartás.
-- Számlaolvasásnál a csendes tévedés a legrosszabb hiba: ami nem ellenőrizhető, az a `bizonytalan` listába kerül, okkal. A `szamla.py` változásakor adj hozzá új mintát a teszthez.
+- Számlaolvasásnál a csendes tévedés a legrosszabb hiba: ami nem ellenőrizhető, az a `bizonytalan` listába kerül, okkal. A `szamla.py` változásakor adj hozzá új mintát (`tesztek/mintak/szamlak.json`), és futtasd: `python -m tesztek.szamla_proba --zavar`.
 - Az itteni adat (pénz, közérzet, napirend, ügyfelek, ajánlatok, számlák) soha nem megy ki a gépről.
 
 ## Projektközpont és Tervezőműhely (07, 05)

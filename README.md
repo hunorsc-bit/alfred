@@ -3,7 +3,7 @@
 Magyar asszisztens, amely a saját gépeden fut (Lenovo Legion Go, Windows 11), és az iPhone-odról is eléred.
 Ez az új Alfréd: 2026. december 24-én üres lappal indult, a régi kódból semmit nem vett át. A régi az [archive](archive/) mappában van; az eszközei az [eszköztárból](eszkoztar/README.md) egyenként beépíthetők, az összegyűjtött minták és ötletek a [tudástárban](tudastar/README.md) vannak.
 
-**Állapot: 0.9.1. Az 1. szakasz (alapfelület és központi AI), a 2. szakasz (AI-szakértői rendszer), a 3. szakasz (céges és magánmodul) és a 4. szakasz (projekt- és tervezőközpont) kódja kész. A levelezés, a fiókok és a napló már korábban elkészült. Alfréd a kiadásokból magától frissül, és a régi Alfrédot is eltávolítja (lásd lent).** Az automatikus tesztek lefutnak Windowson is, de a Legion Gón, az iPhone-on, valódi Gmaillel, iClouddal, Ollamával és Claude-fiókkal még nincs kipróbálva. Amit ott meg kell nézni: [TESZTKARTYA.md](TESZTKARTYA.md).
+**Állapot: 0.9.2. Az 1. szakasz (alapfelület és központi AI), a 2. szakasz (AI-szakértői rendszer), a 3. szakasz (céges és magánmodul) és a 4. szakasz (projekt- és tervezőközpont) kódja kész. A levelezés, a fiókok és a napló már korábban elkészült. Alfréd a kiadásokból magától frissül, és a régi Alfrédot is eltávolítja (lásd lent).** Az automatikus tesztek lefutnak Windowson is, de a Legion Gón, az iPhone-on, valódi Gmaillel, iClouddal, Ollamával és Claude-fiókkal még nincs kipróbálva. Amit ott meg kell nézni: [TESZTKARTYA.md](TESZTKARTYA.md).
 
 ## Mit tud most
 
@@ -20,6 +20,8 @@ Ez az új Alfréd: 2026. december 24-én üres lappal indult, a régi kódból s
   - Ajánlatok: tételek, áfa kulcsonként, letöltés Wordben a cég fejlécével. Hét nap válasz nélkül szól, hogy ideje rákérdezni.
   - Számlák: fotóból vagy PDF-ből kiolvassa az adatokat, a bizonytalanokat megjelöli és megírja, miért; rögzíteni csak te tudod. Látod, mi jár le és ki tartozik. Számlát nem állít ki, és nem utal.
   - Vállalkozás: a cég adatai, szerződések lejárattal, marketing az ötlettől a megjelenésig.
+- **07 Projektközpont:** építkezés, felújítás, tervezés vagy weboldal, mindegyik külön projekt; munkalapok órával és anyaggal, havi munkaórák, minden határidő egy listában. „Munkalap, Kovács-ház: 8 óra zsaluzás, Feri”.
+- **05 Tervezőműhely:** rajzok, képek és műszaki dokumentáció projektenként. CAD- és 3D-fájlt nem olvas.
 - **08 Tudásközpont:** kijelölöd, melyik mappákban keressen a gépen. A PDF, Word, Excel, PowerPoint, levél és szövegfájlok tartalmában keres, ékezet és ragok nélkül is, és Dr. Strange válaszol belőlük, megírva, melyik iratban olvasta. A telefonodról is feltölthetsz iratot. A fájljaidat csak olvassa, a szövegük nem megy ki a gépről.
 - **04 Adminisztráció:** összekapcsolt fiókok, API-kulcsok, belépett eszközök, jogosultságok, védett nevek.
 - **06 Fejlesztés:** közös lista a Claude Code-dal, aki Alfrédot fejleszti: leírod vagy elmondod, mit szeretnél, ő dolgozik rajta, és visszaírja, hol tart.
@@ -35,6 +37,8 @@ Ami még nincs kész, azt a felület a helyén jelzi, a szakasz számával együ
 Az adatbázis, a jóváhagyó kapu, az AI-irányító és minden adat a Legion Gón van. A Legion Go, az iPhone és bármelyik böngésző ugyanehhez kapcsolódik, a saját elrendezésével. Kívülről csak a saját Tailscale-hálózatodból érhető el.
 
 ## Szakaszok
+
+A részletes terv: [TERV.md](TERV.md).
 
 1. Alapfelület és központi AI: kezdőlap, navigáció, Alfréd kommunikáció (írás, majd hang), feladatkezelés
 2. AI-szakértői rendszer: szakértők, feladatdelegálás, közös eredménykezelés

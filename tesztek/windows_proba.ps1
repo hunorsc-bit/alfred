@@ -68,6 +68,22 @@ $m = Ollama-Modellek 'http://127.0.0.1:9'
 Kell ($null -eq $m) 'nem futó Ollamánál nincs modellista, és nincs hiba'
 $m = Ollama-Indit -Var 2 -Cim 'http://127.0.0.1:9'
 Kell ($null -eq $m) 'az indítás kísérlete sem állítja meg a telepítőt'
+# --- fejlesztői másolat: a régi ágról a fő ágra áll, félbehagyott munkához nem nyúl
+$forras = Join-Path $gy 'forras'; $masolat = Join-Path $gy 'masolat'
+function Ment([string]$szoveg) { Set-Content 'a.txt' $szoveg; & git add a.txt; & git -c user.name=proba -c user.email=proba@example.com commit --quiet -m $szoveg }
+New-Item -ItemType Directory -Force $forras | Out-Null
+Push-Location $forras; & git init --quiet; & git checkout --quiet -b main; Ment 'elso'; & git branch uj-alfred; Pop-Location
+& git clone --quiet --branch uj-alfred $forras $masolat
+Push-Location $forras; Ment 'masodik'; Pop-Location
+Push-Location $masolat
+Set-Content 'a.txt' 'felbehagyott'; Fejleszto-Frissit
+Kell ((Get-Content 'a.txt') -eq 'felbehagyott' -and (& git rev-parse --abbrev-ref HEAD) -eq 'uj-alfred') 'félbehagyott fejlesztéshez nem nyúl'
+& git checkout --quiet -- a.txt; Fejleszto-Frissit
+Kell ((Get-Content 'a.txt') -eq 'masodik' -and (& git rev-parse --abbrev-ref HEAD) -eq 'main') 'a régi másolat a fő ág legújabb állapotára áll'
+Push-Location $forras; Ment 'harmadik'; Pop-Location
+Fejleszto-Frissit
+Kell ((Get-Content 'a.txt') -eq 'harmadik') 'a következő indításkor is frissül'
+Pop-Location
 Remove-Item $gy -Recurse -Force -ErrorAction SilentlyContinue
 Write-Host 'Windowsos próba kész.'
 $global:LASTEXITCODE = 0

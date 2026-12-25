@@ -21,7 +21,7 @@ if (-not (Test-Path (Join-Path $Itt '.git'))) {
             Winget-Telepit 'Git.Git' 'Git'
         }
         if (-not (Get-Command git -ErrorAction SilentlyContinue)) { throw 'A Git még nem látszik. Zárd be ezt az ablakot, és indítsd el újra a fejlesztes.cmd fájlt.' }
-        & git clone --branch uj-alfred $Tarolo $Masolat
+        & git clone --branch main $Tarolo $Masolat
         if ($LASTEXITCODE -ne 0) { throw 'Nem sikerült letölteni a másolatot a GitHubról.' }
     }
     Write-Host "A fejlesztői másolat helye: $Masolat"
@@ -45,7 +45,7 @@ try {
     if ($Proba) { Write-Host 'Próba kész.'; exit 0 }
 
     if (-not (Get-Command claude -ErrorAction SilentlyContinue)) { throw 'A Claude Code nincs telepítve. Indítsd el újra a telepites.cmd fájlt, és mondj igent rá.' }
-    if (-not (& git status --porcelain)) { & git pull --ff-only }
+    Fejleszto-Frissit
     Lepes 'Claude Code'
     Write-Host 'Első alkalommal két kérdést tehet fel: megbízol-e ebben a mappában, és bekapcsolod-e a távoli elérést. Ha szeretnéd, mindkettőre y a válasz.'
     Write-Host 'Utána a telefonodon a Claude alkalmazás Code részében látod, „Alfréd fejlesztése” néven. Írd be ott: Nézd meg a fejlesztési kéréseket.'

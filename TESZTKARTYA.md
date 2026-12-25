@@ -1,4 +1,4 @@
-# Tesztkártya (0.9.1)
+# Tesztkártya (0.9.2)
 
 **Az első fél óra a Legion Gón:** telepítés, PIN, egy teendő, egy kérdés a helyi modellnek, a Magánközpont Ma lapja, egy feladatkártya. A többi ráér.
 

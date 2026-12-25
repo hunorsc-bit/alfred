@@ -2,7 +2,7 @@ name: Hangpróba
 # A valódi beszédfelismerő próbája Windowson, gépi magyar hanggal. A felhasználó hangját a végén, a Legion Gón mérjük.
 on:
   push:
-    branches: [uj-alfred]
+    branches: [main]
     paths: ["alfred/hang.py", "alfred/ertelmezo.py", "tesztek/hang_proba.py", ".github/workflows/hang.yml"]
   workflow_dispatch:
 permissions:

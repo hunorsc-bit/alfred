@@ -46,3 +46,14 @@ function Ollama-Indit([int]$Var = 40, [string]$Cim = 'http://127.0.0.1:11434') {
     }
     return $null
 }
+
+# A fejlesztői másolat a fő ág legújabb állapotára áll, ha nincs benne félbehagyott munka.
+# A 0.9.1-ig készült másolatok az uj-alfred ágon állnak, az pedig már nem frissül.
+function Fejleszto-Frissit {
+    if (& git status --porcelain) { Write-Host 'A másolatban félbehagyott módosítás van, ezért most nem frissítem.'; return }
+    & git fetch --quiet origin
+    if ($LASTEXITCODE -ne 0) { Write-Warning 'A GitHub most nem érhető el, a meglévő másolattal megyünk tovább.'; return }
+    if ((& git rev-parse --abbrev-ref HEAD) -eq 'uj-alfred' -and -not (& git log --oneline 'origin/main..HEAD')) { & git checkout --quiet main }
+    & git merge --quiet --ff-only '@{upstream}'
+    if ($LASTEXITCODE -ne 0) { Write-Warning 'A másolat eltér a GitHubon lévőtől. A Claude Code segít összefésülni.' }
+}

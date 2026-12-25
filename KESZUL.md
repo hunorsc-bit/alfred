@@ -6,12 +6,16 @@ Mielőtt a `main`-re töltesz, `git fetch`; ha közben haladt, fésüld össze. 
 
 | Mi | Ki | Mióta | Állapot |
 | --- | --- | --- | --- |
-| Átadás: a teljes terv (TERV.md), számlaminták, a `fejlesztes.cmd` a fő ágat töltse le | Claude (chat) | 2026-12-25 12:20 | folyamatban, rövid; az 5–6. szakaszt nem érinti |
+| – | – | – | most nincs folyamatban lévő munka |
 
-## Kész (0.9.0)
+## Kész (0.9.2)
+- Átadás: a teljes terv a [TERV.md](TERV.md)-ben; számlaminták; a `fejlesztes.cmd` a fő ágat tölti le
 - 4. szakasz: 07 Projektközpont (projektek, munkalapok, határidők), 05 Tervezőműhely (rajzok, képek, dokumentáció projektenként)
 - 3. szakasz: 01 Céges központ, 08 Tudásközpont, Személyes ügyek
 - 1. szakasz, 2. szakasz (hat szakértő, feladatkártyák, ellenőrző), 02 Magánközpont, alkalmazáson belüli frissítés, közös fejlesztési lista
 
-## Szabad
-- 5–6. szakasz
+## Szabad (sorrendben, a részletek a TERV.md-ben)
+1. A feltöltött iratok mentése és második mentési hely (TERV.md 5/1.)
+2. 5. szakasz: 03 Távoli elérés, 06 Automatizálási központ (TERV.md 4.)
+3. Weboldalak: figyelés, kódmappa, feladatlista (TERV.md 3.)
+4. 6. szakasz: Adminisztráció és rendszerfelügyelet (TERV.md 5.)
