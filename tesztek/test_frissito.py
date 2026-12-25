@@ -12,7 +12,6 @@ from alfred import __version__, frissito
 from alfred.ertelmezo import ert
 from alfred.frissito import Frissito, FrissitoHiba, ujabb, verzio
 from alfred.kapu import Dontes, Kockazat, szabaly
-from alfred.tar import SEMAK
 from tesztek.segitseg import Alap
 
 UJ = "9.9.9"
@@ -234,11 +233,14 @@ class Kapuval(Alap):
         regi = self.program / "elozo" / "alfred"
         regi.mkdir(parents=True)
         (regi / "__init__.py").write_text('__version__ = "0.3.0"\n', encoding="utf-8")
-        (regi / "tar.py").write_text("SEMAK = [1]\n", encoding="utf-8")
+        # a 0.5.0 módján: az újabb szerkezetű adattárat nem nyitja meg
+        (regi / "tar.py").write_text("class Tar:\n    def __init__(self, ut): raise RuntimeError('újabb')\n", encoding="utf-8")
         v = self.kerdez(self.m, "állj vissza az előző változatra")
         self.assertIsNone(v["engedely"])
         self.assertIn("nem tudja megnyitni", v["szoveg"])
-        (regi / "tar.py").write_text(f"SEMAK = [1] * {len(SEMAK)}\n", encoding="utf-8")
+        # a 0.6.0-tól a régebbi program is elindul rajta, mert az adattár csak bővülhet
+        forras = (Path(__file__).resolve().parents[1] / "alfred" / "tar.py").read_text(encoding="utf-8")
+        (regi / "tar.py").write_text(forras.replace("KEZDOLANC =", "SEMAK = SEMAK[:1]\nKEZDOLANC =", 1), encoding="utf-8")
         self.assertTrue(self.kerdez(self.m, "állj vissza az előző változatra")["engedely"])
         self.assertEqual(self.inditott, [])
 

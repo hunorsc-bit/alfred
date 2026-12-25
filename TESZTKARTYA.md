@@ -1,4 +1,4 @@
-# Tesztkártya (0.5.0)
+# Tesztkártya (0.7.0)
 
 **Az első fél óra a Legion Gón:** telepítés, PIN, egy teendő, egy kérdés a helyi modellnek, a Magánközpont Ma lapja, egy feladatkártya. A többi ráér.
 
@@ -50,6 +50,9 @@ A végén, egyben próbáljuk ki. Akkor kész, ha minden sor ki van pipálva, é
 - [ ] „Veronica, írj egy rövid posztot…”: Veronica válaszol
 - [ ] Feladatok: egy valódi cél; a terv értelmes, a lépés kivehető, „Indulhat” után halad, megállítható
 - [ ] A Word-jelentés megnyílik a Legion Gón és az iPhone-on is
+- [ ] „számold ki: 6 ablak, darabja 85 000 Ft nettó, mennyi a bruttó?”: a gépen számol, az eredmény helyes, a Claude-hoz nem ment ki semmi
+- [ ] „szakértők: csak a gépen, …”: semmi nem jelenik meg az Adminisztráció, Biztonság listájában
+- [ ] Kikapcsolt Ollama mellett érthető hibát ír, és nem akad el
 - [ ] Mennyi idő alatt lesz kész egy háromlépéses feladat a helyi modellel, és mennyi alatt a Claude-dal
 
 ## Fejlesztés a Claude Code-dal

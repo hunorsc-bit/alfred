@@ -18,6 +18,7 @@ import logging
 import os
 import re
 import shutil
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -149,10 +150,14 @@ class Frissito:
     def elozo_olvassa(self, sema: int) -> bool:
         """Az előző változat meg tudja-e nyitni a mostani adattárat. Újabb szerkezetűt a régi program nem nyit meg."""
         try:
-            p = subprocess.run([_konzolos(self.python), "-c", "from alfred.tar import SEMAK; print(len(SEMAK))"], cwd=self.program / "elozo",
-                               capture_output=True, text=True, timeout=30, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-            return int(p.stdout) >= sema
-        except (OSError, ValueError, subprocess.TimeoutExpired):
+            with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as t:  # egy üres, de mostani szerkezetszámú adattárral próbáljuk ki, nem az élessel
+                proba = Path(t) / "proba.db"
+                k = sqlite3.connect(proba)
+                k.execute(f"PRAGMA user_version={int(sema)}")
+                k.close()
+                return subprocess.run([_konzolos(self.python), "-c", "import sys; from alfred.tar import Tar; Tar(sys.argv[1]).bezar()", str(proba)], cwd=self.program / "elozo",
+                                      capture_output=True, timeout=30, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).returncode == 0
+        except (OSError, subprocess.TimeoutExpired):
             return False
 
     # --- 1. keresés

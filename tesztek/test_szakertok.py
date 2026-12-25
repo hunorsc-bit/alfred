@@ -132,6 +132,14 @@ class Beszelgetes(Alap):
         self.kerdez(m, "és most?", agy="helyi")
         self.assertIn("bizalmas ügyem", json.dumps(o.kapott[-1], ensure_ascii=False), "a gépen futó modell az előzményt is látja")
 
+    def test_osszeggel_szamolas_a_gepen_marad(self):
+        o = self.ollama()
+        m = self.mag(ollama_cim=o.cim, claude_parancs=al_claude(self.mappa))
+        v = self.kerdez(m, "Számold ki és elemezd: 6 ablak, darabja 85 000 Ft nettó, mennyi a bruttó ajánlat?")
+        self.assertEqual((v["szakerto"], v["forras"], v["bizalmas"]), ("zeus", "helyi", 1))
+        self.assertIsNone(self.claude_hivas(), "kitakart összegből nem lehet számolni")
+        self.assertEqual(self.kerdez(m, "Fogalmazz levelet a beszállítónak, az ár 250 000 Ft")["forras"], "claude", "a levél viszont kitakarva mehet")
+
     def test_rolam_kitakarva_megy(self):
         m = self.mag(claude_parancs=al_claude(self.mappa), rolam="Faházakat építünk. A számlánk 11773016-01234567.")
         self.kerdez(m, "Írj Facebook-posztot a házunkról")
@@ -156,11 +164,11 @@ class Beszelgetes(Alap):
 class Munka(Alap):
     def valasz(self, be):
         k = be["messages"][-1]["content"]
-        return "Friday | Nézze meg, mikor érek rá\nVeronica | Írjon posztot" if "Bontsd a célt" in k else "FRIDAY TITKA" if "Most:" in k else "összegzés" if "Írj belőle rövid összegzést" in k else "kész"
+        return "Friday | Nézze meg, mikor érek rá\nVeronica | Írjon posztot" if "Bontsd a célt" in k else "FRIDAY TITKA" if "Most:" in k else "összegzés" if "Írj belőle rövid összegzést" in k else self.ellenor if "A KÉSZ ÖSSZEGZÉS" in k else "kész"
 
     def setUp(self):
         super().setUp()
-        self.o = self.ollama(valasz=self.valasz)
+        self.o, self.ellenor = self.ollama(valasz=self.valasz), "Rendben."
 
     def terv(self, m, cel="dolgozz rajta: akció tavaszra"):
         self.kerdez(m, cel)
@@ -190,6 +198,46 @@ class Munka(Alap):
         ki = json.dumps(m.tar.sorok("SELECT szoveg FROM kimeno"), ensure_ascii=False)
         self.assertNotIn("FRIDAY TITKA", ki)
         self.assertIn("a gépen marad", ki)
+
+    def test_ellenorzo_csak_akkor_szol_ha_van_mit(self):
+        for ellenor, vart in (("Rendben.", ""), ("Hiányzik a határidő.", "Hiányzik a határidő.")):
+            self.ellenor = ellenor
+            m = self.mag(ollama_cim=self.o.cim)
+            self.kerdez(m, "szakértők: akció tavaszra")
+            az = m.munkas.lista()[0]["id"]
+            m.munkas.dolgozz(az)
+            self.kerdez(m, "indulhat")
+            m.munkas.dolgozz(az)
+            t = m.munkas.lista()[0]
+            self.assertEqual((t["allapot"], t["ellenorzes"]), ("kesz", vart))
+            self.assertEqual("ellenőrző" in m.tar.sor("SELECT szoveg FROM uzenet ORDER BY id DESC")["szoveg"], bool(vart))
+        self.assertIn("kész (2/2 lépés)", self.kerdez(m, "hogy állnak a szakértők?")["szoveg"])
+
+    def test_csak_a_gepen_a_mondatban(self):
+        m = self.mag(ollama_cim=self.o.cim, claude_parancs=al_claude(self.mappa))
+        self.kerdez(m, "szakértők: csak a gépen, írjatok posztot az akcióról")
+        self.assertEqual(m.munkas.lista()[0]["agy"], "helyi")
+        for _ in range(2):
+            m.munkas.dolgozz(1)
+            self.kerdez(m, "indulhat")
+        self.assertEqual(m.munkas.lista()[0]["allapot"], "kesz")
+        self.assertIsNone(self.claude_hivas())
+
+    def test_a_0_6_0_adattara_is_megnyilik(self):
+        """A 0.6.0 saját `munka` táblája mellett is lefut a bővítés, és a régi adat megmarad."""
+        import sqlite3
+
+        from alfred import tar
+        ut = self.mappa / "r.db"
+        k = sqlite3.connect(ut)
+        for s in tar.SEMAK[:2]:
+            k.executescript(s)
+        k.executescript("CREATE TABLE munka (id INTEGER PRIMARY KEY, ido REAL, feladat TEXT); INSERT INTO munka VALUES (1, 1, 'régi munka'); PRAGMA user_version=2;")
+        k.close()
+        t = tar.Tar(ut)
+        self.addCleanup(t.bezar)
+        self.assertEqual(t.sor("SELECT feladat FROM munka")["feladat"], "régi munka")
+        self.assertEqual(t.sorok("SELECT * FROM feladatkartya"), [])
 
     def test_megallitas_kozben_eldobja_a_felkesz_lepest(self):
         m = self.mag(ollama_cim=self.o.cim)

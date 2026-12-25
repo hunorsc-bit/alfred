@@ -42,7 +42,7 @@ SEMAK = [
         szolt REAL, torolve REAL, naptar TEXT NOT NULL DEFAULT '');
     CREATE INDEX emlekezteto_mikor ON emlekezteto(mikor);
     """,
-    # 0.5.0: magánközpont (tételek napi pipákkal), szakértők, feladatkártyák
+    # 0.7.0: magánközpont (tételek napi pipákkal), szakértők, feladatkártyák, fejlesztési kérések (a 0.6.0 `munka` táblái külön vannak, nem nyúlunk hozzájuk)
     """
     ALTER TABLE teendo ADD COLUMN nap TEXT NOT NULL DEFAULT '';
     ALTER TABLE teendo ADD COLUMN ora TEXT NOT NULL DEFAULT '';
@@ -56,14 +56,14 @@ SEMAK = [
     CREATE INDEX magan_fajta ON magan(fajta, nap);
     CREATE TABLE pipa (
         tetel INTEGER NOT NULL, nap TEXT NOT NULL, ertek REAL NOT NULL, PRIMARY KEY (tetel, nap)) WITHOUT ROWID;
-    CREATE TABLE munka (
+    CREATE TABLE feladatkartya (
         id INTEGER PRIMARY KEY AUTOINCREMENT, cel TEXT NOT NULL, agy TEXT NOT NULL, allapot TEXT NOT NULL, uzenet TEXT NOT NULL DEFAULT '',
-        osszegzes TEXT NOT NULL DEFAULT '', forras TEXT NOT NULL DEFAULT '', letrehozva REAL NOT NULL, kesz REAL, torolve REAL);
-    CREATE TABLE lepes (
-        id INTEGER PRIMARY KEY AUTOINCREMENT, munka INTEGER NOT NULL, szakerto TEXT NOT NULL, feladat TEXT NOT NULL,
+        osszegzes TEXT NOT NULL DEFAULT '', ellenorzes TEXT NOT NULL DEFAULT '', forras TEXT NOT NULL DEFAULT '', letrehozva REAL NOT NULL, kesz REAL, torolve REAL);
+    CREATE TABLE kartyalepes (
+        id INTEGER PRIMARY KEY AUTOINCREMENT, kartya INTEGER NOT NULL, szakerto TEXT NOT NULL, feladat TEXT NOT NULL,
         allapot TEXT NOT NULL DEFAULT 'var', eredmeny TEXT NOT NULL DEFAULT '', forras TEXT NOT NULL DEFAULT '',
         bizalmas INTEGER NOT NULL DEFAULT 0, kezdve REAL, kesz REAL);
-    CREATE INDEX lepes_munka ON lepes(munka);
+    CREATE INDEX kartyalepes_kartya ON kartyalepes(kartya);
     CREATE TABLE fejlesztes (
         id INTEGER PRIMARY KEY AUTOINCREMENT, szoveg TEXT NOT NULL, allapot TEXT NOT NULL DEFAULT 'uj', valasz TEXT NOT NULL DEFAULT '',
         letrehozva REAL NOT NULL, modositva REAL NOT NULL, torolve REAL);
@@ -80,12 +80,15 @@ class Tar:
         self._kapcs.row_factory = sqlite3.Row
         self._kapcs.execute("PRAGMA journal_mode=WAL")
         self._kapcs.execute("PRAGMA synchronous=FULL")
+        self.sema_ujabb = 0
         self._frissit_sema()
 
     def _frissit_sema(self) -> None:
         verzio = self._kapcs.execute("PRAGMA user_version").fetchone()[0]
+        # Az újabb változat csak új táblát vesz fel, ezért a régebbi program is el tud indulni rajta (visszaállás után).
         if verzio > len(SEMAK):
-            raise RuntimeError("Az adattárat egy újabb Alfréd készítette. Frissítsd a programot.")
+            self.sema_ujabb = verzio  # az Állapotokban látszik; a régebbi program így is fut
+            return
         for i in range(verzio, len(SEMAK)):
             self._kapcs.executescript(f"BEGIN;{SEMAK[i]}PRAGMA user_version={i + 1};COMMIT;")
 

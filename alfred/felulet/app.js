@@ -649,7 +649,7 @@ async function munkakLap(ut, test) {
   const kartya = (m) => {
     const kesz = m.lepesek.filter((l) => l.allapot === 'kesz').length, g = (n, t, fo) => h('button', { type: 'button', class: fo ? 'fo-gomb' : 'sor-gomb', onclick: () => munkakLap(t, { id: m.id }) }, n);
     return h('article', { class: 'munka ' + m.allapot, 'data-munka': m.id }, h('p', { class: 'munka-all' }, MUNKA_ALL[m.allapot], m.allapot === 'fut' ? `, ${kesz} / ${m.lepesek.length} lépés kész` : ''), h('h3', {}, m.cel), m.uzenet ? h('p', { class: m.allapot === 'hiba' ? 'hibas' : 'halk' }, m.uzenet) : null,
-      m.osszegzes && m.lepesek.length > 1 ? h('div', { class: 'eredmeny fo' }, m.osszegzes) : null,
+      m.osszegzes && m.lepesek.length > 1 ? h('div', { class: 'eredmeny fo' }, m.osszegzes) : null, m.ellenorzes ? h('div', { class: 'eredmeny ellenor' }, h('b', {}, 'Az ellenőrző megjegyzése'), '\n' + m.ellenorzes) : null,
       m.lepesek.length ? h('ol', { class: 'lepesek' }, m.lepesek.map((l) => h('li', { class: l.allapot }, h('b', {}, l.ki), h('div', {}, h('p', {}, l.feladat), h('p', { class: 'halk apro' }, LEPES_ALL[l.allapot]), l.eredmeny ? szovege(m, l) : null),
         m.allapot === 'terv' && m.lepesek.length > 1 ? h('button', { type: 'button', class: 'sor-gomb', 'aria-label': `Kiveszem: ${l.ki}, ${l.feladat}`, onclick: () => munkakLap('kihagy', { id: m.id, lepes: l.id }) }, 'Kiveszem') : null))) : null,
       h('div', { class: 'gombsor' }, m.allapot === 'terv' ? g('Indulhat', 'indit', true) : null, ['megallt', 'hiba'].includes(m.allapot) ? g(m.allapot === 'hiba' ? 'Újrapróbálom' : 'Folytassátok', 'indit', true) : null, ['fut', 'tervez'].includes(m.allapot) ? g('Megállítom', 'allj') : null,
@@ -718,7 +718,7 @@ const TARTALOM = {
       h('p', { class: 'halk' }, 'Az időpontokat a Beállításokban módosíthatod. ', h('a', { href: '#beallitasok' }, 'Beállítások'))));
   },
   szabalyok() {
-    fejreszek(resz('Parancsok, amiket szabály intéz el', h('ul', { class: 'pontok' }, ['„új teendő: …”, „kész a 2”, „töröld a 3-at”', '„bevásárlólista: tej, kenyér”, „költöttem 5400 forintot tankolásra”', '„jegyzet: …”, „keresd meg a jegyzeteimben: …”', '„dolgozz rajta: …”, „indulhat”, „fejlesztés: …”', '„emlékeztess holnap 9-kor: …”', '„mi van ma?”, „reggeli lap”, „napzáró”', '„írd be a naptárba: …”', '„leveleim”, „mentés”, „állapot”'].map((x) => h('li', {}, x))),
+    fejreszek(resz('Parancsok, amiket szabály intéz el', h('ul', { class: 'pontok' }, ['„új teendő: …”, „kész a 2”, „töröld a 3-at”', '„bevásárlólista: tej, kenyér”, „költöttem 5400 forintot tankolásra”', '„jegyzet: …”, „keresd meg a jegyzeteimben: …”', '„dolgozz rajta: …” vagy „szakértők: …”, „indulhat”, „hogy állnak a szakértők?”', '„fejlesztés: …”, „van frissítés?”, „telepítsd a frissítést”', '„emlékeztess holnap 9-kor: …”', '„mi van ma?”, „reggeli lap”, „napzáró”', '„írd be a naptárba: …”', '„leveleim”, „mentés”, „állapot”'].map((x) => h('li', {}, x))),
       h('button', { class: 'sor-gomb', onclick: () => { lapra('alfred', 'beszelgetes'); kuld('mit tudsz'); } }, 'Teljes lista Alfrédtól')), resz('Saját szabályok', ures('Saját, időzített szabályokat az 5. fejlesztési szakaszban tudsz majd felvenni.')));
   },
   teljesitmeny() { if (a.hud) fejreszek(h('div', { class: 'ket-oszlop' }, gepPanel(a.hud), napSzalag(a.hud))); },

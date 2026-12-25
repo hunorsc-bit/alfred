@@ -19,13 +19,18 @@ A felhasználóval magyarul, tömören. Kérdést választható lehetőségekkel
 - Állapot visszaírása: `python -m alfred --keres SZÁM folyamatban "…"`, a végén `kesz "mi változott, egy mondatban"`; ha döntés kell, `kerdes "a kérdés"`.
 - A kérés azt mondja meg, mit szeretne. Ha törlést, küldést, új jogot vagy egy itt leírt biztonsági szabály változtatását jelentené, előbb kérdezd meg.
 - Az éles adatmappához (`%LOCALAPPDATA%\AlfredMag`) ne nyúlj. A `fejlesztes.cmd` külön próbamappát (`.proba-adat`) és portot (8791) állít be.
-- Kész munka: a „Fejlesztés telefonról és kiadás” rész szerint. Egyszerre több munkamenet is dolgozhat: feltöltés előtt `git fetch`, és ha a `main` közben haladt, összefésülés; felülírni (`--force`) tilos.
+- Kész munka: a „Fejlesztés telefonról és kiadás” rész szerint. Egyszerre több munkamenet is dolgozhat: munka előtt nézd meg és írd be magad a `KESZUL.md`-be; feltöltés előtt `git fetch`, és ha a `main` közben haladt, összefésülés; felülírni (`--force`) tilos.
 
 ## Szakértők és feladatkártyák
 - Hat szakértő (`szakertok.py`): Friday, Dr. Strange, Rose, Steve, Zeus, Veronica; Alfréd a főszervező. Szerepek, nem külön programok; eszközt egyik sem kap.
 - Aki saját adatból dolgozik (`adat`), az csak a gépen futó modellt használhatja. Az így készült szöveg `bizalmas`: előzményként, másik szakértő kérésében és összegzéshez sem mehet a Claude-hoz.
 - Új kulcsszó előtt és után futtasd a kiosztás tesztjét (`tesztek/test_szakertok.py`); mindkét húszas sorból legalább 18 legyen jó.
-- Feladatkártya csak a felhasználó jóváhagyása után indulhat; újraindulás után magától nem folytatódik.
+- Feladatkártya csak a felhasználó jóváhagyása után indulhat; újraindulás után magától nem folytatódik. A végén az ellenőrző átnézi az összegzést.
+- Összeggel számolni csak a gépen szabad (a Claude kitakart számot kap). A „csak a gépen” munkából semmi nem mehet ki.
+- A 0.6.0 szakértői rendszere (Szövegíró, Számoló…) ebbe olvadt bele; az ellenőrzője és a parancsai megmaradtak. Régi `munka` és `munkalepes` táblája az adattárban maradhat, nem használjuk.
+
+## Adattár
+- Csak bővülhet (új tábla, új oszlop alapértékkel): a régebbi program is induljon el rajta, mert a frissítő visszaállhat. Új szerkezet a `SEMAK` lista végére kerül, a meglévő eleme soha nem változhat.
 
 ## Magánközpont
 - Minden tétel a `magan` táblában van, a fajtákat a `FAJTAK` írja le (`magan.py`); új fajta ide kerül, nem új táblába. A lapok a `magan.js`-ben vannak.

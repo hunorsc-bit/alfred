@@ -38,8 +38,8 @@ class Munkas:
         self._sor: queue.Queue[int | None] = queue.Queue()
 
     def felbemaradtak(self) -> None:
-        self.tar.ir("UPDATE lepes SET allapot='var' WHERE allapot='fut'")
-        self.tar.ir("UPDATE munka SET allapot='megallt', uzenet='Közben újraindultam. A folytatás innen megy tovább.' WHERE allapot IN ('fut','tervez')")
+        self.tar.ir("UPDATE kartyalepes SET allapot='var' WHERE allapot='fut'")
+        self.tar.ir("UPDATE feladatkartya SET allapot='megallt', uzenet='Közben újraindultam. A folytatás innen megy tovább.' WHERE allapot IN ('fut','tervez')")
 
     def ciklus(self) -> None:
         while (az := self._sor.get()) is not None:
@@ -54,24 +54,24 @@ class Munkas:
 
     # --- segédek
     def egy(self, az: int) -> dict:
-        m = self.tar.sor("SELECT * FROM munka WHERE id=? AND torolve IS NULL", az)
+        m = self.tar.sor("SELECT * FROM feladatkartya WHERE id=? AND torolve IS NULL", az)
         if not m:
             raise EszkozHiba("Ez a feladat már nincs meg.")
         return m
 
     def lepesek(self, az: int) -> list[dict]:
-        return self.tar.sorok("SELECT * FROM lepes WHERE munka=? ORDER BY id", az)
+        return self.tar.sorok("SELECT * FROM kartyalepes WHERE kartya=? ORDER BY id", az)
 
     def _all(self, az: int, allapot: str, uzenet: str = "", ha: tuple[str, ...] = ("tervez", "fut")) -> bool:
-        return self.tar.ir(f"UPDATE munka SET allapot=?, uzenet=? WHERE id=? AND allapot IN ({','.join('?' * len(ha))})", allapot, uzenet, az, *ha).rowcount == 1
+        return self.tar.ir(f"UPDATE feladatkartya SET allapot=?, uzenet=? WHERE id=? AND allapot IN ({','.join('?' * len(ha))})", allapot, uzenet, az, *ha).rowcount == 1
 
     def _el(self, az: int, allapot: str) -> bool:
-        s = self.tar.sor("SELECT allapot FROM munka WHERE id=? AND torolve IS NULL", az)
+        s = self.tar.sor("SELECT allapot FROM feladatkartya WHERE id=? AND torolve IS NULL", az)
         return bool(s) and s["allapot"] == allapot
 
     # --- munka
     def dolgozz(self, az: int) -> None:
-        m = self.tar.sor("SELECT * FROM munka WHERE id=? AND torolve IS NULL", az)
+        m = self.tar.sor("SELECT * FROM feladatkartya WHERE id=? AND torolve IS NULL", az)
         if m and m["allapot"] == "tervez":
             self._tervez(m)
         elif m and m["allapot"] == "fut":
@@ -93,7 +93,7 @@ class Munkas:
             return
         with self.tar.tranzakcio():
             for ki, mit in lep:
-                self.tar.ir("INSERT INTO lepes(munka,szakerto,feladat) VALUES(?,?,?)", m["id"], ki, mit[:1000])
+                self.tar.ir("INSERT INTO kartyalepes(kartya,szakerto,feladat) VALUES(?,?,?)", m["id"], ki, mit[:1000])
             self._all(m["id"], "terv")
         self.tar.naploz("munka_terv", id=m["id"], lepes=len(lep))
         self.mag.kozol(f"Terv: {_rovid(m['cel'])}\n" + "\n".join(f"{i}. {NEVEK[k]}: {t}" for i, (k, t) in enumerate(lep, 1)) + "\n\nHa jó, írd azt, hogy „indulhat”. A Feladatoknál lépést is kivehetsz belőle.")
@@ -103,20 +103,20 @@ class Munkas:
         while l := next((x for x in self.lepesek(az) if x["allapot"] != "kesz"), None):
             if not self._el(az, "fut"):
                 return
-            self.tar.ir("UPDATE lepes SET allapot='fut', kezdve=? WHERE id=?", self.tar.ora(), l["id"])
+            self.tar.ir("UPDATE kartyalepes SET allapot='fut', kezdve=? WHERE id=?", self.tar.ora(), l["id"])
             try:
                 v, sajat = szakertok.kerdez(self.mag, l["szakerto"], [{"role": "user", "content": self._megbizas(m, l)}], m["agy"], f"{l['feladat']} {m['cel']}")
             except AgyHiba as h:
-                self.tar.ir("UPDATE lepes SET allapot='var' WHERE id=?", l["id"])
+                self.tar.ir("UPDATE kartyalepes SET allapot='var' WHERE id=?", l["id"])
                 if self._all(az, "hiba", str(h), ("fut",)):
                     self.mag.kozol(f"Elakadtam: {_rovid(m['cel'])}. {h}", False)
                 return
             # Ha közben megállítottad, az eredményt eldobjuk.
             if not self._el(az, "fut"):
-                self.tar.ir("UPDATE lepes SET allapot='var' WHERE id=?", l["id"])
+                self.tar.ir("UPDATE kartyalepes SET allapot='var' WHERE id=?", l["id"])
                 return
             bizalmas = sajat or (v.forras == "helyi" and any(x["bizalmas"] for x in self.lepesek(az)))
-            self.tar.ir("UPDATE lepes SET allapot='kesz', eredmeny=?, forras=?, bizalmas=?, kesz=? WHERE id=?", v.szoveg, v.forras, int(bizalmas), self.tar.ora(), l["id"])
+            self.tar.ir("UPDATE kartyalepes SET allapot='kesz', eredmeny=?, forras=?, bizalmas=?, kesz=? WHERE id=?", v.szoveg, v.forras, int(bizalmas), self.tar.ora(), l["id"])
             self.tar.naploz("munka_lepes", id=az, szakerto=l["szakerto"], agy=v.forras)
         self._zar(m)
 
@@ -144,9 +144,11 @@ class Munkas:
                 osszegzes, forras = v.szoveg, v.forras
             except AgyHiba as h:
                 osszegzes, forras = f"A lépések elkészültek, de összegzést most nem tudtam írni. {h}", "szabaly"
-        if not self._el(m["id"], "fut"):
+        ellenorzes = self._ellenoriz(m, osszegzes, any(x["bizalmas"] for x in lep)) if len(lep) > 1 and forras != "szabaly" and self._el(m["id"], "fut") else ""
+        # Egyetlen, feltételes írás: amit közben megállítottak, az nem lehet kész.
+        if not self.tar.ir("UPDATE feladatkartya SET allapot='kesz', uzenet='', osszegzes=?, ellenorzes=?, forras=?, kesz=? WHERE id=? AND allapot='fut' AND torolve IS NULL",
+                           osszegzes, ellenorzes, forras, self.tar.ora(), m["id"]).rowcount:
             return
-        self.tar.ir("UPDATE munka SET allapot='kesz', uzenet='', osszegzes=?, forras=?, kesz=? WHERE id=?", osszegzes, forras, self.tar.ora(), m["id"])
         self.tar.naploz("munka_kesz", id=m["id"], lepes=len(lep))
         try:
             nev, tartalom = self.fajl(m["id"])
@@ -155,13 +157,21 @@ class Munkas:
             (mappa / nev).write_bytes(tartalom)
         except OSError:
             naplo.exception("a jelentés mentése nem sikerült")
-        self.mag.kozol(f"Elkészült: {_rovid(m['cel'])}\n\n{osszegzes}\n\nA részletek és a Word-jelentés a Feladatoknál vannak.")
+        self.mag.kozol(f"Elkészült: {_rovid(m['cel'])}\n\n{osszegzes}" + (f"\n\nAz ellenőrző megjegyzése:\n{ellenorzes}" if ellenorzes else "") + "\n\nA részletek és a Word-jelentés a Feladatoknál vannak.")
+
+    def _ellenoriz(self, m: dict, osszegzes: str, bizalmas: bool) -> str:
+        """Egy másik szempár a végén. Ha nincs mit szóvá tenni, vagy nem érhető el, a munka enélkül is kész."""
+        try:
+            v = self.mag.agy.valaszol([{"role": "user", "content": f"A CÉL:\n{m['cel']}\n\nA KÉSZ ÖSSZEGZÉS:\n{osszegzes}"}], "helyi" if bizalmas else m["agy"], szakertok.ELLENOR, claude_elol=True)
+        except AgyHiba:
+            return ""
+        return "" if re.fullmatch(r"\W*rendben\W*", v.szoveg, re.I) else v.szoveg[:3000]
 
     # --- kifelé
     def lista(self) -> list[dict]:
         ki = []
-        for m in self.tar.sorok("SELECT * FROM munka WHERE torolve IS NULL ORDER BY id DESC LIMIT 30"):
-            ki.append({k: m[k] for k in ("id", "cel", "agy", "allapot", "uzenet", "osszegzes", "forras", "letrehozva", "kesz")}
+        for m in self.tar.sorok("SELECT * FROM feladatkartya WHERE torolve IS NULL ORDER BY id DESC LIMIT 30"):
+            ki.append({k: m[k] for k in ("id", "cel", "agy", "allapot", "uzenet", "osszegzes", "ellenorzes", "forras", "letrehozva", "kesz")}
                       | {"lepesek": [{**{k: x[k] for k in ("id", "feladat", "allapot", "eredmeny", "forras", "bizalmas", "kezdve", "kesz")}, "ki": NEVEK[x["szakerto"]]} for x in self.lepesek(m["id"])]})
         return ki
 
@@ -171,7 +181,7 @@ class Munkas:
         if not kesz:
             raise EszkozHiba("Ennek a feladatnak még nincs eredménye.")
         d = datetime.fromtimestamp(m["kesz"] or self.tar.ora())
-        reszek = ([("Összegzés", m["osszegzes"])] if m["osszegzes"] and len(kesz) > 1 else []) + [(f"{NEVEK[x['szakerto']]}: {x['feladat']}", x["eredmeny"]) for x in kesz]
+        reszek = ([("Összegzés", m["osszegzes"])] if m["osszegzes"] and len(kesz) > 1 else []) + ([("Az ellenőrző megjegyzése", m["ellenorzes"])] if m["ellenorzes"] else []) + [(f"{NEVEK[x['szakerto']]}: {x['feladat']}", x["eredmeny"]) for x in kesz]
         nev = re.sub(r"[^\w -]", "", _rovid(m["cel"], 50)).strip() or "jelentés"
         return f"{d:%Y-%m-%d} {nev} {az}.docx", jelentes.docx(_rovid(m["cel"], 120), f"Alfréd jelentése, {d:%Y.%m.%d. %H:%M}. A gép írta, felhasználás előtt olvasd át.", reszek)
 
@@ -201,12 +211,12 @@ def _uj(mag, p) -> str:
     cel = p["szoveg"].strip()[:4000]
     if len(cel) < 4:
         raise EszkozHiba("Írd le, mit csináljunk meg.")
-    agy = p.get("agy") if p.get("agy") in ("auto", "helyi", "claude") else "auto"
-    az = mag.tar.ir("INSERT INTO munka(cel,agy,allapot,letrehozva) VALUES(?,?,'tervez',?)", cel, agy, mag.tar.ora()).lastrowid
+    agy = "helyi" if re.search(r"csak a gepen", hajt(cel)) else p.get("agy") if p.get("agy") in ("auto", "helyi", "claude") else "auto"
+    az = mag.tar.ir("INSERT INTO feladatkartya(cel,agy,allapot,letrehozva) VALUES(?,?,'tervez',?)", cel, agy, mag.tar.ora()).lastrowid
     mag.munkas.sorba(az)
 
     def vissza() -> str:
-        mag.tar.ir("UPDATE munka SET torolve=? WHERE id=?", mag.tar.ora(), az)
+        mag.tar.ir("UPDATE feladatkartya SET torolve=? WHERE id=?", mag.tar.ora(), az)
         return "Visszavontam a feladatot."
 
     mag.visszavonhato(vissza)
@@ -214,7 +224,7 @@ def _uj(mag, p) -> str:
 
 
 def _legutobbi(mag, allapotok: tuple[str, ...]) -> int:
-    s = mag.tar.sor(f"SELECT id FROM munka WHERE torolve IS NULL AND allapot IN ({','.join('?' * len(allapotok))}) ORDER BY id DESC LIMIT 1", *allapotok)
+    s = mag.tar.sor(f"SELECT id FROM feladatkartya WHERE torolve IS NULL AND allapot IN ({','.join('?' * len(allapotok))}) ORDER BY id DESC LIMIT 1", *allapotok)
     if not s:
         raise EszkozHiba("Most nincs ilyen feladat. Újat így adhatsz: „dolgozz rajta: …”")
     return s["id"]
@@ -237,6 +247,14 @@ def _indit(mag, p) -> str:
     return f"Nekikezdtünk: {_rovid(m['cel'])}"
 
 
+@eszkoz("munka.lista", Kockazat.OLVAS)
+def _lista(mag, p) -> str:
+    szo = {"tervez": "készül a terve", "terv": "a terve kész, te indítod („indulhat”)", "fut": "dolgoznak rajta", "kesz": "kész", "megallt": "megállt", "hiba": "elakadt"}
+    l = mag.munkas.lista()[:5]
+    return "\n".join(f"{_rovid(m['cel'], 60)}: {szo[m['allapot']]} ({sum(x['allapot'] == 'kesz' for x in m['lepesek'])}/{len(m['lepesek'])} lépés)" for m in l) if l \
+        else "Most nincs feladatkártya. Így adhatsz egyet: „dolgozz rajta: …” vagy „szakértők: …”"
+
+
 @eszkoz("munka.allj", Kockazat.IR)
 def _allj(mag, p) -> str:
     az = p.get("id") or _legutobbi(mag, ("fut", "tervez"))
@@ -252,7 +270,7 @@ def _kihagy(mag, p) -> str:
     m = mag.munkas.egy(p.get("id") or 0)
     if m["allapot"] not in FOLYTATHATO or len(mag.munkas.lepesek(m["id"])) < 2:
         raise EszkozHiba("Ezt a lépést most nem lehet kivenni.")
-    mag.tar.ir("DELETE FROM lepes WHERE id=? AND munka=? AND allapot='var'", p.get("lepes") or 0, m["id"])
+    mag.tar.ir("DELETE FROM kartyalepes WHERE id=? AND kartya=? AND allapot='var'", p.get("lepes") or 0, m["id"])
     return "Kivettem a lépést."
 
 
@@ -265,5 +283,5 @@ def _torles_elo(mag, p) -> tuple[dict, str]:
 def _torol(mag, p) -> str:
     m = mag.munkas.egy(p["id"])
     mag.munkas._all(m["id"], "megallt")
-    mag.tar.ir("UPDATE munka SET torolve=? WHERE id=?", mag.tar.ora(), m["id"])
+    mag.tar.ir("UPDATE feladatkartya SET torolve=? WHERE id=?", mag.tar.ora(), m["id"])
     return f"Töröltem a feladatot: {_rovid(m['cel'])}"

@@ -311,7 +311,7 @@ class Mag:
         if friss or most - self._ep[0] > 600:
             self._ep = (most, self.tar.ep() and self.tar.naplo_ep())
         ep = self._ep[1]
-        sor("Adattár", ep, "ép" if ep else "sérült, tölts vissza egy mentést")
+        sor("Adattár", ep, ("ép" + (", egy újabb Alfréd is használta" if self.tar.sema_ujabb else "")) if ep else "sérült, tölts vissza egy mentést")
         for kulcs, nev in (("gmail", "Gmail"), ("icloud", "iPhone-naptár")):
             if f := self.tar.ertek(kulcs):
                 sor(nev, not f["hiba"], f["hiba"] or "bekötve")
@@ -341,8 +341,8 @@ class Mag:
             "kimeno": self.tar.sor("SELECT COUNT(*) db, COALESCE(SUM(kitakart),0) kitakart FROM kimeno WHERE ido>=?", ma),
             "szakertok": {s["szakerto"]: s["db"] for s in self.tar.sorok(
                 "SELECT szakerto, COUNT(*) db FROM (SELECT szakerto FROM uzenet WHERE ido>=? AND ki='alfred' AND allapot='kesz' AND forras IN ('helyi','claude') "
-                "UNION ALL SELECT szakerto FROM lepes WHERE kesz>=?) GROUP BY szakerto", ma, ma)},
-            "munkak": {s["allapot"]: s["db"] for s in self.tar.sorok("SELECT allapot, COUNT(*) db FROM munka WHERE torolve IS NULL GROUP BY allapot")},
+                "UNION ALL SELECT szakerto FROM kartyalepes WHERE kesz>=?) GROUP BY szakerto", ma, ma)},
+            "munkak": {s["allapot"]: s["db"] for s in self.tar.sorok("SELECT allapot, COUNT(*) db FROM feladatkartya WHERE torolve IS NULL GROUP BY allapot")},
             "teendok": self.tar.sor("SELECT COALESCE(SUM(kesz IS NULL),0) nyitott, COALESCE(SUM(kesz>=?),0) ma_kesz "
                                     "FROM teendo WHERE torolve IS NULL", ma),
             "kozpont": {"gmail": bool(self.tar.ertek("gmail")), "icloud": bool(self.tar.ertek("icloud")), "olvasatlan": len(self.posta.levelek()),
