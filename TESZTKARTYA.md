@@ -1,4 +1,4 @@
-# Tesztkártya (0.8.0)
+# Tesztkártya (0.9.0)
 
 **Az első fél óra a Legion Gón:** telepítés, PIN, egy teendő, egy kérdés a helyi modellnek, a Magánközpont Ma lapja, egy feladatkártya. A többi ráér.
 
@@ -53,6 +53,14 @@ A végén, egyben próbáljuk ki. Akkor kész, ha minden sor ki van pipálva, é
 - [ ] Számla beolvasása az iPhone-on, fotóból: tíz valódi számlából hánynál jó minden jelöletlen adat (cél: mind)
 - [ ] „számláim”, „ajánlataim”, „új ügyfél: …” írásban és hangban is
 - [ ] „Zeus, kinek tartozunk most?”: a gépen válaszol, a Biztonság listájában nem jelenik meg
+
+## Projektközpont és Tervezőműhely
+- [ ] „új projekt: …” és „új weboldal projekt: …”: megjelenik a 07 Projektközpontban, a weboldalnál a webcím is
+- [ ] A projekt lapján munkalap beírása órával; a Munkalapok résznél a havi órák projektenként és emberenként helyesek
+- [ ] „munkalap, <projekt neve>: 8 óra zsaluzás, Feri” a telefonról és hangon is; utána „stop” visszavonja
+- [ ] Részhatáridő pipálása; a lejárt határidő pirossal és szövegesen is látszik, a kezdőlap 07-es csempéjén is
+- [ ] Rajz feltöltése iPhone-fotóból és PDF-ből; a 2D és 3D résznél a kép megnézhető, a Megnyitás letölti
+- [ ] Projekt törlése csak csúszkás jóváhagyással, a rajzaival együtt; 30 napig visszahozható
 
 ## Tudásközpont
 - [ ] Mappa kijelölése (Dokumentumok); mennyi idő alatt végez, és közben használható marad-e a gép

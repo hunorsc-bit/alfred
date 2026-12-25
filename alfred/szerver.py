@@ -15,7 +15,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, quote, unquote, urlsplit
 
-from . import __version__, ceg, fejlesztes, iratok, magan, napi, szakertok, szamla
+from . import __version__, ceg, fejlesztes, iratok, magan, napi, projekt, szakertok, szamla
 from .agy import AgyHiba
 from .ertelmezo import kimondott
 from .eszkozok import ESZKOZOK, EszkozHiba
@@ -255,6 +255,8 @@ class Kezelo(BaseHTTPRequestHandler):
                 raise ApiHiba(400, str(h)) from h
         if (m := re.fullmatch(r"/api/ceg/([a-z]+)", ut.path)) and m[1] in ceg.LAPOK:
             return self._json(ceg.lap(mag, m[1]))
+        if (m := re.fullmatch(r"/api/projekt/([a-z]+)", ut.path)) and m[1] in projekt.LAPOK:
+            return self._json(projekt.lap(mag, m[1]))
         if m := re.fullmatch(r"/api/(ceg|irat)/(\d{1,9})/fajl", ut.path):
             try:
                 if m[1] == "ceg":
@@ -362,7 +364,7 @@ class Kezelo(BaseHTTPRequestHandler):
             else:
                 raise ApiHiba(400, "Hibás kérés.")
             return self._json(mag.gombbol(nev, p, eszkoz))
-        if m := re.fullmatch(r"/api/(magan|ceg|irat|munka|fejlesztes)/([a-z]+)", ut.path):
+        if m := re.fullmatch(r"/api/(magan|ceg|projekt|irat|munka|fejlesztes)/([a-z]+)", ut.path):
             nev = f"{m[1]}.{m[2]}"
             if nev not in ESZKOZOK or any(type(adat.get(k, 0)) is not int for k in ("id", "szulo", "lepes")) or type(adat.get("szoveg", "")) is not str:
                 raise ApiHiba(400, "Hibás kérés.")

@@ -75,6 +75,14 @@ SEMAK = [
         nap TEXT NOT NULL DEFAULT '', adat TEXT NOT NULL, letrehozva REAL NOT NULL, torolve REAL);
     CREATE INDEX ceg_fajta ON ceg(fajta, nap);
     """,
+    # 0.9.0: Projektközpont és Tervezőműhely (projektek, munkalapok, határidők, rajzok, dokumentumok)
+    """
+    CREATE TABLE projekt (
+        id INTEGER PRIMARY KEY AUTOINCREMENT, fajta TEXT NOT NULL, szulo INTEGER NOT NULL DEFAULT 0,
+        nap TEXT NOT NULL DEFAULT '', adat TEXT NOT NULL, letrehozva REAL NOT NULL, torolve REAL);
+    CREATE INDEX projekt_fajta ON projekt(fajta, nap);
+    CREATE INDEX projekt_szulo ON projekt(szulo);
+    """,
 ]
 KEZDOLANC = "0" * 64
 

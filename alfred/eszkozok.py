@@ -191,6 +191,8 @@ def _sugo(mag, p) -> str:
             "költöttem 5400 forintot tankolásra; mennyit költöttem\n"
             "jegyzet: a padló 18 mm vastag; keresd meg a jegyzeteimben: padló\n"
             "új ügyfél: Kovács Péter, 06 30 123 4567; számláim; ajánlataim\n"
+            "új projekt: Kovács-ház, Szeged; új weboldal projekt: pekseg.hu; projektjeim; projekthatáridők\n"
+            "munkalap, Kovács-ház: 8 óra zsaluzás, Feri\n"
             "keresd meg az irataimban: hőszigetelés vastagsága\n"
             "dolgozz rajta: … vagy szakértők: … (nagyobb munka, tervvel); indulhat; állítsd le a munkát; hogy állnak a szakértők\n"
             "van frissítés, telepítsd a frissítést\n"

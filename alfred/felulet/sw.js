@@ -1,6 +1,6 @@
 // Csak a felület vázát tárolja, hogy a gép elérhetetlensége esetén is legyen mit mutatni. Adatot soha.
-const TAR = 'alfred-vaz-8';
-const VAZ = ['/', '/app.js', '/sisak.js', '/hang.js', '/magan.js', '/keszlet.js', '/ceg.js', '/iratok.js', '/hang-felvevo.js', '/stilus.css', '/archivo-latin.woff2', '/archivo-latin-ext.woff2', '/mag-allo.webp', '/mag.webp', '/sisak.webp', '/sisak-feny.webp', '/ikon-180.png', '/nyil.png'];
+const TAR = 'alfred-vaz-9';
+const VAZ = ['/', '/app.js', '/sisak.js', '/hang.js', '/magan.js', '/keszlet.js', '/ceg.js', '/iratok.js', '/projekt.js', '/hang-felvevo.js', '/stilus.css', '/archivo-latin.woff2', '/archivo-latin-ext.woff2', '/mag-allo.webp', '/mag.webp', '/sisak.webp', '/sisak-feny.webp', '/ikon-180.png', '/nyil.png'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(TAR).then((t) => t.addAll(VAZ)).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys()
   .then((k) => Promise.all(k.filter((n) => n !== TAR).map((n) => caches.delete(n)))).then(() => self.clients.claim())));

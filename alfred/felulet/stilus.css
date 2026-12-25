@@ -420,3 +420,10 @@ details pre { font: inherit; font-size: 16px; white-space: pre-wrap; overflow-wr
   .o.dolgozom { animation: varas 1.4s ease-in-out infinite alternate; }
   @keyframes varas { to { border-left-color: var(--el); } }
 }
+
+/* 07 Projektközpont, 05 Tervezőműhely */
+.ml-uj .mezo:first-child { flex: 1 1 220px; } .ml-uj .mezo:nth-child(2) { flex: 1 1 110px; } .ml-uj .mezo:nth-child(3) { flex: 0 1 80px; }
+.pipa-hely { flex: none; width: 25px; }
+.p-kepek { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.p-kep { margin: 0; display: grid; gap: 6px; } .p-kep img { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: var(--el); border-radius: 12px; }
+.p-kep figcaption { display: grid; gap: 2px; } .p-kep figcaption .sor-gomb { justify-self: start; }

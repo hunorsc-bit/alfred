@@ -6,9 +6,10 @@ Mielőtt a `main`-re töltesz, `git fetch`; ha közben haladt, fésüld össze. 
 
 | Mi | Ki | Mióta | Állapot |
 | --- | --- | --- | --- |
-| 4. szakasz: 07 Projektközpont, 05 Tervezőműhely (projektek, rajzok, weboldalak projektenként) | Claude (telefonos munkamenet) | 2026-12-25 | folyamatban |
+| – | – | – | most nincs folyamatban lévő munka |
 
-## Kész (0.8.0)
+## Kész (0.9.0)
+- 4. szakasz: 07 Projektközpont (projektek, munkalapok, határidők), 05 Tervezőműhely (rajzok, képek, dokumentáció projektenként)
 - 3. szakasz: 01 Céges központ, 08 Tudásközpont, Személyes ügyek
 - 1. szakasz, 2. szakasz (hat szakértő, feladatkártyák, ellenőrző), 02 Magánközpont, alkalmazáson belüli frissítés, közös fejlesztési lista
 

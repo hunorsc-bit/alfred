@@ -39,6 +39,12 @@ A felhasználóval magyarul, tömören. Kérdést választható lehetőségekkel
 - Számlaolvasásnál a csendes tévedés a legrosszabb hiba: ami nem ellenőrizhető, az a `bizonytalan` listába kerül, okkal. A `szamla.py` változásakor adj hozzá új mintát a teszthez.
 - Az itteni adat (pénz, közérzet, napirend, ügyfelek, ajánlatok, számlák) soha nem megy ki a gépről.
 
+## Projektközpont és Tervezőműhely (07, 05)
+- Minden tétel a `projekt` táblában van (`projekt.py`, fajták: projekt, munkalap, határidő, rajz, dokumentum); a felület a `projekt.js`. Új fajta a `FAJTAK`-ba kerül, nem új táblába.
+- A rajz és a dokumentum fájlja a feltöltött iratok között van; a tétel csak a nevét jegyzi meg. CAD- és 3D-fájlt nem olvasunk, ezt a felület meg is mondja.
+- Az órákat és a határidőket a kód számolja. Minden határidő (projekt, részhatáridő, dokumentum, domain) a `projekt.hataridok` listában van; a kész projekté nem.
+- Az itteni adat nem megy ki a gépről.
+
 ## Iratok (08 Tudásközpont)
 - A fájlokat csak olvassuk. A jegyzék (`iratok.db`) külön van, bármikor újraépíthető, mentésbe nem kerül; a feltöltött iratok az adatmappa `iratok` részében vannak.
 - Idegen fájlt csak a külön olvasófolyamat bont ki (`olvaso.py`), időkorláttal. Fájlt kiadni csak a jegyzékből és a kijelölt mappákból szabad (`Iratok.ut`).

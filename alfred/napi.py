@@ -241,6 +241,9 @@ def _reggeli(mag, p) -> str:
         r.append(_felsorol(f"Olvasatlan levelek: {d['olvasatlan']}", [f"{x['felado']}: {x['targy']}" for x in d["levelek"]], "Személyes levél nincs köztük."))
     if c := ceg.reggeli(mag):
         r.append(_felsorol("A cégnél:", c, ""))
+    from . import projekt  # körkörös import nélkül
+    if x := projekt.reggeli(mag):
+        r.append(_felsorol("Projektek:", x, ""))
     return "\n\n".join(r)
 
 

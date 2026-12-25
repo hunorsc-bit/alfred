@@ -144,6 +144,7 @@ class Mag:
         self.tar.ir("DELETE FROM teendo WHERE torolve IS NOT NULL AND torolve < ?", most - 30 * NAP_MP)
         magan.karbantart(self)
         ceg.TAR.karbantart(self)
+        projekt.TAR.karbantart(self)
         self.iratok.karbantart()
         self.tar.ir("DELETE FROM munkamenet WHERE lejar < ?", most)
         self.tar.ir("DELETE FROM kimeno WHERE ido < ?", most - 90 * NAP_MP)
@@ -352,9 +353,9 @@ class Mag:
                                     "FROM teendo WHERE torolve IS NULL", ma),
             "kozpont": {"gmail": bool(self.tar.ertek("gmail")), "icloud": bool(self.tar.ertek("icloud")), "olvasatlan": len(self.posta.levelek()),
                         "reggeli": self.b.reggeli_ora, "napzaro": self.b.napzaro_ora, "mentes": self.tar.ertek("utolso_mentes", 0), "hang": self.hang.kesz(),
-                        "ceg": ceg.allas(self), "irat": self.iratok.allapot()["db"]},
+                        "ceg": ceg.allas(self), "projekt": projekt.allas(self), "irat": self.iratok.allapot()["db"]},
         }
 
 
-from . import ceg, fejlesztes, frissito, iratok, kereses, magan, napi, szakertok  # noqa: E402, F401  (az eszközeik itt regisztrálnak; a Mag típust használják)
+from . import ceg, fejlesztes, frissito, iratok, kereses, magan, napi, projekt, szakertok  # noqa: E402, F401  (az eszközeik itt regisztrálnak; a Mag típust használják)
 from .munka import Munkas  # noqa: E402
