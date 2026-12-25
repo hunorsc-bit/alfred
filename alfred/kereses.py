@@ -1,4 +1,4 @@
-"""Keresés Alfréd saját adataiban: teendők, a magánközpont tételei, emlékeztetők, naptár, levelek, beszélgetések. Modell nem kell hozzá."""
+"""Keresés Alfréd saját adataiban: teendők, a magán- és a céges központ tételei, emlékeztetők, naptár, levelek, beszélgetések. Modell nem kell hozzá."""
 
 from __future__ import annotations
 
@@ -27,6 +27,7 @@ def _tovek(szoveg: str) -> list[str]:
 
 
 def keres(mag: "Mag", kerdes: str) -> list[dict]:
+    from .ceg import FAJTAK as CEG
     from .magan import FAJTAK
     tovek = _tovek(kerdes)
     if not tovek:
@@ -37,6 +38,9 @@ def keres(mag: "Mag", kerdes: str) -> list[dict]:
     for s in mag.tar.sorok("SELECT fajta,nap,adat,letrehozva FROM magan WHERE torolve IS NULL AND fajta<>'nap'"):
         d = json.loads(s["adat"])
         forras.append((FAJTAK[s["fajta"]].nev, s["letrehozva"], _szovege(d) + (f" ({s['nap']})" if s["nap"] else "")))
+    for s in mag.tar.sorok("SELECT fajta,nap,adat,letrehozva FROM ceg WHERE torolve IS NULL"):
+        d = json.loads(s["adat"])
+        forras.append((CEG[s["fajta"]].nev, s["letrehozva"], " ".join(str(d[k]) for k in ("cim", "tipus", "kapcsolat", "partner", "szam", "csatorna", "telefon", "email", "hely", "jegyzet", "szoveg", "bevezeto") if d.get(k)) + "".join(f" {x['nev']}" for x in d.get("sorok") or []) + (f" ({s['nap']})" if s["nap"] else "")))
     for s in mag.tar.sorok("SELECT szoveg,mikor FROM emlekezteto WHERE torolve IS NULL"):
         forras.append(("emlékeztető", s["mikor"], s["szoveg"]))
     for e in mag.naptar.esemenyek(0, 1e12):
@@ -79,4 +83,4 @@ def szovegben(talalatok: list[dict]) -> str:
 @eszkoz("keres.sajat", Kockazat.OLVAS)
 def _keres(mag, p) -> str:
     t = keres(mag, p["szoveg"])
-    return f"{len(t)} találat:\n{szovegben(t)}" if t else "Erre semmit nem találtam a teendőkben, jegyzetekben, emlékeztetőkben, a naptárban, a levelekben és a beszélgetésekben."
+    return f"{len(t)} találat:\n{szovegben(t)}" if t else "Erre semmit nem találtam a teendőkben, jegyzetekben, céges adatokban, emlékeztetőkben, a naptárban, a levelekben és a beszélgetésekben. A gép fájljaiban így kereshetsz: „keresd meg az irataimban: …”"

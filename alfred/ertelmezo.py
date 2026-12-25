@@ -105,6 +105,11 @@ SZABALYOK: list[tuple[str, str, object]] = [
     ("penz.mutat", r"(?:mennyit koltottem|mennyi penzem maradt)(?: ebben a honapban| a honapban| eddig)?|penzugyeim", _nincs),
     ("jegyzet.uj", r"(?:uj\s+)?jegyzet\s*:\s*(?P<szoveg>.+)", _szoveg),
     ("keres.sajat", r"(?:keresd meg|keress ra|keress|keresd)\s+(?:a\s+)?(?:jegyzeteimben|jegyzeteim kozott|teendoim kozott|sajat adataimban|adataimban)\s*[:,]?\s*(?P<szoveg>.+)", _szoveg),
+    # céges központ, iratok
+    ("ceg.ugyfel", r"uj ugyfel\s*[:,]?\s+(?P<szoveg>.+)", _szoveg),
+    ("ceg.szamlak", r"(?:(?:mutasd (?:meg )?a |melyek a |mik a )?(?:nyitott |lejart |kifizetetlen |kifizetendo |esedekes )?szamla(?:im|imat|k|kat)|mit kell (?:kifizetni|kifizetnem|befizetni|befizetnem)|milyen szamlat kell (?:kifizetni|kifizetnem|befizetni|befizetnem)|(?:van )?lejart szamla(?:m)?)(?: ma| ezen a heten| a heten)?", _nincs),
+    ("ceg.ajanlatok", r"(?:(?:mutasd (?:meg )?az? )?(?:nyitott |elkuldott )?ajanlata(?:im|imat)|mire varok valaszt|melyik ajanlat(?:om)? var valaszra)", _nincs),
+    ("irat.keres", r"(?:keresd (?:meg|elo)|keress ra|keress|keresd)\s+(?:az?\s+)?(?:irataim(?:ban| kozott)|dokumentumaim(?:ban| kozott)|fajljaim(?:ban| kozott)|irat(?:ok)?ban|dokumentumok(?:ban| kozott)|fajlok(?:ban| kozott))\s*[:,]?\s*(?P<szoveg>.+)", _szoveg),
     # szakértők: nagyobb munka tervvel; fejlesztési kérés a Claude Code-nak
     ("munka.uj", r"(?:dolgozz(?:atok)? (?:rajta|ezen)|oszd ki|(?:uj )?(?:nagy|csapat)\s?munka)\s*[:,]\s*(?P<szoveg>.+)", _szoveg),
     ("munka.indit", r"(?:indulhat(?: a munka| a terv)?|kezdjetek(?: el)?|folytasd a munkat|johet a munka)", _nincs),

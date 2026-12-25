@@ -68,6 +68,13 @@ SEMAK = [
         id INTEGER PRIMARY KEY AUTOINCREMENT, szoveg TEXT NOT NULL, allapot TEXT NOT NULL DEFAULT 'uj', valasz TEXT NOT NULL DEFAULT '',
         letrehozva REAL NOT NULL, modositva REAL NOT NULL, torolve REAL);
     """,
+    # 0.8.0: Céges központ. Az iratok jegyzéke külön fájlban van (iratok.db), mert bármikor újraépíthető.
+    """
+    CREATE TABLE ceg (
+        id INTEGER PRIMARY KEY AUTOINCREMENT, fajta TEXT NOT NULL, szulo INTEGER NOT NULL DEFAULT 0,
+        nap TEXT NOT NULL DEFAULT '', adat TEXT NOT NULL, letrehozva REAL NOT NULL, torolve REAL);
+    CREATE INDEX ceg_fajta ON ceg(fajta, nap);
+    """,
 ]
 KEZDOLANC = "0" * 64
 

@@ -89,6 +89,7 @@ class Alap(unittest.TestCase):
         beall.setdefault("claude_parancs", str(self.mappa / "nincs-ilyen"))
         m = Mag(self.mappa, Beallitas(**beall), self.ora)
         self.addCleanup(m.tar.bezar)
+        self.addCleanup(m.iratok.bezar)
         return m
 
     def ollama(self, **k) -> AlOllama:

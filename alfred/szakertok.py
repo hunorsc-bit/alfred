@@ -27,6 +27,7 @@ class Szakerto:
     szavak: tuple[tuple[str, int], ...]          # (szótő ékezet nélkül, súly)
     agy: str = "auto"                            # auto | helyi | claude: melyik agy dolgozzon, ha rá van bízva
     adat: Callable[["Mag", str], str] | None = None
+    sajat_ha_van: bool = False                   # csak akkor marad a gépen, ha a kérdéshez van saját adat
     korlat: str = ""                             # amit ma még nem tud; a felület is ezt írja ki
 
 
@@ -37,7 +38,16 @@ def _napja(mag: "Mag", _: str) -> str:
 
 def _talalatok(mag: "Mag", kerdes: str) -> str:
     from .kereses import keres, szovegben
-    return szovegben(keres(mag, kerdes))
+    sajat, iratok = keres(mag, kerdes)[:6], mag.iratok.keres(kerdes, 6, reszenkent=True)
+    ki = [szovegben(sajat)] if sajat else []
+    for i, x in enumerate(iratok, len(sajat) + 1):
+        ki.append(f"{i}. (irat: {x['nev']}" + (f", {x['oldal']}. oldal" if x["osszes"] > 1 else "") + f")\n{x['reszlet'][:1400]}")
+    return "\n\n".join(ki)
+
+
+def _cegadat(mag: "Mag", kerdes: str) -> str:
+    from . import ceg
+    return ceg.szovegben(mag, kerdes)
 
 
 SZAKERTOK: dict[str, Szakerto] = {s.kulcs: s for s in (
@@ -48,11 +58,11 @@ SZAKERTOK: dict[str, Szakerto] = {s.kulcs: s for s in (
               ("idobeoszt", 3), ("szokas", 2)),
              agy="helyi", adat=_napja),
     Szakerto("strange", "Dr. Strange", "keresés a saját adatokban",
-             "A kapott találatokból válaszolsz. Mindig írd meg, melyik találatban olvastad. Ami nincs a találatok között, arról mondd meg, hogy nem találtad.",
+             "A kapott találatokból válaszolsz. Mindig írd meg, melyik találatban olvastad; iratnál a fájl nevét és az oldalt is. Ami nincs a találatok között, arról mondd meg, hogy nem találtad.",
              (("(?:meg|le|fel)?irtam", 3), ("(?:meg)?emlitett", 3), ("jegyzet", 3), ("keres(?:d|s) (?:meg|elo|ki)", 3), ("keresd", 2), ("hol van", 2), ("melyik (?:level|jegyzet|fajl|irat)", 4),
               ("fajl", 3), ("dokumentum", 2), ("mappa", 3), ("pdf", 3), ("megvan meg", 4), ("mikor beszelt", 4), ("melyik nap", 2), ("beszeltem", 2), ("gyujtsd ki", 3), ("hova tett", 3), ("irataim", 3)),
              agy="helyi", adat=_talalatok,
-             korlat="Most Alfréd saját adataiban keres: teendők, jegyzetek, listák, emlékeztetők, naptár, levelek tárgya, beszélgetések. A gép fájljai a 3. szakaszban jönnek."),
+             korlat="Alfréd saját adataiban és a Tudásközpontban kijelölt mappák irataiban keres. A levelekből csak a feladót és a tárgyat látja."),
     Szakerto("rose", "Rose", "kutatás és összehasonlítás",
              "Utánajársz dolgoknak: lehetőségek, árak, szabályok, összehasonlítás. A webet most nem éred el, ezért csak azt írd, amit biztosan tudsz, jelöld, ami azóta változhatott, "
              "és a végén sorold fel, minek és melyik hivatalos helyen kell utánanézni.",
@@ -70,7 +80,8 @@ SZAKERTOK: dict[str, Szakerto] = {s.kulcs: s for s in (
              (("(?:ho)?szigetel", 2), ("negyzetmeter|nm|m2", 2), ("utemterv", 5), ("epit", 2), ("epul", 2), ("szerzodes", 4), ("(?:ar)?ajanlat", 3), ("anyag", 3), ("fal(?:ak|ai|ba|hoz)?", 1), ("teto", 2), ("ablak", 1),
               ("alvallalkoz", 3), ("szamla", 3), ("ugyfel", 2), ("felszolit", 4), ("kivitelez", 3), ("munkas", 2), ("haz(?:ra|at|hoz|ak|a|unk)?", 1), ("ceg", 1), ("beszallit", 3), ("koltsegvet", 4),
               ("beepit", 3), ("statik", 2), ("ember kell", 3), ("arres", 4), ("alapozas", 3), ("nyilaszaro", 2), ("arkepzes", 4), ("projekt", 1)),
-             korlat="Számol, tervez, fogalmaz; ha összeg is van benne, csak a gépen. A cég saját ügyfeleit, számláit és iratait a 3. szakasztól látja."),
+             adat=_cegadat, sajat_ha_van=True,
+             korlat="Ha a saját ügyfeleidről, ajánlataidról vagy számláidról kérdezed, vagy összeg is van benne, csak a gépen dolgozik. Számlát nem állít ki, és nem utal."),
     Szakerto("veronica", "Veronica", "marketing és szöveg",
              "Szövegeket írsz és javítasz: poszt, hirdetés, hírlevél, bemutatkozás, szlogen. Természetes, mai magyar nyelven, túlzás és üres jelzők nélkül. Amit nem tudsz a cégről, azt szögletes zárójelben hagyd üresen.",
              (("poszt", 5), ("facebook", 4), ("instagram", 5), ("tiktok", 5), ("szlogen", 5), ("hirlevel", 5), ("hirdet", 5), ("reklam", 5), ("kampany", 5), ("marketing", 5), ("bemutatkoz", 4), ("nevet", 3),
@@ -128,13 +139,15 @@ def kerdez(mag: "Mag", kulcs: str, uzenetek: list[dict], kert: str, mire: str = 
     if mag.b.rolam:
         elo.append(f"HÁTTÉR:\n{mag.b.rolam}")
     # Kimondott „Claude, …” kérésnél nem adjuk hozzá a saját adatokat, így a kérdés kimehet.
-    sajat = s.adat is not None and kert != "claude"
+    sajat = s.adat is not None and kert != "claude" and not s.sajat_ha_van
     # Összeggel számolni kitakart számokból nem lehet: ez a gépen marad, az eredménye is.
     if kulcs == "zeus" and kert == "auto" and _SZAMOLAS.search(hajt(utolso["content"])) and "[ÖSSZEG_" in Kitakaro().takar(utolso["content"]):
         kert, sajat = "helyi", True
-    if s.adat is not None and sajat:
-        elo.append(f"ADATOK:\n{s.adat(mag, mire or utolso['content']) or 'Nincs ide tartozó adat.'}")
-        kert = "helyi"
+    if s.adat is not None and kert != "claude":
+        adat = s.adat(mag, mire or utolso["content"])
+        if adat or not s.sajat_ha_van:
+            elo.append(f"ADATOK:\n{adat or 'Nincs ide tartozó adat.'}")
+            kert, sajat = "helyi", True
     if elo:
         utolso["content"] = "\n\n".join([*elo, "KÉRÉS:\n" + utolso["content"]])
     try:

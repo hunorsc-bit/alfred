@@ -6,73 +6,19 @@ Ami itt van, az nem megy ki a gépről: modellhez csak a helyi agy kapja meg (sz
 
 from __future__ import annotations
 
-import json
 import re
-from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
-from typing import TYPE_CHECKING, Callable
+from typing import TYPE_CHECKING
 
 from .eszkozok import HONAP, NAP, EszkozHiba, eszkoz
 from .kapu import Kockazat
+from .tetel import KUKA_NAP, Fajta, Tetelek, egyik as _egyik, forint, nap as _nap, nap_vagy_ures as _hatarido, napok as _napok, ora as _ora, szam as _szam, szoveg as _sz  # noqa: F401
 
 if TYPE_CHECKING:
     from .mag import Mag
 
 KATEGORIAK = ["Élelmiszer", "Lakás", "Autó", "Rezsi és előfizetés", "Egészség", "Szórakozás", "Ruha", "Egyéb"]
 ETKEZES = ["Reggeli", "Ebéd", "Vacsora", "Egyéb"]
-KUKA_NAP = 30
-
-
-# --- mezők: mindegyik megtisztítja az értéket, vagy érthető hibát ad
-def _sz(hossz: int, sorok: bool = False) -> Callable:
-    def f(v):
-        v = str(v or "").strip() if sorok else " ".join(str(v or "").split())
-        if len(v) > hossz:
-            raise EszkozHiba(f"Ez túl hosszú, legfeljebb {hossz} karakter lehet.")
-        return v
-    return f
-
-
-def _ora(v):
-    v = str(v or "").strip()
-    if v and not re.fullmatch(r"(?:[01]\d|2[0-3]):[0-5]\d", v):
-        raise EszkozHiba("Az időpont óra és perc legyen, például 07:30.")
-    return v
-
-
-def _nap(v) -> str:
-    try:
-        return date.fromisoformat(str(v)).isoformat()
-    except ValueError as h:
-        raise EszkozHiba("Hibás dátum.") from h
-
-
-def _napok(v):
-    v = v or []
-    if not isinstance(v, list) or any(type(x) is not int or not 0 <= x <= 6 for x in v):
-        raise EszkozHiba("Hibás napok.")
-    v = sorted(set(v))
-    return [] if len(v) == 7 else v
-
-
-def _szam(tol: int, ig: int, alap: int = 0) -> Callable:
-    def f(v):
-        if v in (None, ""):
-            return alap
-        try:
-            n = int(v) if isinstance(v, int) else int(re.sub(r"[\s.\u00a0\u202f]", "", str(v)))
-        except ValueError as h:
-            raise EszkozHiba("Itt számot várok.") from h
-        if not tol <= n <= ig:
-            raise EszkozHiba(f"A szám {tol} és {ig} között lehet.")
-        return n
-    return f
-
-
-def _egyik(lista: list[str]) -> Callable:
-    def f(v):
-        return v if v in lista else lista[-1]
-    return f
 
 
 def _rajz(v):
@@ -83,17 +29,6 @@ def _rajz(v):
     if not jo:
         raise EszkozHiba("A rajz túl nagy, vagy hibás.")
     return v
-
-
-@dataclass(frozen=True)
-class Fajta:
-    nev: str
-    mezok: dict
-    kell: tuple[str, ...] = ("cim",)
-    napos: bool = False          # egyetlen naphoz tartozik
-    szulo: str = ""              # ennek a fajtának a része
-    pipa: str = ""               # napi | egyszer | havi: mire szól a pipa
-    lap: str = ""
 
 
 FAJTAK: dict[str, Fajta] = {
@@ -112,8 +47,10 @@ FAJTAK: dict[str, Fajta] = {
     "bevetel": Fajta("bevétel", {"cim": _sz(120), "osszeg": _szam(1, 10**10)}, kell=("osszeg",), napos=True, lap="penz"),
     "szamla": Fajta("havi számla", {"cim": _sz(120), "osszeg": _szam(1, 10**10), "esedekes": _szam(1, 31, 1), "kategoria": _egyik(KATEGORIAK)}, kell=("cim", "osszeg"), pipa="havi", lap="penz"),
     "elv": Fajta("szabály", {"cim": _sz(300)}, lap="elvek"),
+    "ugy": Fajta("személyes ügy", {"cim": _sz(200), "hatarido": _hatarido, "hol": _sz(200), "jegyzet": _sz(2000, True)}, pipa="egyszer", lap="szemelyes"),
 }
-LAPOK = ("ma", "teendok", "naptar", "bevasarlas", "rutin", "edzes", "jegyzet", "penz", "elvek")
+TAR = Tetelek("magan", FAJTAK, "a Magánközpontból", modositva=("jegyzet",))
+LAPOK = ("ma", "teendok", "naptar", "bevasarlas", "rutin", "edzes", "jegyzet", "penz", "elvek", "szemelyes")
 
 
 # --- idő
@@ -146,28 +83,11 @@ def napnev(nap: str) -> str:
 
 
 # --- olvasás
-def _tetel(s: dict) -> dict:
-    return {"id": s["id"], "fajta": s["fajta"], "szulo": s["szulo"], "nap": s["nap"], "letrehozva": s["letrehozva"], **json.loads(s["adat"])}
-
-
-def tetelek(mag: "Mag", *fajtak: str, tol: str = "", ig: str = "") -> list[dict]:
-    hely = ",".join("?" * len(fajtak))
-    sql = f"SELECT * FROM magan WHERE torolve IS NULL AND fajta IN ({hely})"
-    p: list = list(fajtak)
-    if tol:
-        sql, p = sql + " AND nap>=? AND nap<?", [*p, tol, ig]
-    return [_tetel(s) for s in mag.tar.sorok(sql + " ORDER BY id", *p)]
+tetelek, _egy = TAR.lista, TAR.egy
 
 
 def _pipak(mag: "Mag", tol: str = "", ig: str = "~") -> dict[tuple[int, str], float]:
     return {(s["tetel"], s["nap"]): s["ertek"] for s in mag.tar.sorok("SELECT * FROM pipa WHERE nap>=? AND nap<?", tol, ig)}
-
-
-def _egy(mag: "Mag", az: int, torolt: bool = False) -> dict:
-    s = mag.tar.sor(f"SELECT * FROM magan WHERE id=? AND torolve IS {'NOT ' if torolt else ''}NULL", az)
-    if not s:
-        raise EszkozHiba("Ez a tétel már nincs meg. Frissítsd a lapot.")
-    return _tetel(s)
 
 
 def _aznap(t: dict, nap: str) -> bool:
@@ -336,37 +256,22 @@ def _elvek(mag: "Mag", nap: str) -> dict:
     return {"elvek": tetelek(mag, "elv")}
 
 
+def _szemelyes(mag: "Mag", nap: str) -> dict:
+    egyszer, m = _pipak(mag, "", "0"), date.fromisoformat(ma(mag))
+    l = [{**t, "kesz": bool(egyszer.get((t["id"], ""))), "hatra": (date.fromisoformat(t["hatarido"]) - m).days if t["hatarido"] else None} for t in tetelek(mag, "ugy")]
+    return {"ugyek": sorted(l, key=lambda t: (t["kesz"], t["hatarido"] or "9999", t["id"]))}
+
+
 def lap(mag: "Mag", nev: str, nap: str = "") -> dict:
     """Egy lap teljes adata. A kukában lévő tételek 30 napig a saját lapjuk alján látszanak."""
     nap = _nap(nap) if nap else ma(mag)
     fajtak = [f for f, x in FAJTAK.items() if x.lap == nev and f != "nap"]
-    kuka = mag.tar.sorok(f"SELECT * FROM magan WHERE torolve IS NOT NULL AND fajta IN ({','.join('?' * len(fajtak))}) ORDER BY torolve DESC LIMIT 20", *fajtak)
-    d = {"ma": _ma, "teendok": _teendok, "naptar": _naptar, "bevasarlas": _bevasarlas, "rutin": _rutin, "edzes": _edzes, "jegyzet": _jegyzet, "penz": _penz, "elvek": _elvek}[nev](mag, nap)
-    return {"nap": nap, "ma": ma(mag), **d, "kuka": [{"id": s["id"], "nev": _megnevez(_tetel(s))} for s in kuka]}
-
-
-def _megnevez(t: dict) -> str:
-    f = FAJTAK[t["fajta"]]
-    ertek = t.get("cim") or (t.get("szoveg") or "").split("\n")[0][:60] or t.get("kategoria") or "név nélkül"
-    return f"{ertek} ({f.nev}" + (f", {forint(t['osszeg'])}" if t.get("osszeg") else "") + ")"
-
-
-def forint(n: int) -> str:
-    return f"{n:,}".replace(",", " ") + " Ft"
+    d = {"ma": _ma, "teendok": _teendok, "naptar": _naptar, "bevasarlas": _bevasarlas, "rutin": _rutin, "edzes": _edzes, "jegyzet": _jegyzet, "penz": _penz, "elvek": _elvek, "szemelyes": _szemelyes}[nev](mag, nap)
+    return {"nap": nap, "ma": ma(mag), **d, "kuka": TAR.kuka(mag, fajtak)}
 
 
 # --- írás
-def _ment(mag: "Mag", fajta: str, nyers: dict, szulo: int = 0, nap: str = "") -> int:
-    f = FAJTAK[fajta]
-    adat = {k: tiszta(nyers.get(k)) for k, tiszta in f.mezok.items()}
-    for k in f.kell:
-        if not adat[k]:
-            raise EszkozHiba("Adj neki nevet." if k == "cim" else "Írd be az összeget.")
-    return mag.tar.ir("INSERT INTO magan(fajta,szulo,nap,adat,letrehozva) VALUES(?,?,?,?,?)", fajta, szulo, nap, json.dumps(adat, ensure_ascii=False), mag.tar.ora()).lastrowid
-
-
-def _kidob(mag: "Mag", az: int) -> None:
-    mag.tar.ir("UPDATE magan SET torolve=? WHERE id=? AND torolve IS NULL", mag.tar.ora(), az)
+_ment, _kidob = TAR.ment, TAR.kidob
 
 
 @eszkoz("magan.uj", Kockazat.IR)
@@ -388,20 +293,6 @@ def _uj(mag, p) -> str:
 
     mag.visszavonhato(vissza)
     return str(az)
-
-
-@eszkoz("magan.modosit", Kockazat.IR)
-def _modosit(mag, p) -> str:
-    t = _egy(mag, p.get("id") or 0)
-    f = FAJTAK[t["fajta"]]
-    regi = {k: t.get(k) for k in f.mezok}
-    adat = {k: tiszta(p[k]) if k in p else regi[k] for k, tiszta in f.mezok.items()}
-    if any(not adat[k] for k in f.kell):
-        raise EszkozHiba("Ez nem lehet üres.")
-    if t["fajta"] == "jegyzet":
-        adat["modositva"] = mag.tar.ora()
-    mag.tar.ir("UPDATE magan SET adat=?, nap=? WHERE id=?", json.dumps(adat, ensure_ascii=False), _nap(p["nap"]) if f.napos and p.get("nap") else t["nap"], t["id"])
-    return "Elmentve."
 
 
 @eszkoz("magan.pipa", Kockazat.IR)
@@ -428,8 +319,8 @@ def _nap_ment(mag, p) -> str:
     nap = _nap(p.get("nap") or ma(mag))
     with mag.tar.tranzakcio():
         s = tetelek(mag, "nap", tol=nap, ig=_eltol(nap, 1))
-        az = s[0]["id"] if s else _ment(mag, "nap", {}, nap=nap)
-        return _modosit(mag, {**{k: p[k] for k in ("cim", "kozerzet", "energia") if k in p}, "id": az})
+        az = s[0]["id"] if s else _ment(mag, "nap", {}, napja=nap)
+        return TAR.modosit(mag, {**{k: p[k] for k in ("cim", "kozerzet", "energia") if k in p}, "id": az})
 
 
 @eszkoz("magan.etrend", Kockazat.IR)
@@ -441,7 +332,7 @@ def _etrend(mag, p) -> str:
     with mag.tar.tranzakcio():
         for t in tetelek(mag, "etel", tol=_eltol(het[0], -7), ig=het[0]):
             if (uj := _eltol(t["nap"], 7), t["mikor"])[0:2] not in van:
-                _ment(mag, "etel", t, nap=uj)
+                _ment(mag, "etel", t, napja=uj)
                 n += 1
     return f"{n} étkezést átmásoltam." if n else "Nem volt mit átmásolni."
 
@@ -452,32 +343,9 @@ def _edzescel(mag, p) -> str:
     return "Elmentve."
 
 
-def _torles_elo(mag, p) -> tuple[dict, str]:
-    t = _egy(mag, p.get("id") or 0)
-    resz = mag.tar.sor("SELECT COUNT(*) n FROM magan WHERE szulo=? AND torolve IS NULL", t["id"])["n"]
-    return {"id": t["id"]}, f"Törlés a Magánközpontból:\n{_megnevez(t)}" + (f"\nVele együtt {resz} tétel" if resz else "") + f"\n{KUKA_NAP} napig a lap alján visszahozható."
-
-
-@eszkoz("magan.torol", Kockazat.TOROL, _torles_elo)
-def _torol(mag, p) -> str:
-    t = _egy(mag, p["id"])
-    _kidob(mag, t["id"])
-    return f"Töröltem: {_megnevez(t)}. {KUKA_NAP} napig a lap alján visszahozható."
-
-
-@eszkoz("magan.visszahoz", Kockazat.IR)
-def _visszahoz(mag, p) -> str:
-    t = _egy(mag, p.get("id") or 0, torolt=True)
-    if t["szulo"]:
-        _egy(mag, t["szulo"])
-    mag.tar.ir("UPDATE magan SET torolve=NULL WHERE id=?", t["id"])
-    return f"Visszahoztam: {_megnevez(t)}"
-
-
 def karbantart(mag: "Mag") -> None:
-    hatar = mag.tar.ora() - KUKA_NAP * 86400
     with mag.tar.tranzakcio():
-        mag.tar.ir("DELETE FROM magan WHERE torolve<? OR szulo IN (SELECT id FROM magan WHERE torolve<?)", hatar, hatar)
+        TAR.karbantart(mag)
         mag.tar.ir("DELETE FROM pipa WHERE tetel NOT IN (SELECT id FROM magan)")
 
 
@@ -521,7 +389,7 @@ def _kiadas(mag, p) -> str:
     from .ertelmezo import hajt
     mire, h = p["szoveg"][:1].upper() + p["szoveg"][1:], hajt(p["szoveg"])
     kat = next((k for k, minta in _KATEGORIA_SZO if re.search(rf"(?<!\w)(?:{minta})", h)), "Egyéb")
-    az = _ment(mag, "kiadas", {"cim": mire, "osszeg": p["osszeg"], "kategoria": kat}, nap=ma(mag))
+    az = _ment(mag, "kiadas", {"cim": mire, "osszeg": p["osszeg"], "kategoria": kat}, napja=ma(mag))
 
     def vissza() -> str:
         _kidob(mag, az)

@@ -13,9 +13,9 @@ import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import parse_qs, quote, urlsplit
+from urllib.parse import parse_qs, quote, unquote, urlsplit
 
-from . import __version__, fejlesztes, magan, napi, szakertok
+from . import __version__, ceg, fejlesztes, iratok, magan, napi, szakertok, szamla
 from .agy import AgyHiba
 from .ertelmezo import kimondott
 from .eszkozok import ESZKOZOK, EszkozHiba
@@ -253,6 +253,23 @@ class Kezelo(BaseHTTPRequestHandler):
                 return self._json(magan.lap(mag, m[1], parse_qs(ut.query).get("nap", [""])[0]))
             except EszkozHiba as h:
                 raise ApiHiba(400, str(h)) from h
+        if (m := re.fullmatch(r"/api/ceg/([a-z]+)", ut.path)) and m[1] in ceg.LAPOK:
+            return self._json(ceg.lap(mag, m[1]))
+        if m := re.fullmatch(r"/api/(ceg|irat)/(\d{1,9})/fajl", ut.path):
+            try:
+                if m[1] == "ceg":
+                    nev, tartalom = ceg.fajl(mag, int(m[2]))
+                else:
+                    cel = mag.iratok.ut(int(m[2]))
+                    nev, tartalom = cel.name, cel.read_bytes()
+            except (EszkozHiba, OSError) as h:
+                raise ApiHiba(404, str(h) if isinstance(h, EszkozHiba) else "Ezt a fájlt most nem tudom megnyitni.") from h
+            return self._kuld(200, tartalom, iratok.MIME.get(Path(nev).suffix.lower(), "application/octet-stream"), fajlnev=nev)
+        if ut.path == "/api/iratok":
+            q = parse_qs(ut.query)
+            return self._json({**mag.iratok.allapot(), "iratok": mag.iratok.lista(q.get("szo", [""])[0][:100], q.get("tipus", [""])[0]), "javaslat": mag.iratok.javaslat()})
+        if ut.path == "/api/iratok/keres":
+            return self._json({"talalatok": mag.iratok.keres(parse_qs(ut.query).get("mit", [""])[0][:500]), "db": mag.iratok.allapot()["db"]})
         if ut.path == "/api/munkak":
             return self._json({"munkak": mag.munkas.lista(), "szakertok": [
                 {"kulcs": s.kulcs, "nev": s.nev, "terulet": s.terulet, "korlat": s.korlat, "agy": "helyi" if s.adat else s.agy} for s in szakertok.SZAKERTOK.values()]})
@@ -290,8 +307,9 @@ class Kezelo(BaseHTTPRequestHandler):
 
     def _post(self, ut) -> None:
         hang = ut.path == "/api/hang"  # ennek a törzse hangfelvétel; csak az ellenőrzések után olvassuk be
-        self.close_connection = self.close_connection or hang
-        adat = {} if hang else self._torzs(1_500_000 if ut.path == "/api/magan/modosit" else 200_000)  # a jegyzet rajza nagyobb lehet
+        irat = ut.path in ("/api/iratok/uj", "/api/ceg/szamlabe")  # ennek pedig egy fájl
+        self.close_connection = self.close_connection or hang or irat
+        adat = {} if hang or irat else self._torzs(1_500_000 if ut.path == "/api/magan/modosit" else 200_000)  # a jegyzet rajza nagyobb lehet
         # Más weboldal ezt a fejlécet nem tudja elküldeni a nevedben.
         if self.headers.get("X-Alfred") != "1":
             raise ApiHiba(403, "Tiltott kérés.")
@@ -314,6 +332,8 @@ class Kezelo(BaseHTTPRequestHandler):
             return self._json({"jo": True}, suti=self._suti("", 0))
         if hang:
             return self._json(self._hang(mag))
+        if irat:
+            return self._json(self._irat(mag, ut.path.endswith("szamlabe")))
         if ut.path == "/api/uzenet":
             kulcs = adat.get("kulcs")
             try:
@@ -342,7 +362,7 @@ class Kezelo(BaseHTTPRequestHandler):
             else:
                 raise ApiHiba(400, "Hibás kérés.")
             return self._json(mag.gombbol(nev, p, eszkoz))
-        if m := re.fullmatch(r"/api/(magan|munka|fejlesztes)/([a-z]+)", ut.path):
+        if m := re.fullmatch(r"/api/(magan|ceg|irat|munka|fejlesztes)/([a-z]+)", ut.path):
             nev = f"{m[1]}.{m[2]}"
             if nev not in ESZKOZOK or any(type(adat.get(k, 0)) is not int for k in ("id", "szulo", "lepes")) or type(adat.get("szoveg", "")) is not str:
                 raise ApiHiba(400, "Hibás kérés.")
@@ -370,6 +390,21 @@ class Kezelo(BaseHTTPRequestHandler):
                 mag.tar.naploz("beallitas", mezok=valtozott)
             return self._json({"jo": True, "valtozott": valtozott})
         raise ApiHiba(404, "Nincs ilyen oldal.")
+
+    def _irat(self, mag: Mag, szamlanak: bool) -> dict:
+        """Feltöltött irat; számlánál a kiolvasott adatok is, a bizonytalanok megjelölve. Rögzíteni csak a felhasználó fogja."""
+        hossz = self.headers.get("Content-Length") or ""
+        if not hossz.isdigit() or not 0 < int(hossz) <= iratok.FELTOLT_MB * 1_000_000:
+            raise ApiHiba(413, f"A fájl legfeljebb {iratok.FELTOLT_MB} MB lehet.")
+        try:
+            v = mag.iratok.feltolt(unquote(self.headers.get("X-Fajlnev") or "")[:300], self.rfile.read(int(hossz)))
+        except EszkozHiba as h:
+            raise ApiHiba(400, str(h)) from h
+        ki = {"id": v["id"], "nev": v["nev"], "gond": v["gond"], "olvashato": any(s.strip() for s in v["oldalak"])}
+        if szamlanak and ki["olvashato"]:
+            c = ceg.cegem(mag)
+            ki |= szamla.olvas("\n".join(v["oldalak"][:8]), v["kep"], c["nev"], c["adoszam"], magan.ma(mag))
+        return ki
 
     def _hang(self, mag: Mag) -> dict:
         """Felvételből szöveg, szövegből kérés. A „hang” csatornán érkező kérés törölni nem tud."""

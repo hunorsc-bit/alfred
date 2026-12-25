@@ -1,0 +1,25 @@
+name: Képfelismerés
+# A Windows beépített szövegfelismerőjének valódi próbája, magyar nyelvvel, rajzolt számlán. A felhasználó fotóit a Legion Gón mérjük.
+on:
+  push:
+    branches: [uj-alfred]
+    paths: ["alfred/ocr.ps1", "alfred/olvaso.py", "alfred/pdf.py", "alfred/szamla.py", "tesztek/ocr_proba.py", ".github/workflows/kep.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  kep:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Magyar felismerőnyelv
+        shell: powershell
+        continue-on-error: true
+        run: Get-WindowsCapability -Online -Name 'Language.OCR~~~hu*' | Add-WindowsCapability -Online | Out-String
+      - run: python -m tesztek.ocr_proba

@@ -6,6 +6,7 @@ import time
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING
 
+from . import ceg
 from .ertelmezo import hajt
 from .eszkozok import HONAP, NAP, EszkozHiba, eszkoz
 from .idopont import Elmult, ertelmez, kiemel
@@ -238,6 +239,8 @@ def _reggeli(mag, p) -> str:
          _felsorol("A legfontosabb teendők:", [f"{x['id']}. {x['szoveg']}" for x in d["legfontosabb"]], "Nincs nyitott teendőd.")]
     if d["gmail"]:
         r.append(_felsorol(f"Olvasatlan levelek: {d['olvasatlan']}", [f"{x['felado']}: {x['targy']}" for x in d["levelek"]], "Személyes levél nincs köztük."))
+    if c := ceg.reggeli(mag):
+        r.append(_felsorol("A cégnél:", c, ""))
     return "\n\n".join(r)
 
 

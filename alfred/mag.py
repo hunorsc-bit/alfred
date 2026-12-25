@@ -48,6 +48,7 @@ class Mag:
         self._all = threading.Event()
         self._szalak: list[threading.Thread] = []
         self.frissito = frissito.Frissito(self.mappa, self.b.port)
+        self.iratok = iratok.Iratok(self)
 
     # --- élettartam
     def _felbemaradtak(self) -> None:
@@ -63,7 +64,7 @@ class Mag:
 
     def indit(self) -> None:
         self._felbemaradtak()
-        for cel, nev in ((self._dolgozo, "dolgozo"), (self._or, "or"), (self._szinkron, "szinkron"), (self.munkas.ciklus, "munka"), (self._frissites, "frissites")):
+        for cel, nev in ((self._dolgozo, "dolgozo"), (self._or, "or"), (self._szinkron, "szinkron"), (self.munkas.ciklus, "munka"), (self._frissites, "frissites"), (self.iratok.ciklus, "iratok")):
             sz = threading.Thread(target=cel, name=nev, daemon=True)
             sz.start()
             self._szalak.append(sz)
@@ -73,9 +74,11 @@ class Mag:
         self._frissit.set()
         self._sor.put(None)
         self.munkas.sorba(None)
+        self.iratok.leall()
         for sz in self._szalak:
             sz.join(timeout=5)
         self.tar.naploz("leallas")
+        self.iratok.bezar()
         self.tar.bezar()
 
     def _dolgozo(self) -> None:
@@ -140,6 +143,8 @@ class Mag:
             mentes.keszit(self.tar, self.mappa, self.b.mentes_darab)
         self.tar.ir("DELETE FROM teendo WHERE torolve IS NOT NULL AND torolve < ?", most - 30 * NAP_MP)
         magan.karbantart(self)
+        ceg.TAR.karbantart(self)
+        self.iratok.karbantart()
         self.tar.ir("DELETE FROM munkamenet WHERE lejar < ?", most)
         self.tar.ir("DELETE FROM kimeno WHERE ido < ?", most - 90 * NAP_MP)
 
@@ -346,9 +351,10 @@ class Mag:
             "teendok": self.tar.sor("SELECT COALESCE(SUM(kesz IS NULL),0) nyitott, COALESCE(SUM(kesz>=?),0) ma_kesz "
                                     "FROM teendo WHERE torolve IS NULL", ma),
             "kozpont": {"gmail": bool(self.tar.ertek("gmail")), "icloud": bool(self.tar.ertek("icloud")), "olvasatlan": len(self.posta.levelek()),
-                        "reggeli": self.b.reggeli_ora, "napzaro": self.b.napzaro_ora, "mentes": self.tar.ertek("utolso_mentes", 0), "hang": self.hang.kesz()},
+                        "reggeli": self.b.reggeli_ora, "napzaro": self.b.napzaro_ora, "mentes": self.tar.ertek("utolso_mentes", 0), "hang": self.hang.kesz(),
+                        "ceg": ceg.allas(self), "irat": self.iratok.allapot()["db"]},
         }
 
 
-from . import fejlesztes, frissito, kereses, magan, napi, szakertok  # noqa: E402, F401  (az eszközeik itt regisztrálnak; a Mag típust használják)
+from . import ceg, fejlesztes, frissito, iratok, kereses, magan, napi, szakertok  # noqa: E402, F401  (az eszközeik itt regisztrálnak; a Mag típust használják)
 from .munka import Munkas  # noqa: E402

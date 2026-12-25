@@ -1,6 +1,8 @@
 // Alfréd felülete: króm kezdőlap a főmenüvel, sötét beszélgetés a LED-sisakkal. Külső szöveg mindig textContent-tel kerül a lapra.
 import { sisak } from './sisak.js';
 import { hangBeall, hangKezelo, magyarHangok } from './hang.js';
+import { cegLapok } from './ceg.js';
+import { iratLapok } from './iratok.js';
 import { maganLapok } from './magan.js';
 
 const gyoker = document.getElementById('gyoker');
@@ -11,17 +13,17 @@ let ora = 0, hudOra = 0;
 // A főmenü. A harmadik érték: hányadik fejlesztési szakaszban készül el (ha nincs, már működik); a negyedik: mi kerül ide.
 const MODULOK = [
   ['alfred', '00', 'Alfréd központ', [['beszelgetes', 'Beszélgetés'], ['feladatok', 'Feladatok'], ['dontesek', 'Döntések'], ['ai', 'AI-koordináció']]],
-  ['ceg', '01', 'Céges központ', [['levelek', 'Levelek'], ['ugyfelek', 'Ügyfelek', 3, 'Az ügyfeleid elérhetősége, levelei és ajánlatai egy helyen.'], ['ajanlatok', 'Ajánlatok', 3, 'Ajánlatkérések, elküldött ajánlatok, és ami válaszra vár.'], ['szamlak', 'Számlák', 3, 'Beérkező számlák kiolvasása. A bizonytalanul olvasott adatot megjelölöm.'], ['vallalkozas', 'Vállalkozás', 3, 'A cég adatai, szerződései és a marketing.']]],
-  ['magan', '02', 'Magánközpont', [['ma', 'Ma'], ['teendok', 'Teendők'], ['naptar', 'Naptár'], ['bevasarlas', 'Bevásárlás'], ['rutin', 'Rutin'], ['edzes', 'Edzés'], ['jegyzet', 'Jegyzet'], ['penz', 'Pénz'], ['elvek', 'Szabályok'], ['szemelyes', 'Személyes ügyek', 3, 'Családi iratok, határidők, személyes teendők, a cégestől külön.']]],
+  ['ceg', '01', 'Céges központ', [['levelek', 'Levelek'], ['ugyfelek', 'Ügyfelek'], ['ajanlatok', 'Ajánlatok'], ['szamlak', 'Számlák'], ['vallalkozas', 'Vállalkozás']]],
+  ['magan', '02', 'Magánközpont', [['ma', 'Ma'], ['teendok', 'Teendők'], ['naptar', 'Naptár'], ['bevasarlas', 'Bevásárlás'], ['rutin', 'Rutin'], ['edzes', 'Edzés'], ['jegyzet', 'Jegyzet'], ['penz', 'Pénz'], ['elvek', 'Szabályok'], ['szemelyes', 'Személyes ügyek']]],
   ['tavoli', '03', 'Távoli elérés', [['pc', 'PC'], ['eszkozok', 'Csatlakoztatott eszközök'], ['szerver', 'Szerver', 5, 'A szervered állapota és elérése, a saját zárt hálózatodon át.'], ['nas', 'NAS', 5, 'A hálózati meghajtó mappái és szabad helye.']]],
   ['admin', '04', 'Adminisztráció', [['fiokok', 'Fiókok'], ['felhasznalok', 'Felhasználók'], ['jogok', 'Jogosultságok'], ['biztonsag', 'Biztonság']]],
   ['terv', '05', 'Tervezőműhely', [['rajzok', 'Műszaki rajzok', 4, 'Alaprajzok, metszetek és részletrajzok házanként.'], ['haromd', '2D és 3D', 4, 'A házak képei és modelljei, megnézhető formában.'], ['dokumentacio', 'Dokumentáció', 4, 'Műszaki leírások, kimutatások, engedélyek.']]],
   ['auto', '06', 'Automatizálási központ', [['folyamatok', 'Munkafolyamatok'], ['szabalyok', 'Szabályok'], ['ugynokok', 'AI-ügynökök'], ['fejlesztes', 'Fejlesztés']]],
   ['projekt', '07', 'Projektközpont', [['projektek', 'Projektek', 4, 'Építkezések és weboldalak, mindegyik külön projektként.'], ['munkalapok', 'Munkalapok', 4, 'Mi készült el, ki csinálta, mennyi anyag kellett hozzá.'], ['hataridok', 'Határidők', 4, 'Minden projekt határideje egy listában.']]],
-  ['tudas', '08', 'Tudásközpont', [['dokumentumok', 'Dokumentumok', 3, 'PDF, Word, Excel és képek a Legion Góról.'], ['kereses', 'Keresés', 3, 'Kérdezhetsz a saját irataidból, és látod, melyikből jött a válasz.']]],
+  ['tudas', '08', 'Tudásközpont', [['dokumentumok', 'Dokumentumok'], ['kereses', 'Keresés']]],
   ['rendszer', '09', 'Rendszer\u00ADfelügyelet', [['teljesitmeny', 'Teljesítmény'], ['allapotok', 'Állapotok'], ['naplok', 'Naplók'], ['hibak', 'Hibák'], ['frissites', 'Frissítés']]],
 ];
-const SZAKASZ = { 3: 'Céges és magánmodul', 4: 'Projekt- és tervezőközpont', 5: 'Távoli elérés és automatizálás', 6: 'Adminisztráció és rendszerfelügyelet' };
+const SZAKASZ = { 4: 'Projekt- és tervezőközpont', 5: 'Távoli elérés és automatizálás', 6: 'Adminisztráció és rendszerfelügyelet' };
 const LAPOK = [['kezdolap', 'Kezdőlap'], ['alfred', 'Alfréd'], ['ertesitesek', 'Értesítések'], ['beallitasok', 'Beállítások']];
 
 function h(cimke, tul = {}, ...gyerekek) {
@@ -42,6 +44,7 @@ async function api(ut, test) {
   try {
     v = await fetch('/api/' + ut, test === undefined ? { cache: 'no-store' }
       : test instanceof Blob ? { method: 'POST', headers: { 'Content-Type': 'audio/wav', 'X-Alfred': '1', 'X-Agy': a.agy }, body: test }
+        : test.fajl instanceof Blob ? { method: 'POST', headers: { 'Content-Type': 'application/octet-stream', 'X-Alfred': '1', 'X-Fajlnev': encodeURIComponent(test.fajl.name) }, body: test.fajl }
         : { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Alfred': '1' }, body: JSON.stringify(test) });
   } catch { elerheto(false); throw new ApiHiba(0, 'Nem érem el a gépet. Ébren van a Legion Go, és be van kapcsolva a Tailscale?'); }
   elerheto(true);
@@ -165,12 +168,12 @@ function kezdolapRajz() {
   const k = d.kozpont, kov = kovetkezo(), g = gondok(), s = kezdo.allapotok, akku = d.gep.akku;
   const irj = (e, sz, gond = false) => { if (e.textContent !== sz) e.textContent = sz; e.classList.toggle('hibas', gond); };
   irj(kezdo.hir, a.engedelyek.length ? (a.engedelyek.length === 1 ? 'Egy művelet a jóváhagyásodra vár' : `${a.engedelyek.length} művelet a jóváhagyásodra vár`) : kov ? `Következik: ${oraperc(kov.kezd)} ${kov.cim}` : `${d.teendok.nyitott} nyitott teendő, ma ${d.teendok.ma_kesz} készült el`);
-  irj(s.ceg, !k.gmail ? 'A Gmail nincs bekötve' : k.olvasatlan ? `${k.olvasatlan} olvasatlan levél` : 'Nincs olvasatlan levél');
+  irj(s.ceg, k.ceg.lejart ? `${k.ceg.lejart} lejárt számla` : k.ceg.heten ? `${k.ceg.heten} számla a héten` : k.ceg.utana ? `${k.ceg.utana} ajánlatra rákérdezni` : k.ceg.keres ? `${k.ceg.keres} ajánlatkérés` : !k.gmail ? 'A Gmail nincs bekötve' : k.olvasatlan ? `${k.olvasatlan} olvasatlan levél` : 'Nincs olvasatlan levél', !!k.ceg.lejart);
   irj(s.magan, kov ? `${oraperc(kov.kezd)} ${kov.cim}` : `${d.teendok.nyitott} nyitott teendő`);
   irj(s.tavoli, !a.elerheto ? 'A gép nem érhető el' : akku ? `A gép elérhető, akku ${szam(akku.szazalek)}%` : 'A gép elérhető', !a.elerheto);
   irj(s.admin, `${k.gmail + k.icloud} fiók összekötve`);
   irj(s.auto, `Reggeli lap ${k.reggeli}, napzáró ${k.napzaro}`);
-  irj(s.terv, 'A 4. szakaszban készül'); irj(s.projekt, 'A 4. szakaszban készül'); irj(s.tudas, 'A 3. szakaszban készül');
+  irj(s.terv, 'A 4. szakaszban készül'); irj(s.projekt, 'A 4. szakaszban készül'); irj(s.tudas, k.irat ? `${szam(k.irat)} irat kereshető` : 'Jelölj ki egy mappát');
   irj(s.rendszer, g.length ? `${g.length} figyelmeztetés` : 'Minden rendben', !!g.length);
 }
 const kovetkezo = () => (a.hud?.esemenyek || []).filter((e) => e.kezd > Date.now() / 1000).sort((x, y) => x.kezd - y.kezd)[0];
@@ -404,14 +407,16 @@ async function frissit(azonnal = false) {
 // --- események neve
 const ESEMENY = { indulas: 'Elindultam', leallas: 'Leálltam', belepes: 'Belépés', hibas_pin: 'Hibás PIN', pin_beallitva: 'Új PIN', pin_torolve: 'PIN törölve', eszkoz: 'Művelet',
   valasz: 'Válasz', fiok_bekotve: 'Fiók bekötve', fiok_levalasztva: 'Fiók leválasztva', kulcs_mentve: 'Kulcs elmentve', kulcs_torolve: 'Kulcs törölve', eszkoz_kileptetve: 'Eszköz kiléptetve', levelvazlat: 'Levélvázlat', emlekeztetett: 'Emlékeztettelek', lap_reggeli: 'Reggeli lap', lap_napzaro: 'Napzáró', claude_hivas: 'Kérdés a Claude-nak', mentes: 'Mentés', beallitas: 'Beállítás módosult', tiltott: 'Tiltott művelet', engedelykeres: 'Jóváhagyást kértem',
-  engedely_megadva: 'Jóváhagytad', engedely_elutasitva: 'Elutasítottad', engedely_lejart: 'Lejárt jóváhagyás', engedely_felbemaradt: 'Félbemaradt művelet', engedely_megvaltozott: 'Megváltozott kérés, elutasítva', munka_terv: 'Terv készült', munka_lepes: 'Egy szakértő elkészült', munka_kesz: 'Feladat elkészült', fejlesztes_valasz: 'A Claude Code üzent', frissites_telepit: 'Frissítés indítva', frissites_vissza: 'Visszaállás indítva', frissites_auto: 'Automatikus frissítés', frissites_eredmeny: 'Frissítés vége' };
+  engedely_megadva: 'Jóváhagytad', engedely_elutasitva: 'Elutasítottad', engedely_lejart: 'Lejárt jóváhagyás', engedely_felbemaradt: 'Félbemaradt művelet', engedely_megvaltozott: 'Megváltozott kérés, elutasítva', munka_terv: 'Terv készült', munka_lepes: 'Egy szakértő elkészült', munka_kesz: 'Feladat elkészült', fejlesztes_valasz: 'A Claude Code üzent', irat_feltoltve: 'Irat feltöltve', frissites_telepit: 'Frissítés indítva', frissites_vissza: 'Visszaállás indítva', frissites_auto: 'Automatikus frissítés', frissites_eredmeny: 'Frissítés vége' };
 
 const MUVELET = { 'teendo.uj': 'Teendő felvéve', 'teendo.lista': 'Teendők listázva', 'teendo.kesz': 'Teendő lezárva', 'teendo.torol': 'Teendő törölve', 'teendo.visszahoz': 'Teendő visszahozva',
   'emlekezteto.uj': 'Emlékeztető felvéve', 'emlekezteto.lista': 'Emlékeztetők listázva', 'emlekezteto.torol': 'Emlékeztető törölve', 'naptar.mutat': 'Naptár megnézve', 'naptar.uj': 'Esemény a naptárba',
   'level.lista': 'Levelek megnézve', 'level.kuld': 'Levél elküldve', 'lap.reggeli': 'Reggeli lap', 'lap.napzaro': 'Napzáró', 'mentes.keszit': 'Mentés kérésre', 'allapot.mutat': 'Állapot lekérve', 'sugo.mutat': 'Súgó', 'ido.most': 'Idő lekérve',
   'teendo.modosit': 'Teendő módosítva', 'teendo.mara': 'Teendők áttéve mára', 'magan.uj': 'Új tétel a Magánközpontban', 'magan.modosit': 'Magánközpont módosítva', 'magan.pipa': 'Kipipálva', 'magan.nap': 'A nap adatai', 'magan.torol': 'Tétel törölve', 'magan.visszahoz': 'Tétel visszahozva',
   'magan.etrend': 'Étrend átmásolva', 'magan.edzescel': 'Edzéscél módosítva', 'lista.bovit': 'Felírva a listára', 'lista.mutat': 'Lista megnézve', 'penz.kiadas': 'Kiadás beírva', 'penz.mutat': 'Pénzügyek megnézve', 'jegyzet.uj': 'Jegyzet felvéve', 'keres.sajat': 'Keresés', 'hang.stop': 'Stop', 'frissites.keres': 'Új változat keresése', 'frissites.telepit': 'Frissítés telepítése', 'frissites.vissza': 'Visszaállás az előző változatra',
-  'munka.uj': 'Új feladat', 'munka.indit': 'Feladat elindítva', 'munka.allj': 'Feladat megállítva', 'munka.kihagy': 'Lépés kivéve', 'munka.torol': 'Feladat törölve', 'fejlesztes.uj': 'Fejlesztési kérés', 'fejlesztes.lista': 'Fejlesztések listázva', 'fejlesztes.lezar': 'Fejlesztési kérés lezárva', 'fejlesztes.torol': 'Fejlesztési kérés törölve', 'fejlesztes.indit': 'Claude Code elindítva' };
+  'munka.uj': 'Új feladat', 'munka.indit': 'Feladat elindítva', 'munka.allj': 'Feladat megállítva', 'munka.kihagy': 'Lépés kivéve', 'munka.torol': 'Feladat törölve', 'fejlesztes.uj': 'Fejlesztési kérés', 'fejlesztes.lista': 'Fejlesztések listázva', 'fejlesztes.lezar': 'Fejlesztési kérés lezárva', 'fejlesztes.torol': 'Fejlesztési kérés törölve', 'fejlesztes.indit': 'Claude Code elindítva',
+  'ceg.uj': 'Új tétel a Céges központban', 'ceg.modosit': 'Céges központ módosítva', 'ceg.fizetve': 'Számla kifizetve jelölés', 'ceg.masol': 'Ajánlat lemásolva', 'ceg.adatok': 'Cégadatok módosítva', 'ceg.torol': 'Céges tétel törölve', 'ceg.visszahoz': 'Céges tétel visszahozva', 'ceg.ugyfel': 'Új ügyfél', 'ceg.szamlak': 'Számlák megnézve', 'ceg.ajanlatok': 'Ajánlatok megnézve',
+  'irat.mappa': 'Mappa kijelölve', 'irat.mappaki': 'Mappa kivéve', 'irat.atnez': 'Mappák átnézése', 'irat.keres': 'Keresés az iratokban', 'irat.torol': 'Feltöltött irat törölve' };
 function esemeny(n) {
   let r = {}; try { r = JSON.parse(n.reszlet); } catch { /* régi sor */ }
   if (n.esemeny === 'eszkoz' && MUVELET[r.eszkoz]) return MUVELET[r.eszkoz] + (r.jo === false ? ', nem sikerült' : '');
@@ -668,7 +673,7 @@ async function szakertokLap() {
   const hol = { helyi: 'Csak a gépen dolgozik, mert a saját adataidat látja', claude: 'Alapból a Claude segít neki, kitakarva', auto: 'A gépen dolgozik, nehezebb feladatnál a Claude segít' };
   fejreszek(h('p', {}, 'Alfréd osztja ki a munkát. Név szerint is szólíthatod őket: „Veronica, írj egy posztot…”. Egyikük sem tud törölni, küldeni vagy fájlt módosítani, csak szöveget írnak.'),
     h('div', { class: 'szakertok' }, d.szakertok.map((s) => h('article', { class: 'panel' }, h('h2', {}, s.nev), h('p', { class: 'terulet' }, s.terulet), h('p', { class: 'halk' }, hol[s.agy]), s.korlat ? h('p', { class: 'halk' }, s.korlat) : null,
-      h('button', { type: 'button', class: 'sor-gomb', onclick: () => { lapra('alfred', 'beszelgetes'); bevitel.value = PELDA[s.kulcs]; magassag(); bevitel.focus(); } }, 'Kipróbálom egy példával')))), h('p', {}, h('a', { href: '#alfred/feladatok' }, 'Nagyobb feladat a csapatnak')));
+      h('button', { type: 'button', class: 'sor-gomb', onclick: () => kerd(PELDA[s.kulcs]) }, 'Kipróbálom egy példával')))), h('p', {}, h('a', { href: '#alfred/feladatok' }, 'Nagyobb feladat a csapatnak')));
 }
 
 // --- 06 Fejlesztés: közös lista a Claude Code-dal, aki Alfrédot fejleszti
@@ -696,12 +701,14 @@ async function fejlesztesLap() {
   if (fokusz) mit.focus();
 }
 const nagyKezdo = (sz) => sz[0].toUpperCase() + sz.slice(1);
-const MAGAN = maganLapok({ h, api, a, resz, ures, tolt, cedula, frissit, lapra, oraperc, napSzo, oldal: () => oldal });
+const kerd = (sz) => { lapra('alfred', 'beszelgetes'); bevitel.value = sz; magassag(); bevitel.focus(); }; // egy kérdés a beviteli mezőbe; elküldeni a felhasználó fogja
+const KOZOS = { h, api, a, ures, tolt, cedula, frissit, lapra, oraperc, napSzo, kerd, FORRAS, oldal: () => oldal };
+const MAGAN = maganLapok(KOZOS), CEG = cegLapok(KOZOS), IRAT = iratLapok(KOZOS);
 
 // --- az almenük tartalma. Az ELO oldalai öt másodpercenként frissülnek.
 const ELO = new Set(['pc', 'teljesitmeny', 'allapotok', 'ai', 'feladatok', 'fejlesztes']);
 const TARTALOM = {
-  feladatok: munkakLap, ugynokok: szakertokLap, fejlesztes: fejlesztesLap, ...MAGAN,
+  feladatok: munkakLap, ugynokok: szakertokLap, fejlesztes: fejlesztesLap, ...MAGAN, ...CEG, ...IRAT,
   async dontesek() {
     const v = await tolt('admin', 'Megnézem…'); if (!v) return;
     const e = v.naplo.filter((n) => /^engedely/.test(n.esemeny));
@@ -718,7 +725,7 @@ const TARTALOM = {
       h('p', { class: 'halk' }, 'Az időpontokat a Beállításokban módosíthatod. ', h('a', { href: '#beallitasok' }, 'Beállítások'))));
   },
   szabalyok() {
-    fejreszek(resz('Parancsok, amiket szabály intéz el', h('ul', { class: 'pontok' }, ['„új teendő: …”, „kész a 2”, „töröld a 3-at”', '„bevásárlólista: tej, kenyér”, „költöttem 5400 forintot tankolásra”', '„jegyzet: …”, „keresd meg a jegyzeteimben: …”', '„dolgozz rajta: …” vagy „szakértők: …”, „indulhat”, „hogy állnak a szakértők?”', '„fejlesztés: …”, „van frissítés?”, „telepítsd a frissítést”', '„emlékeztess holnap 9-kor: …”', '„mi van ma?”, „reggeli lap”, „napzáró”', '„írd be a naptárba: …”', '„leveleim”, „mentés”, „állapot”'].map((x) => h('li', {}, x))),
+    fejreszek(resz('Parancsok, amiket szabály intéz el', h('ul', { class: 'pontok' }, ['„új teendő: …”, „kész a 2”, „töröld a 3-at”', '„bevásárlólista: tej, kenyér”, „költöttem 5400 forintot tankolásra”', '„jegyzet: …”, „keresd meg a jegyzeteimben: …”', '„új ügyfél: …”, „számláim”, „ajánlataim”', '„keresd meg az irataimban: …”', '„dolgozz rajta: …” vagy „szakértők: …”, „indulhat”, „hogy állnak a szakértők?”', '„fejlesztés: …”, „van frissítés?”, „telepítsd a frissítést”', '„emlékeztess holnap 9-kor: …”', '„mi van ma?”, „reggeli lap”, „napzáró”', '„írd be a naptárba: …”', '„leveleim”, „mentés”, „állapot”'].map((x) => h('li', {}, x))),
       h('button', { class: 'sor-gomb', onclick: () => { lapra('alfred', 'beszelgetes'); kuld('mit tudsz'); } }, 'Teljes lista Alfrédtól')), resz('Saját szabályok', ures('Saját, időzített szabályokat az 5. fejlesztési szakaszban tudsz majd felvenni.')));
   },
   teljesitmeny() { if (a.hud) fejreszek(h('div', { class: 'ket-oszlop' }, gepPanel(a.hud), napSzalag(a.hud))); },
