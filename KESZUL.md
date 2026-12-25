@@ -6,11 +6,10 @@ Mielőtt a `main`-re töltesz, `git fetch`; ha közben haladt, fésüld össze. 
 
 | Mi | Ki | Mióta | Állapot |
 | --- | --- | --- | --- |
-| – | – | – | most nincs folyamatban lévő munka |
+| 3. szakasz többi része: 01 Céges központ, 08 Tudásközpont (0.8.0) | a claude.ai-s munkamenet | 2026. 12. 25. 01:40 | készül az `uj-alfred` ágon |
 
 ## Kész (0.7.0)
 - 1. szakasz, 2. szakasz (hat szakértő, feladatkártyák, ellenőrző), 02 Magánközpont, alkalmazáson belüli frissítés, közös fejlesztési lista
 
 ## Szabad
-- 3. szakasz többi része: 01 Céges központ (ügyfelek, ajánlatok, számlaolvasás), 08 Tudásközpont (dokumentumok, keresés a gép fájljaiban)
 - 4–6. szakasz
