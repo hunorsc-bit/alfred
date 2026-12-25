@@ -61,7 +61,7 @@ def main() -> int:
         m = r["mezok"]
         jo = (m["brutto"], m["netto"], m["afa"], m["hatarido"], m["kelt"], m["adoszam"], m["szam"]) == (673100, 530000, 143100, "2026-12-18", "2026-12-03", "12345676-2-41", "UV-2026-118")
         hiba += not jo
-        print(f"===== {nev}: {'jó' if jo else 'HIBÁS'}\n{chr(10).join(v['oldalak'])}\n-> {m}\n   ellenőrizendő: {r['bizonytalan']} {r['gondok']}", flush=True)
+        print(f"===== {nev}: {'jó' if jo else 'HIBÁS'} {v['gond']}\n{chr(10).join(v['oldalak'])}\n-> {m}\n   ellenőrizendő: {r['bizonytalan']} {r['gondok']}", flush=True)
     o.leall()
     return hiba
 

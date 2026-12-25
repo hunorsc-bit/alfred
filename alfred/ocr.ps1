@@ -10,8 +10,8 @@ try {
     $asTask = [WindowsRuntimeSystemExtensions].GetMethods() | Where-Object { $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 }
     $opMod = $asTask | Where-Object { $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1' } | Select-Object -First 1
     $actMod = $asTask | Where-Object { $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncAction' } | Select-Object -First 1
-    function Var($op, [Type]$t) { $f = $opMod.MakeGenericMethod($t).Invoke($null, @($op)); $null = $f.Wait(-1); $f.Result }
-    function VarSemmi($op) { $f = $actMod.Invoke($null, @($op)); $null = $f.Wait(-1) }
+    function Kivar($op, [Type]$t) { $f = $opMod.MakeGenericMethod($t).Invoke($null, @($op)); $null = $f.Wait(-1); $f.Result }
+    function KivarSemmi($op) { $f = $actMod.Invoke($null, @($op)); $null = $f.Wait(-1) }
     $null = [Windows.Storage.StorageFile, Windows.Storage, ContentType = WindowsRuntime]
     $null = [Windows.Media.Ocr.OcrEngine, Windows.Foundation, ContentType = WindowsRuntime]
     $null = [Windows.Globalization.Language, Windows.Globalization, ContentType = WindowsRuntime]
@@ -30,7 +30,7 @@ try {
     $legnagyobb = [double][Windows.Media.Ocr.OcrEngine]::MaxImageDimension
 
     function Kep($folyam, [int]$oldal) {
-        $d = Var ([Windows.Graphics.Imaging.BitmapDecoder]::CreateAsync($folyam)) ([Windows.Graphics.Imaging.BitmapDecoder])
+        $d = Kivar ([Windows.Graphics.Imaging.BitmapDecoder]::CreateAsync($folyam)) ([Windows.Graphics.Imaging.BitmapDecoder])
         $w = [double]$d.OrientedPixelWidth; $h = [double]$d.OrientedPixelHeight
         # a tul kicsi kepet nagyitjuk, a tul nagyot kicsinyitjuk
         $a = 1.0
@@ -39,9 +39,9 @@ try {
         $t = New-Object Windows.Graphics.Imaging.BitmapTransform
         $t.ScaledWidth = [uint32][Math]::Floor($d.PixelWidth * $a); $t.ScaledHeight = [uint32][Math]::Floor($d.PixelHeight * $a)
         $t.InterpolationMode = [Windows.Graphics.Imaging.BitmapInterpolationMode]::Fant
-        $kep = Var ($d.GetSoftwareBitmapAsync([Windows.Graphics.Imaging.BitmapPixelFormat]::Bgra8, [Windows.Graphics.Imaging.BitmapAlphaMode]::Premultiplied, $t,
+        $kep = Kivar ($d.GetSoftwareBitmapAsync([Windows.Graphics.Imaging.BitmapPixelFormat]::Bgra8, [Windows.Graphics.Imaging.BitmapAlphaMode]::Premultiplied, $t,
                 [Windows.Graphics.Imaging.ExifOrientationMode]::RespectExifOrientation, [Windows.Graphics.Imaging.ColorManagementMode]::DoNotColorManage)) ([Windows.Graphics.Imaging.SoftwareBitmap])
-        $e = Var ($motor.RecognizeAsync($kep)) ([Windows.Media.Ocr.OcrResult])
+        $e = Kivar ($motor.RecognizeAsync($kep)) ([Windows.Media.Ocr.OcrResult])
         "OLDAL`t$oldal"
         # a ferden fotozott lapot a szogevel visszaforgatjuk
         $fok = 0.0; if ($null -ne $e.TextAngle) { $fok = [double]$e.TextAngle }
@@ -56,20 +56,20 @@ try {
         $kep.Dispose()
     }
 
-    $fajl = Var ([Windows.Storage.StorageFile]::GetFileFromPathAsync((Resolve-Path -LiteralPath $Ut).ProviderPath)) ([Windows.Storage.StorageFile])
+    $fajl = Kivar ([Windows.Storage.StorageFile]::GetFileFromPathAsync((Resolve-Path -LiteralPath $Ut).ProviderPath)) ([Windows.Storage.StorageFile])
     if ([IO.Path]::GetExtension($Ut).ToLowerInvariant() -eq '.pdf') {
-        $pdf = Var ([Windows.Data.Pdf.PdfDocument]::LoadFromFileAsync($fajl)) ([Windows.Data.Pdf.PdfDocument])
+        $pdf = Kivar ([Windows.Data.Pdf.PdfDocument]::LoadFromFileAsync($fajl)) ([Windows.Data.Pdf.PdfDocument])
         for ($i = 0; $i -lt [Math]::Min([int]$pdf.PageCount, $Oldalak); $i++) {
             $lap = $pdf.GetPage([uint32]$i)
             $be = New-Object Windows.Data.Pdf.PdfPageRenderOptions
             $be.DestinationWidth = [uint32][Math]::Min(3000, $lap.Size.Width * 2.6)
             $m = New-Object Windows.Storage.Streams.InMemoryRandomAccessStream
-            VarSemmi ($lap.RenderToStreamAsync($m, $be))
+            KivarSemmi ($lap.RenderToStreamAsync($m, $be))
             Kep $m ($i + 1)
             $lap.Dispose(); $m.Dispose()
         }
     } else {
-        $m = Var ($fajl.OpenAsync([Windows.Storage.FileAccessMode]::Read)) ([Windows.Storage.Streams.IRandomAccessStream])
+        $m = Kivar ($fajl.OpenAsync([Windows.Storage.FileAccessMode]::Read)) ([Windows.Storage.Streams.IRandomAccessStream])
         Kep $m 1
         $m.Dispose()
     }
