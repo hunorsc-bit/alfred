@@ -6,7 +6,7 @@ Mielőtt a `main`-re töltesz, `git fetch`; ha közben haladt, fésüld össze. 
 
 | Mi | Ki | Mióta | Állapot |
 | --- | --- | --- | --- |
-| – | – | – | most nincs folyamatban lévő munka |
+| Átadás: a teljes terv (TERV.md), számlaminták, a `fejlesztes.cmd` a fő ágat töltse le | Claude (chat) | 2026-12-25 12:20 | folyamatban, rövid; az 5–6. szakaszt nem érinti |
 
 ## Kész (0.9.0)
 - 4. szakasz: 07 Projektközpont (projektek, munkalapok, határidők), 05 Tervezőműhely (rajzok, képek, dokumentáció projektenként)
