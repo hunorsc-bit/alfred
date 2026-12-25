@@ -77,6 +77,7 @@ class Iratok:
         self.sajat = mag.mappa / SAJAT
         self._zar, self._kor, self._all, self._jel = threading.RLock(), threading.Lock(), threading.Event(), threading.Event()
         self.most: dict = {}
+        self._gondosak = False                # kérésre a korábban nem olvasható iratokat is újrapróbálja
         self._kapcs: sqlite3.Connection | None = None
 
     @property
@@ -157,7 +158,8 @@ class Iratok:
                 self.most = {}
             self._jel.wait(KOR_MP)
 
-    def atnezes_most(self) -> None:
+    def atnezes_most(self, gondosak: bool = False) -> None:
+        self._gondosak = gondosak
         self._jel.set()
 
     def leall(self) -> None:
@@ -206,7 +208,8 @@ class Iratok:
             for ut in regi.keys() - van.keys():
                 if regi[ut]["mappa"] not in aktiv or not os.path.isfile(ut):  # ami közben érkezett, az maradjon
                     self._kivesz(regi[ut])
-            uj = sorted((ut for ut, (_, m, t) in van.items() if ut not in regi or regi[ut]["meret"] != m or abs(regi[ut]["modositva"] - t) > 1), key=lambda u: -van[u][2])
+            gondosak, self._gondosak = self._gondosak, False
+            uj = sorted((ut for ut, (_, m, t) in van.items() if ut not in regi or gondosak and regi[ut]["gond"] or regi[ut]["meret"] != m or abs(regi[ut]["modositva"] - t) > 1), key=lambda u: -van[u][2])
             for i, ut in enumerate(uj):
                 if self._all.is_set() or van[ut][0] != str(self.sajat) and van[ut][0] not in self.mappak():
                     continue
@@ -232,7 +235,9 @@ class Iratok:
             v = (olvaso or self.olvaso).olvas(Path(ut))
             oldalak, gond, kep = v["oldalak"], v["gond"], v["kep"]
         except OlvasoHiba as h:
-            gond = str(h)
+            gond, meret = str(h), -1 if h.ujra else meret  # a méret eltérése miatt a következő átnézés újra megpróbálja
+        if self._all.is_set():  # leállás közben félbemaradt olvasás ne kerüljön a jegyzékbe
+            return {"id": 0, "nev": os.path.basename(ut), "gond": "Közben leálltam.", "oldalak": [], "kep": False}
         reszek = _darabol(oldalak)
         nev = os.path.basename(ut)
         with self._zar:
@@ -381,7 +386,7 @@ def _mappaki(mag, p) -> str:
 
 @eszkoz("irat.atnez", Kockazat.IR)
 def _atnez(mag, p) -> str:
-    mag.iratok.atnezes_most()
+    mag.iratok.atnezes_most(gondosak=True)
     return "Átnézem a mappákat."
 
 

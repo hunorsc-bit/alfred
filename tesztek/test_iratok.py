@@ -130,6 +130,41 @@ class Iratok(Alapok):
         self.assertTrue(x["gond"])
         self.assertEqual(self.nevek("terv"), ["Terv.pdf"])
 
+    def test_most_nem_olvashato_fajlt_kesobb_ujraprobalja(self):
+        from alfred.olvaso import OlvasoHiba
+        valodi = self.m.iratok.olvaso.olvas
+        with mock.patch.object(self.m.iratok.olvaso, "olvas", side_effect=OlvasoHiba("Most nem érem el ezt a fájlt.", ujra=True)):
+            self.felvesz(self.m)
+        self.assertEqual(self.m.iratok.allapot()["ures"], 2)
+        self.m.iratok.atnez()
+        self.assertEqual((self.m.iratok.allapot()["ures"], self.nevek("garancia")), (0, ["Ablak szerződés.txt"]))
+        # a véglegesen hibásat csak kérésre próbálja újra
+        self.ir("Rossz.docx", "nem zip")
+        self.m.iratok.atnez()
+        with mock.patch.object(self.m.iratok.olvaso, "olvas", side_effect=valodi) as o:
+            self.m.iratok.atnez()
+            self.assertEqual(o.call_count, 0)
+            self.tesz(self.m, "atnez")
+            self.m.iratok.atnez()
+            self.assertEqual(o.call_count, 1)
+
+    def test_leallas_nem_varja_meg_a_lassu_olvasast(self):
+        import threading
+        self.felvesz(self.m)
+        self.ir("Nagy.txt", "x")
+        o = self.m.iratok.olvaso
+        o.olvas(self.iratmappa / "Rétegrend.txt")
+        with mock.patch.object(o._f.stdin, "write"):  # a kérés nem jut el a munkáshoz: úgy látszik, mintha sokáig olvasna
+            sz = threading.Thread(target=self.m.iratok.atnez)
+            sz.start()
+            time.sleep(.3)
+            kezd = time.time()
+            self.m.iratok.leall()
+            sz.join(10)
+        self.assertFalse(sz.is_alive())
+        self.assertLess(time.time() - kezd, 5)
+        self.assertEqual(self.m.iratok.lista("nagy"), [], "a félbemaradt fájl nem kerül a jegyzékbe")
+
     def test_oldalszam_es_darabolas(self):
         lap = oldal(b"BT /F1 10 Tf 50 700 Td (A garancialis ido ot ev a nyilaszarokra ervenyes) Tj ET", HELV)
         (self.iratmappa / "Terv.pdf").write_bytes(lap.replace(b"/Kids [3 0 R]", b"/Kids [7 0 R 3 0 R]").replace(b"xref\n", b"7 0 obj\n<< /Type /Page /Contents 8 0 R >>\nendobj\nxref\n", 1))

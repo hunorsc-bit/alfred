@@ -31,7 +31,11 @@ OCR = Path(__file__).with_name("ocr.ps1")
 
 
 class OlvasoHiba(Exception):
-    """Emberi nyelvű ok, amiért egy irat nem olvasható."""
+    """Emberi nyelvű ok, amiért egy irat nem olvasható. Az `ujra` jelzi, ha később sikerülhet (például most nyitva van)."""
+
+    def __init__(self, szoveg: str, ujra: bool = False):
+        super().__init__(szoveg)
+        self.ujra = ujra
 
 
 def _kodolas(b: bytes) -> str:
@@ -313,7 +317,7 @@ def fomunka(be=None, ki=None) -> None:
         except OlvasoHiba as h:
             v = {"hiba": str(h)}
         except (OSError, subprocess.SubprocessError):
-            v = {"hiba": "Most nem érem el ezt a fájlt."}
+            v = {"hiba": "Most nem érem el ezt a fájlt.", "ujra": True}
         except Exception as h:  # noqa: BLE001  (idegen fájl bármit okozhat; a típusa elég a naplóhoz)
             v = {"hiba": "Nem sikerült elolvasni.", "reszlet": type(h).__name__}
         ki.write(json.dumps(v).encode() + b"\n")
@@ -358,7 +362,7 @@ class Olvaso:
                 raise OlvasoHiba("Ennek a fájlnak az olvasása elakadt, kihagytam.")
         v = json.loads(v)
         if "hiba" in v:
-            raise OlvasoHiba(v["hiba"])
+            raise OlvasoHiba(v["hiba"], v.get("ujra", False))
         return v
 
     def _leall(self) -> None:
@@ -373,6 +377,8 @@ class Olvaso:
                     pass
 
     def leall(self) -> None:
+        if f := self._f:
+            f.kill()  # nem várjuk meg, amíg az éppen olvasott fájllal végez
         with self._zar:
             self._leall()
 
