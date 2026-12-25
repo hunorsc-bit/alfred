@@ -221,7 +221,8 @@ def _eml(b: bytes) -> list[str]:
 
 
 # --- kép: a Windows saját felismerője, a gépen
-def _ocr(ut: Path, oldalak: int = OCR_OLDAL) -> list[str]:
+def _ocr(ut: Path, oldalak: int = OCR_OLDAL) -> tuple[list[str], str]:
+    """Oldalanként a szöveg, és egy megjegyzés, ha a felismerés pontatlan lehet."""
     if sys.platform != "win32":
         raise OlvasoHiba("Képről olvasni csak Windowson tudok.")
     f = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", str(OCR), "-Ut", str(ut), "-Oldalak", str(oldalak)],
@@ -229,9 +230,10 @@ def _ocr(ut: Path, oldalak: int = OCR_OLDAL) -> list[str]:
     return ocr_sorok(f.stdout.decode("utf-8", "replace"))
 
 
-def ocr_sorok(ki: str) -> list[str]:
+def ocr_sorok(ki: str) -> tuple[list[str], str]:
     """A felismerő szavai helyükkel jönnek; ebből ugyanúgy lesznek sorok, mint a PDF-nél."""
     lapok: dict[int, list] = {}
+    gond = ""
     if not ki.strip():
         raise OlvasoHiba("A Windows szövegfelismerője nem indult el.")
     for sor in ki.splitlines():
@@ -243,11 +245,15 @@ def ocr_sorok(ki: str) -> list[str]:
             lapok.setdefault(int(d[1]), []).append((x, -(y + h / 2), x + w, h, d[6]))
         elif d[0] == "OLDAL":
             lapok.setdefault(int(d[1]), [])
+        elif d[0] == "NYELV" and not d[1].lower().startswith("hu"):
+            gond = "A Windowsban nincs magyar felismerőnyelv, ezért pontatlan lehet. Gépház, Idő és nyelv, Nyelv: a magyarnál telepítsd az optikai karakterfelismerést."
     ki_ = []
     for _, l in sorted(lapok.items()):
         atlag = sorted(d[3] for d in l)[len(l) // 2] if l else 1
-        ki_.append(pdf.sorokba([(b, y, j, atlag, s) for b, y, j, _, s in l]))
-    return ki_
+        s = pdf.sorokba([(b, y, j, atlag, s) for b, y, j, _, s in l])
+        # Gyakori tévesztések: a számban álló „ooo” nulla, az „å” pedig magyar szövegben „á”.
+        ki_.append(re.sub(r"(?<=\d )[oO]{3}(?!\w)", "000", s).replace("å", "á").replace("Å", "Á"))
+    return ki_, gond
 
 
 def _ures(s: str) -> bool:
@@ -265,7 +271,7 @@ def olvas(ut: Path, ocr=_ocr) -> dict:
         raise OlvasoHiba(f"Túl nagy, legfeljebb {FAJL_MB} MB lehet.")
     kep, gond = vegz in KEP, ""
     if kep:
-        lapok = ocr(ut)
+        lapok, gond = ocr(ut)
     else:
         b = ut.read_bytes()
         if vegz == ".pdf":
@@ -276,9 +282,9 @@ def olvas(ut: Path, ocr=_ocr) -> dict:
             rossz = [i for i, s in enumerate(lapok) if _ures(s)]
             if not lapok or len(rossz) > len(lapok) / 2:  # szkennelt irat
                 try:
-                    uj = ocr(ut)
+                    uj, megj = ocr(ut)
                     lapok = [n if i >= len(lapok) or i in rossz else lapok[i] for i, n in enumerate(uj)] + lapok[len(uj):]
-                    kep, gond = True, ""
+                    kep, gond = True, megj
                 except (OlvasoHiba, subprocess.TimeoutExpired, OSError) as h:
                     gond = gond or f"Szkennelt irat. {h}" if isinstance(h, OlvasoHiba) else "Szkennelt irat, most nem sikerült elolvasni."
         elif vegz in SZOVEGES:

@@ -130,9 +130,10 @@ class Irodai(unittest.TestCase):
 
     def test_szkennelt_pdf_a_felismerohoz_kerul(self):
         ures = self.fajl("s.pdf", oldal(b"", HELV))
-        v = olvas(ures, ocr=lambda ut, *_: ["Képről olvasott számla, elég hosszú szöveg"])
+        v = olvas(ures, ocr=lambda ut, *_: (["Képről olvasott számla, elég hosszú szöveg"], "pontatlan"))
         self.assertTrue(v["kep"])
         self.assertIn("Képről", v["oldalak"][0])
+        self.assertEqual(v["gond"], "pontatlan")
 
         def nincs(*_):
             raise OlvasoHiba("nincs nyelv")
@@ -141,7 +142,12 @@ class Irodai(unittest.TestCase):
 
     def test_felismero_szavaibol_sorok_lesznek(self):
         ki = "NYELV\thu\nOLDAL\t1\nSZO\t1\t400.0\t101.0\t90.0\t20.0\t902\nSZO\t1\t495.0\t100.0\t60.0\t22.0\t589\nSZO\t1\t10.0\t100.0\t120.0\t24.0\tFizetendő\nSZO\t1\t10.0\t140.0\t70.0\t20.0\tKöszönjük"
-        self.assertEqual(ocr_sorok(ki), ["Fizetendő   902 589\nKöszönjük"])
+        self.assertEqual(ocr_sorok(ki), (["Fizetendő   902 589\nKöszönjük"], ""))
+        lapok, gond = ocr_sorok("NYELV\ten-US\nSZO\t1\t10\t10\t90\t20\tÅFA:\nSZO\t1\t110\t10\t20\t20\t85\nSZO\t1\t135\t10\t30\t20\tooo")
+        self.assertEqual(lapok, ["ÁFA: 85 000"])
+        self.assertIn("nincs magyar", gond)
+        with self.assertRaisesRegex(OlvasoHiba, "nem indult"):
+            ocr_sorok("")
         with self.assertRaisesRegex(OlvasoHiba, "nyelv"):
             ocr_sorok("HIBA\tnyelv")
 

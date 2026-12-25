@@ -18,7 +18,7 @@ RAJZ = r'''
 param([string]$Be, [string]$Ki, [double]$Fok)
 Add-Type -AssemblyName System.Drawing
 $b = New-Object Drawing.Bitmap 1654, 2000; $g = [Drawing.Graphics]::FromImage($b); $g.Clear([Drawing.Color]::White); $g.TextRenderingHint = 'AntiAlias'
-if ($Fok) { $g.TranslateTransform(60, -20); $g.RotateTransform($Fok) }
+if ($Fok) { $g.TranslateTransform(827, 1000); $g.RotateTransform($Fok); $g.TranslateTransform(-827, -1000) }
 $f = New-Object Drawing.Font 'Arial', 34, ([Drawing.FontStyle]::Regular), ([Drawing.GraphicsUnit]::Pixel); $y = 120
 foreach ($s in [IO.File]::ReadAllLines($Be, [Text.Encoding]::UTF8)) { $x = 120; foreach ($d in $s.Split('|')) { $g.DrawString($d, $f, [Drawing.Brushes]::Black, $x, $y); $x += 380 }; $y += 74 }
 $k = [Drawing.Imaging.ImageFormat]::Jpeg; if ($Ki.EndsWith('.png')) { $k = [Drawing.Imaging.ImageFormat]::Png }
@@ -43,14 +43,14 @@ def main() -> int:
     d, hiba = Path(tempfile.mkdtemp()), 0
     (d / "be.txt").write_text("\n".join(SOROK), encoding="utf-8")
     (d / "rajz.ps1").write_text(RAJZ, encoding="utf-8-sig")
-    for nev, fok in (("egyenes.png", 0), ("ferde.jpg", 2)):
+    for nev, fok in (("egyenes.png", 0), ("ferde.jpg", 2), ("ferdébb.jpg", -5)):
         subprocess.run(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(d / "rajz.ps1"), "-Be", str(d / "be.txt"), "-Ki", str(d / nev), "-Fok", str(fok)], check=True)
     subprocess.run(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(d / "rajz.ps1"), "-Be", str(d / "be.txt"), "-Ki", str(d / "lap.jpg"), "-Fok", "0"], check=True)
     (d / "szkennelt számla.pdf").write_bytes(szkennelt((d / "lap.jpg").read_bytes()))
     f = subprocess.run(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(OCR), "-Ut", str(d / "egyenes.png")], capture_output=True)
     print("nyers kimenet:", f.returncode, f.stdout.decode("utf-8", "replace")[:300], "| hibák:", f.stderr.decode("utf-8", "replace")[:1500], flush=True)
     o = Olvaso()
-    for nev in ("egyenes.png", "ferde.jpg", "szkennelt számla.pdf"):
+    for nev in ("egyenes.png", "ferde.jpg", "ferdébb.jpg", "szkennelt számla.pdf"):
         try:
             v = o.olvas(d / nev)
         except OlvasoHiba as h:

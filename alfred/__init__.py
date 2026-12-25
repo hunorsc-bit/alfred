@@ -1,3 +1,3 @@
 """Alfréd – helyben futó magyar asszisztens. Új alap, nulláról írva."""
 
-__version__ = "0.7.0"
+__version__ = "0.8.0"

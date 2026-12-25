@@ -22,10 +22,10 @@ asf.check;Beépíthető;01 Céges központ;3. Céges és magánmodul;beszállít
 asf.compare;Beépíthető;01 Céges központ;3. Céges és magánmodul;két ÁSZF / szerződésváltozat eltérései (old_path/new_path vagy old_text/new_text) – nem jogi tanács;olvas;Zeus (cég);;app/alfred/e4tools.py
 budget.set;Beépíthető;01 Céges központ;3. Céges és magánmodul;"havi keret kategóriánként (category, amount; 0 = törlés) – csak helyben";ír;Zeus (cég);;app/alfred/e4tools.py
 budget.status;Beépíthető;01 Céges központ;3. Céges és magánmodul;hol tart a havi keret, mennyi maradt (month? ÉÉÉÉ-HH) – csak helyben;olvas;Zeus (cég);;app/alfred/e4tools.py
-client.add;Beépíthető;01 Céges központ;3. Céges és magánmodul;új ügyfél felvétele (name, company?, email?, phone?, tax_id?, note?);ír;Zeus (cég);;app/alfred/clients.py
-client.list;Beépíthető;01 Céges központ;3. Céges és magánmodul;ügyfelek listája (query? szűrő);olvas;Zeus (cég);;app/alfred/clients.py
-client.note;Beépíthető;01 Céges központ;3. Céges és magánmodul;megjegyzés hozzáadása egy ügyfélhez (ref, text);ír;Zeus (cég);;app/alfred/clients.py
-client.show;Beépíthető;01 Céges központ;3. Céges és magánmodul;egy ügyfél adatai, megjegyzései, ajánlatai (ref: név vagy #szám);olvas;Zeus (cég);;app/alfred/clients.py
+client.add;Kész;01 Céges központ;3. Céges és magánmodul;új ügyfél felvétele (name, company?, email?, phone?, tax_id?, note?);ír;Zeus (cég);ceg.uj (ügyfél), „új ügyfél: …”;app/alfred/clients.py
+client.list;Kész;01 Céges központ;3. Céges és magánmodul;ügyfelek listája (query? szűrő);olvas;Zeus (cég);Céges központ, Ügyfelek;app/alfred/clients.py
+client.note;Kész;01 Céges központ;3. Céges és magánmodul;megjegyzés hozzáadása egy ügyfélhez (ref, text);ír;Zeus (cég);ceg.uj (bejegyzés);app/alfred/clients.py
+client.show;Kész;01 Céges központ;3. Céges és magánmodul;egy ügyfél adatai, megjegyzései, ajánlatai (ref: név vagy #szám);olvas;Zeus (cég);Céges központ, Ügyfelek, névjegy;app/alfred/clients.py
 english.check;Beépíthető;01 Céges központ;3. Céges és magánmodul;angol levél ellenőrzése: tipikus hibák + javított változat (text);olvas;Veronica (marketing, szöveg);;app/alfred/english.py
 english.translate;Beépíthető;01 Céges központ;3. Céges és magánmodul;magyar szöveg fordítása angol üzleti hangnemre (text) – helyi modellel;olvas;Veronica (marketing, szöveg);;app/alfred/english.py
 fx.convert;Beépíthető;01 Céges központ;3. Céges és magánmodul;pénznem-átváltás MNB-árfolyamon (amount, frm, to?=HUF, day?) – 30 napos összevetéssel;olvas;Zeus (cég);;app/alfred/calc.py
@@ -34,15 +34,15 @@ iban.check;Beépíthető;01 Céges központ;3. Céges és magánmodul;IBAN vagy 
 inquiry.classify;Beépíthető;01 Céges központ;3. Céges és magánmodul;egy levél osztályozása (kategória, sürgős, ügyfél) – karantén-hívással (ref);olvas;Zeus (cég);;app/alfred/inquiry.py
 inquiry.scan;Beépíthető;01 Céges központ;3. Céges és magánmodul;olvasatlan levelek osztályozása, sürgős és ügyfél elöl (n?);olvas;Zeus (cég);;app/alfred/inquiry.py
 invoice.approve;Beépíthető;01 Céges központ;3. Céges és magánmodul;egy sorban álló számla jóváhagyása és nyilvántartásba vétele (id);ír;Zeus (cég);;app/alfred/invoice60.py
-invoice.check;Beépíthető;01 Céges központ;3. Céges és magánmodul;számla beolvasása és ellenőrzése kódból (path): összegek, adószám, bankszámla, határidő;olvas;Zeus (cég);;app/alfred/finance.py
-invoice.due;Beépíthető;01 Céges központ;3. Céges és magánmodul;3 napon belül esedékes és késedelmes számlák (összeg nélkül);olvas;Zeus (cég);;app/alfred/finance.py
+invoice.check;Kész;01 Céges központ;3. Céges és magánmodul;számla beolvasása és ellenőrzése kódból (path): összegek, adószám, bankszámla, határidő;olvas;Zeus (cég);Számla beolvasása (szamla.py);app/alfred/finance.py
+invoice.due;Kész;01 Céges központ;3. Céges és magánmodul;3 napon belül esedékes és késedelmes számlák (összeg nélkül);olvas;Zeus (cég);ceg.szamlak;app/alfred/finance.py
 invoice.enqueue;Beépíthető;01 Céges központ;3. Céges és magánmodul;egy számlafájl az ellenőrzési sorba (path);ír;Zeus (cég);;app/alfred/invoice60.py
 invoice.export;Beépíthető;01 Céges központ;3. Céges és magánmodul;havi számlacsomag a könyvelőnek: CSV + számlafájlok egy mappába a Kimenetben (month? ÉÉÉÉ-HH) – küldés nélkül;ír;Zeus (cég);;app/alfred/e4tools.py
-invoice.list;Beépíthető;01 Céges központ;3. Céges és magánmodul;a számlák listája (status? nyitott/fizetve);olvas;Zeus (cég);;app/alfred/finance.py
+invoice.list;Kész;01 Céges központ;3. Céges és magánmodul;a számlák listája (status? nyitott/fizetve);olvas;Zeus (cég);Céges központ, Számlák;app/alfred/finance.py
 invoice.match;Beépíthető;01 Céges központ;3. Céges és magánmodul;háromutas egyeztetés: megrendelés ↔ visszaigazolás ↔ számla, eltérésnél reklamáció-piszkozat (id);olvas;Zeus (cég);;app/alfred/invoice60.py
-invoice.paid;Beépíthető;01 Céges központ;3. Céges és magánmodul;számla fizetettnek jelölése (id) – pénzügyi művelet;ír;Zeus (cég);;app/alfred/finance.py
+invoice.paid;Kész;01 Céges központ;3. Céges és magánmodul;számla fizetettnek jelölése (id) – pénzügyi művelet;ír;Zeus (cég);ceg.fizetve;app/alfred/finance.py
 invoice.queue;Beépíthető;01 Céges központ;3. Céges és magánmodul;számlasor: ellenőrzésre váró / jóváhagyott / elutasított számlák mezőnkénti bizonyossággal (status?);olvas;Zeus (cég);;app/alfred/invoice60.py
-invoice.register;Beépíthető;01 Céges központ;3. Céges és magánmodul;számla nyilvántartásba vétele + esedékességi emlékeztető (path, expense?=1: kiadásként is);ír;Zeus (cég);;app/alfred/finance.py
+invoice.register;Kész;01 Céges központ;3. Céges és magánmodul;számla nyilvántartásba vétele + esedékességi emlékeztető (path, expense?=1: kiadásként is);ír;Zeus (cég);ceg.uj (számla), beolvasás után;app/alfred/finance.py
 invoice.reject;Beépíthető;01 Céges központ;3. Céges és magánmodul;egy sorban álló számla elutasítása (id, note?);ír;Zeus (cég);;app/alfred/invoice60.py
 invoice.scan;Beépíthető;01 Céges központ;3. Céges és magánmodul;a figyelt számlamappa és a számla-levélmappa átnézése – az újak az ellenőrzési sorba kerülnek;ír;Zeus (cég);;app/alfred/invoice60.py
 kassza.add;Beépíthető;01 Céges központ;3. Céges és magánmodul;kiadás rögzítése (amount, category?, note?, day?) – pénzügyi művelet, jóváhagyással;ír;Zeus (cég);;app/alfred/finance.py
@@ -70,10 +70,10 @@ price.history;Beépíthető;01 Céges központ;3. Céges és magánmodul;egy té
 price.import;Beépíthető;01 Céges központ;3. Céges és magánmodul;árlista betöltése xlsx/csv fájlból (path: teljes útvonal);ír;Zeus (cég);;app/alfred/clients.py
 price.list;Beépíthető;01 Céges központ;3. Céges és magánmodul;árlista (query? szűrő);olvas;Zeus (cég);;app/alfred/clients.py
 pricelist.compare;Beépíthető;01 Céges központ;3. Céges és magánmodul;két árlista összevetése tételenként (old, new: xlsx/csv/pdf) – % változás, Excel-jelentés;ír;Zeus (cég);;app/alfred/docconv.py
-quote.create;Beépíthető;01 Céges központ;3. Céges és magánmodul;árajánlat-tervezet: összegek és ÁFA kódból, DOCX a Kimenet mappába (client, items: 'KÓD x2, …', valid_days?, note?);ír;Zeus (cég);;app/alfred/clients.py
-quote.followup;Beépíthető;01 Céges központ;3. Céges és magánmodul;elküldött, válasz nélküli ajánlatok utánkövetésre (days?=7);olvas;Zeus (cég);;app/alfred/clients.py
-quote.list;Beépíthető;01 Céges központ;3. Céges és magánmodul;ajánlatok listája (client? szűrő);olvas;Zeus (cég);;app/alfred/clients.py
-quote.status;Beépíthető;01 Céges központ;3. Céges és magánmodul;ajánlat állapota: tervezet / elküldve / elfogadva / elutasítva / lejárt (number, status);ír;Zeus (cég);;app/alfred/clients.py
+quote.create;Kész;01 Céges központ;3. Céges és magánmodul;árajánlat-tervezet: összegek és ÁFA kódból, DOCX a Kimenet mappába (client, items: 'KÓD x2, …', valid_days?, note?);ír;Zeus (cég);ceg.uj (ajánlat), Word-letöltés;app/alfred/clients.py
+quote.followup;Kész;01 Céges központ;3. Céges és magánmodul;elküldött, válasz nélküli ajánlatok utánkövetésre (days?=7);olvas;Zeus (cég);ceg.ajanlatok, reggeli lap;app/alfred/clients.py
+quote.list;Kész;01 Céges központ;3. Céges és magánmodul;ajánlatok listája (client? szűrő);olvas;Zeus (cég);Céges központ, Ajánlatok;app/alfred/clients.py
+quote.status;Kész;01 Céges központ;3. Céges és magánmodul;ajánlat állapota: tervezet / elküldve / elfogadva / elutasítva / lejárt (number, status);ír;Zeus (cég);ceg.modosit (állapot);app/alfred/clients.py
 reply.prepare;Kész;01 Céges központ;3. Céges és magánmodul;"válasz-tervezet egy levélre (ref); a Gmail-piszkozat csak jóváhagyással készül";olvas;Friday (napi szervező);válaszvázlat (Céges központ, Levelek);app/alfred/inquiry.py
 report.weekly;Beépíthető;01 Céges központ;3. Céges és magánmodul;heti riport XLSX + DOCX (pdf=1: PDF is) a Kimenet mappába (teendők, ajánlatok, számlák, kiadások) – modell nélkül;ír;Zeus (cég);;app/alfred/flows.py
 rfq.draft;Beépíthető;01 Céges központ;3. Céges és magánmodul;ajánlatkérő levelek több beszállítónak (item, suppliers, qty?, due?, lang?: hu/en) – küldés külön, jóváhagyással;ír;Zeus (cég);;app/alfred/procurement.py
@@ -82,15 +82,15 @@ shipdoc.fill;Beépíthető;01 Céges központ;3. Céges és magánmodul;szállí
 spend.by;Beépíthető;01 Céges központ;3. Céges és magánmodul;"költéselemzés beszállító és kategória szerint (period?: „az elmúlt negyedévben”, „idén” …; by?: beszállító/kategória)";olvas;Zeus (cég);;app/alfred/analytics.py
 spend.trend;Beépíthető;01 Céges központ;3. Céges és magánmodul;költés havonta, legfeljebb 24 hónapra (by?: kategória/beszállító, months?=12);olvas;Zeus (cég);;app/alfred/e4tools.py
 status.report;Beépíthető;01 Céges központ;3. Céges és magánmodul;beszerzési státuszösszesítő: érkezett, késik, héten jön, teendők (days?=7, path?: Excel betöltése előbb);olvas;Zeus (cég);;app/alfred/procurement.py
-supplier.add;Beépíthető;01 Céges központ;3. Céges és magánmodul;új beszállító (name, email?, lang?: hu/en, currency?, lead_days?: munkanap, phone?, tax_id?, note?);ír;Zeus (cég);;app/alfred/procurement.py
-supplier.list;Beépíthető;01 Céges központ;3. Céges és magánmodul;beszállítók listája (query?);olvas;Zeus (cég);;app/alfred/procurement.py
-taxid.check;Beépíthető;01 Céges központ;3. Céges és magánmodul;magyar / közösségi adószám formai ellenőrzése (ellenőrző számjegy, ÁFA-kód, területi kód);olvas;Zeus (cég);;app/alfred/calc.py
+supplier.add;Kész;01 Céges központ;3. Céges és magánmodul;új beszállító (name, email?, lang?: hu/en, currency?, lead_days?: munkanap, phone?, tax_id?, note?);ír;Zeus (cég);ceg.uj (ügyfél, beszállító);app/alfred/procurement.py
+supplier.list;Kész;01 Céges központ;3. Céges és magánmodul;beszállítók listája (query?);olvas;Zeus (cég);Céges központ, Ügyfelek, szűrés;app/alfred/procurement.py
+taxid.check;Kész;01 Céges központ;3. Céges és magánmodul;magyar / közösségi adószám formai ellenőrzése (ellenőrző számjegy, ÁFA-kód, területi kód);olvas;Zeus (cég);Számla beolvasása, adószám ellenőrzése (szamla.py);app/alfred/calc.py
 text.check;Beépíthető;01 Céges központ;3. Céges és magánmodul;magyar helyesírás-ellenőrzés gyakori hibákra, javaslattal (text) – szabályalapú, modell nélkül;olvas;Veronica (marketing, szöveg);;app/alfred/e4tools.py
 text.humanize;Beépíthető;01 Céges központ;3. Céges és magánmodul;szöveg emberibbé tétele: gépies fordulatok kiszedése, tartalom változatlan;olvas;Veronica (marketing, szöveg);;app/alfred/tools.py
 text.polish;Beépíthető;01 Céges központ;3. Céges és magánmodul;magyar szöveg csiszolása: udvarias üzleti (magázó) vagy baráti hang, angolos fordulatok, tipográfia (text, tone?);olvas;Veronica (marketing, szöveg);;app/alfred/polish.py
 text.summarize;Beépíthető;01 Céges központ;3. Céges és magánmodul;szöveg összefoglalása megadott hosszra (text, words?=60) – az idegen szövegnek nincs eszköze;olvas;Dr. Strange (fájlok és tudás);;app/alfred/e4tools.py
 unit.convert;Beépíthető;01 Céges központ;3. Céges és magánmodul;mértékegység-váltás (value, frm, to): tömeg, hossz, térfogat, terület, darab;olvas;Zeus (cég);;app/alfred/calc.py
-vat.calc;Beépíthető;01 Céges központ;3. Céges és magánmodul;ÁFA-számítás: nettó→bruttó vagy gross=1 esetén bruttó→nettó (amount, rate?=27);olvas;Zeus (cég);;app/alfred/calc.py
+vat.calc;Kész;01 Céges központ;3. Céges és magánmodul;ÁFA-számítás: nettó→bruttó vagy gross=1 esetén bruttó→nettó (amount, rate?=27);olvas;Zeus (cég);Ajánlat összesítése (ceg.py);app/alfred/calc.py
 incoterms.explain;Tartalék;01 Céges központ;Kérésre;Incoterms® 2020 szokvány magyarázata (code: EXW, FCA, DAP, DDP, FOB, CIF …);olvas;;;app/alfred/calc.py
 mail.themes;Tartalék;01 Céges központ;Kérésre;visszatérő témák a beérkezett levelekben (days?=7);olvas;;;app/alfred/insights.py
 polish.measure;Tartalék;01 Céges központ;Kérésre;magyar szövegmérés: 10 feladat nyersen és csiszolva, hibaszám + Excel;ír;;;app/alfred/polish.py
@@ -244,39 +244,39 @@ deck.make;Beépíthető;08 Tudásközpont;3. Céges és magánmodul;"PowerPoint-
 doc.check;Beépíthető;08 Tudásközpont;3. Céges és magánmodul;dokumentum szerkezeti ellenőrzése: típus, hash, makró/aktív elem, titok (nem vírusirtó);olvas;Dr. Strange (fájlok és tudás);;app/alfred/tools.py
 doc.classify;Beépíthető;08 Tudásközpont;3. Céges és magánmodul;dokumentum besorolása: számla, szállítólevél, megrendelés, ajánlat, szerződés, szabvány … (path? | text?);olvas;Dr. Strange (fájlok és tudás);;app/alfred/docops.py
 doc.compare;Beépíthető;08 Tudásközpont;3. Céges és magánmodul;két dokumentumverzió összevetése: módosult, új és kikerült részek, számváltozások kiemelve (old, new);olvas;Dr. Strange (fájlok és tudás);;app/alfred/docops.py
-doc.convert;Beépíthető;08 Tudásközpont;3. Céges és magánmodul;PDF/Word/Excel/PowerPoint/CSV átalakítása tiszta szöveggé és táblázattá (path);olvas;Dr. Strange (fájlok és tudás);;app/alfred/docconv.py
+doc.convert;Kész;08 Tudásközpont;3. Céges és magánmodul;PDF/Word/Excel/PowerPoint/CSV átalakítása tiszta szöveggé és táblázattá (path);olvas;Dr. Strange (fájlok és tudás);Iratok olvasása (olvaso.py);app/alfred/docconv.py
 doc.dedupe;Beépíthető;08 Tudásközpont;3. Céges és magánmodul;duplikált és szinte azonos dokumentumok keresése egy mappában – nem töröl (folder);olvas;Dr. Strange (fájlok és tudás);;app/alfred/docops.py
-doc.delete;Beépíthető;08 Tudásközpont;3. Céges és magánmodul;"dokumentum törlése (a .kuka mappába kerül; jóváhagyás kell)";töröl;Dr. Strange (fájlok és tudás);;app/alfred/tools.py
+doc.delete;Kész;08 Tudásközpont;3. Céges és magánmodul;"dokumentum törlése (a .kuka mappába kerül; jóváhagyás kell)";töröl;Dr. Strange (fájlok és tudás);irat.torol (csak a feltöltött);app/alfred/tools.py
 doc.download;Beépíthető;08 Tudásközpont;3. Céges és magánmodul;"dokumentum letöltése linkről a dokumentum-mappába (url, name?; jóváhagyás kell)";külső;Dr. Strange (fájlok és tudás);;app/alfred/tools.py
 doc.edit;Beépíthető;08 Tudásközpont;3. Céges és magánmodul;szöveg cseréje egy DOCX-ben – új fájlba, előnézettel és jóváhagyással (name, find, replace);ír;Dr. Strange (fájlok és tudás);;app/alfred/stark.py
-doc.extract_fields;Beépíthető;08 Tudásközpont;3. Céges és magánmodul;mezők kinyerése dokumentumból: adószám, IBAN, dátumok, összegek, bizonylatszám, cég (path? | text?, fields?);olvas;Dr. Strange (fájlok és tudás);;app/alfred/docops.py
+doc.extract_fields;Kész;08 Tudásközpont;3. Céges és magánmodul;mezők kinyerése dokumentumból: adószám, IBAN, dátumok, összegek, bizonylatszám, cég (path? | text?, fields?);olvas;Dr. Strange (fájlok és tudás);Számla beolvasása (szamla.py);app/alfred/docops.py
 doc.fill;Beépíthető;08 Tudásközpont;3. Céges és magánmodul;"DOCX sablon kitöltése ({{mező}}) új fájlba (template, fields: 'név=érték; …', name?)";ír;Dr. Strange (fájlok és tudás);;app/alfred/stark.py
-doc.import;Beépíthető;08 Tudásközpont;3. Céges és magánmodul;fájl másolása a saját gépedről a dokumentum-mappába (path: teljes útvonal);ír;Dr. Strange (fájlok és tudás);;app/alfred/tools.py
-doc.index;Beépíthető;08 Tudásközpont;3. Céges és magánmodul;egy mappa betöltése tudástár-gyűjteménybe és figyelése (collection, folder, agent?);ír;Dr. Strange (fájlok és tudás);;app/alfred/docops.py
-doc.list;Beépíthető;08 Tudásközpont;3. Céges és magánmodul;a dokumentum-mappa tartalma (query? névszűrő);olvas;Dr. Strange (fájlok és tudás);;app/alfred/tools.py
+doc.import;Kész;08 Tudásközpont;3. Céges és magánmodul;fájl másolása a saját gépedről a dokumentum-mappába (path: teljes útvonal);ír;Dr. Strange (fájlok és tudás);Tudásközpont, Feltöltés;app/alfred/tools.py
+doc.index;Kész;08 Tudásközpont;3. Céges és magánmodul;egy mappa betöltése tudástár-gyűjteménybe és figyelése (collection, folder, agent?);ír;Dr. Strange (fájlok és tudás);irat.mappa;app/alfred/docops.py
+doc.list;Kész;08 Tudásközpont;3. Céges és magánmodul;a dokumentum-mappa tartalma (query? névszűrő);olvas;Dr. Strange (fájlok és tudás);Tudásközpont, Dokumentumok;app/alfred/tools.py
 doc.make;Beépíthető;08 Tudásközpont;3. Céges és magánmodul;új Word-dokumentum szövegből (# cím, ## alcím, | táblázat |) a Kimenet mappába (title, content);ír;Dr. Strange (fájlok és tudás);;app/alfred/stark.py
-doc.ocr;Beépíthető;08 Tudásközpont;3. Céges és magánmodul;szövegfelismerés képről vagy szkennelt PDF-ről – Windows OCR, Tesseract tartalékkal, helyben (path? – üresen: állapot, lang?: hu);olvas;Dr. Strange (fájlok és tudás);;app/alfred/docops.py
+doc.ocr;Kész;08 Tudásközpont;3. Céges és magánmodul;szövegfelismerés képről vagy szkennelt PDF-ről – Windows OCR, Tesseract tartalékkal, helyben (path? – üresen: állapot, lang?: hu);olvas;Dr. Strange (fájlok és tudás);Iratok olvasása képről (ocr.ps1);app/alfred/docops.py
 doc.pdf;Beépíthető;08 Tudásközpont;3. Céges és magánmodul;PDF készítése DOCX-ből vagy XLSX-ből (Edge nyomtatás) a Kimenet mappába (name);ír;Dr. Strange (fájlok és tudás);;app/alfred/stark.py
-doc.read;Beépíthető;08 Tudásközpont;3. Céges és magánmodul;"dokumentum olvasása szövegként (name; summary=1: rövid összefoglaló) – txt, md, csv, json, html, docx, xlsx, pdf";olvas;Dr. Strange (fájlok és tudás);;app/alfred/tools.py
+doc.read;Kész;08 Tudásközpont;3. Céges és magánmodul;"dokumentum olvasása szövegként (name; summary=1: rövid összefoglaló) – txt, md, csv, json, html, docx, xlsx, pdf";olvas;Dr. Strange (fájlok és tudás);Iratok olvasása (olvaso.py);app/alfred/tools.py
 doc.redact;Beépíthető;08 Tudásközpont;3. Céges és magánmodul;"személyes/érzékeny adatok kitakarása egy MÁSOLATBAN a Kimenet mappába, előnézettel (path, words?: nevek ;-vel)";ír;Gépház (háttér);;app/alfred/docops.py
 doc.table_extract;Beépíthető;08 Tudásközpont;3. Céges és magánmodul;táblázatok megmutatása egy dokumentumból (path);olvas;Dr. Strange (fájlok és tudás);;app/alfred/docops.py
 excel.merge;Beépíthető;08 Tudásközpont;3. Céges és magánmodul;"több Excel/CSV összefűzése egy táblába (paths: fájlok ;-vel vagy egy mappa)";ír;Dr. Strange (fájlok és tudás);;app/alfred/docconv.py
-file.find;Beépíthető;08 Tudásközpont;3. Céges és magánmodul;fájl keresése a felhasználói mappákban (name), open_folder=1: az első találat mappájának megnyitása;olvas;Dr. Strange (fájlok és tudás);;app/alfred/pccontrol.py
-files.allow;Beépíthető;08 Tudásközpont;3. Céges és magánmodul;mappa engedélyezése fájlrendezéshez (path) – csak az alkalmazásból;ír;Dr. Strange (fájlok és tudás);;app/alfred/filesort.py
+file.find;Kész;08 Tudásközpont;3. Céges és magánmodul;fájl keresése a felhasználói mappákban (name), open_folder=1: az első találat mappájának megnyitása;olvas;Dr. Strange (fájlok és tudás);Tudásközpont, Dokumentumok, szűrés névre;app/alfred/pccontrol.py
+files.allow;Kész;08 Tudásközpont;3. Céges és magánmodul;mappa engedélyezése fájlrendezéshez (path) – csak az alkalmazásból;ír;Dr. Strange (fájlok és tudás);irat.mappa;app/alfred/filesort.py
 files.apply;Beépíthető;08 Tudásközpont;3. Céges és magánmodul;a javasolt áthelyezés végrehajtása (folder?) – jóváhagyással, visszavonható;ír;Dr. Strange (fájlok és tudás);;app/alfred/filesort.py
 files.log;Beépíthető;08 Tudásközpont;3. Céges és magánmodul;az elmúlt 30 nap fájlrendezési futásai;olvas;Dr. Strange (fájlok és tudás);;app/alfred/filesort.py
 files.plan;Beépíthető;08 Tudásközpont;3. Céges és magánmodul;javaslat: mely fájlok hova kerülnének a szabályok szerint (folder?);olvas;Dr. Strange (fájlok és tudás);;app/alfred/filesort.py
 files.rule_add;Beépíthető;08 Tudásközpont;3. Céges és magánmodul;fájlrendezési szabály (folder, pattern pl. *.pdf, target almappa, auto?=1 önműködő);ír;Dr. Strange (fájlok és tudás);;app/alfred/filesort.py
 files.rules;Beépíthető;08 Tudásközpont;3. Céges és magánmodul;a fájlrendezési szabályok és engedélyezett mappák;olvas;Dr. Strange (fájlok és tudás);;app/alfred/filesort.py
 files.undo;Beépíthető;08 Tudásközpont;3. Céges és magánmodul;egy fájlrendezési futás visszavonása (run) – 30 napig;ír;Dr. Strange (fájlok és tudás);;app/alfred/filesort.py
-kb.cite;Beépíthető;08 Tudásközpont;3. Céges és magánmodul;válasz a tudástárból forrásmegjelöléssel – fájl és oldal (question, collection?, agent?);olvas;Dr. Strange (fájlok és tudás);;app/alfred/kbase.py
+kb.cite;Kész;08 Tudásközpont;3. Céges és magánmodul;válasz a tudástárból forrásmegjelöléssel – fájl és oldal (question, collection?, agent?);olvas;Dr. Strange (fájlok és tudás);Tudásközpont, Keresés, „Válaszolj belőlük”;app/alfred/kbase.py
 kb.hybrid_search;Beépíthető;08 Tudásközpont;3. Céges és magánmodul;hibrid (kulcsszavas + szemantikus) keresés a tudástárban (question, collection?);olvas;Dr. Strange (fájlok és tudás);;app/alfred/kbase.py
-kb.ingest;Beépíthető;08 Tudásközpont;3. Céges és magánmodul;dokumentum betöltése egy tudástár-gyűjteménybe (collection, path, agent?: felelős ügynök) – a gyűjtemény magától létrejön;ír;Dr. Strange (fájlok és tudás);;app/alfred/kbase.py
+kb.ingest;Kész;08 Tudásközpont;3. Céges és magánmodul;dokumentum betöltése egy tudástár-gyűjteménybe (collection, path, agent?: felelős ügynök) – a gyűjtemény magától létrejön;ír;Dr. Strange (fájlok és tudás);irat.mappa;app/alfred/kbase.py
 kb.mail_folder;Beépíthető;08 Tudásközpont;3. Céges és magánmodul;IMAP-levélmappa figyelése egy tudástár-gyűjteménybe, csak olvasva (collection, folder, stop?);ír;Dr. Strange (fájlok és tudás);;app/alfred/know50.py
 kb.mail_sync;Beépíthető;08 Tudásközpont;3. Céges és magánmodul;a figyelt levélmappák új leveleinek betöltése a tudástárba most (collection?);ír;Dr. Strange (fájlok és tudás);;app/alfred/know50.py
-kb.reindex;Beépíthető;08 Tudásközpont;3. Céges és magánmodul;tudástár újraindexelése: figyelt mappák változásai, hiányzó szemantikus index (collection?);ír;Dr. Strange (fájlok és tudás);;app/alfred/kbase.py
+kb.reindex;Kész;08 Tudásközpont;3. Céges és magánmodul;tudástár újraindexelése: figyelt mappák változásai, hiányzó szemantikus index (collection?);ír;Dr. Strange (fájlok és tudás);irat.atnez;app/alfred/kbase.py
 kb.save_web;Beépíthető;08 Tudásközpont;3. Céges és magánmodul;weboldal szövegének mentése egy tudástár-gyűjteménybe, injekciószűréssel (url, collection);ír;Rose (kutatás);;app/alfred/know50.py
-kb.search;Beépíthető;08 Tudásközpont;3. Céges és magánmodul;kulcsszavas keresés a tudástárban (question, collection?);olvas;Dr. Strange (fájlok és tudás);;app/alfred/kbase.py
+kb.search;Kész;08 Tudásközpont;3. Céges és magánmodul;kulcsszavas keresés a tudástárban (question, collection?);olvas;Dr. Strange (fájlok és tudás);irat.keres;app/alfred/kbase.py
 memory.export;Beépíthető;08 Tudásközpont;3. Céges és magánmodul;emlékek exportja Markdownba (Obsidianban is megnyitható) – a pénzügyi rész nélkül;ír;Dr. Strange (fájlok és tudás);;app/alfred/memtools.py
 memory.remember;Beépíthető;08 Tudásközpont;3. Céges és magánmodul;megjegyzés: rólam (alap), egy ügynöknek (agent) vagy döntésként (ns=decision) – text;ír;Alfréd (főszervező);;app/alfred/memtools.py
 memory.review;Beépíthető;08 Tudásközpont;3. Céges és magánmodul;mit tud rólam az Alfréd és az ügynökök (days?, agent?);olvas;Alfréd (főszervező);;app/alfred/memtools.py

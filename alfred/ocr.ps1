@@ -43,14 +43,11 @@ try {
                 [Windows.Graphics.Imaging.ExifOrientationMode]::RespectExifOrientation, [Windows.Graphics.Imaging.ColorManagementMode]::DoNotColorManage)) ([Windows.Graphics.Imaging.SoftwareBitmap])
         $e = Kivar ($motor.RecognizeAsync($kep)) ([Windows.Media.Ocr.OcrResult])
         "OLDAL`t$oldal"
-        # a ferden fotozott lapot a szogevel visszaforgatjuk
-        $fok = 0.0; if ($null -ne $e.TextAngle) { $fok = [double]$e.TextAngle }
-        $c = [Math]::Cos(-$fok * [Math]::PI / 180); $s = [Math]::Sin(-$fok * [Math]::PI / 180)
+        # a szavak helye mar a kiegyenesitett kephez tartozik, ezert a ferde fotonal sem kell forgatni
         foreach ($sor in $e.Lines) {
             foreach ($szo in $sor.Words) {
-                $r = $szo.BoundingRect; $x = $r.X; $y = $r.Y + $r.Height / 2
-                $x2 = $x * $c - $y * $s; $y2 = $x * $s + $y * $c - $r.Height / 2
-                [string]::Format($sz, "SZO`t{0}`t{1:0.0}`t{2:0.0}`t{3:0.0}`t{4:0.0}`t{5}", $oldal, $x2, $y2, $r.Width, $r.Height, ($szo.Text -replace "\s", ''))
+                $r = $szo.BoundingRect
+                [string]::Format($sz, "SZO`t{0}`t{1:0.0}`t{2:0.0}`t{3:0.0}`t{4:0.0}`t{5}", $oldal, $r.X, $r.Y, $r.Width, $r.Height, ($szo.Text -replace "\s", ''))
             }
         }
         $kep.Dispose()

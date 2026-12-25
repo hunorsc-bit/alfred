@@ -3,7 +3,7 @@
 Magyar asszisztens, amely a saját gépeden fut (Lenovo Legion Go, Windows 11), és az iPhone-odról is eléred.
 Ez az új Alfréd: 2026. december 24-én üres lappal indult, a régi kódból semmit nem vett át. A régi az [archive](archive/) mappában van; az eszközei az [eszköztárból](eszkoztar/README.md) egyenként beépíthetők, az összegyűjtött minták és ötletek a [tudástárban](tudastar/README.md) vannak.
 
-**Állapot: 0.7.0. Az 1. szakasz (alapfelület és központi AI) és a 2. szakasz (AI-szakértői rendszer) kódja kész, a 3. szakaszból a teljes Magánközpont is. A levelezés, a fiókok és a napló már korábban elkészült. Alfréd a kiadásokból magától frissül, és a régi Alfrédot is eltávolítja (lásd lent).** Az automatikus tesztek lefutnak Windowson is, de a Legion Gón, az iPhone-on, valódi Gmaillel, iClouddal, Ollamával és Claude-fiókkal még nincs kipróbálva. Amit ott meg kell nézni: [TESZTKARTYA.md](TESZTKARTYA.md).
+**Állapot: 0.8.0. Az 1. szakasz (alapfelület és központi AI), a 2. szakasz (AI-szakértői rendszer) és a 3. szakasz (céges és magánmodul) kódja kész. A levelezés, a fiókok és a napló már korábban elkészült. Alfréd a kiadásokból magától frissül, és a régi Alfrédot is eltávolítja (lásd lent).** Az automatikus tesztek lefutnak Windowson is, de a Legion Gón, az iPhone-on, valódi Gmaillel, iClouddal, Ollamával és Claude-fiókkal még nincs kipróbálva. Amit ott meg kell nézni: [TESZTKARTYA.md](TESZTKARTYA.md).
 
 ## Mit tud most
 
@@ -12,9 +12,15 @@ Ez az új Alfréd: 2026. december 24-én üres lappal indult, a régi kódból s
 - **Szakértők:** Friday (napi szervezés), Dr. Strange (keresés a saját adatokban), Rose (kutatás), Steve (weboldalak), Zeus (a cég ügyei), Veronica (marketing). Alfréd dönti el, kihez kerül a kérés, de név szerint is szólíthatod őket.
 - **Feladatkártyák:** egy nagyobb célt Alfréd lépésekre bont, és kiosztja. Előbb a tervet látod, csak az „indulhat” után kezdenek neki. Bármikor megállítható, onnan folytatható; a végén közös összegzés, ellenőrzés és Word-jelentés készül. „Szakértők: …” vagy „dolgozz rajta: …”.
 - **Magyar hang:** koppintasz és beszélsz; a szünetből tudja, hogy befejezted. A beszédet a Legion Gón futó whisper.cpp írja le, a választ a készülék saját magyar hangja mondja ki, a hangod nem megy ki. „Stop”: fél percen belül visszavonja az utolsó dolgot. Folyamatos beszélgetésnél közbe is szólhatsz. Hangból törölni nem lehet.
-- **02 Magánközpont:** a mai nap (napirend, követők, szokások, közérzet), teendők napra és fontosság szerint, havi naptár, bevásárlólista és heti étrend, rutinok, edzésnapló, jegyzetek kézírással, a havi pénzed és a saját szabályaid. Mondatból is: „bevásárlólista: tej”, „költöttem 5400 forintot tankolásra”. Ami itt van, az nem megy ki a gépről. Reggel 8-kor és délután 5-kor magától is összefoglal; az időpontok átírhatók.
+- **02 Magánközpont:** a mai nap (napirend, követők, szokások, közérzet), teendők napra és fontosság szerint, havi naptár, bevásárlólista és heti étrend, rutinok, edzésnapló, jegyzetek kézírással, a havi pénzed, a saját szabályaid és a személyes ügyeid lejárattal. Mondatból is: „bevásárlólista: tej”, „költöttem 5400 forintot tankolásra”. Ami itt van, az nem megy ki a gépről. Reggel 8-kor és délután 5-kor magától is összefoglal; az időpontok átírhatók.
 - **Emlékeztető** magyar mondatból: „emlékeztess holnap 9-kor: üveges visszahívása”. Ha a Jogosultságoknál bekapcsolod, az iPhone naptárába is beírja, riasztással, így akkor is szól, ha a gép alszik.
-- **01 Céges központ:** levelek; az olvasatlanok, a személyesek elöl. Választ fogalmaz, küldeni csak a jóváhagyásoddal küld. Olvasáskor semmit nem jelöl olvasottnak.
+- **01 Céges központ:**
+  - Levelek: az olvasatlanok, a személyesek elöl. Választ fogalmaz, küldeni csak a jóváhagyásoddal küld. Olvasáskor semmit nem jelöl olvasottnak.
+  - Ügyfelek: elérhetőség, napló, a hozzájuk tartozó ajánlatok és számlák. „Új ügyfél: Kovács Péter, 06 30 123 4567”.
+  - Ajánlatok: tételek, áfa kulcsonként, letöltés Wordben a cég fejlécével. Hét nap válasz nélkül szól, hogy ideje rákérdezni.
+  - Számlák: fotóból vagy PDF-ből kiolvassa az adatokat, a bizonytalanokat megjelöli és megírja, miért; rögzíteni csak te tudod. Látod, mi jár le és ki tartozik. Számlát nem állít ki, és nem utal.
+  - Vállalkozás: a cég adatai, szerződések lejárattal, marketing az ötlettől a megjelenésig.
+- **08 Tudásközpont:** kijelölöd, melyik mappákban keressen a gépen. A PDF, Word, Excel, PowerPoint, levél és szövegfájlok tartalmában keres, ékezet és ragok nélkül is, és Dr. Strange válaszol belőlük, megírva, melyik iratban olvasta. A telefonodról is feltölthetsz iratot. A fájljaidat csak olvassa, a szövegük nem megy ki a gépről.
 - **04 Adminisztráció:** összekapcsolt fiókok, API-kulcsok, belépett eszközök, jogosultságok, védett nevek.
 - **06 Fejlesztés:** közös lista a Claude Code-dal, aki Alfrédot fejleszti: leírod vagy elmondod, mit szeretnél, ő dolgozik rajta, és visszaírja, hol tart.
 - **09 Rendszerfelügyelet:** processzor, memória, tárhely, akku, állapotok, napló, hibák. Csak mért adat.
@@ -87,6 +93,11 @@ Python 3.11+, külső csomag nélkül. Egy üzenet útja: `szerver` → `mag` �
 | `alfred/kapu.py` | mi futhat le, mi vár rád, mi tilos |
 | `alfred/eszkozok.py` | a műveletek |
 | `alfred/agy.py` | Ollama és Claude |
+| `alfred/tetel.py` | a Magánközpont és a Céges központ közös tára: mezők, módosítás, törlés, visszahozás |
+| `alfred/ceg.py` | ügyfelek, ajánlatok, számlák, szerződések, marketing |
+| `alfred/szamla.py` | számla adatai szövegből, szabályokkal; mi biztos, és mi nem |
+| `alfred/iratok.py` | a kijelölt mappák jegyzéke és keresése (`iratok.db`, bármikor újraépíthető) |
+| `alfred/olvaso.py`, `pdf.py`, `ocr.ps1` | iratok szövege külön folyamatban; képnél a Windows saját felismerője |
 | `alfred/szakertok.py` | a szakértők: ki mihez ért, kihez kerül a kérés, ki dolgozhat saját adatból |
 | `alfred/munka.py`, `alfred/jelentes.py` | feladatkártyák: terv, lépések, összegzés; Word-jelentés |
 | `alfred/magan.py`, `alfred/kereses.py` | a Magánközpont adatai; keresés a saját adatokban |

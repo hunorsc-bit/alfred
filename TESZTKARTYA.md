@@ -1,4 +1,4 @@
-# Tesztkártya (0.7.0)
+# Tesztkártya (0.8.0)
 
 **Az első fél óra a Legion Gón:** telepítés, PIN, egy teendő, egy kérdés a helyi modellnek, a Magánközpont Ma lapja, egy feladatkártya. A többi ráér.
 
@@ -43,7 +43,22 @@ A végén, egyben próbáljuk ki. Akkor kész, ha minden sor ki van pipálva, é
 - [ ] „bevásárlólista: tej, kenyér” írásban és hangban is; a boltban az iPhone-on kipipálható
 - [ ] Jegyzet: ujjal vagy tollal rajzolva is, a másik eszközön is megjelenik
 - [ ] Pénz: „költöttem 5400 forintot tankolásra” jó összeggel és kategóriával kerül be
+- [ ] Személyes ügyek: okmány lejárattal, a lejárt pirossal és szöveggel is látszik
 - [ ] Törlés mindenhol csúszkát kér, és a lap alján visszahozható
+
+## Céges központ
+- [ ] A cég adatai a Vállalkozás résznél; egy valódi ajánlat elkészül, a Word-fájl megnyílik és jól néz ki
+- [ ] Az ajánlat összegei egyeznek a számológépeddel
+- [ ] Számla beolvasása PDF-ből: a jó adatok jók, a bizonytalan jelölve van
+- [ ] Számla beolvasása az iPhone-on, fotóból: tíz valódi számlából hánynál jó minden jelöletlen adat (cél: mind)
+- [ ] „számláim”, „ajánlataim”, „új ügyfél: …” írásban és hangban is
+- [ ] „Zeus, kinek tartozunk most?”: a gépen válaszol, a Biztonság listájában nem jelenik meg
+
+## Tudásközpont
+- [ ] Mappa kijelölése (Dokumentumok); mennyi idő alatt végez, és közben használható marad-e a gép
+- [ ] Keresés egy ismert iratra, ékezet nélkül is; a megnyitott fájl jó, az iPhone-on is
+- [ ] „Válaszolj belőlük”: a válasz igaz, és jó iratra hivatkozik
+- [ ] Irat feltöltése az iPhone-ról (fénykép és PDF), utána kereshető
 
 ## Szakértők és feladatkártyák
 - [ ] „Hogyan osszam be a holnapi napomat?”: Friday válaszol, a gépen, a saját programjaidból
