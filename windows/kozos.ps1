@@ -24,3 +24,25 @@ function Winget-Telepit([string]$azonosito, [string]$nev) {
     # Az új programok útvonala a mostani ablakban még nem látszik.
     $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
 }
+
+# Az Ollama helyi szolgáltatása. Telepítés után nem mindig indul el magától, és amíg nem fut, az ollama parancs hibát ír.
+function Ollama-Modellek([string]$Cim = 'http://127.0.0.1:11434') {
+    try { return @((Invoke-RestMethod "$Cim/api/tags" -TimeoutSec 3).models | ForEach-Object { $_.name }) } catch { return $null }
+}
+
+function Ollama-Indit([int]$Var = 40, [string]$Cim = 'http://127.0.0.1:11434') {
+    $m = Ollama-Modellek $Cim
+    if ($null -ne $m) { return ,$m }
+    $app = Join-Path $env:LOCALAPPDATA 'Programs\Ollama\ollama app.exe'
+    try {
+        if (Test-Path $app) { Start-Process $app | Out-Null }
+        elseif (Get-Command ollama -ErrorAction SilentlyContinue) { Start-Process ollama -ArgumentList 'serve' -WindowStyle Hidden | Out-Null }
+        else { return $null }
+    } catch { return $null }
+    for ($i = 0; $i -lt $Var; $i++) {
+        Start-Sleep -Seconds 1
+        $m = Ollama-Modellek $Cim
+        if ($null -ne $m) { return ,$m }
+    }
+    return $null
+}

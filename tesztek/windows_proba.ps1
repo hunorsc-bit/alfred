@@ -62,6 +62,12 @@ $e = Get-Content (Join-Path $adat 'frissites\eredmeny.json') -Raw -Encoding UTF8
 Kell (-not $e.jo -and ((Get-Content (Join-Path $cel 'alfred\__init__.py') -Raw) -match '0\.4\.0')) 'ha az új nem válaszol, a régi visszakerül'
 Kell ((Get-Content (Join-Path $cel 'elozo\alfred\__init__.py') -Raw) -match '0\.9\.0') 'a hibás új az elozo mappában marad'
 Kell (-not (Test-Path (Join-Path $cel '_uj')) -and -not (Test-Path (Join-Path $cel '_csere'))) 'nem marad félkész mappa'
+# --- telepítő: a nem futó Ollama nem állíthatja meg (a 0.5.0 itt leállt)
+. (Join-Path $PSScriptRoot '..\windows\kozos.ps1')
+$m = Ollama-Modellek 'http://127.0.0.1:9'
+Kell ($null -eq $m) 'nem futó Ollamánál nincs modellista, és nincs hiba'
+$m = Ollama-Indit -Var 2 -Cim 'http://127.0.0.1:9'
+Kell ($null -eq $m) 'az indítás kísérlete sem állítja meg a telepítőt'
 Remove-Item $gy -Recurse -Force -ErrorAction SilentlyContinue
 Write-Host 'Windowsos próba kész.'
 $global:LASTEXITCODE = 0

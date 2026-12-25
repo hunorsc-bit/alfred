@@ -3,7 +3,7 @@
 Magyar asszisztens, amely a saját gépeden fut (Lenovo Legion Go, Windows 11), és az iPhone-odról is eléred.
 Ez az új Alfréd: 2026. december 24-én üres lappal indult, a régi kódból semmit nem vett át. A régi az [archive](archive/) mappában van; az eszközei az [eszköztárból](eszkoztar/README.md) egyenként beépíthetők, az összegyűjtött minták és ötletek a [tudástárban](tudastar/README.md) vannak.
 
-**Állapot: 0.9.0. Az 1. szakasz (alapfelület és központi AI), a 2. szakasz (AI-szakértői rendszer), a 3. szakasz (céges és magánmodul) és a 4. szakasz (projekt- és tervezőközpont) kódja kész. A levelezés, a fiókok és a napló már korábban elkészült. Alfréd a kiadásokból magától frissül, és a régi Alfrédot is eltávolítja (lásd lent).** Az automatikus tesztek lefutnak Windowson is, de a Legion Gón, az iPhone-on, valódi Gmaillel, iClouddal, Ollamával és Claude-fiókkal még nincs kipróbálva. Amit ott meg kell nézni: [TESZTKARTYA.md](TESZTKARTYA.md).
+**Állapot: 0.9.1. Az 1. szakasz (alapfelület és központi AI), a 2. szakasz (AI-szakértői rendszer), a 3. szakasz (céges és magánmodul) és a 4. szakasz (projekt- és tervezőközpont) kódja kész. A levelezés, a fiókok és a napló már korábban elkészült. Alfréd a kiadásokból magától frissül, és a régi Alfrédot is eltávolítja (lásd lent).** Az automatikus tesztek lefutnak Windowson is, de a Legion Gón, az iPhone-on, valódi Gmaillel, iClouddal, Ollamával és Claude-fiókkal még nincs kipróbálva. Amit ott meg kell nézni: [TESZTKARTYA.md](TESZTKARTYA.md).
 
 ## Mit tud most
 
@@ -46,7 +46,7 @@ Az adatbázis, a jóváhagyó kapu, az AI-irányító és minden adat a Legion G
 ## Telepítés Windowson
 
 1. Töltsd le a legújabb `alfred-<verzió>.zip` fájlt a [kiadások](https://github.com/hunorsc-bit/alfred/releases) közül (a `v` kezdetű, nem a régi `win-` kiadások), és csomagold ki (jobb gomb, Az összes kibontása).
-2. Indítsd el a `telepites.cmd` fájlt. Ha a Windows figyelmeztet: További információ, Futtatás mindenképpen. Rendszergazdai jog nem kell; minden letöltés előtt kérdez. Ha a gépen ott van a régi Alfréd (`C:\Alfred`), először felajánlja az eltávolítását, előtte a régi adatairól mentést tesz a Dokumentumokba.
+2. Indítsd el a `telepites.cmd` fájlt. Ha a Windows figyelmeztet: További információ, Futtatás mindenképpen. Rendszergazdai jog nem kell. Az elején egyszer megkérdezi, telepítsen-e mindent egyben (Python, Alfréd, Ollama a helyi modellel, magyar hang, Claude Code, Tailscale); ha nemet mondasz, lépésenként kérdez. Ha egy lépés nem sikerül, nem áll le: a végén kiírja, mit kell kézzel pótolni, és elég újra elindítani. Ha a gépen ott van a régi Alfréd (`C:\Alfred`), először felajánlja az eltávolítását, előtte a régi adatairól mentést tesz a Dokumentumokba.
 3. A megnyíló böngészőben adj meg egy PIN-t.
 4. iPhone: nyisd meg a telepítő által kiírt `https://….ts.net` címet a Safariban, lépj be, majd Megosztás, Főképernyőhöz adás.
 

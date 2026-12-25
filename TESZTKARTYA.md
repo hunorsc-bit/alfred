@@ -1,11 +1,12 @@
-# Tesztkártya (0.9.0)
+# Tesztkártya (0.9.1)
 
 **Az első fél óra a Legion Gón:** telepítés, PIN, egy teendő, egy kérdés a helyi modellnek, a Magánközpont Ma lapja, egy feladatkártya. A többi ráér.
 
 A végén, egyben próbáljuk ki. Akkor kész, ha minden sor ki van pipálva, és Alfréd 7 napig leállás nélkül futott.
 
 ## Legion Go
-- [ ] A `telepites.cmd` végigfut, és megnyílik a felület
+- [ ] A `telepites.cmd` „mindent telepítsek?” kérdésére igen: végigfut, az Ollama magától elindul, a modell letöltődik, és megnyílik a felület
+- [ ] Ha valami nem sikerül (például nincs internet), a végén sárgán kiírja, mit kell pótolni, és Alfréd így is fut
 - [ ] PIN megadása, belépés
 - [ ] „új teendő: próba”, majd „teendőim”: megjelenik
 - [ ] „töröld az 1-et”: csúszkát kér, koppintásra nem töröl, végighúzásra igen
