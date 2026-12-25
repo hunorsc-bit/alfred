@@ -99,7 +99,7 @@ with sync_playwright() as pw:
     megy(w,'alfred/feladatok'); w.fill('#cel','Tavaszi akció a nyílászárókra, poszttal és ütemtervvel'); w.click('text=Készíts tervet'); v(w,'.munka.terv'); time.sleep(.5); kep(w,'g2-terv'); w.click('.lepesek li:has-text("Rose") .sor-gomb'); time.sleep(.6); print('lépések:',w.locator('.lepesek li').count()); w.click('text=Indulhat'); time.sleep(.3); megy(t,'alfred/feladatok'); kep(t,'t2-fut'); v(w,'.munka.kesz'); w.locator('.lepesek summary').first.click(); time.sleep(5.5); print('nyitva maradt:',w.locator('.lepesek details[open]').count()); kep(w,'g2-kesz'); megy(t,'alfred/feladatok'); kep(t,'t2-kesz')
     r=w.request.get(U+'api/munka/1/jelentes'); print('jelentés:',r.status,r.headers.get('content-disposition'),len(r.body()))
     w.fill('#cel','Törlendő próba'); w.click('text=Készíts tervet'); v(w,'.munka.terv'); w.click('.munka.terv .sor-gomb:has-text("Törlés")'); v(w,'.munka .cedula'); kep(w,'g2-munkatorles'); w.click('.cedula .sor-gomb:has-text("Nem kérem")'); v(w,'.munka .cedula',state='detached')
-    for u,n in (('auto/ugynokok','ugynokok'),('auto/fejlesztes','fejlesztes'),('alfred/ai','ai'),('beallitasok','beallitasok')):
+    for u,n in (('auto/ugynokok','ugynokok'),('auto/fejlesztes','fejlesztes'),('rendszer/frissites','frissites'),('alfred/ai','ai'),('beallitasok','beallitasok')):
         for g,x in ((w,'g'),(t,'t')): megy(g,u); kep(g,f'{x}3-{n}',True)
     megy(t,'auto/fejlesztes'); t.fill('#fejl','nagyobb betűk a listán'); t.click('text=Felveszem'); v(t,'.fejl-lista li:has-text("Nagyobb betűk")'); print('közös fájl:',(d/'fejlesztes'/'keresek.json').read_text()[:300])
     # beszélgetés szakértővel
