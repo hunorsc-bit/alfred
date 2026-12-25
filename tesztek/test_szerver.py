@@ -157,3 +157,22 @@ class FrissitesVegpont(Kiszolgalt):
         self.assertFalse(v["jo"])
         self.assertIn("Nincs telepíthető", v["szoveg"])
         self.assertEqual(self.hiv("/api/frissites/torol", {})[0], 404)
+
+
+class SzakertoVegpont(Kiszolgalt):
+    belep = Szerver.belep
+
+    def test_szakertok(self):
+        self.assertEqual(self.hiv("/api/szakertok")[0], 401)
+        self.assertEqual(self.hiv("/api/szakertok/munka", {})[0], 401)
+        self.belep()
+        kod, v, _ = self.hiv("/api/szakertok")
+        self.assertEqual(kod, 200)
+        self.assertEqual(len(v["szakertok"]), 6)
+        self.m.szakertok._indit = lambda: None
+        kod, v, _ = self.hiv("/api/szakertok/munka", {"szoveg": "melyik ablak jobb?", "agy": "helyi"})
+        self.assertTrue(v["jo"], v)
+        self.assertEqual(self.hiv("/api/szakertok/munka", {"szoveg": "x", "agy": "kulso"})[0], 400)
+        az = self.m.tar.sor("SELECT id FROM munka")["id"]
+        self.assertTrue(self.hiv("/api/szakertok/leallit", {"az": az})[1]["jo"])
+        self.assertFalse(self.hiv("/api/szakertok/leallit", {"az": az})[1]["jo"])

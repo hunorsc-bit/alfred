@@ -47,6 +47,7 @@ class Mag:
         self._all = threading.Event()
         self._szalak: list[threading.Thread] = []
         self.frissito = frissito.Frissito(self.mappa, self.b.port)
+        self.szakertok = szakertok.Koordinator(self)
 
     # --- élettartam
     def _felbemaradtak(self) -> None:
@@ -68,6 +69,7 @@ class Mag:
 
     def leall(self) -> None:
         self._all.set()
+        self.szakertok.leall()
         self._frissit.set()
         self._sor.put(None)
         for sz in self._szalak:
@@ -333,4 +335,4 @@ class Mag:
         }
 
 
-from . import frissito, napi  # noqa: E402  (az eszközeik itt regisztrálnak; a Mag típust használják)
+from . import frissito, napi, szakertok  # noqa: E402  (az eszközeik itt regisztrálnak; a Mag típust használják)

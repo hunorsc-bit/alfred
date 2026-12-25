@@ -39,6 +39,11 @@ A felhasználóval magyarul, tömören. Kérdést választható lehetőségekkel
 - A szerver csak a 127.0.0.1 címen figyel.
 - A repó nyilvános: személyes adat, adatbázis, jelszó, PIN, token soha nem kerülhet bele.
 
+## Szakértők (2. szakasz, `alfred/szakertok.py`)
+- A szakértő csak szerep (rendszerprompt) a helyi modellen vagy a Claude-on; eszközt nem kap, a válasza adat. Új szakértő: egy sor a `SZAKERTOK` listában, minta szavakkal, és teszt.
+- A Számoló mindig a gépen fut. A Claude-hoz menő szöveg a beszélgetéssel azonos úton megy (`Agy` → `szuro`), a „Csak a gépen” munka nem megy ki.
+- Az adattár csak bővülhet (új tábla, új oszlop alapértékkel); a régebbi program is induljon el rajta, mert a frissítő visszaállhat.
+
 ## Segítők (`.claude/agents/`)
 - `tervezo` (Opus): nagyobb változás előtt · `kodolo` (Sonnet): a terv egy lépése · `kereso` (Haiku): gyors keresés · `atnezo` (Opus): szakasz végén, feltöltés előtt mindig.
 - Könnyű munka olcsóbb modellre megy, a nehéz az erősebbre. Egyszerre legfeljebb három segítő fusson, hogy az előfizetés kerete kitartson.

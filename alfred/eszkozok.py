@@ -154,6 +154,8 @@ def _sugo(mag, p) -> str:
             "mi van ma, mi lesz pénteken, naptár a héten\n"
             "írd be a naptárba: pénteken 10-kor felmérés (jóváhagyással)\n"
             "levelek\n"
+            "szakértők: ajánlat 6 ablakra (kiadom a szakértőknek, összegzem és ellenőriztetem)\n"
+            "van frissítés?, telepítsd a frissítést\n"
             "új teendő: Péter visszahívása\n"            "teendőim\n"
             "kész a 2\n"
             "töröld a 2-t (ehhez a jóváhagyásodat kérem)\n"

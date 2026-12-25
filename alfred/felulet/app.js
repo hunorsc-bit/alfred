@@ -15,7 +15,7 @@ const MODULOK = [
   ['tavoli', '03', 'Távoli elérés', [['pc', 'PC'], ['eszkozok', 'Csatlakoztatott eszközök'], ['szerver', 'Szerver', 5, 'A szervered állapota és elérése, a saját zárt hálózatodon át.'], ['nas', 'NAS', 5, 'A hálózati meghajtó mappái és szabad helye.']]],
   ['admin', '04', 'Adminisztráció', [['fiokok', 'Fiókok'], ['felhasznalok', 'Felhasználók'], ['jogok', 'Jogosultságok'], ['biztonsag', 'Biztonság']]],
   ['terv', '05', 'Tervezőműhely', [['rajzok', 'Műszaki rajzok', 4, 'Alaprajzok, metszetek és részletrajzok házanként.'], ['haromd', '2D és 3D', 4, 'A házak képei és modelljei, megnézhető formában.'], ['dokumentacio', 'Dokumentáció', 4, 'Műszaki leírások, kimutatások, engedélyek.']]],
-  ['auto', '06', 'Automatizálási központ', [['folyamatok', 'Munkafolyamatok'], ['szabalyok', 'Szabályok'], ['ugynokok', 'AI-ügynökök', 2, 'Szakértők, akiknek Alfréd kiadja a munkát, és összegzi az eredményüket.']]],
+  ['auto', '06', 'Automatizálási központ', [['folyamatok', 'Munkafolyamatok'], ['szabalyok', 'Szabályok'], ['ugynokok', 'AI-ügynökök']]],
   ['projekt', '07', 'Projektközpont', [['projektek', 'Projektek', 4, 'Építkezések és weboldalak, mindegyik külön projektként.'], ['munkalapok', 'Munkalapok', 4, 'Mi készült el, ki csinálta, mennyi anyag kellett hozzá.'], ['hataridok', 'Határidők', 4, 'Minden projekt határideje egy listában.']]],
   ['tudas', '08', 'Tudásközpont', [['dokumentumok', 'Dokumentumok', 3, 'PDF, Word, Excel és képek a Legion Góról.'], ['kereses', 'Keresés', 3, 'Kérdezhetsz a saját irataidból, és látod, melyikből jött a válasz.']]],
   ['rendszer', '09', 'Rendszer\u00ADfelügyelet', [['teljesitmeny', 'Teljesítmény'], ['allapotok', 'Állapotok'], ['naplok', 'Naplók'], ['hibak', 'Hibák'], ['frissites', 'Frissítés']]],
@@ -648,6 +648,41 @@ function hangPanel(hg) {
       hangok.length > 1 ? valaszt('Felolvasóhang', hangok.map((x) => [x.name, x.name]), hangok.some((x) => x.name === b.hang) ? b.hang : hangok[0].name, (v) => hangBeall({ hang: v })) : null, uzen));
 }
 
+// --- 06 Automatizálási központ, AI-ügynökök: a szakértők és a nekik kiadott munkák
+const MUNKA_ALLAPOT = { var: 'vár', dolgozik: 'dolgoznak rajta', kesz: 'kész', hiba: 'nem sikerült', megallitva: 'leállítva', megszakadt: 'félbemaradt' };
+const LEPES_ALLAPOT = { var: 'vár', dolgozik: 'dolgozik', kesz: 'kész', hiba: 'hiba', kimaradt: 'kimaradt' };
+const AGY_NEV = { helyi: 'a gépen', claude: 'Claude' };
+function munkaLista(munkak) {
+  if (!munkak.length) return ures('Még nem adtál ki munkát a szakértőknek.');
+  return munkak.map((m) => {
+    const fut = m.allapot === 'dolgozik' || m.allapot === 'var', hiba = h('p', { class: 'hibas', role: 'alert' });
+    return h('details', { class: 'munka', open: fut }, h('summary', {}, h('b', {}, m.feladat.length > 70 ? m.feladat.slice(0, 70) + '…' : m.feladat),
+      h('span', { class: 'halk' }, ` ${ido(m.ido)}, ${MUNKA_ALLAPOT[m.allapot] || m.allapot}`)),
+      h('ol', { class: 'idorend' }, m.lepesek.map((l) => h('li', {}, h('b', {}, l.nev),
+        h('p', { class: 'halk apro' }, LEPES_ALLAPOT[l.allapot] + (l.agy ? ', ' + AGY_NEV[l.agy] : '') + (l.veg && l.kezd ? `, ${Math.max(1, Math.round(l.veg - l.kezd))} mp` : '')),
+        l.eredmeny && l.allapot !== 'dolgozik' ? h('details', {}, h('summary', {}, 'Válasza'), h('pre', {}, l.eredmeny)) : null))),
+      m.eredmeny && m.allapot === 'kesz' ? h('div', { class: 'levelszoveg' }, m.eredmeny) : null,
+      fut ? h('button', { class: 'sor-gomb', onclick: async (e) => { e.target.disabled = true; try { await api('szakertok/leallit', { az: m.id }); } catch (x) { hiba.textContent = x.message; } } }, 'Leállítás') : null, hiba);
+  });
+}
+async function szakertokLap() {
+  const v = await tolt('szakertok', 'Megnézem a szakértőket…'); if (!v) return;
+  const feladat = h('textarea', { class: 'mezo', rows: '4', maxLength: 4000, placeholder: 'például: ajánlat 6 műanyag ablakra, 120×150 cm, kétrétegű üveggel' });
+  const uzen = h('p', { role: 'status', class: 'halk' });
+  const kiad = async (e, agy) => {
+    e.preventDefault(); uzen.textContent = '';
+    try { const x = await api('szakertok/munka', { szoveg: feladat.value, agy }); uzen.textContent = x.szoveg; if (x.jo) { feladat.value = ''; setTimeout(() => { if (a.al === 'ugynokok') szakertokLap(); }, 800); } } catch (x) { uzen.textContent = x.message; }
+  };
+  fejreszek(h('div', { class: 'ket-oszlop' }, resz('Új munka a szakértőknek', h('form', { class: 'beall', onsubmit: (e) => kiad(e, 'auto') },
+    h('label', {}, 'Mi a feladat?', feladat),
+    h('div', { class: 'gombsor' }, h('button', { class: 'fo-gomb' }, 'Kiadom'), h('button', { type: 'button', class: 'sor-gomb', onclick: (e) => kiad(e, 'helyi') }, 'Csak a gépen')), uzen),
+    h('p', { class: 'halk apro' }, 'A feladat szavai alapján legfeljebb három szakértő dolgozik rajta, egymás után. Utána összegzem, és az ellenőrző átnézi. A Claude-hoz menő szövegből a pénzügyi adatot, jelszót és azonosítót kitakarom.'),
+    h('p', { class: 'halk apro' }, 'Beszélgetésben is kérheted: „szakértők: …”. Közben a „stop” fél percig leállítja.')),
+  resz('A szakértők', v.szakertok.map((s) => h('div', { class: 'fiok' }, h('div', { class: 'meres' }, h('span', {}, s.nev), h('span', {}, s.agy === 'helyi' ? 'csak a gépen' : 'gép vagy Claude')),
+    h('p', { class: 'halk' }, s.mit), h('p', { class: 'halk apro' }, s.db ? `${s.db} elvégzett lépés, átlag ${Math.max(1, Math.round(s.atlag))} mp, utoljára ${napSzo(s.utoljara)}` : 'Még nem dolgozott.'))))),
+  resz('Munkák', munkaLista(v.munkak)));
+}
+
 // --- 09 Rendszerfelügyelet, Frissítés: új kiadás a GitHubról, csere jóváhagyással
 async function frissitesLap() {
   const v = await tolt('frissites', 'Megnézem a frissítést…'); if (!v) return;
@@ -697,7 +732,14 @@ const TARTALOM = {
     const e = v.naplo.filter((n) => /^engedely/.test(n.esemeny));
     fejreszek(resz('Most rád vár', a.engedelyek.length ? a.engedelyek.map(cedula) : ures('Nincs jóváhagyásra váró művelet.')), resz('Korábbi döntések', e.length ? naploLista(e) : ures('A legutóbbi műveletek között nem volt döntés.')));
   },
-  ai() { const d = a.hud; if (d) fejreszek(agyakPanel(d), rendszerPanel(d.rendszer.filter((s) => ['Helyi modell', 'Claude'].includes(s.nev)), 'Ki tud most dolgozni'), resz('Hogyan dönt Alfréd', h('p', {}, 'Az ismert magyar parancsot szabály intézi el. A kérdés a helyi modellhez megy, a nehezebb feladat kitakarva a Claude-hoz.'), h('p', { class: 'halk' }, 'A külön szakértők és a munka szétosztása a 2. fejlesztési szakaszban jön.'))); },
+  async ai() {
+    const v = await tolt('szakertok', 'Megnézem…'); const d = a.hud; if (!v || !d) return;
+    fejreszek(agyakPanel(d), rendszerPanel(d.rendszer.filter((s) => ['Helyi modell', 'Claude'].includes(s.nev)), 'Ki tud most dolgozni'),
+      resz('Szakértői munkák', munkaLista(v.munkak.slice(0, 3)), h('a', { class: 'sor-gomb', href: '#auto/ugynokok' }, 'Szakértők és új munka')),
+      resz('Hogyan dönt Alfréd', h('p', {}, 'Az ismert magyar parancsot szabály intézi el. A kérdés a helyi modellhez megy, a nehezebb feladat kitakarva a Claude-hoz.'),
+        h('p', { class: 'halk' }, 'Nagyobb feladatnál („szakértők: …”) legfeljebb három szakértőnek adom ki, összegzem, és az ellenőrző átnézi.')));
+  },
+  ugynokok: szakertokLap,
   levelek: () => levelekTolt(), naptar: naptarLap, napi: napiLap,
   pc() { if (a.hud) fejreszek(h('div', { class: 'ket-oszlop' }, gepPanel(a.hud), resz('Elérés', sorElem('Legion Go', a.elerheto ? 'elérhető' : 'nem érhető el', a.elerheto), h('p', { class: 'halk' }, 'Alfréd ezen a gépen fut. Kívülről csak a saját Tailscale-hálózatodból érhető el, a nyílt internetről nem.')))); },
   async eszkozok() { const v = await tolt('admin', 'Megnézem…'); if (!v) return; const eh = h('p', { class: 'hibas', role: 'alert' }); fejreszek(resz('Alfrédhoz csatlakozó eszközök', eszkozLista(v, eh, TARTALOM.eszkozok), eh)); },
@@ -708,7 +750,7 @@ const TARTALOM = {
       h('p', { class: 'halk' }, 'Az időpontokat a Beállításokban módosíthatod. ', h('a', { href: '#beallitasok' }, 'Beállítások'))));
   },
   szabalyok() {
-    fejreszek(resz('Parancsok, amiket szabály intéz el', h('ul', { class: 'pontok' }, ['„új teendő: …”, „kész a 2”, „töröld a 3-at”', '„emlékeztess holnap 9-kor: …”', '„mi van ma?”, „reggeli lap”, „napzáró”', '„írd be a naptárba: …”', '„leveleim”, „mentés”, „állapot”'].map((x) => h('li', {}, x))),
+    fejreszek(resz('Parancsok, amiket szabály intéz el', h('ul', { class: 'pontok' }, ['„új teendő: …”, „kész a 2”, „töröld a 3-at”', '„emlékeztess holnap 9-kor: …”', '„mi van ma?”, „reggeli lap”, „napzáró”', '„írd be a naptárba: …”', '„leveleim”, „mentés”, „állapot”', '„szakértők: …”, „hogy állnak a szakértők?”', '„van frissítés?”, „telepítsd a frissítést”'].map((x) => h('li', {}, x))),
       h('button', { class: 'sor-gomb', onclick: () => { lapra('alfred', 'beszelgetes'); kuld('mit tudsz'); } }, 'Teljes lista Alfrédtól')), resz('Saját szabályok', ures('Saját, időzített szabályokat az 5. fejlesztési szakaszban tudsz majd felvenni.')));
   },
   teljesitmeny() { if (a.hud) fejreszek(h('div', { class: 'ket-oszlop' }, gepPanel(a.hud), napSzalag(a.hud))); },

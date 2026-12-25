@@ -59,13 +59,13 @@ class Ollama:
         except (OSError, ValueError, KeyError):
             return None
 
-    def valaszol(self, uzenetek: list[dict], modell: str | None = None) -> tuple[str, dict]:
+    def valaszol(self, uzenetek: list[dict], modell: str | None = None, szerep: str = SZEREP) -> tuple[str, dict]:
         modell = modell or self.b.helyi_modell
         try:
             v = self._hiv("/api/chat", {
                 "model": modell, "stream": False, "think": False, "keep_alive": "10m",
                 "options": {"num_ctx": self.b.helyi_kontextus, "temperature": 0.4},
-                "messages": [{"role": "system", "content": SZEREP}, *uzenetek]}, self.b.helyi_idokorlat)
+                "messages": [{"role": "system", "content": szerep}, *uzenetek]}, self.b.helyi_idokorlat)
         except urllib.error.HTTPError as h:
             if h.code == 404:
                 raise AgyHiba(f"A helyi modell nincs letöltve ({modell}). Parancs: ollama pull {modell}") from h
@@ -113,7 +113,7 @@ class Claude:
         tiltott = {"ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL", "CLAUDECODE"}
         return {k: v for k, v in os.environ.items() if k not in tiltott}
 
-    def valaszol(self, uzenetek: list[dict]) -> str:
+    def valaszol(self, uzenetek: list[dict], szerep: str = SZEREP) -> str:
         if not self.b.claude_be:
             raise AgyHiba("A Claude ki van kapcsolva a beállításokban.")
         ut = self.parancs()
@@ -126,7 +126,7 @@ class Claude:
         kerdes = "A beszélgetés eddig, az utolsó üzenetre válaszolj:\n\n" + "\n\n".join(sorok)
         eredmeny = "hiba"
         try:
-            valasz = self._futtat(ut, kerdes)
+            valasz = self._futtat(ut, kerdes, szerep)
             eredmeny = "válasz"
             return takaro.vissza(valasz)
         finally:
@@ -134,9 +134,9 @@ class Claude:
                         self.tar.ora(), "claude", kerdes, takaro.darab, eredmeny)
             self.tar.naploz("claude_hivas", karakter=len(kerdes), kitakart=takaro.darab, eredmeny=eredmeny)
 
-    def _futtat(self, ut: str, kerdes: str) -> str:
+    def _futtat(self, ut: str, kerdes: str, szerep: str = SZEREP) -> str:
         parancs = [ut, "-p", "--output-format", "json", "--tools", "", "--safe-mode", "--strict-mcp-config",
-                   "--no-session-persistence", "--system-prompt", SZEREP]
+                   "--no-session-persistence", "--system-prompt", szerep]
         extra = {"creationflags": 0x08000000} if sys.platform == "win32" else {}  # ne villanjon fel ablak
         with tempfile.TemporaryDirectory(prefix="alfred-") as ures:
             try:
@@ -177,23 +177,23 @@ class Agy:
         self.b, self.ollama, self.claude = b, Ollama(b), Claude(b, tar)
         self.most = ""  # ki dolgozik éppen: helyi | claude | üres
 
-    def _hiv(self, nev: str, uzenetek: list[dict]) -> str:
+    def _hiv(self, nev: str, uzenetek: list[dict], szerep: str = SZEREP) -> str:
         self.most = nev
         try:
-            return self.claude.valaszol(uzenetek) if nev == "claude" else self.ollama.valaszol(uzenetek)[0]
+            return self.claude.valaszol(uzenetek, szerep) if nev == "claude" else self.ollama.valaszol(uzenetek, szerep=szerep)[0]
         finally:
             self.most = ""
 
-    def valaszol(self, uzenetek: list[dict], kert: str = "auto") -> Valasz:
+    def valaszol(self, uzenetek: list[dict], kert: str = "auto", szerep: str = SZEREP) -> Valasz:
         """kert: auto | helyi | claude. A „helyi” kérés soha nem megy ki a gépről."""
         if kert == "helyi":
-            return Valasz(self._hiv("helyi", uzenetek), "helyi")
+            return Valasz(self._hiv("helyi", uzenetek, szerep), "helyi")
         claude_elol = kert == "claude" or nehez(uzenetek[-1]["content"])
         sorrend = ["claude", "helyi"] if claude_elol else ["helyi", "claude"]
         hibak = []
         for nev in sorrend:
             try:
-                szoveg = self._hiv(nev, uzenetek)
+                szoveg = self._hiv(nev, uzenetek, szerep)
             except AgyHiba as h:
                 hibak.append(str(h))
                 continue

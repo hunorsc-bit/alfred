@@ -248,6 +248,8 @@ class Kezelo(BaseHTTPRequestHandler):
             return self._json({"bekotve": bool(f), "hiba": f["hiba"] if f else "", "ido": f["ido"] if f else 0, "levelek": mag.posta.levelek()})
         if m := re.fullmatch(r"/api/level/(\d{1,12})", ut.path):
             return self._json(mag.posta.level(m[1]))
+        if ut.path == "/api/szakertok":
+            return self._json(mag.szakertok.attekintes())
         if ut.path == "/api/frissites":
             a = mag.frissito.allapot()
             return self._json({**{k: a.get(k) for k in ("most", "elerheto", "legujabb", "ellenorizve", "kesz", "tesztek", "teszt_osszeg", "hiba",
@@ -324,6 +326,13 @@ class Kezelo(BaseHTTPRequestHandler):
             return self._json(mag.gombbol("level.kuld", {k: str(adat.get(k, "")) for k in ("cimzett", "targy", "szoveg", "valasz", "hivatkozas")}, eszkoz))
         if ut.path == "/api/emlekezteto/torol" and type(adat.get("szam")) is int:
             return self._json(mag.gombbol("emlekezteto.torol", {"szam": adat["szam"]}, eszkoz))
+        if ut.path == "/api/szakertok/munka":
+            if adat.get("agy", "auto") not in ("auto", "helyi", "claude"):
+                raise ApiHiba(400, "Hibás kérés.")
+            return self._json(mag.gombbol("szakertok.munka", {"szoveg": str(adat.get("szoveg", "")), "agy": adat.get("agy", "auto")}, eszkoz))
+        if ut.path == "/api/szakertok/leallit" and type(adat.get("az")) is int:
+            jo = mag.szakertok.leallit(adat["az"])
+            return self._json({"jo": jo, "szoveg": "Leállítom." if jo else "Ez a munka már nem fut."})
         if m := re.fullmatch(r"/api/frissites/(keres|telepit|vissza)", ut.path):
             return self._json(mag.gombbol(f"frissites.{m[1]}", {}, eszkoz))
         if ut.path == "/api/frissit":

@@ -1,4 +1,4 @@
-# Tesztkártya (0.5.0)
+# Tesztkártya (0.6.0)
 
 A végén, egyben próbáljuk ki. Akkor kész, ha minden sor ki van pipálva, és Alfréd 7 napig leállás nélkül futott.
 
@@ -14,6 +14,14 @@ A végén, egyben próbáljuk ki. Akkor kész, ha minden sor ki van pipálva, é
 - [ ] Rendszerfelügyelet, Teljesítmény: a processzor, a memória és az akku értéke nagyjából egyezik a Windowséval
 - [ ] Újraindítás után magától fut
 - [ ] `python -m alfred --meres qwen3.5:4b qwen3:4b`: melyik modell a jobb
+
+## Szakértők
+- [ ] „szakértők: ajánlat 6 műanyag ablakra, 120×150 cm, nettó 85 000 Ft/db”: kiadja, és pár percen belül megírja az összegzést
+- [ ] Az AI-koordináció résznél lépésenként látszik, ki dolgozik, melyik agyon, mennyi ideig
+- [ ] A Számoló lépése a gépen fut akkor is, ha a Claude be van kapcsolva; a számítás helyes
+- [ ] „Csak a gépen” gombbal semmi nem jelenik meg az Adminisztráció, Biztonság, „Ami a Claude-hoz ment” listában
+- [ ] Kiadás után azonnal „stop”: leállítja
+- [ ] Kikapcsolt Ollama mellett érthető hibát ír, és nem akad el
 
 ## Régi Alfréd és frissítés
 - [ ] A `telepites.cmd` megtalálja a régi Alfrédot, rákérdez, és eltávolítja; a Dokumentumokban ott a régi adatok mentése

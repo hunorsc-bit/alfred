@@ -58,8 +58,9 @@ class Tar:
 
     def _frissit_sema(self) -> None:
         verzio = self._kapcs.execute("PRAGMA user_version").fetchone()[0]
+        # Az újabb változat csak új táblát vesz fel, ezért a régebbi program is el tud indulni rajta (visszaállás után).
         if verzio > len(SEMAK):
-            raise RuntimeError("Az adattárat egy újabb Alfréd készítette. Frissítsd a programot.")
+            return
         for i in range(verzio, len(SEMAK)):
             self._kapcs.executescript(f"BEGIN;{SEMAK[i]}PRAGMA user_version={i + 1};COMMIT;")
 

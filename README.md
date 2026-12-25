@@ -3,7 +3,7 @@
 Magyar asszisztens, amely a saját gépeden fut (Lenovo Legion Go, Windows 11), és az iPhone-odról is eléred.
 Ez az új Alfréd: 2026. december 24-én üres lappal indult, a régi kódból semmit nem vett át. A régi az [archive](archive/) mappában van; az eszközei az [eszköztárból](eszkoztar/README.md) egyenként beépíthetők, az összegyűjtött minták és ötletek a [tudástárban](tudastar/README.md) vannak.
 
-**Állapot: 0.5.0. Az alkalmazásból frissül, és a régi Alfrédot is eltávolítja (lásd lent). Az 1. szakasz (alapfelület és központi AI) kódja kész: kezdőlap, főmenü, beszélgetés írásban és magyar hangon, feladatkezelés. A 3. és a 6. szakaszból is működik már a levelezés, a naptár, a fiókok és a napló.** Az automatikus tesztek lefutnak Windowson is, de a Legion Gón, az iPhone-on, valódi Gmaillel, iClouddal, Ollamával és Claude-fiókkal még nincs kipróbálva. Amit ott meg kell nézni: [TESZTKARTYA.md](TESZTKARTYA.md).
+**Állapot: 0.6.0. Kész a 2. szakasz (AI-szakértői rendszer): „szakértők: …” paranccsal vagy az Automatizálási központ, AI-ügynökök résznél Alfréd legfeljebb három szakértőnek adja ki a munkát, összegzi, és az ellenőrző átnézi. Az alkalmazásból frissül, és a régi Alfrédot is eltávolítja (lásd lent). Az 1. szakasz (alapfelület és központi AI) kódja kész: kezdőlap, főmenü, beszélgetés írásban és magyar hangon, feladatkezelés. A 3. és a 6. szakaszból is működik már a levelezés, a naptár, a fiókok és a napló.** Az automatikus tesztek lefutnak Windowson is, de a Legion Gón, az iPhone-on, valódi Gmaillel, iClouddal, Ollamával és Claude-fiókkal még nincs kipróbálva. Amit ott meg kell nézni: [TESZTKARTYA.md](TESZTKARTYA.md).
 
 ## Mit tud most
 
@@ -75,6 +75,7 @@ Python 3.11+, külső csomag nélkül. Egy üzenet útja: `szerver` → `mag` �
 | Fájl | Feladat |
 | --- | --- |
 | `alfred/mag.py` | üzenet be, válasz ki; karbantartás |
+| `alfred/szakertok.py` | a szakértők (szerepek a helyi modellen vagy a Claude-on), a munka kiadása, összegzése és ellenőrzése |
 | `alfred/frissito.py` | új kiadás keresése, letöltése, ellenőrzése, tesztelése; a csere a `windows/frissit.ps1`-gyel |
 | `alfred/ertelmezo.py` | magyar mondatból művelet, egyetlen szabálytáblában |
 | `alfred/kapu.py` | mi futhat le, mi vár rád, mi tilos |
