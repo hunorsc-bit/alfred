@@ -73,6 +73,14 @@ with sync_playwright() as pw:
     megy(t,'ceg/szamlak'); t.set_input_files('#szamlafajl',str(d/'Üveges számla.pdf')); v(t,'.m-ablak .c-olvasat'); kep(t,'t2-beolvasott'); print('olvasat:',t.locator('.c-olvasat').inner_text().replace('\n',' | '),'| jelölt:',[x.strip().split('\n')[0] for x in t.locator('.nezd-meg').all_inner_texts()])
     t.click('.m-ablak .fo-gomb:has-text("Rögzítem")'); v(t,'.m-lista li:has-text("Üveg és Tükör")'); t.click('.m-lista li:has-text("Üveg és Tükör") .pipa'); time.sleep(.6); print('kifizetve:',t.locator('details li:has-text("Üveg és Tükör")').count())
     megy(w,'ceg/szamlak'); w.set_input_files('#szamlafajl',str(d/'Üveges számla.pdf')); v(w,'.m-ablak .c-olvasat'); kep(w,'g2-beolvasott'); w.click('.m-ablak .fo-gomb:has-text("Rögzítem")'); time.sleep(.6); print('kétszer:',w.locator('.m-ablak .hibas[role=alert]').inner_text()); w.keyboard.press('Escape')
+    # fénykép: a felismerő csak Windowson fut, itt a kimenetét adjuk meg
+    from PIL import Image,ImageDraw; im=Image.new('RGB',(900,1200),'white'); ImageDraw.Draw(im).multiline_text((60,60),'SZAMLA\nSzamlaszam: KEP-77\nElado: Festek Bt.\nFizetendo: 25 400 Ft',fill='black',font_size=40); im.save(d/'foto.jpg')
+    class AlOlvaso:
+        def olvas(self,ut): return {'oldalak':['Számla\nSzámlaszám: KÉP-77\nEladó: Festék Bt.\nAdószám: 12345676-2-41\nSzámla kelte: 2026.12.20.\nFizetési határidő: 2027.01.04.\nNettó összesen: 20 000 Ft\nÁFA 27%: 5 400 Ft\nFizetendő: 25 400 Ft'],'kep':True,'gond':''}
+        def leall(self): pass
+    regi=m.iratok._uj_olvaso; m.iratok._uj_olvaso=AlOlvaso
+    for g,n in ((w,'g2'),(t,'t2')): megy(g,'magan/szemelyes'); megy(g,'ceg/szamlak'); g.set_input_files('#szamlafajl',str(d/'foto.jpg')); v(g,'.m-ablak .c-kep'); kep(g,f'{n}-foto'); print('foto:',g.locator('.c-olvasat b').inner_text()); g.keyboard.press('Escape')
+    m.iratok._uj_olvaso=regi
     # iratok: mappa kijelölése, átnézés, keresés, válasz
     megy(w,'tudas/dokumentumok'); w.click('.i-mappa'); v(w,'.i-lista li:has-text("Ablak szerződés")',); time.sleep(2.5); print('állás:',w.locator('.i-allas').inner_text()); kep(w,'g2-iratok',True); megy(t,'tudas/dokumentumok'); kep(t,'t2-iratok',True)
     w.click('text=Másik mappa'); w.fill('[data-f=mappaut]','/etc'); w.press('[data-f=mappaut]','Enter'); time.sleep(.5); print('tiltott:',w.locator('.oldal > .hibas').inner_text())

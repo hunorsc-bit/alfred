@@ -70,10 +70,14 @@ class Szamla(unittest.TestCase):
 
     def test_kepnel_a_szam_es_a_partner_mindig_ellenorizendo(self):
         _, b, _ = self.mezo(HALO, kep=True)
-        self.assertEqual(set(b), {"szam", "partner"})
+        self.assertEqual(set(b), {"szam", "partner", "kelt", "teljesites", "hatarido"}, "az összegek kiadják egymást, az adószám ellenőrizhető; a többi nem")
         _, b, g = self.mezo("Számla elmosódott", kep=True)
         self.assertIn("brutto", b)
         self.assertIn("világosabb", g[0])
+
+    def test_szetcsuszott_sorokbol_nem_lesz_csendes_tevedes(self):
+        m, b, _ = self.mezo("SZÁMLA\n530 000 Ft\nNettó összesen:\n143 100 Ft\nÁFA 27%:\n673 100 Ft\nFizetendő:", kep=True)
+        self.assertTrue(m["brutto"] == 673100 or {"netto", "afa", "brutto"} <= set(b), (m, b))
 
     def test_dijbekero_nem_szamla(self):
         self.assertIn("díjbekérőnek", self.mezo("Díjbekérő\nFizetendő: 10 000 Ft")[2][-1])

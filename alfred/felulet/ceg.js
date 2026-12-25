@@ -121,11 +121,11 @@ export function cegLapok(kozos) {
     uzen.textContent = 'Olvasom… Fényképnél ez fél perc is lehet.';
     let v; try { v = await api('ceg/szamlabe', { fajl: f }); } catch (e) { uzen.textContent = e.message; return; }
     uzen.textContent = '';
-    const eredeti = h('a', { href: `/api/irat/${v.id}/fajl`, download: '' }, 'Az eredeti megnyitása');
-    if (!v.olvashato) { urlap('Új számla', SZAMLA(d), { irany: 'Bejövő', nap: d.ma, penznem: 'HUF' }, (x) => ceg('uj', { ...x, fajta: 'szamla', fajl: v.nev }), null, { elore: h('div', { class: 'c-olvasat' }, h('p', { class: 'hibas' }, v.gond || 'Ebből nem tudtam szöveget kiolvasni.'), h('p', {}, 'A fájlt elmentettem, az adatokat kérlek írd be. ', eredeti)), gombnev: 'Rögzítem' }); return; }
+    const eredeti = h('a', { href: `/api/irat/${v.id}/fajl`, download: '' }, 'Az eredeti megnyitása'), kepe = /\.(jpe?g|png)$/i.test(v.nev) ? h('img', { class: 'c-kep', src: `/api/irat/${v.id}/fajl`, alt: 'A lefotózott számla' }) : null;
+    if (!v.olvashato) { urlap('Új számla', SZAMLA(d), { irany: 'Bejövő', nap: d.ma, penznem: 'HUF' }, (x) => ceg('uj', { ...x, fajta: 'szamla', fajl: v.nev }), null, { elore: h('div', { class: 'c-olvasat' }, h('p', { class: 'hibas' }, v.gond || 'Ebből nem tudtam szöveget kiolvasni.'), h('p', {}, 'A fájlt elmentettem, az adatokat kérlek írd be. ', eredeti), kepe), gombnev: 'Rögzítem' }); return; }
     const m = v.mezok, b = v.bizonytalan, nezd = ['partner', 'szam', 'kelt', 'teljesites', 'hatarido', 'netto', 'afa', 'brutto', 'adoszam', 'bankszamla'].filter((k) => b[k]).length;
     urlap('Beolvasott számla', SZAMLA(d, b), { irany: v.kimeno ? 'Kimenő' : 'Bejövő', cim: m.partner, szam: m.szam, nap: m.kelt || d.ma, teljesites: m.teljesites, hatarido: m.hatarido, netto: vesszo(m.netto), afa: vesszo(m.afa), brutto: vesszo(m.brutto), penznem: m.penznem, adoszam: m.adoszam, bankszamla: m.bankszamla },
-      (x) => ceg('uj', { ...x, fajta: 'szamla', fajl: v.nev }), null, { elore: h('div', { class: 'c-olvasat' }, h('p', {}, h('b', {}, nezd ? `${nezd} adatot nézz meg, mielőtt rögzíted.` : 'Minden adat egyértelmű volt. Azért fusd át.')), v.gondok.map((x) => h('p', { class: 'hibas' }, x)), h('p', {}, eredeti)), gombnev: 'Rögzítem' });
+      (x) => ceg('uj', { ...x, fajta: 'szamla', fajl: v.nev }), null, { elore: h('div', { class: 'c-olvasat' }, h('p', {}, h('b', {}, v.kep ? `Képről olvastam. ${nezd} adatot vess össze a képpel.` : nezd ? `${nezd} adatot nézz meg, mielőtt rögzíted.` : 'Minden adat egyértelmű volt. Azért fusd át.')), [v.gond, ...v.gondok].filter(Boolean).map((x) => h('p', { class: 'hibas' }, x)), h('p', {}, eredeti), kepe), gombnev: 'Rögzítem' });
   }
 
   // --- Vállalkozás: cégadatok, szerződések, marketing

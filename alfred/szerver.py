@@ -400,7 +400,7 @@ class Kezelo(BaseHTTPRequestHandler):
             v = mag.iratok.feltolt(unquote(self.headers.get("X-Fajlnev") or "")[:300], self.rfile.read(int(hossz)))
         except EszkozHiba as h:
             raise ApiHiba(400, str(h)) from h
-        ki = {"id": v["id"], "nev": v["nev"], "gond": v["gond"], "olvashato": any(s.strip() for s in v["oldalak"])}
+        ki = {"id": v["id"], "nev": v["nev"], "gond": v["gond"], "kep": v["kep"], "olvashato": any(s.strip() for s in v["oldalak"])}
         if szamlanak and ki["olvashato"]:
             c = ceg.cegem(mag)
             ki |= szamla.olvas("\n".join(v["oldalak"][:8]), v["kep"], c["nev"], c["adoszam"], magan.ma(mag))
